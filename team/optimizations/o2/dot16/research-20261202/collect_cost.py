@@ -5,7 +5,7 @@ import json
 from pathlib import Path
 import re
 import zipfile
-from hardware_cost import audit_setup
+from hardware_cost import audit_setup, worst_setup_path
 
 
 def digest(path):
@@ -20,6 +20,8 @@ def main():
     p.add_argument("archive",type=Path)
     p.add_argument("index",type=Path)
     p.add_argument("runs",type=Path,nargs="+")
+    p.add_argument("--include-json-netlists",action="store_true",
+                   help="archive the mapped and readback JSONs so their uncompressed copies can be reclaimed")
     args=p.parse_args()
     arms=[]
     with zipfile.ZipFile(args.archive,"x",compression=zipfile.ZIP_DEFLATED,compresslevel=4) as z:
@@ -32,7 +34,10 @@ def main():
             (run/"coverage.json").write_text(json.dumps(cov,indent=2)+"\n")
             endpoints={}
             for report in ("global","r2r","i2r","r2o","i2o","ready"):
-                lines=(run/(report+".rpt")).read_text().splitlines()
+                slack, block = worst_setup_path((run/(report+".rpt")).read_text())
+                if slack != result["setup_slack_ns"][report]:
+                    raise ValueError(f"Timing summary disagrees with full report: {run} {report}")
+                lines=block.splitlines()
                 endpoints[report]={}
                 for line in lines[:3]:
                     if not line.startswith(("Startpoint: ","Endpoint: ")): continue
@@ -51,6 +56,9 @@ def main():
             files=[*run.glob("*.rpt"),*run.glob("*.ys"),run/"map.log",run/"sta.log",run/"sv2v.log",
                    run/"readback.log",run/"abc.constr",run/"timing.tcl",run/"coverage.json",run/"identity.json",
                    run/"result.json",run/"sta.v",*sorted((run/"rtl").glob("*"))]
+            if args.include_json_netlists:
+                files.extend([run/"mapped.json",run/"readback.json"])
+                files.extend(run.glob("result-before-*.json"))
             for f in files:z.write(f,run.name+"/"+str(f.relative_to(run)))
             arms.append(dict(run=run.name,top=result["top"],arm=result["arm"],area=result["area"],
                              slacks=result["setup_slack_ns"],endpoints=endpoints,cell_counts=result["cell_counts"],

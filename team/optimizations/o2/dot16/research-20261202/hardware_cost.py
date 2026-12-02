@@ -10,7 +10,7 @@ import subprocess
 import sys
 import zipfile
 
-from restore_nq import BASE
+from restore_nq import BASE, HASHES
 
 INTEGRATION = "team/optimizations/o2/dot16/rtl-integration/"
 BUNDLES = {
@@ -29,6 +29,7 @@ def main():
     parser.add_argument("boundary", choices=("parent", "fu", "prototype"))
     parser.add_argument("out", type=Path)
     parser.add_argument("--sv2v", type=Path, required=True)
+    parser.add_argument("--core-inputs", type=Path, help="verified full-core module closure from stage_core_cost.py")
     args = parser.parse_args()
     out, lib = args.out.resolve(), args.liberty.resolve(strict=True)
     out.mkdir(parents=True, exist_ok=False)
@@ -42,7 +43,23 @@ def main():
     rtl = out / "rtl"
     rtl.mkdir()
     prototype = args.boundary == "prototype"
-    if prototype:
+    top = {"parent":"ExeUnit","fu":"CommonFuCostTop","prototype":"GroupDot"}[args.boundary]
+    if args.core_inputs:
+        if args.arm not in ("f149","prefix") or prototype:
+            parser.error("--core-inputs measures an actual core's FU or parent")
+        stage = args.core_inputs.resolve()
+        manifest = json.loads((stage/"manifest.json").read_text())
+        if manifest["base"]!=BASE or manifest["emulators"]!={n:HASHES[n] for n in ("f149","prefix")}:
+            raise ValueError("Unexpected full-core source binding")
+        top = manifest[args.boundary]
+        binding = manifest["cores"][args.arm]
+        for name in binding[args.boundary]:
+            source = (stage/args.arm/name).read_bytes()
+            if hashlib.sha256(source).hexdigest()!=binding["pins"][name]:
+                raise ValueError(f"Changed generated source: {name}")
+            (rtl/name).write_bytes(source)
+        bundle, prefix = str(stage/"manifest.json"), args.arm+"/"
+    elif prototype:
         if args.arm not in ("scalar16", "quad4", "selectable"):
             parser.error("prototype requires a standalone arithmetic arm")
         bundle, prefix = "local", "multi/"
@@ -73,7 +90,6 @@ def main():
     import canonical
     import compact
 
-    top = {"parent":"ExeUnit","fu":"CommonFuCostTop","prototype":"GroupDot"}[args.boundary]
     files = [p for p in sorted(rtl.iterdir()) if p.name != "ClockGate.sv"]
     pins = {p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in rtl.iterdir()}
     dump("identity.json", dict(rtl_sha256=pins, liberty_sha256=hashlib.sha256(lib.read_bytes()).hexdigest(),
@@ -114,11 +130,11 @@ def main():
            "set outputs [all_outputs]", "set_input_delay -max 0.1 -clock core_clk $inputs",
            "set_output_delay -max 0.1 -clock core_clk $outputs", "set_input_transition 0.05 $inputs",
            "set_load 5.0 $outputs", "set sta_crpr_enabled 0"]
+    scan_ports = mapped_scan_ports(m)
     if args.boundary=="parent":
-        clocks=[p for p in nets if p.startswith("clockTest_bore") and p.endswith("cgen")]
-        if len(clocks)!=3:
-            raise ValueError("Three test-enable inputs expected")
-        tcl += [f"set_case_analysis 0 [get_ports {p}]" for p in clocks]
+        if len(set(scan_ports))!=3 or any(not p.endswith("cgen") for p in scan_ports):
+            raise ValueError("Each clock gate must have a distinct external test enable")
+        tcl += [f"set_case_analysis 0 [get_ports {p}]" for p in sorted(scan_ports)]
     groups={"global":"", "r2r":"-from $q -to $d", "i2r":"-from $inputs -to $d",
             "r2o":"-from $q -to $outputs", "i2o":"-from $inputs -to $outputs",
             "ready":"-from [get_ports io_out_ready] -to [get_ports io_in_ready]"}
@@ -136,19 +152,43 @@ def main():
     paths={}
     for name in groups:
         report=(out/(name+".rpt")).read_text()
-        match=re.search(r"^\s*(-?[\d.]+)\s+slack \((?:MET|VIOLATED)\)",report,re.M)
-        if not match:
-            raise ValueError(f"Missing {name} setup path")
-        paths[name]=float(match[1])
-    audited = audit_setup(out,m,by_name)
+        paths[name], _ = worst_setup_path(report)
+    audited = audit_setup(out,m,by_name,scan_ports)
     dump("coverage.json",audited)
     dump("result.json",dict(status="MAPPED_AND_TIMED",top=top,arm=args.arm,area=float(area),
                             ports=nets,cell_counts=counts,setup_slack_ns=paths))
     print(top,args.arm,area,paths)
 
 
-def audit_setup(out,m,by_name):
+def worst_setup_path(report):
+    # OpenSTA returns one path per path group. The first may be reset recovery.
+    paths = []
+    for block in re.split(r"(?m)(?=^Startpoint: )", report):
+        if not block.startswith("Startpoint: "):
+            continue
+        matches = re.findall(r"^\s*(-?[\d.]+)\s+slack \((?:MET|VIOLATED)\)",block,re.M)
+        if len(matches)!=1:
+            raise ValueError("Incomplete timing path in OpenSTA report")
+        paths.append((float(matches[0]),block))
+    if not paths:
+        raise ValueError("Missing setup path")
+    return min(paths,key=lambda path:path[0])
+
+
+def mapped_scan_ports(m):
+    scan_ports = []
+    for cell in m["cells"].values():
+        if cell["type"]=="CLKGATETST_X1":
+            selected, = [p for p,v in m["ports"].items()
+                         if v["direction"]=="input" and v["bits"]==cell["connections"]["SE"]]
+            scan_ports.append(selected)
+    return scan_ports
+
+
+def audit_setup(out,m,by_name,scan_ports=None):
     """Check every reported exception against a constant port or case-disabled ICG pin."""
+    if scan_ports is None:
+        scan_ports = mapped_scan_ports(m)
     floating = (out/"setup.rpt").read_text().splitlines()
     constants, disabled = [], {}
     for line in floating:
@@ -158,7 +198,7 @@ def audit_setup(out,m,by_name):
         if se:
             cell = m["cells"][by_name[se[1]]]
             net = cell["connections"]["SE"]
-            ports = [p for p,v in m["ports"].items() if v["bits"]==net and p.startswith("clockTest_bore") and p.endswith("cgen")]
+            ports = [p for p in scan_ports if m["ports"][p]["bits"]==net]
             if cell["type"]!="CLKGATETST_X1" or len(ports)!=1 or f"set_case_analysis 0 [get_ports {ports[0]}]" not in (out/"timing.tcl").read_text().splitlines():
                 raise ValueError(f"Unconstrained non-test gate pin {line}")
             disabled[line.strip()]=ports[0]
