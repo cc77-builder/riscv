@@ -1,13 +1,40 @@
-"""Extend the timing harness to the frozen upstream sequence 1, 7, 19."""
+"""Run a contiguous token sequence with a final independent full-state comparison."""
+from hashlib import sha256
+import json
+
 from build_forward import replace_once
+from reuse_oracle import FROZEN, REVISION
 
 
-def prepare(source):
+def load_oracle(receipt):
+    data = json.loads(receipt.read_text())
+    rows = data["positions"]
+    if not (data["status"] == "PASS" and data["revision"] == REVISION and
+            data["kind"] == "upstream_host_reference" and data["state_bytes"] == 3691424 and
+            data["frozen_byte_comparisons"] == list(FROZEN) and 4 <= len(rows) <= 256):
+        raise ValueError("Unqualified upstream reuse reference")
+    for i, row in enumerate(rows):
+        if row["position"] != i or row["token"] != (1,7,19)[i%3]:
+            raise ValueError("Unexpected reference sequence")
+        if i < 3 and row["sha256"] != FROZEN[f"host-state-p{i}.bin"][1]:
+            raise ValueError("Reference prefix differs from the frozen sequence")
+    name = f"host-state-p{len(rows)-1}.bin"
+    final = receipt.resolve().with_name(name)
+    if data["final_file"] != name or final.stat().st_size != data["state_bytes"] or sha256(final.read_bytes()).hexdigest() != rows[-1]["sha256"]:
+        raise ValueError("Invalid independent final state")
+    return final, len(rows)
+
+
+def prepare(source, oracle=None):
     fixture = source / "fixture.S"
     text = fixture.read_text()
     line, = [l for l in text.splitlines() if l.endswith('host-state-p0.bin"')]
-    for pos in (1, 2):
-        text += f".balign 16\n.global fixture_gold_{pos}\nfixture_gold_{pos}:\n" + line.replace("-p0.", f"-p{pos}.") + "\n"
+    if oracle:
+        final, count = load_oracle(oracle)
+        text += f'.balign 16\n.global fixture_gold_last\nfixture_gold_last:\n.incbin "{final}"\n'
+    else:
+        for pos in (1, 2):
+            text += f".balign 16\n.global fixture_gold_{pos}\nfixture_gold_{pos}:\n" + line.replace("-p0.", f"-p{pos}.") + "\n"
     fixture.write_text(text)
     main = source / "main.c"
     text = main.read_text()
@@ -53,4 +80,14 @@ extern unsigned char fixture_gold_1[],fixture_gold_2[];
                (unsigned)target_report[ix+1],(unsigned)target_report[ix+2]);
     }
     if (uart && target_report[23])""")
+    if oracle:
+        text = replace_once(text, "extern unsigned char fixture_gold_1[],fixture_gold_2[];",
+                            f"extern unsigned char fixture_gold_last[];\nvolatile uint64_t research_warm[{3*(count-1)}];")
+        text = replace_once(text, "research_tokens==3 ? fixture_gold_2 :\n                                    research_tokens==2 ? fixture_gold_1 : fixture_gold",
+                            "research_tokens==1 ? fixture_gold : fixture_gold_last")
+        text = replace_once(text, "research_tokens>=1 && research_tokens<=3",
+                            f"(research_tokens==1 || research_tokens=={count})")
+        text = text.replace("token_ids[position]", "token_ids[position % 3]")
+        # Warm triples must stay disjoint from the original scale and weight counters.
+        text = text.replace("24+(pos-1)*3", "(pos-1)*3").replace("target_report[ix", "research_warm[ix")
     main.write_text(text)

@@ -85,3 +85,16 @@ K=288 的两份原始记录均已冻结并核对。K=768 复用了冻结的 pref
 | 768 | 164,607.5 | 125,509.5 | 162,987.0 | 108,648.5 | 13.43% | 0.98% |
 
 每个窗口是一块 288 行面板的完整调用，打包在计时外。两种 K 共 16 个配对窗口的周期差均为零；首 token 总成本、权重复用及完整前向仍取三 token 应用运行。原始窗口、镜像与日志校验见 [两颗核的配对记录](receipts/packed-core-pairs01.json)。补测入口为 `replay_k768.py GIT_DIR INPUTS OUT --cpu CPU`，汇总入口为 `summarize_packed_pairs.py GIT_DIR OUT`。
+
+### 超过三个 token 的复用窗口
+
+若三 token 的整核实测尚未覆盖回本点，可使用同一组权重连续输入 1、7、19 四遍。宿主参考直接执行冻结版本的原始 `forward`，保留 KV 状态。权重、嵌入和前三个完整状态均与冻结文件逐字节相同。第十二个位置的完整状态包括全部 32,000 个 logits，由独立宿主导出。原 NQ、原 PQ、packed-NQ、packed-PQ 在同一 ELF 的 NEMU 运行均达到该状态，11 个热窗口的浮点标志均为 1。末个 logit 单字节注错触发预期拒绝。当前十二 token 提供正确性和计时入口，实际交点须取整核周期。[宿主、目标和原日志索引](receipts/reuse-horizon12.json)。
+
+`reuse_oracle.py GIT_DIR FIXTURE OUT --tokens N` 可生成 4～256 个连续位置的参考，每个位置留状态摘要，磁盘只保存最终状态。构建使用 `build_forward.py SEED AM OUT --study --reuse-oracle ORACLE/result.json`。恢复本轮已验证的十二 token ELF 时，在 WSL 实验根目录执行以下命令。数据段有独立的热窗口计数区，避免覆盖打包计数。两条运行均成功后，以候选目录在前、基线在后的顺序比较。
+
+```sh
+unzip -n reuse-12-evidence-01.zip reuse-build-12-01/first-forward-w2np.elf reuse-build-12-01/first-forward-w2np.bin
+python3 -B "$TOOLS/study_emu.py" inputs reuse-build-12-01 reuse-ref-12-packed_nq/validation.json reuse-long-packed-nq --cpu "$CPU_CANDIDATE"
+python3 -B "$TOOLS/study_emu.py" inputs reuse-build-12-01 reuse-ref-12-nq/validation.json reuse-long-nq --cpu "$CPU_BASELINE"
+python3 -B "$TOOLS/summarize_reuse.py" . --pair reuse-long-packed-nq reuse-long-nq
+```

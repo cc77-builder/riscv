@@ -27,7 +27,7 @@ def main():
     parser.add_argument("out", type=Path)
     parser.add_argument("--method", type=lambda s: int(s, 0), default=0x44313651)
     parser.add_argument("--negative", action="store_true")
-    parser.add_argument("--tokens", type=int, choices=(1, 2, 3), default=1)
+    parser.add_argument("--tokens", type=int, default=1)
     parser.add_argument("--scalar-pack", action="store_true")
     parser.add_argument("--experimental-reference", type=Path, help="identity.json from the private group-dot build")
     parser.add_argument("--audit-scales",type=Path,help="independently reconstruct both packed scale tables from the fixture")
@@ -61,13 +61,25 @@ def main():
     gold_hashes = ("7cc7fb1135fa9107ad4aeaa2dabf2551c00c49a489452df7afe41e93ea92eee3",
                    "d7b029d0da85b9d55e4095615d04c4cb86cb181b55cbd0dfb82cc59f330eef5c",
                    "1c2b3ff1c04fda9deb3a2a02aee820c4bbfe46a8f187186c6f7945ff8d8d0674")
-    if hashlib.sha256(expected).hexdigest() != gold_hashes[args.tokens-1]:
+    extended = "research_warm" in names
+    if extended:
+        rows = json.loads((build/"reuse-oracle.json").read_text())["positions"]
+        if args.tokens not in (1, len(rows)):
+            raise ValueError("Token count differs from the oracle embedded in this build")
+        expected_hash = rows[args.tokens-1]["sha256"]
+    else:
+        if not 1 <= args.tokens <= len(gold_hashes):
+            raise ValueError("Standard image supports one to three frozen positions")
+        expected_hash = gold_hashes[args.tokens-1]
+    if hashlib.sha256(expected).hexdigest() != expected_hash:
         raise ValueError("Unexpected gold fixture")
     plan = out / "dump-plan.txt"
     lines = [f"report.bin {names['target_report']:x} 512",
              f"guarded-state.bin {names['target_guarded']:x} {len(expected)+32}"]
     if "research_layers" in names:
         lines.append(f"layers.bin {names['research_layers']:x} {6*10088}")
+    if extended and args.tokens > 1:
+        lines.append(f"warm.bin {names['research_warm']:x} {24*(args.tokens-1)}")
     if args.audit_scales:
         for symbol,size in (("panel_scales",172*288*9*4),("w2_scales",6*288*24*4)):
             lines.append(f"{symbol}.bin {names[symbol]:x} {size}")
@@ -76,7 +88,7 @@ def main():
         image.write(data)
         image.flush()
         argv = [str(args.runner), str(args.reference), image.name, str(out), "builtin",
-                "100000000", "600", str(plan), "1"]
+                str(max(100000000, 8000000*args.tokens)), "600", str(plan), "1"]
         with (out / "run.log").open("wb") as log:
             executed = subprocess.run(argv, stdout=log, stderr=subprocess.STDOUT, timeout=620)
     run = json.loads((out / "reference-result.json").read_text())
@@ -88,7 +100,11 @@ def main():
     packed = args.method in (0x4e575331, 0x50575331, 0x57434c31) or quad
     if "research_tokens" in names:
         checks["pack_extent"] = report[23] == (1949184 if packed else 0)
-        checks["warm_flags"] = all(report[26+3*i]==1 for i in range(args.tokens-1))
+        if extended and args.tokens > 1:
+            warm = list(struct.iter_unpack("<QQQ", (out/"warm.bin").read_bytes()))
+            checks["warm_flags"] = len(warm)==args.tokens-1 and all(c and i and f==1 for c,i,f in warm)
+        else:
+            checks["warm_flags"] = all(report[26+3*i]==1 for i in range(args.tokens-1))
         checks["weight_repack_extent"] = report[31] == (15593472 if quad else 0)
     if args.negative:
         changed = bytearray(expected)

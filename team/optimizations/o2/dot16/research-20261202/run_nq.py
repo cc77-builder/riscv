@@ -21,7 +21,7 @@ def main():
     parser.add_argument("--image", type=Path)
     parser.add_argument("--image-sha256")
     parser.add_argument("--method", type=lambda value: int(value, 0), default=0x44313651)
-    parser.add_argument("--tokens", type=int, choices=(1, 2, 3), default=1)
+    parser.add_argument("--tokens", type=int, choices=range(1,257), metavar="1..256", default=1)
     parser.add_argument("--wall-seconds", type=int, help="optional host watchdog, in addition to the guest cycle limit")
     args = parser.parse_args()
     if args.wall_seconds is not None and args.wall_seconds <= 0:

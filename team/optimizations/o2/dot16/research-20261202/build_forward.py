@@ -58,6 +58,7 @@ def main():
     parser.add_argument("--schedule-probe",action="store_true",help="time the group-dot schedule with a restricted exact fixture")
     parser.add_argument("--stream-probe",action="store_true",help="time the classifier schedule across sixteen distinct panels")
     parser.add_argument("--pack-only",action="store_true",help="separately measure model binding and both scale transforms")
+    parser.add_argument("--reuse-oracle", type=Path, help="longer common-ELF plain study using an upstream oracle result.json")
     args = parser.parse_args()
     seed, am, out = (p.resolve() for p in (args.seed, args.am, args.out))
     if digest(seed / "first-forward-w2np.elf") != "62a73b9d16cea43ad03eec3ec09b27edfab7da90ce895d33baa72bf9d84723c4":
@@ -71,6 +72,8 @@ def main():
     fixture.write_text(fixture.read_text().replace(old_root + "/fixture/", str(seed / "fixture") + "/"))
     if args.profile and args.study:
         parser.error("use standalone --profile or --study")
+    if args.reuse_oracle and (not args.study or args.quad or args.capture or args.segments or args.layer_fixture or args.pack_only or args.schedule_probe):
+        parser.error("--reuse-oracle requires plain --study")
     if args.schedule_probe and (not args.quad or args.layer_fixture):
         parser.error("--schedule-probe requires --study --quad")
     if args.stream_probe and not args.schedule_probe:
@@ -85,7 +88,9 @@ def main():
         from study_forward import prepare
         prepare(source, args.quad)
         from token_sequence import prepare as prepare_tokens
-        prepare_tokens(source)
+        prepare_tokens(source, args.reuse_oracle)
+        if args.reuse_oracle:
+            shutil.copyfile(args.reuse_oracle, out/"reuse-oracle.json")
         if args.capture or args.segments:
             from observe_forward import prepare as observe
             observe(source, args.capture)
@@ -131,6 +136,13 @@ def main():
     image = bytearray(binary.read_bytes())
     if image[offset:offset+12] != bytes.fromhex("030000000000000001000000"):
         raise ValueError("Unexpected method/control identity")
+    if args.reuse_oracle:
+        from token_sequence import load_oracle
+        final, count = load_oracle(args.reuse_oracle)
+        gold_offset = symbols["fixture_gold_last"] - symbols["_start"]
+        if (image[gold_offset:gold_offset+final.stat().st_size] != final.read_bytes() or
+                len(image) > 128*1024**2 or symbols["_heap_start"] >= 0x88000000):
+            raise ValueError("Embedded last state or guest memory bounds mismatch")
     image[offset:offset+4] = (0x44313651).to_bytes(4, "little")
     selected = out / "nq.bin"
     selected.write_bytes(image)
@@ -138,6 +150,8 @@ def main():
                   profile=args.profile, study=args.study, quad=args.quad, capture=args.capture,
                   segments=args.segments, pack_only=args.pack_only, schedule_probe=args.schedule_probe, stream_probe=args.stream_probe,
                   layer_fixture=bool(args.layer_fixture), trap=hex(symbols["full_success_trap"]), method_offset=offset)
+    if args.reuse_oracle:
+        result.update(reuse_tokens=count, oracle_sha256=digest(out/"reuse-oracle.json"), final_state_sha256=digest(final))
     (out / "build-result.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result))
 
