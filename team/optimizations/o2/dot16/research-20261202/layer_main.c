@@ -29,7 +29,7 @@ static void fail(unsigned reason,unsigned n) {
 }
 void __stack_chk_fail(void) { fail(90,0); }
 int team_forward_main(void) {
-    unsigned fused=target_control[0]==0x4e465131u;
+    unsigned fused=target_control[0]==0x56465131u ? 2u : target_control[0]==0x4e465131u;
     if (!fused && target_control[0]!=0x44313651u) fail(80,0);
     /* The full consumer enters from a vector kernel. Establish its legal VTYPE
      * so the baseline and candidate both take the normal RVV quantize path. */
@@ -51,21 +51,21 @@ int team_forward_main(void) {
     const uint32_t words[]={0x00000000u,0x80000000u,0x00000001u,0x80000001u,
         0x00800000u,0x3f000000u,0x3f800000u,0x7f7fffffu,0x7f800000u,0xff800000u,
         0x7fc12345u,0x7f800001u};
-    for(unsigned test=0;test<sizeof(words)/sizeof(words[0]);++test) {
+    for(unsigned test=0;test<36;++test) {
         memcpy(edge_input,layer_fixture[0].input,sizeof(edge_input));
         memcpy(edge_gate,layer_fixture[0].gate,sizeof(edge_gate));
         /* Force a special group between ordinary groups, also covering two identical
          * signed-zero groups, sNaN, infinity and subnormal activation producers. */
         for(unsigned j=32;j<64;++j) {
-            __builtin_memcpy(&edge_input[j],&words[test],4);
+            __builtin_memcpy(&edge_input[j],&words[test%12],4);
             edge_gate[j]=1.0f;
         }
         unsigned flags[2];int errors[2];
         for(unsigned variant=0;variant<2;++variant) {
             struct result *r=&result[variant];
             memcpy(r->activation,edge_input,sizeof(edge_input));
-            errno=12345;set_fp(test%3==0?0:((test%3==1)?8u:32u));
-            research_layer(variant,r->activation,edge_gate,r->quant,r->scales);
+            errno=12345;set_fp(test<12?0:(test<24?8u:32u));
+            research_layer(variant?(fused?fused:1):0,r->activation,edge_gate,r->quant,r->scales);
             flags[variant]=fp_status();errors[variant]=errno;
         }
         if(memcmp(&result[0],&result[1],sizeof(struct result)) || flags[0]!=flags[1] || errors[0]!=errors[1]) {
@@ -73,7 +73,7 @@ int team_forward_main(void) {
             fail(82,test);
         }
     }
-    target_report[0]=0x4c415952;target_report[1]=6;target_report[2]=12;target_report[3]=fused;
-    if(target_control[2])printf("LAYERS_PASS layers=6 edges=12\n");
+    target_report[0]=0x4c415952;target_report[1]=6;target_report[2]=36;target_report[3]=fused;
+    if(target_control[2])printf("LAYERS_PASS layers=6 edges=36\n");
     return 0;
 }

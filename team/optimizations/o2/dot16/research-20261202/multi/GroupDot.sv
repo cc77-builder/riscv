@@ -1,7 +1,7 @@
 /* Standalone two-stage arithmetic boundary. Flush or reset cancels both stages. */
 module GroupDot #(parameter FOUR_RESULTS = 1) (
     input wire clock, reset, flush,
-    input wire in_valid, output wire in_ready,
+    input wire in_valid, in_four, output wire in_ready,
     input wire [127:0] lhs, rhs,
     output wire out_valid, input wire out_ready,
     output reg [127:0] result
@@ -26,7 +26,7 @@ module GroupDot #(parameter FOUR_RESULTS = 1) (
                 sums[g] <= $signed(pair0) + $signed(pair1);
     end endgenerate
 
-    generate if (FOUR_RESULTS) begin : four
+    generate if (FOUR_RESULTS == 1) begin : four
         for (g=0; g<4; g=g+1) begin : write_lane
             always @(posedge clock)
                 if (advance && stage_valid)
@@ -36,9 +36,22 @@ module GroupDot #(parameter FOUR_RESULTS = 1) (
         wire signed [18:0] pair0 = $signed(sums[0]) + $signed(sums[1]);
         wire signed [18:0] pair1 = $signed(sums[2]) + $signed(sums[3]);
         wire signed [19:0] total = $signed(pair0) + $signed(pair1);
-        always @(posedge clock)
-            if (advance && stage_valid)
-                result <= {96'd0,{12{total[19]}},total};
+        if (FOUR_RESULTS == 2) begin : selectable
+            reg select_four;
+            always @(posedge clock)
+                if (in_ready && in_valid) select_four <= in_four;
+            wire [127:0] four_lanes;
+            for (g=0; g<4; g=g+1) begin : pack
+                assign four_lanes[32*g +: 32] = {{14{sums[g][17]}},sums[g]};
+            end
+            always @(posedge clock)
+                if (advance && stage_valid)
+                    result <= select_four ? four_lanes : {96'd0,{12{total[19]}},total};
+        end else begin : scalar_only
+            always @(posedge clock)
+                if (advance && stage_valid)
+                    result <= {96'd0,{12{total[19]}},total};
+        end
     end endgenerate
 
     always @(posedge clock) begin

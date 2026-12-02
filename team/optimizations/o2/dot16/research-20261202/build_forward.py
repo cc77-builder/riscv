@@ -55,6 +55,7 @@ def main():
     parser.add_argument("--capture", action="store_true", help="copy each layer's activation and GS32 outputs")
     parser.add_argument("--segments", action="store_true", help="measure each SwiGLU+Q and classifier interval")
     parser.add_argument("--layer-fixture",type=Path,help="build a small target for the six captured layers")
+    parser.add_argument("--schedule-probe",action="store_true",help="time the group-dot schedule with a restricted exact fixture")
     args = parser.parse_args()
     seed, am, out = (p.resolve() for p in (args.seed, args.am, args.out))
     if digest(seed / "first-forward-w2np.elf") != "62a73b9d16cea43ad03eec3ec09b27edfab7da90ce895d33baa72bf9d84723c4":
@@ -68,6 +69,8 @@ def main():
     fixture.write_text(fixture.read_text().replace(old_root + "/fixture/", str(seed / "fixture") + "/"))
     if args.profile and args.study:
         parser.error("use standalone --profile or --study")
+    if args.schedule_probe and (not args.quad or args.layer_fixture):
+        parser.error("--schedule-probe requires --study --quad")
     if args.quad and not args.study:
         parser.error("--quad requires --study")
     if (args.capture or args.segments) and (not args.study or (args.capture and args.segments)):
@@ -83,6 +86,11 @@ def main():
         if args.layer_fixture:
             from layer_guest import prepare as layers
             layers(source,args.layer_fixture)
+        if args.schedule_probe:
+            import sys
+            sys.path.insert(0,str(Path(__file__).resolve().parent/"multi"))
+            from schedule_guest import prepare as schedule
+            schedule(source)
     if args.profile:
         profile(source)
     pins = {}

@@ -25,7 +25,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("git_dir")
     parser.add_argument("liberty", type=Path)
-    parser.add_argument("arm", choices=("f149", "prefix", "scalar16", "quad4"))
+    parser.add_argument("arm", choices=("f149", "prefix", "scalar16", "quad4", "selectable", "mixed-fu"))
     parser.add_argument("boundary", choices=("parent", "fu", "prototype"))
     parser.add_argument("out", type=Path)
     parser.add_argument("--sv2v", type=Path, required=True)
@@ -43,12 +43,13 @@ def main():
     rtl.mkdir()
     prototype = args.boundary == "prototype"
     if prototype:
-        if args.arm not in ("scalar16", "quad4"):
+        if args.arm not in ("scalar16", "quad4", "selectable"):
             parser.error("prototype requires a standalone arithmetic arm")
         bundle, prefix = "local", "multi/"
         (rtl/"GroupDot.sv").write_bytes((Path(__file__).parent/"multi/GroupDot.sv").read_bytes())
     else:
-        bundle, prefix = BUNDLES[args.arm, args.boundary]
+        if args.arm=="mixed-fu" and args.boundary!="fu":parser.error("mixed-fu is an FU boundary experiment")
+        bundle, prefix = BUNDLES["f149" if args.arm=="mixed-fu" else args.arm, args.boundary]
         with zipfile.ZipFile(io.BytesIO(frozen(INTEGRATION+bundle))) as z:
             for entry in z.namelist():
                 if not entry.startswith(prefix) or not entry.endswith(".sv"):
@@ -56,6 +57,10 @@ def main():
                 name = Path(entry).name
                 if name not in ("LogPerfEndpoint.sv", "VDotElasticParentTestTop.sv"):
                     (rtl / name).write_bytes(z.read(entry))
+        if args.arm=="mixed-fu":
+            sys.path.insert(0,str(Path(__file__).resolve().parent/"multi"))
+            from fu_variant import apply
+            apply(rtl)
     if args.boundary == "parent":
         gate = rtl / "ClockGate.sv"
         if not all(x in gate.read_text() for x in ("EN = TE | E", "assign Q = CK & EN")):
@@ -79,7 +84,8 @@ def main():
         raise ValueError("Expected sv2v v0.0.13 Linux release")
     with (out/"design.v").open("w") as design, (out/"sv2v.log").open("w") as log:
         subprocess.run([converter, "-DSYNTHESIS", *files], stdout=design, stderr=log, check=True)
-    params = [f"chparam -set FOUR_RESULTS {int(args.arm=='quad4')} {top}"] if prototype else []
+    modes = {"scalar16":0,"quad4":1,"selectable":2}
+    params = [f"chparam -set FOUR_RESULTS {modes[args.arm]} {top}"] if prototype else []
     ys = [f"read_liberty -lib {lib}", "read_verilog design.v", *params,
           f"hierarchy -check -top {top}", "proc", "opt", f"synth -top {top} -flatten -noabc",
           f"dfflibmap -liberty {lib}",

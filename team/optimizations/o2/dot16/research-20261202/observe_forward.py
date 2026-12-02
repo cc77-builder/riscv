@@ -36,7 +36,8 @@ def prepare(source, capture):
         lhs, body = text.split(head)
         func_end = body.index("\n}")
         func, rhs = body[:func_end], body[func_end:]
-        start = "        research_swiglu(s, hidden_dim);" if name=="fused_nq" else "        // SwiGLU non-linearity"
+        start = {"fused_nq":"        research_swiglu(s, hidden_dim);",
+                 "vector_fused_nq":"        research_swiglu_vector(s, hidden_dim);"}.get(name,"        // SwiGLU non-linearity")
         end, = [l for l in func.splitlines() if "(s->xb, &s->hq, w->w2" in l]
         classifier, = [l for l in func.splitlines() if "(s->logits, &s->xq, w->wcls" in l]
         if capture:

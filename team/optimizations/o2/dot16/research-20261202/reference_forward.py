@@ -30,6 +30,7 @@ def main():
     parser.add_argument("--tokens", type=int, choices=(1, 2, 3), default=1)
     parser.add_argument("--scalar-pack", action="store_true")
     parser.add_argument("--experimental-reference", type=Path, help="identity.json from the private group-dot build")
+    parser.add_argument("--audit-scales",type=Path,help="independently reconstruct both packed scale tables from the fixture")
     args = parser.parse_args()
     build, out = args.build.resolve(), args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
@@ -67,6 +68,9 @@ def main():
              f"guarded-state.bin {names['target_guarded']:x} {len(expected)+32}"]
     if "research_layers" in names:
         lines.append(f"layers.bin {names['research_layers']:x} {6*10088}")
+    if args.audit_scales:
+        for symbol,size in (("panel_scales",172*288*9*4),("w2_scales",6*288*24*4)):
+            lines.append(f"{symbol}.bin {names[symbol]:x} {size}")
     plan.write_text("\n".join(lines)+"\n")
     with tempfile.NamedTemporaryFile(dir=out) as image:
         image.write(data)
@@ -101,7 +105,12 @@ def main():
         checks.update(exit_zero=executed.returncode==0, trap=run["reason"]=="good_trap"
                       and run["halt_pc"]==names["full_success_trap"], state=observed[16:-16]==expected,
                       report=report[3]==0 and report[8]==len(expected), flags=report[20]==1)
-    result = dict(status="PASS" if all(checks.values()) else "FAIL", checks=checks,
+    scale_bytes = {}
+    if args.audit_scales:
+        from scale_oracle import compare
+        scale_bytes = compare(out,args.audit_scales)
+        checks["all_scale_bytes"] = all(table["match"] for table in scale_bytes.values())
+    result = dict(status="PASS" if all(checks.values()) else "FAIL", checks=checks,scale_buffers=scale_bytes,
                   image=hashlib.sha256(data).hexdigest(), reference_retired=run["retired"],
                   state_sha256=hashlib.sha256(observed[16:-16]).hexdigest(),
                   method=args.method, negative=args.negative, pack_bytes=report[23], tokens=args.tokens,

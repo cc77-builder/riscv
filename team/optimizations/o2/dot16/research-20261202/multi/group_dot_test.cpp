@@ -25,7 +25,8 @@ static Word dot(const Word& a, const Word& b, bool four) {
 
 int main(int argc, char **argv) {
     if (argc != 2) return 2;
-    bool four = std::atoi(argv[1]) != 0;
+    const int mode = std::atoi(argv[1]);
+    if (mode<0 || mode>2) return 2;
     VGroupDot dut;
     std::mt19937 random(0x4d344434);
     std::deque<Word> expected;
@@ -36,6 +37,7 @@ int main(int argc, char **argv) {
         bool drain=t>=24000;
         dut.clock=0; dut.reset=(t==0 || t==13007); dut.flush=!drain && t>8 && random()%83==0;
         dut.in_valid=!drain && (t<64 || random()%7!=0);
+        dut.in_four=((t^(t>>3))&1)!=0;
         dut.out_ready=drain || (t<64 ? t%8!=3 : random()%3!=0);
         Word a{},b{};
         const uint32_t edges[] = {0x80808080u,0x7f7f7f7fu,0xffffffffu,0u,0x807f01ffu};
@@ -61,14 +63,14 @@ int main(int argc, char **argv) {
             }
             holding=dut.out_valid && !dut.out_ready;
             held=observed;
-            if (dut.in_valid && dut.in_ready) {expected.push_back(dot(a,b,four));++accepted;}
+            if (dut.in_valid && dut.in_ready) {expected.push_back(dot(a,b,mode==2 ? dut.in_four : mode==1));++accepted;}
             if (expected.size()>2) return 6;
         }
         dut.clock=1; dut.eval();
     }
     dut.final();
     if (!expected.empty() || accepted!=retired+killed || retired<10000 || !stalled || !killed) return 7;
-    std::printf("PASS four=%d accepted=%u retired=%u killed=%u stalled=%u resets_or_flushes=%u\n",
-                four,accepted,retired,killed,stalled,flushes);
+    std::printf("PASS mode=%d accepted=%u retired=%u killed=%u stalled=%u resets_or_flushes=%u\n",
+                mode,accepted,retired,killed,stalled,flushes);
     return 0;
 }

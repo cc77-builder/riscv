@@ -12,6 +12,7 @@ METHODS = (
     (0x4E434C31, "class_nq", False, False, True),
     (0x57434C31, "packed_class_nq", True, False, True),
     (0x4E465131, "fused_nq", False, False, False),
+    (0x56465131, "vector_fused_nq", False, False, False),
 )
 
 
@@ -28,7 +29,7 @@ def prepare(source, quad=False):
     packed = HERE.parent / "whole2" / "packed-ws"
     for name in ("pack.c", "packed.S", "packed_ws.h"):
         shutil.copyfile(packed / name, source / name)
-    for name in ("packed_routes.inc", "swiglu.inc", "pack_scales.S"):
+    for name in ("packed_routes.inc", "swiglu.inc", "pack_scales.S","swiglu_vector.S"):
         shutil.copyfile(HERE / name, source / name)
     methods = METHODS
     if quad:
@@ -50,7 +51,7 @@ def prepare(source, quad=False):
         + class_kernel(normal, "q288_dot16_whole8_narrow", "q288_classifier_contiguous")
         + class_kernel(scales, "q288_dot16_whole8_narrow_packed_ws", "q288_classifier_packed_contiguous"))
     make = source / "Makefile"
-    make.write_text(replace_once(make.read_text(), "SRCS = main.c", "SRCS = packed.S pack.c pack_scales.S class.S premax.S main.c"))
+    make.write_text(replace_once(make.read_text(), "SRCS = main.c", "SRCS = packed.S pack.c pack_scales.S class.S premax.S swiglu_vector.S main.c"))
     if quad:
         make.write_text(replace_once(make.read_text(), "SRCS = packed.S", "SRCS = quad.S quad_grouped.S packed.S"))
 
@@ -75,10 +76,11 @@ def prepare(source, quad=False):
         if name in ("quad4_nq","quad4_grouped"):
             new = new.replace("route_dot16(", "route_quad(" if name=="quad4_nq" else "route_grouped(")
             packed_cases.append("case " + label + ":")
-        if name == "fused_nq":
+        if name in ("fused_nq","vector_fused_nq"):
             start = new.index("        // SwiGLU non-linearity")
             stop = new.index("        route_dot16(s->xb, &s->hq", start)
-            new = new[:start] + "        research_swiglu(s, hidden_dim);\n" + new[stop:]
+            fn = "research_swiglu" if name=="fused_nq" else "research_swiglu_vector"
+            new = new[:start] + f"        {fn}(s, hidden_dim);\n" + new[stop:]
         if classifier:
             new = replace_once(new, classifier_call,
                 f"classifier_contiguous(s->logits, &s->xq, w->wcls, {int(packed_scales)});")

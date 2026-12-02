@@ -26,7 +26,9 @@ void research_layer(unsigned fused,float *input,float *gate,int8_t *q,float *sca
     RunState *s=&state;
     const int hidden_dim=768;
     GS=32;
-    if(fused) {
+    if(fused==2) {
+        research_swiglu_vector(s,hidden_dim);
+    } else if(fused) {
         research_swiglu(s,hidden_dim);
     } else {
 """+body+"    }\n}\n")
