@@ -24,12 +24,19 @@ def class_kernel(source, entry, result):
     return ".balign 64\n" + body + "\n"
 
 
-def prepare(source):
+def prepare(source, quad=False):
     packed = HERE.parent / "whole2" / "packed-ws"
     for name in ("pack.c", "packed.S", "packed_ws.h"):
         shutil.copyfile(packed / name, source / name)
     for name in ("packed_routes.inc", "swiglu.inc", "pack_scales.S"):
         shutil.copyfile(HERE / name, source / name)
+    methods = METHODS
+    if quad:
+        shutil.copyfile(HERE/"multi/kernel.S", source/"quad.S")
+        shutil.copyfile(HERE/"multi/kernel_grouped.S", source/"quad_grouped.S")
+        shutil.copyfile(HERE/"multi/routes.inc", source/"quad_routes.inc")
+        methods += ((0x51443431,"quad4_nq",False,False,False),
+                    (0x51443432,"quad4_grouped",False,False,False))
     quant = (source / "quantize.S").read_text().replace("r2_quantize_gs32_rvv", "research_quantize_premax")
     quant = replace_once(quant, "  ld a3, 0(a0)", "  mv t1, a3\n  ld a3, 0(a0)")
     lo, hi = quant.index("  vand.vx v16, v8, t6"), quant.index("  beqz t0, .Lquantize_restore_scalar")
@@ -44,6 +51,8 @@ def prepare(source):
         + class_kernel(scales, "q288_dot16_whole8_narrow_packed_ws", "q288_classifier_packed_contiguous"))
     make = source / "Makefile"
     make.write_text(replace_once(make.read_text(), "SRCS = main.c", "SRCS = packed.S pack.c pack_scales.S class.S premax.S main.c"))
+    if quad:
+        make.write_text(replace_once(make.read_text(), "SRCS = packed.S", "SRCS = quad.S quad_grouped.S packed.S"))
 
     inc = source / "consumer.inc"
     routes = inc.read_text()
@@ -52,15 +61,20 @@ def prepare(source):
     cfile = source / "consumer.c"
     consumer = cfile.read_text()
     consumer = replace_once(consumer, '#include "consumer.inc"', '#include "packed_routes.inc"\n#include "swiglu.inc"\n#include "consumer.inc"')
+    if quad:
+        consumer = replace_once(consumer, '#include "consumer.inc"', '#include "quad_routes.inc"\n#include "consumer.inc"')
     entry_anchor = "__attribute__((noinline)) float *r2_w2_dot16_quantize_forward("
     entry = entry_anchor + consumer.split(entry_anchor)[1]
     mainfile = source / "main.c"
     main = mainfile.read_text()
     prototypes, cases, packed_cases = [], [], []
     classifier_call = "route_dot16(s->logits, &s->xq, w->wcls, dim, p->vocab_size);"
-    for code, name, packed_scales, rvv, classifier in METHODS:
+    for code, name, packed_scales, rvv, classifier in methods:
         label = f"0x{code:08x}u"
         new = template.replace("consumer_dot16_quantize_cache", "consumer_" + name)
+        if name in ("quad4_nq","quad4_grouped"):
+            new = new.replace("route_dot16(", "route_quad(" if name=="quad4_nq" else "route_grouped(")
+            packed_cases.append("case " + label + ":")
         if name == "fused_nq":
             start = new.index("        // SwiGLU non-linearity")
             stop = new.index("        route_dot16(s->xb, &s->hq", start)
@@ -90,8 +104,9 @@ def prepare(source):
     switch (target_control[0]) {
         """ + "\n        ".join(packed_cases) + """
         {
-            uint64_t pack_start = cycle();
+            uint64_t pack_start = cycle(), pack_i0 = instret();
             research_prepare_scales(1);
+            target_report[32] = instret() - pack_i0;
             target_report[22] = cycle() - pack_start;
             target_report[23] = 172u*288u*9u*4u + 6u*288u*24u*4u;
             break;
@@ -102,4 +117,15 @@ def prepare(source):
     if (uart && target_report[23])
         printf("PACK cycles=%u bytes=%u\\n",(unsigned)target_report[22],(unsigned)target_report[23]);
     complete_compare();""")
+    if quad:
+        main = replace_once(main, "    errno=12345;", """
+    if (target_control[0]==0x51443431u || target_control[0]==0x51443432u) {
+        extern void research_quad_prepare(unsigned);
+        uint64_t start=cycle(), begin=instret();
+        research_quad_prepare(target_control[0]==0x51443432u);
+        target_report[33]=instret()-begin;
+        target_report[30]=cycle()-start;
+        target_report[31]=172u*82944u+6u*221184u;
+    }
+    errno=12345;""")
     mainfile.write_text(main)

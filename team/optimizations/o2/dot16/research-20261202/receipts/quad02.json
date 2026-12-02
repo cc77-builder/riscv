@@ -1,0 +1,186 @@
+{
+  "build": {
+    "elf": "464f71309857bf5d1a364da84350fd8a56058545acb87d673df11a36c10e8892",
+    "common_bin": "db3f98ffd032ff6badce5df2caff590236d6b412002daf2e29cdf3ad6680a3b5",
+    "nq": "5cc4d833252be46af22b1debd86b8bcf3ee127a6dd9ab64dceeff176273e0962",
+    "profile": false,
+    "study": true,
+    "quad": true,
+    "capture": false,
+    "segments": false,
+    "trap": "0x8000013c",
+    "method_offset": 80841400
+  },
+  "nemu": {
+    "binary": "/home/lizufan/vdot-research-20261202/multi-reference-01/source/build/riscv64-nemu-interpreter-so",
+    "sha256": "101ac4e128375039ed9885dd993522e858f022a3d07b7941c06d2f116a06be22",
+    "base_files": {
+      "include/isa-all-instr.h": "a99d39ba7679ac8fa289fa69c6dfa3dbd01120b4f04f02585846545645e2d880",
+      "instr/decode.c": "e4f60c8241641755a9fd83437b06a42b85458e8bfc11a732f0495c15babfa75d",
+      "instr/rvv/exec.h": "fd3275e37423756c9cf9ee7c6059c18d2bbef5bfc82ea2990aad75166c3f9ef6",
+      "instr/rvv/vdot16.h": "2f41e8a42a9d8c39ceea8e9c6d855b941fff257daa4abbdc067f36c118c16e00"
+    }
+  },
+  "cases": [
+    {
+      "run": "ref-quad-02-grouped-t1",
+      "result": {
+        "status": "PASS",
+        "checks": {
+          "guard": true,
+          "method": true,
+          "pack_extent": true,
+          "warm_flags": true,
+          "weight_repack_extent": true,
+          "exit_zero": true,
+          "trap": true,
+          "state": true,
+          "report": true,
+          "flags": true
+        },
+        "image": "59b403666d046e25f3958b468e47e429b4ff297dd9e8db2418a969012e649a17",
+        "reference_retired": 10161268,
+        "state_sha256": "7cc7fb1135fa9107ad4aeaa2dabf2551c00c49a489452df7afe41e93ea92eee3",
+        "method": 1363424306,
+        "negative": false,
+        "pack_bytes": 1949184,
+        "tokens": 1,
+        "reference_sha256": "101ac4e128375039ed9885dd993522e858f022a3d07b7941c06d2f116a06be22",
+        "forward_instret": 2836019,
+        "scale_pack_instret": 403395,
+        "weight_repack_instret": 3228378,
+        "weight_repack_bytes": 15593472
+      }
+    },
+    {
+      "run": "ref-quad-02-grouped-t2",
+      "result": {
+        "status": "PASS",
+        "checks": {
+          "guard": true,
+          "method": true,
+          "pack_extent": true,
+          "warm_flags": true,
+          "weight_repack_extent": true,
+          "exit_zero": true,
+          "trap": true,
+          "state": true,
+          "report": true,
+          "flags": true
+        },
+        "image": "860eea4d6797c04393b8a1daa7dd214e71b872c579c1eb1754c3e5d8a71199a7",
+        "reference_retired": 13027093,
+        "state_sha256": "d7b029d0da85b9d55e4095615d04c4cb86cb181b55cbd0dfb82cc59f330eef5c",
+        "method": 1363424306,
+        "negative": false,
+        "pack_bytes": 1949184,
+        "tokens": 2,
+        "reference_sha256": "101ac4e128375039ed9885dd993522e858f022a3d07b7941c06d2f116a06be22",
+        "forward_instret": 2836019,
+        "scale_pack_instret": 403395,
+        "weight_repack_instret": 3228378,
+        "weight_repack_bytes": 15593472
+      }
+    },
+    {
+      "run": "ref-quad-02-grouped-t3",
+      "result": {
+        "status": "PASS",
+        "checks": {
+          "guard": true,
+          "method": true,
+          "pack_extent": true,
+          "warm_flags": true,
+          "weight_repack_extent": true,
+          "exit_zero": true,
+          "trap": true,
+          "state": true,
+          "report": true,
+          "flags": true
+        },
+        "image": "e8f740b8e2ec659c45a1ec7657ddd5a73dd6bda49f59f8399986c2f921ec1614",
+        "reference_retired": 15922199,
+        "state_sha256": "1c2b3ff1c04fda9deb3a2a02aee820c4bbfe46a8f187186c6f7945ff8d8d0674",
+        "method": 1363424306,
+        "negative": false,
+        "pack_bytes": 1949184,
+        "tokens": 3,
+        "reference_sha256": "101ac4e128375039ed9885dd993522e858f022a3d07b7941c06d2f116a06be22",
+        "forward_instret": 2836019,
+        "scale_pack_instret": 403395,
+        "weight_repack_instret": 3228378,
+        "weight_repack_bytes": 15593472
+      }
+    },
+    {
+      "run": "ref-quad-02-packed_nq-t1",
+      "result": {
+        "status": "PASS",
+        "checks": {
+          "guard": true,
+          "method": true,
+          "pack_extent": true,
+          "warm_flags": true,
+          "weight_repack_extent": true,
+          "exit_zero": true,
+          "trap": true,
+          "state": true,
+          "report": true,
+          "flags": true
+        },
+        "image": "235ced63434aa5b7729e5192ff8aa919f2a7f475a6aa9d8a3cec76b19862adea",
+        "reference_retired": 6944370,
+        "state_sha256": "7cc7fb1135fa9107ad4aeaa2dabf2551c00c49a489452df7afe41e93ea92eee3",
+        "method": 1314345777,
+        "negative": false,
+        "pack_bytes": 1949184,
+        "tokens": 1,
+        "reference_sha256": "101ac4e128375039ed9885dd993522e858f022a3d07b7941c06d2f116a06be22",
+        "forward_instret": 2847507,
+        "scale_pack_instret": 403395,
+        "weight_repack_instret": 0,
+        "weight_repack_bytes": 0
+      }
+    },
+    {
+      "run": "ref-quad-02-quad4-t1",
+      "result": {
+        "status": "PASS",
+        "checks": {
+          "guard": true,
+          "method": true,
+          "pack_extent": true,
+          "warm_flags": true,
+          "weight_repack_extent": true,
+          "exit_zero": true,
+          "trap": true,
+          "state": true,
+          "report": true,
+          "flags": true
+        },
+        "image": "baa55eac743b562e25a14a4427de510af991f270627f8f03cb7bed4841b46a36",
+        "reference_retired": 53598054,
+        "state_sha256": "7cc7fb1135fa9107ad4aeaa2dabf2551c00c49a489452df7afe41e93ea92eee3",
+        "method": 1363424305,
+        "negative": false,
+        "pack_bytes": 1949184,
+        "tokens": 1,
+        "reference_sha256": "101ac4e128375039ed9885dd993522e858f022a3d07b7941c06d2f116a06be22",
+        "forward_instret": 3878048,
+        "scale_pack_instret": 403395,
+        "weight_repack_instret": 45623138,
+        "weight_repack_bytes": 15593472
+      }
+    }
+  ],
+  "rtl": [
+    "PASS four=0 accepted=14766 retired=14201 killed=565 stalled=7170 resets_or_flushes=309",
+    "PASS four=1 accepted=14766 retired=14201 killed=565 stalled=7170 resets_or_flushes=309"
+  ],
+  "sv2v": {
+    "url": "https://github.com/zachjs/sv2v/releases/download/v0.0.13/sv2v-Linux.zip",
+    "archive_sha256": "552799a1d76cd177b9b4cc63a3e77823a3d2a6eb4ec006569288abeff28e1ff8",
+    "binary_sha256": "b80a8ac6212aa72a196d9d6129cda35f16dbfa799ec61848c46321f845b6b635",
+    "version": "sv2v v0.0.13"
+  }
+}

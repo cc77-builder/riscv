@@ -29,6 +29,7 @@ def main():
     parser.add_argument("--negative", action="store_true")
     parser.add_argument("--tokens", type=int, choices=(1, 2, 3), default=1)
     parser.add_argument("--scalar-pack", action="store_true")
+    parser.add_argument("--experimental-reference", type=Path, help="identity.json from the private group-dot build")
     args = parser.parse_args()
     build, out = args.build.resolve(), args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
@@ -47,7 +48,13 @@ def main():
             struct.pack_into("<I", data, slot, value)
         elif value != 1:
             raise ValueError(f"Missing control {symbol}")
-    if hashlib.sha256(args.reference.read_bytes()).hexdigest() != "cc768488944941d59442727a96e0a19206e24872dcefed0052cf6cb3694a3fae":
+    ref_sha = "cc768488944941d59442727a96e0a19206e24872dcefed0052cf6cb3694a3fae"
+    if args.experimental_reference:
+        identity = json.loads(args.experimental_reference.read_text())
+        if args.reference.resolve() != Path(identity["binary"]).resolve(strict=True):
+            raise ValueError("Experimental reference path mismatch")
+        ref_sha = identity["sha256"]
+    if hashlib.sha256(args.reference.read_bytes()).hexdigest() != ref_sha:
         raise ValueError("Unexpected reference")
     expected = args.gold.read_bytes()
     gold_hashes = ("7cc7fb1135fa9107ad4aeaa2dabf2551c00c49a489452df7afe41e93ea92eee3",
@@ -56,8 +63,11 @@ def main():
     if hashlib.sha256(expected).hexdigest() != gold_hashes[args.tokens-1]:
         raise ValueError("Unexpected gold fixture")
     plan = out / "dump-plan.txt"
-    plan.write_text(f"report.bin {names['target_report']:x} 512\n"
-                    f"guarded-state.bin {names['target_guarded']:x} {len(expected)+32}\n")
+    lines = [f"report.bin {names['target_report']:x} 512",
+             f"guarded-state.bin {names['target_guarded']:x} {len(expected)+32}"]
+    if "research_layers" in names:
+        lines.append(f"layers.bin {names['research_layers']:x} {6*10088}")
+    plan.write_text("\n".join(lines)+"\n")
     with tempfile.NamedTemporaryFile(dir=out) as image:
         image.write(data)
         image.flush()
@@ -70,10 +80,12 @@ def main():
     observed = (out / "guarded-state.bin").read_bytes()
     guard = struct.pack("<QQ", *([0xb5e9c13f6a0742d8]*2))
     checks = dict(guard=observed[:16] == observed[-16:] == guard, method=report[2]==args.method)
-    packed = args.method in (0x4e575331, 0x50575331, 0x57434c31)
+    quad = args.method in (0x51443431, 0x51443432)
+    packed = args.method in (0x4e575331, 0x50575331, 0x57434c31) or quad
     if "research_tokens" in names:
         checks["pack_extent"] = report[23] == (1949184 if packed else 0)
         checks["warm_flags"] = all(report[26+3*i]==1 for i in range(args.tokens-1))
+        checks["weight_repack_extent"] = report[31] == (15593472 if quad else 0)
     if args.negative:
         changed = bytearray(expected)
         # State layout is frozen by the seed ELF. The injected byte is the low byte
@@ -92,7 +104,9 @@ def main():
     result = dict(status="PASS" if all(checks.values()) else "FAIL", checks=checks,
                   image=hashlib.sha256(data).hexdigest(), reference_retired=run["retired"],
                   state_sha256=hashlib.sha256(observed[16:-16]).hexdigest(),
-                  method=args.method, negative=args.negative, pack_bytes=report[23], tokens=args.tokens)
+                  method=args.method, negative=args.negative, pack_bytes=report[23], tokens=args.tokens,
+                  reference_sha256=ref_sha, forward_instret=report[18]-report[17], scale_pack_instret=report[32],
+                  weight_repack_instret=report[33], weight_repack_bytes=report[31])
     (out / "validation.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result))
     return 0 if all(checks.values()) else 1

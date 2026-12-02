@@ -51,6 +51,10 @@ def main():
     parser.add_argument("out", type=Path)
     parser.add_argument("--profile", action="store_true")
     parser.add_argument("--study", action="store_true")
+    parser.add_argument("--quad", action="store_true", help="also compile the private group-dot opcode")
+    parser.add_argument("--capture", action="store_true", help="copy each layer's activation and GS32 outputs")
+    parser.add_argument("--segments", action="store_true", help="measure each SwiGLU+Q and classifier interval")
+    parser.add_argument("--layer-fixture",type=Path,help="build a small target for the six captured layers")
     args = parser.parse_args()
     seed, am, out = (p.resolve() for p in (args.seed, args.am, args.out))
     if digest(seed / "first-forward-w2np.elf") != "62a73b9d16cea43ad03eec3ec09b27edfab7da90ce895d33baa72bf9d84723c4":
@@ -64,11 +68,21 @@ def main():
     fixture.write_text(fixture.read_text().replace(old_root + "/fixture/", str(seed / "fixture") + "/"))
     if args.profile and args.study:
         parser.error("use standalone --profile or --study")
+    if args.quad and not args.study:
+        parser.error("--quad requires --study")
+    if (args.capture or args.segments) and (not args.study or (args.capture and args.segments)):
+        parser.error("choose one of --study --capture and --study --segments")
     if args.study:
         from study_forward import prepare
-        prepare(source)
+        prepare(source, args.quad)
         from token_sequence import prepare as prepare_tokens
         prepare_tokens(source)
+        if args.capture or args.segments:
+            from observe_forward import prepare as observe
+            observe(source, args.capture)
+        if args.layer_fixture:
+            from layer_guest import prepare as layers
+            layers(source,args.layer_fixture)
     if args.profile:
         profile(source)
     pins = {}
@@ -104,7 +118,8 @@ def main():
     selected = out / "nq.bin"
     selected.write_bytes(image)
     result = dict(elf=digest(elf), common_bin=digest(binary), nq=digest(selected),
-                  profile=args.profile, study=args.study, trap=hex(symbols["full_success_trap"]), method_offset=offset)
+                  profile=args.profile, study=args.study, quad=args.quad, capture=args.capture,
+                  segments=args.segments, trap=hex(symbols["full_success_trap"]), method_offset=offset)
     (out / "build-result.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result))
 
