@@ -22,7 +22,10 @@ def main():
     parser.add_argument("--image-sha256")
     parser.add_argument("--method", type=lambda value: int(value, 0), default=0x44313651)
     parser.add_argument("--tokens", type=int, choices=(1, 2, 3), default=1)
+    parser.add_argument("--wall-seconds", type=int, help="optional host watchdog, in addition to the guest cycle limit")
     args = parser.parse_args()
+    if args.wall_seconds is not None and args.wall_seconds <= 0:
+        parser.error("--wall-seconds must be positive")
     inputs = args.inputs.resolve(strict=True)
     if (args.image is None) != (args.image_sha256 is None):
         parser.error("specify both --image and --image-sha256")
@@ -47,13 +50,13 @@ def main():
     start = time.monotonic()
     record = dict(argv=cmd, hardware_sha256=HASHES[args.hardware], reference_sha256=HASHES["reference.so"],
                   flash_sha256=HASHES["boot.bin"], image_sha256=image_digest, method=args.method,
-                  cpu=args.cpu, tokens=args.tokens, started_unix=time.time())
+                  cpu=args.cpu, tokens=args.tokens, wall_seconds=args.wall_seconds, started_unix=time.time())
     with (out / "stdout.log").open("wb") as stdout, (out / "stderr.log").open("wb") as stderr:
         with subprocess.Popen(cmd, stdout=stdout, stderr=stderr, cwd=out, env=env) as emu:
             record.update(pid=emu.pid, supervisor=os.getpid(), status="RUNNING")
             (out / "launch.json").write_text(json.dumps(record, indent=2))
             try:
-                code = emu.wait(timeout=43200 * args.tokens)
+                code = emu.wait(timeout=args.wall_seconds)
             except subprocess.TimeoutExpired:
                 emu.kill()
                 code = emu.wait()
