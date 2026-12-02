@@ -10,7 +10,7 @@
 |---|---|---|
 | packed-Ws | 原核 RVV 打包 172 个 K=288 面板和 6 个 K=768 面板共 2,873,610 周期，尺度缓存 1,949,184 字节。两颗核的 16 个面板窗口逐项相同。四条路径在 NEMU 上均通过十二 token 最终状态比对。[打包终态](receipts/focus-terminal01.json) | 同 ELF 四路完整前向的首 token 成本、两个复用位置的周期与累计回本点。 |
 | prefix 硬件 | 实际整核生成边界下，FU 面积减少 26.97%，VFEX4 减少 2.13%。4 ns 下父级最差裕量从 0.517061 ns 降至 0.465545 ns。真实异步复位接口的 727 位已完成功能证明。[综合](receipts/integrated-ppa01.json) · [等价证明](receipts/fullcore-dot02.json) | 原 dot16 和 prefix 运行同一份 NQ，核对完整状态和应用周期。 |
-| 分类器 | 原 NQ 的首 token 分类器占前向 **57.52% 周期**，即 7,754,822 / 13,482,075。连续内核在三个位置的全部 32,000 个 logits 和其余状态均与上游相同。[原核窗口](receipts/profile-baseline-observed01.json) | 原 NQ 正在逐字节核对完整状态。连续分类器的独立整核对照已启动，单项贡献测出后再与 packed-Ws 组合。 |
+| 分类器 | 原 NQ 首 token 的分类器占前向 **57.52% 周期**，即 7,754,822 / 13,482,075。三个位置的 32,000 个 logits 和完整状态通过参考比对。位置 0 仅裁尾块少退休 11,699 条指令，再连续遍历少 7,369 条。[原核窗口](receipts/profile-baseline-observed01.json) · [三路独立对照](receipts/classifier-ablation01.json) | 三路分类器周期与连续分类器完整前向单项均在原整核运行。单项贡献测出后再与 packed-Ws 组合。 |
 | SwiGLU＋量化 | 同 ELF 六层独立窗口从 248,810 降至 230,676 周期，节省 7.29%。原 NQ 和分组 RVV 均在原核通过同一套 36 组特殊输入。首版标量融合从其基线的 250,876 增至 298,881 周期。[逐层对照](分组激活与量化.md) | 分别测标量融合与分组 RVV 相对各自原 NQ 的六层完整前向。 |
 | 四结果点积 | **当前原型已否决。** 三种操作共存的 FU 面积增加 6.45%。原核上，16 个连续面板共享一次激活展开的等价调度仍多用 24.53% 和 23.60% 周期。真实新指令的参考模型与独立 RTL 已验收。[连续面板实测](receipts/stream-target01.json) | 本轮关闭此布局，保留可执行参考、八行内核和否决依据。 |
 
@@ -24,6 +24,16 @@
 - 在同一份 ELF 上切换 UART 和原负控选择，运行原 NEMU 参考。正常例的全部 3,691,424 字节与原始独立 golden 逐字节匹配，异常标志、护栏和成功陷阱通过。负控翻转最后一个 logit 的字节后命中指定的拒绝码 94。运行摘要在 `receipts/`。
 
 ## 本机续接
+
+分类器的三路独立对照使用冻结位置 0 的 288 个 INT8 激活和 9 个 FP32 尺度。三路均以原始尺度布局读取全部分类器权重。窗口外按位核对全部 32,000 个 logits、输入和两端共 32 字节护栏；另将第 31,999 行反转一位，参考模拟器和独立导出比对均检出该差异。三路 `fcsr` 均为 1。
+
+| 路径 | 面板或连续内核调用 | 八行输出存储 | 把临时向量写回槽位 | 窗口退休指令 |
+|---|---:|---:|---:|---:|
+| 原分块 | 112 | 4,032 | 896 | 1,459,157 |
+| 仅裁最后 256 个填充行 | 112 | 4,000 | 896 | 1,447,458 |
+| 连续遍历且裁尾 | 1 | 4,000 | 8 | 1,440,089 |
+
+以上计数来自 NEMU 退休 PC。完整原核分段对照位于 `segments-target-01-{nq,class}/run`；分类器独立周期位于 `classifier-target-01-{panel,tail,stream}`。用 `build_forward.py --study --classifier-probe` 生成共同 ELF，`layer_run.py` 的三个方法为 `class_panel`、`class_tail`、`class_stream`。参考运行可加 `--bad-last-logit` 复现负控。`audit_classifier.py` 使用原 NEMU 参考源码树中的已配置头文件和三次正例的输入镜像，导出调用、输出和槽位存储计数。[原始日志及镜像还原参数](receipts/classifier-ablation01.zip) · [本轮空间核验](receipts/disk-pass15.json)
 
 WSL 原生运行根为 `/home/lizufan/vdot-research-20261202`。原完整目标的两路在 `nq-pair-01/{f149,prefix}`，分段计数在 `profile-target-01`。每个运行的 `launch.json` 和 `stdout.log` 可定位进程，`result.json` 只在子进程结束后写出。用 `ps -p <pid> -o pid,etime,comm,args` 核实。
 

@@ -54,13 +54,14 @@ def build_observer(adapter, headers, names, out):
     return binary
 
 
-def kernel_layout(elf):
+def kernel_layout(elf, mnemonics=("vlse32.v","vle32.v","vse32.v")):
     table = subprocess.check_output(["riscv64-linux-gnu-nm", "-S", "-n", elf], text=True)
     sizes = {parts[3]: int(parts[1], 16) for line in table.splitlines()
              if len(parts := line.split()) == 4 and parts[2] in ("t","T")}
     listing = subprocess.check_output(["riscv64-linux-gnu-objdump", "-d", elf], text=True)
+    ops = "|".join(re.escape(op) for op in mnemonics)
     memory_ops = [(int(pc,16), mnemonic) for pc, mnemonic in
-                  re.findall(r"^\s*([0-9a-f]+):\s+[0-9a-f]+\s+(vlse32\.v|vle32\.v|vse32\.v)\s", listing, re.MULTILINE)]
+                  re.findall(rf"^\s*([0-9a-f]+):\s+[0-9a-f]+\s+({ops})\s", listing, re.MULTILINE)]
     return sizes, memory_ops
 
 

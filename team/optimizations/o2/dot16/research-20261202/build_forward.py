@@ -58,6 +58,7 @@ def main():
     parser.add_argument("--schedule-probe",action="store_true",help="time the group-dot schedule with a restricted exact fixture")
     parser.add_argument("--stream-probe",action="store_true",help="time the classifier schedule across sixteen distinct panels")
     parser.add_argument("--pack-only",action="store_true",help="separately measure model binding and both scale transforms")
+    parser.add_argument("--classifier-probe",action="store_true",help="measure panel, tail-only and contiguous classifiers on the upstream position-0 activation")
     parser.add_argument("--reuse-oracle", type=Path, help="longer common-ELF plain study using an upstream oracle result.json")
     args = parser.parse_args()
     seed, am, out = (p.resolve() for p in (args.seed, args.am, args.out))
@@ -72,8 +73,10 @@ def main():
     fixture.write_text(fixture.read_text().replace(old_root + "/fixture/", str(seed / "fixture") + "/"))
     if args.profile and args.study:
         parser.error("use standalone --profile or --study")
-    if args.reuse_oracle and (not args.study or args.quad or args.capture or args.segments or args.layer_fixture or args.pack_only or args.schedule_probe):
+    if args.reuse_oracle and (not args.study or args.quad or args.capture or args.segments or args.layer_fixture or args.pack_only or args.schedule_probe or args.classifier_probe):
         parser.error("--reuse-oracle requires plain --study")
+    if args.classifier_probe and (not args.study or args.quad or args.capture or args.segments or args.layer_fixture or args.pack_only or args.schedule_probe):
+        parser.error("--classifier-probe requires plain --study")
     if args.schedule_probe and (not args.quad or args.layer_fixture):
         parser.error("--schedule-probe requires --study --quad")
     if args.stream_probe and not args.schedule_probe:
@@ -105,6 +108,9 @@ def main():
         if args.pack_only:
             from pack_guest import prepare as packing
             packing(source,seed/"fixture")
+        if args.classifier_probe:
+            from classifier_guest import prepare as classifier
+            classifier(source,seed/"fixture")
     if args.profile:
         profile(source)
     pins = {}
@@ -152,6 +158,8 @@ def main():
                   layer_fixture=bool(args.layer_fixture), trap=hex(symbols["full_success_trap"]), method_offset=offset)
     if args.reuse_oracle:
         result.update(reuse_tokens=count, oracle_sha256=digest(out/"reuse-oracle.json"), final_state_sha256=digest(final))
+    if args.classifier_probe:
+        result.update(classifier_probe=True, classifier_fixture=digest(out/"classifier-fixture.json"))
     (out / "build-result.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result))
 

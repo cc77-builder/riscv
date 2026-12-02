@@ -16,12 +16,12 @@ METHODS = (
 )
 
 
-def class_kernel(source, entry, result):
+def class_kernel(source, entry, result, groups=4000):
     start = source.index(".global " + entry + "\n")
     end = source.index(".size " + entry, start)
     end = source.index("\n", end)
     body = source[start:end].replace(entry, result).replace(".L", ".L" + result + "_")
-    body = replace_once(body, "li t2, 36", "li t2, 4000")
+    body = replace_once(body, "li t2, 36", f"li t2, {groups}")
     return ".balign 64\n" + body + "\n"
 
 
