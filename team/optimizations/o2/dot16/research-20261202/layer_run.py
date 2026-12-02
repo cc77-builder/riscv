@@ -1,4 +1,4 @@
-"""Validate the six-layer focused guest in NEMU or execute its paid-for cycles on f149."""
+"""Validate a focused guest in NEMU or measure its cycles with DiffTest on f149."""
 import argparse
 import hashlib
 import json
@@ -10,13 +10,21 @@ import subprocess
 from reference_forward import symbols
 from restore_nq import HASHES
 
+SELECTORS=dict(nq=0x44313651,fused=0x4e465131,vector=0x56465131,packed=0x4e575331,
+               schedule=0x47505258,quad=0x51443432,expand=0x45585031,
+               pack_rvv=0x52565753,pack_scalar=0x42595753)
+
+
+def records(log, pattern, fields):
+    return [dict(zip(fields,map(int,match.groups()))) for line in log if (match:=re.fullmatch(pattern,line))]
+
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("build",type=Path)
     p.add_argument("inputs",type=Path)
     p.add_argument("runner",type=Path)
-    p.add_argument("method",choices=("nq","fused","vector","packed","schedule","quad","expand"))
+    p.add_argument("method",choices=SELECTORS)
     p.add_argument("out",type=Path)
     p.add_argument("--target",type=Path,help="validation.json from the NEMU pass")
     p.add_argument("--cpu",type=int)
@@ -36,9 +44,9 @@ def main():
     offset=names["target_control"]-names["_start"]
     assert data[offset:offset+12]==struct.pack("<III",3,0,1)
     fused=2 if args.method=="vector" else int(args.method=="fused")
-    selectors=dict(nq=0x44313651,fused=0x4e465131,vector=0x56465131,packed=0x4e575331,schedule=0x47505258,quad=0x51443432,expand=0x45585031)
-    selector=selectors[args.method]
+    selector=SELECTORS[args.method]
     is_schedule=args.method in ("packed","schedule","quad")
+    is_pack=args.method in ("pack_rvv","pack_scalar")
     struct.pack_into("<III",data,offset,selector,0,0)
     ref_digest=hashlib.sha256(data).hexdigest()
     image=out/"stimulus.bin"
@@ -51,8 +59,9 @@ def main():
         for name in ("f149","boot.bin"):
             assert hashlib.sha256((inputs/name).read_bytes()).hexdigest()==HASHES[name]
         struct.pack_into("<I",data,offset+8,1)
+        cycle_limit=70000000 if args.method=="pack_scalar" else 18000000
         command=[str(inputs/"f149"),"-i",str(image),f"--flash={inputs/'boot.bin'}","--ram-size=128MB",
-                 f"--diff={ref}","--max-cycles=18000000","--seed=1","--log-end=0"]
+                 f"--diff={ref}",f"--max-cycles={cycle_limit}","--seed=1","--log-end=0"]
     else:
         plan=out/"dump-plan.txt"
         plan.write_text(f"report.bin {names['target_report']:x} 512\n")
@@ -61,32 +70,34 @@ def main():
     with (out/"stdout.log").open("w") as stdout,(out/"stderr.log").open("w") as stderr:
         with subprocess.Popen(command,cwd=out,stdout=stdout,stderr=stderr) as job:
             (out/"launch.json").write_text(json.dumps(dict(cmd=command,pid=job.pid,supervisor=os.getpid()),indent=2)+"\n")
-            code=job.wait(timeout=21600 if args.target else 330)
+            timeout=(129600 if args.method=="pack_scalar" else 21600) if args.target else 330
+            try:
+                code=job.wait(timeout=timeout)
+            except subprocess.TimeoutExpired:
+                job.kill()
+                code=job.wait()
     evidence=dict(method=args.method,reference_guest=ref_digest,reference_sha256=ref_sha,exit_code=code,rows=[])
     if args.target:
         log=re.sub(r"\x1b\[[\d;]*m","",(out/"stdout.log").read_text()).splitlines()
-        for line in log:
-            match=re.fullmatch(r"LAYER n=(\d+) cycles=(\d+) instret=(\d+) flags=(\d+)",line)
-            if match:
-                l,c,i,f=map(int,match.groups());evidence["rows"].append(dict(layer=l,cycles=c,instret=i,flags=f))
-        if args.method=="expand":
-            for line in log:
-                match=re.fullmatch(r"EXPAND k=(\d+) token=(\d+) cycles=(\d+) instret=(\d+)",line)
-                if match:evidence["rows"].append(dict(zip(("k","token","cycles","instret"),map(int,match.groups()))))
+        if is_pack:
+            evidence["bind"]=records(log,r"BIND cycles=(\d+) instret=(\d+)",("cycles","instret"))
+            evidence["rows"]=records(log,r"PACK_SHAPE k=(\d+) panels=(\d+) cycles=(\d+) instret=(\d+)",
+                                     ("k","panels","cycles","instret"))
+            checked=("PACKING_PASS bytes=1949184" in log and len(evidence["bind"])==1 and
+                     [(d["k"],d["panels"]) for d in evidence["rows"]]==[(288,172),(768,6)])
+        elif args.method=="expand":
+            evidence["rows"]=records(log,r"EXPAND k=(\d+) token=(\d+) cycles=(\d+) instret=(\d+)",("k","token","cycles","instret"))
             checked=("EXPAND_PASS shapes=2 tokens=2" in log and
                      [(d["k"],d["token"]) for d in evidence["rows"]]==[(288,0),(288,1),(768,0),(768,1)])
         elif is_schedule:
-            for line in log:
-                match=re.fullmatch(r"SHAPE k=(\d+) token=(\d+) cycles=(\d+) instret=(\d+) flags=(\d+)",line)
-                if match:
-                    k,t,c,i,f=map(int,match.groups());evidence["rows"].append(dict(k=k,token=t,cycles=c,instret=i,flags=f))
-            evidence["repack"]=[dict(zip(("k","cycles","instret"),map(int,m.groups()))) for l in log
-                  if (m:=re.fullmatch(r"REPACK k=(\d+) cycles=(\d+) instret=(\d+)",l))]
+            evidence["rows"]=records(log,r"SHAPE k=(\d+) token=(\d+) cycles=(\d+) instret=(\d+) flags=(\d+)",("k","token","cycles","instret","flags"))
+            evidence["repack"]=records(log,r"REPACK k=(\d+) cycles=(\d+) instret=(\d+)",("k","cycles","instret"))
             checked=("SCHEDULE_PASS rows=288 shapes=2 tokens=2" in log and
                      [(d["k"],d["token"]) for d in evidence["rows"]]==[(288,0),(288,1),(768,0),(768,1)]
                      and [d["k"] for d in evidence["repack"]]==[288,768])
         else:
             expected_edges=qualified["report"][2]
+            evidence["rows"]=records(log,r"LAYER n=(\d+) cycles=(\d+) instret=(\d+) flags=(\d+)",("layer","cycles","instret","flags"))
             checked=f"LAYERS_PASS layers=6 edges={expected_edges}" in log and [d["layer"] for d in evidence["rows"]]==list(range(6))
         good=(code==0 and checked and any("Difftest enabled" in l for l in log)
               and sum(f"HIT GOOD TRAP at pc = 0x{names['full_success_trap']:x}" in l for l in log)==1
@@ -95,8 +106,11 @@ def main():
         run=json.loads((out/"reference-result.json").read_text())
         report=struct.unpack("<64Q",(out/"report.bin").read_bytes())
         evidence["report"]=report
-        checked=(report[:2]==(selector,selector) if args.method=="expand" else report[:2]==(0x53434844,selector) if is_schedule else
-                 report[0]==0x4c415952 and report[1]==6 and report[2] in (12,36) and report[3]==fused)
+        expected_magic={"expand":selector,"pack_rvv":0x5041434b,"pack_scalar":0x5041434b}
+        if is_schedule or args.method in expected_magic:
+            checked=report[:2]==(expected_magic.get(args.method,0x53434844),selector)
+        else:
+            checked=report[0]==0x4c415952 and report[1]==6 and report[2] in (12,36) and report[3]==fused
         good=(code==0 and checked and run["reason"]=="good_trap" and run["halt_pc"]==names["full_success_trap"])
     evidence["status"]="PASS" if good else "FAIL"
     (out/"validation.json").write_text(json.dumps(evidence,indent=2)+"\n")

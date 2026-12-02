@@ -1,0 +1,81 @@
+"""Report classifier and SwiGLU windows from accepted single-token f149 runs."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import re
+
+from restore_nq import HASHES
+
+
+def read(path):
+    return json.loads(path.read_text())
+
+
+def measurements(path):
+    stimulus = path / "stimulus.json"
+    run = path / "run" if stimulus.exists() else path
+    result_path = run / "result.json"
+    if not result_path.is_file():
+        raise SystemExit(f"Awaiting {result_path}")
+    result = read(result_path)
+    if (result["status"] != "PASS" or result.get("tokens", 1) != 1
+            or result["hardware_sha256"] != HASHES["f149"]
+            or result["reference_sha256"] != HASHES["reference.so"]
+            or result["flash_sha256"] != HASHES["boot.bin"]):
+        raise ValueError(f"Unqualified f149 first-token run at {run}")
+    if stimulus.exists():
+        selected = read(stimulus)
+        build = read(Path(selected["build"]) / "build-result.json")
+        ref = read(Path(selected["reference"]))
+        if (selected["uart_image_sha256"] != result["image_sha256"]
+                or not build["segments"] or ref["status"] != "PASS"
+                or ref["negative"] or ref["method"] != result["method"] or ref["tokens"] != 1):
+            raise ValueError(f"Stimulus or method mismatch at {run}")
+        identity = build["elf"], build["common_bin"], ref["state_sha256"]
+    else:
+        # Historical profile-only build is a single method. Its selected image
+        # identity prevents accidental comparisons with the multi-method ELF.
+        identity = (result["image_sha256"],)
+    raw = (run / "stdout.log").read_bytes()
+    if hashlib.sha256(raw).hexdigest() != result["stdout_sha256"]:
+        raise ValueError(f"Transcript digest mismatch at {run}")
+    log = re.sub(r"\x1b\[[\d;]*m", "", raw.decode())
+    cls = re.findall(r"^PROFILE classifier=(\d+)$", log, re.MULTILINE)
+    pairs = re.findall(r"^PROFILE layer=(\d+) swiglu_quant=(\d+)$", log, re.MULTILINE)
+    if len(cls) != 1 or [int(i) for i, _ in pairs] != list(range(6)):
+        raise ValueError(f"Incomplete profile windows at {run}")
+    classifier = int(cls[0])
+    layers = [int(c) for _, c in pairs]
+    total = result["cycles"]
+    if min(classifier, *layers) <= 0 or classifier + sum(layers) > total:
+        raise ValueError(f"Inconsistent profile counters at {run}")
+    return identity, dict(run=str(run), method=hex(result["method"]), forward=total,
+                          classifier=classifier, classifier_percent=100*classifier/total,
+                          layers=layers, six_layers=sum(layers), six_layers_percent=100*sum(layers)/total,
+                          stdout_sha256=result["stdout_sha256"])
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("baseline", type=Path)
+    p.add_argument("candidates", type=Path, nargs="*")
+    p.add_argument("--out", type=Path)
+    args = p.parse_args()
+    identity, baseline = measurements(args.baseline)
+    comparisons = []
+    for path in args.candidates:
+        other_identity, candidate = measurements(path)
+        if identity != other_identity:
+            raise ValueError(f"Different common guest or golden state at {path}")
+        saved = {k: baseline[k]-candidate[k] for k in ("forward", "classifier", "six_layers")}
+        comparisons.append(dict(candidate=candidate, cycles_saved=saved,
+                                forward_percent_saved=100*saved["forward"]/baseline["forward"]))
+    report = json.dumps(dict(identity=identity, baseline=baseline, comparisons=comparisons), indent=2) + "\n"
+    if args.out:
+        args.out.write_text(report)
+    print(report, end="")
+
+
+if __name__ == "__main__":
+    main()

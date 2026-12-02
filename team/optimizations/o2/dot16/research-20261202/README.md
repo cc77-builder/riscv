@@ -44,3 +44,11 @@ python3 -B "$HERE/study_emu.py" "$RUN/inputs" "$RUN/study" "$RUN/ref-packed/vali
 ```
 
 本轮清理 555,441,731 字节，包含与冻结输入逐字节一致的镜像、可重建目标文件以及已与独立 gold 核对的重复状态转储。清理前后 D 卷均为 92.71 GiB 可用；WSL 文件系统回收了约 530 MiB。原始日志、收据、工作树、冻结输入和运行中的镜像均保留。记录见 `receipts/disk-pass01.json`。
+
+### 打包时间与首 token 成本
+
+`build_forward.py --study --pack-only` 生成一份专测镜像，沿用原模型绑定函数及两种打包器。计时分为绑定、172 个 K=288 面板以及 6 个 K=768 面板。三个窗口结束后，客机逐个核对 243,648 个 64 位字。参考结果中，标量打包的两个窗口分别退休 13,522,908 和 1,255,987 条指令，RVV 分别退休 371,100 和 32,317 条。收据在 `receipts/pack-reference01.json`。f149 的周期取自两项 `pack-target-01-*/validation.json` 终态。
+
+完整前向使用另外四项相同 ELF 的三 token 运行。`summarize_reuse.py "$RUN"` 分别给出模型已绑定时的打包加前向周期，以及第一份 logits 就绪时的原始 `rdcycle`。后者包含客机启动、模型绑定、开始标记及打包。复用位置分别报告前向窗口，外推回本点使用位置 1、2 的平均实测节省。各口径可分别筛选两条合格的 RVV 对照。
+
+`summarize_segments.py "$RUN/profile-target-01"` 从已签收的 UART 计算分类器及六层激活量化占前向的周期比例。比较两个候选时传入同一分段 ELF 的运行根目录，例如 `segments-target-01-nq` 与 `segments-target-01-class`。程序检查共同 ELF、状态摘要及原日志哈希，分开列出分类器、六层激活和完整前向的节省。
