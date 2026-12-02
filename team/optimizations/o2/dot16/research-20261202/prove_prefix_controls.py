@@ -12,7 +12,7 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def observe_stages(text, transfers=False):
+def observe_stages(text, transfers=False, expected_fields=52):
     """Expose existing Q nets as read-only outputs for the induction hypothesis."""
     leaf = re.search(r"(?ms)^module VDotElastic\s*\((.*?)\);(.*?)^endmodule", text)
     regs = re.findall(r"^\s*reg\s+(?:\[(\d+):0\]\s+)?(\w+)\s*;", leaf[2], re.M)
@@ -23,7 +23,7 @@ def observe_stages(text, transfers=False):
         groups.update(take=[("", "_pValid_T_2")], move=[("", "move")],
                       wide=[("", "isDot16")], exc=[("", "pCtrl_exceptionVec_2")])
     widths = {key:sum(int(h or 0)+1 for h,_ in fields) for key,fields in groups.items()}
-    if len(groups["pm"]) != 52 or len(groups["rm"]) != 52 or widths["pm"] != widths["rm"]:
+    if len(groups["pm"]) != expected_fields or len(groups["rm"]) != expected_fields or widths["pm"] != widths["rm"]:
         raise ValueError("Unexpected stage metadata layout")
     names = ["obs_"+key for key in groups]
     suffix = ",\n"+",\n".join(names)
@@ -39,14 +39,14 @@ def observe_stages(text, transfers=False):
     return text[:top.start()]+updated+text[top.end():], groups
 
 
-def renamed_design(path, tag, transfers=False):
+def renamed_design(path, tag, transfers=False, expected_fields=52):
     text = path.read_text()
     top = re.search(r"(?ms)^module CommonFuCostTop\s*\((.*?)\);(.*?)^endmodule", text)
     declared = [s.strip() for s in top[1].split(",")]
     ports = re.findall(r"^\s*(input|output)\s+(?:wire\s+)?(?:\[(\d+):0\]\s+)?(\w+);", top[2], re.M)
     if declared != [n for _,_,n in ports]:
         raise ValueError("Top-level port declarations changed")
-    text, groups = observe_stages(text, transfers)
+    text, groups = observe_stages(text, transfers, expected_fields)
     modules = re.findall(r"^module\s+(\w+)", text, re.M)
     pattern = r"\b(?:" + "|".join(modules) + r")\b"
     return re.sub(pattern, lambda m: tag+"_"+m[0], text), ports, groups
@@ -107,6 +107,8 @@ wire transfers_ok = a_take == b_take && a_take == (a_io_in_ready && io_in_valid)
     (!a_move || (a_pv && p_written && a_exc == b_exc)) &&
     (!a_pv || p_written) && (!a_rv || r_written) && (!a_io_out_valid || a_rv);
 """)
+        if any(n == "research_clock_edge" for _,_,n in ports):
+            lines[-2] = lines[-2].replace("else begin", "else if (research_clock_edge) begin")
         i = next(i for i,line in enumerate(lines) if line.startswith("assign same"))
         lines[i] = lines[i].replace("(stages_ok &&", "(transfers_ok && stages_ok &&")
     return "\n".join(lines)+"\n"
