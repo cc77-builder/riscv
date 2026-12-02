@@ -98,3 +98,9 @@ python3 -B "$TOOLS/study_emu.py" inputs reuse-build-12-01 reuse-ref-12-packed_nq
 python3 -B "$TOOLS/study_emu.py" inputs reuse-build-12-01 reuse-ref-12-nq/validation.json reuse-long-nq --cpu "$CPU_BASELINE"
 python3 -B "$TOOLS/summarize_reuse.py" . --pair reuse-long-packed-nq reuse-long-nq
 ```
+
+### RVV 打包的整核成本
+
+原 f149 的独立打包程序已通过 DiffTest 和成功陷阱。模型绑定用 1,427 周期。随后 K=288 的 172 块耗时 2,646,295 周期，退休 371,100 条指令。K=768 的 6 块耗时 227,315 周期，退休 32,317 条指令。两项转换合计 **2,873,610 周期、403,417 条指令、1,949,184 字节尺度表**。在窗口外逐项比对 243,648 个 64 位字，结果全部相符。
+
+按这笔一次性转换成本计算，三个 token 要求平均每次前向节省 957,870 周期才能回本，十二个 token 要求平均节省 239,467.5 周期。完整应用的实际回本点按同一 ELF 中的打包和前向窗口计算。[目标验收与周期](receipts/focus-terminal01.json)。[原始 UART、运行配置和客机重建数据](receipts/focus-terminal01.zip)。
