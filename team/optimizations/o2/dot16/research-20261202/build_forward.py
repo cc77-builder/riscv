@@ -1,0 +1,103 @@
+"""Build a relocated first-forward guest using archived fixture bytes and objects."""
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import shutil
+import subprocess
+
+
+def digest(path):
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def replace_once(text, before, after):
+    if text.count(before) != 1:
+        raise ValueError(f"Expected one occurrence of {before!r}")
+    return text.replace(before, after)
+
+
+def profile(source):
+    include = source / "consumer.inc"
+    text = include.read_text()
+    anchor = "__attribute__((noinline)) static float* consumer_dot16_quantize_cache("
+    older, target = text.split(anchor)
+    target = replace_once(target, "// SwiGLU non-linearity",
+                          "uint64_t start_swiglu = research_cycles();\n        // SwiGLU non-linearity")
+    target = replace_once(target, "route_dot16(s->xb, &s->hq, w->w2",
+                          "research_swiglu[l] = research_cycles() - start_swiglu;\n        route_dot16(s->xb, &s->hq, w->w2")
+    call = "route_dot16(s->logits, &s->xq, w->wcls, dim, p->vocab_size);"
+    target = replace_once(target, call, "uint64_t start_classifier = research_cycles();\n    " + call
+                          + "\n    research_classifier = research_cycles() - start_classifier;")
+    support = ('uint64_t research_swiglu[6], research_classifier;\n'
+               'static inline uint64_t research_cycles(void) {\n'
+               '    uint64_t t; __asm__ volatile("fence iorw,iorw\\nrdcycle %0\\nfence iorw,iorw"'
+               ' : "=r"(t) :: "memory"); return t;\n}\n')
+    include.write_text(older + support + anchor + target)
+    main = source / "main.c"
+    text = main.read_text()
+    output = ('extern uint64_t research_swiglu[6], research_classifier;\n'
+              '    if (uart) {\n'
+              '        printf("PROFILE classifier=%u\\n",(unsigned)research_classifier);\n'
+              '        for (unsigned l=0;l<6;++l) printf("PROFILE layer=%u swiglu_quant=%u\\n",'
+              'l,(unsigned)research_swiglu[l]);\n    }\n    ')
+    main.write_text(replace_once(text, "complete_compare();", output + "complete_compare();"))
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("seed", type=Path)
+    parser.add_argument("am", type=Path)
+    parser.add_argument("out", type=Path)
+    parser.add_argument("--profile", action="store_true")
+    args = parser.parse_args()
+    seed, am, out = (p.resolve() for p in (args.seed, args.am, args.out))
+    if digest(seed / "first-forward-w2np.elf") != "62a73b9d16cea43ad03eec3ec09b27edfab7da90ce895d33baa72bf9d84723c4":
+        raise ValueError("Unexpected seed ELF")
+    out.mkdir(parents=True, exist_ok=False)
+    source = out / "source"
+    shutil.copytree(seed / "source", source)
+    old_root = "/home/lizufan/riscv-lab/r5-firstdot-20261026-0056/runs/dot16-w2-forward-20261107-main/build-01"
+    old_am = "/home/lizufan/riscv-lab/t17-clean-20261024-0854/clean-02/xs-env/nexus-am"
+    fixture = source / "fixture.S"
+    fixture.write_text(fixture.read_text().replace(old_root + "/fixture/", str(seed / "fixture") + "/"))
+    if args.profile:
+        profile(source)
+    pins = {}
+    for p in [*sorted((seed / "fixture").glob("*.bin")), *sorted(source.rglob("*")),
+              am / "am/build/am-riscv64-xs.a", am / "libs/klib/build/klib-riscv64-xs.a",
+              Path("/usr/riscv64-linux-gnu/lib/libm.a")]:
+        if p.is_file():
+            pins[str(p)] = digest(p)
+    (out / "input-hashes.json").write_text(json.dumps(pins, indent=2) + "\n")
+    for name in ("gs32.o", "quantize.o", "paired16.o", "dot16.o", "w2_np.o"):
+        (out / name).symlink_to(seed / name)
+    commands = []
+    for stage in ("consumer-compile", "consumer-combine", "target-build"):
+        original = json.loads((seed / (stage + ".command.json")).read_text())["argv"]
+        cmd = [arg.replace(old_root, str(out)).replace(old_am, str(am)) for arg in original]
+        commands.append(cmd)
+        (out / "commands.json").write_text(json.dumps(commands, indent=2) + "\n")
+        with (out / (stage + ".log")).open("wb") as log:
+            subprocess.run(cmd, cwd=out, stdout=log, stderr=subprocess.STDOUT, check=True)
+        if stage == "consumer-combine":
+            shutil.copyfile(out / "consumer-first-forward-w2np.o", source / "consumer-first-forward-w2np.o")
+    binary, elf = out / "first-forward-w2np.bin", out / "first-forward-w2np.elf"
+    symbols = {}
+    for line in subprocess.check_output(["riscv64-linux-gnu-nm", "-n", elf], text=True).splitlines():
+        fields = line.split()
+        if len(fields) == 3:
+            symbols[fields[2]] = int(fields[0], 16)
+    offset = symbols["target_control"] - symbols["_start"]
+    image = bytearray(binary.read_bytes())
+    if image[offset:offset+12] != bytes.fromhex("030000000000000001000000"):
+        raise ValueError("Unexpected method/control identity")
+    image[offset:offset+4] = (0x44313651).to_bytes(4, "little")
+    selected = out / "nq.bin"
+    selected.write_bytes(image)
+    print(json.dumps(dict(elf=digest(elf), common_bin=digest(binary), nq=digest(selected),
+                          profile=args.profile, trap=hex(symbols["full_success_trap"]), method_offset=offset)))
+
+
+if __name__ == "__main__":
+    main()
