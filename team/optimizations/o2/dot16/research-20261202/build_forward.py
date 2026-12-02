@@ -50,6 +50,7 @@ def main():
     parser.add_argument("am", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--profile", action="store_true")
+    parser.add_argument("--study", action="store_true")
     args = parser.parse_args()
     seed, am, out = (p.resolve() for p in (args.seed, args.am, args.out))
     if digest(seed / "first-forward-w2np.elf") != "62a73b9d16cea43ad03eec3ec09b27edfab7da90ce895d33baa72bf9d84723c4":
@@ -61,6 +62,13 @@ def main():
     old_am = "/home/lizufan/riscv-lab/t17-clean-20261024-0854/clean-02/xs-env/nexus-am"
     fixture = source / "fixture.S"
     fixture.write_text(fixture.read_text().replace(old_root + "/fixture/", str(seed / "fixture") + "/"))
+    if args.profile and args.study:
+        parser.error("use standalone --profile or --study")
+    if args.study:
+        from study_forward import prepare
+        prepare(source)
+        from token_sequence import prepare as prepare_tokens
+        prepare_tokens(source)
     if args.profile:
         profile(source)
     pins = {}
@@ -95,8 +103,10 @@ def main():
     image[offset:offset+4] = (0x44313651).to_bytes(4, "little")
     selected = out / "nq.bin"
     selected.write_bytes(image)
-    print(json.dumps(dict(elf=digest(elf), common_bin=digest(binary), nq=digest(selected),
-                          profile=args.profile, trap=hex(symbols["full_success_trap"]), method_offset=offset)))
+    result = dict(elf=digest(elf), common_bin=digest(binary), nq=digest(selected),
+                  profile=args.profile, study=args.study, trap=hex(symbols["full_success_trap"]), method_offset=offset)
+    (out / "build-result.json").write_text(json.dumps(result, indent=2) + "\n")
+    print(json.dumps(result))
 
 
 if __name__ == "__main__":

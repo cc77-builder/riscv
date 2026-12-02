@@ -21,6 +21,7 @@ def main():
     parser.add_argument("--image", type=Path)
     parser.add_argument("--image-sha256")
     parser.add_argument("--method", type=lambda value: int(value, 0), default=0x44313651)
+    parser.add_argument("--tokens", type=int, choices=(1, 2, 3), default=1)
     args = parser.parse_args()
     inputs = args.inputs.resolve(strict=True)
     if (args.image is None) != (args.image_sha256 is None):
@@ -40,19 +41,19 @@ def main():
     resource.setrlimit(resource.RLIMIT_FSIZE, (16 << 20, 16 << 20))
     cmd = [str(inputs / args.hardware), "-i", str(image),
            f"--flash={inputs / 'boot.bin'}", "--ram-size=128MB",
-           f"--diff={inputs / 'reference.so'}", "--max-cycles=40000000", "--seed=1", "--log-end=0"]
+           f"--diff={inputs / 'reference.so'}", f"--max-cycles={40000000*args.tokens}", "--seed=1", "--log-end=0"]
     env = dict(os.environ, OMP_NUM_THREADS="1", EMU_THREADS="1")
     env.pop("XS_NEGATIVE_VECTOR_TARGET", None)
     start = time.monotonic()
     record = dict(argv=cmd, hardware_sha256=HASHES[args.hardware], reference_sha256=HASHES["reference.so"],
                   flash_sha256=HASHES["boot.bin"], image_sha256=image_digest, method=args.method,
-                  cpu=args.cpu, started_unix=time.time())
+                  cpu=args.cpu, tokens=args.tokens, started_unix=time.time())
     with (out / "stdout.log").open("wb") as stdout, (out / "stderr.log").open("wb") as stderr:
         with subprocess.Popen(cmd, stdout=stdout, stderr=stderr, cwd=out, env=env) as emu:
             record.update(pid=emu.pid, supervisor=os.getpid(), status="RUNNING")
             (out / "launch.json").write_text(json.dumps(record, indent=2))
             try:
-                code = emu.wait(timeout=43200)
+                code = emu.wait(timeout=43200 * args.tokens)
             except subprocess.TimeoutExpired:
                 emu.kill()
                 code = emu.wait()
@@ -70,6 +71,18 @@ def main():
     if good:
         first, i0, i1, last = (int(x, 16) for x in counter[1].split())
         record.update(cycles=(last-first) % (1<<64), instret=(i1-i0) % (1<<64))
+        warm = [tuple(map(int, match.groups())) for line in lines
+                if (match := re.fullmatch(r"WARM pos=(\d+) cycles=(\d+) instret=(\d+) flags=(\d+)", line))]
+        good = [row[0] for row in warm] == list(range(1,args.tokens)) and all(
+            cycles > 0 and inst > 0 and flags==1 for _,cycles,inst,flags in warm)
+        record["warm"] = [dict(position=p,cycles=c,instret=i,flags=f) for p,c,i,f in warm]
+        packs = [tuple(map(int,match.groups())) for line in lines
+                 if (match := re.fullmatch(r"PACK cycles=(\d+) bytes=(\d+)", line))]
+        if args.method in (0x4e575331,0x50575331,0x57434c31):
+            good = good and len(packs)==1 and packs[0][0]>0 and packs[0][1]==1949184
+        else:
+            good = good and not packs
+        record["pack"] = [dict(cycles=c,bytes=n) for c,n in packs]
     record.update(status="PASS" if good else "FAIL", exit_code=code,
                   seconds=time.monotonic()-start, transcript=markers,
                   stdout_sha256=hashlib.sha256(raw).hexdigest())

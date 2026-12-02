@@ -27,6 +27,8 @@ def main():
     parser.add_argument("out", type=Path)
     parser.add_argument("--method", type=lambda s: int(s, 0), default=0x44313651)
     parser.add_argument("--negative", action="store_true")
+    parser.add_argument("--tokens", type=int, choices=(1, 2, 3), default=1)
+    parser.add_argument("--scalar-pack", action="store_true")
     args = parser.parse_args()
     build, out = args.build.resolve(), args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
@@ -37,10 +39,21 @@ def main():
     if data[offset:offset+12] != struct.pack("<III", 3, 0, 1):
         raise ValueError("Unexpected control layout")
     struct.pack_into("<III", data, offset, args.method, int(args.negative), 0)
+    for symbol, value in (("research_tokens", args.tokens), ("research_vector_pack", int(not args.scalar_pack))):
+        if symbol in names:
+            slot = names[symbol] - names["_start"]
+            if data[slot:slot+4] != struct.pack("<I", 1):
+                raise ValueError(f"Unexpected initial value for {symbol}")
+            struct.pack_into("<I", data, slot, value)
+        elif value != 1:
+            raise ValueError(f"Missing control {symbol}")
     if hashlib.sha256(args.reference.read_bytes()).hexdigest() != "cc768488944941d59442727a96e0a19206e24872dcefed0052cf6cb3694a3fae":
         raise ValueError("Unexpected reference")
     expected = args.gold.read_bytes()
-    if hashlib.sha256(expected).hexdigest() != "7cc7fb1135fa9107ad4aeaa2dabf2551c00c49a489452df7afe41e93ea92eee3":
+    gold_hashes = ("7cc7fb1135fa9107ad4aeaa2dabf2551c00c49a489452df7afe41e93ea92eee3",
+                   "d7b029d0da85b9d55e4095615d04c4cb86cb181b55cbd0dfb82cc59f330eef5c",
+                   "1c2b3ff1c04fda9deb3a2a02aee820c4bbfe46a8f187186c6f7945ff8d8d0674")
+    if hashlib.sha256(expected).hexdigest() != gold_hashes[args.tokens-1]:
         raise ValueError("Unexpected gold fixture")
     plan = out / "dump-plan.txt"
     plan.write_text(f"report.bin {names['target_report']:x} 512\n"
@@ -49,7 +62,7 @@ def main():
         image.write(data)
         image.flush()
         argv = [str(args.runner), str(args.reference), image.name, str(out), "builtin",
-                "40000000", "600", str(plan), "1"]
+                "100000000", "600", str(plan), "1"]
         with (out / "run.log").open("wb") as log:
             executed = subprocess.run(argv, stdout=log, stderr=subprocess.STDOUT, timeout=620)
     run = json.loads((out / "reference-result.json").read_text())
@@ -57,9 +70,21 @@ def main():
     observed = (out / "guarded-state.bin").read_bytes()
     guard = struct.pack("<QQ", *([0xb5e9c13f6a0742d8]*2))
     checks = dict(guard=observed[:16] == observed[-16:] == guard, method=report[2]==args.method)
+    packed = args.method in (0x4e575331, 0x50575331, 0x57434c31)
+    if "research_tokens" in names:
+        checks["pack_extent"] = report[23] == (1949184 if packed else 0)
+        checks["warm_flags"] = all(report[26+3*i]==1 for i in range(args.tokens-1))
     if args.negative:
+        changed = bytearray(expected)
+        # State layout is frozen by the seed ELF. The injected byte is the low byte
+        # of logits[31999], reported by the guest's first-difference scanner.
+        idx = report[9]
+        if idx < len(changed):
+            changed[idx] ^= 1
+        # Only key and value (each 6*256*288 FP32s) follow the last logit.
+        expected_index = len(expected) - 2*6*256*288*4 - 4
         checks.update(expected_rejection=run["reason"]=="bad_trap" and report[3]==94,
-                      changed_state=observed[16:-16]!=expected)
+                      single_changed_byte=idx==expected_index and observed[16:-16]==changed)
     else:
         checks.update(exit_zero=executed.returncode==0, trap=run["reason"]=="good_trap"
                       and run["halt_pc"]==names["full_success_trap"], state=observed[16:-16]==expected,
@@ -67,7 +92,7 @@ def main():
     result = dict(status="PASS" if all(checks.values()) else "FAIL", checks=checks,
                   image=hashlib.sha256(data).hexdigest(), reference_retired=run["retired"],
                   state_sha256=hashlib.sha256(observed[16:-16]).hexdigest(),
-                  method=args.method, negative=args.negative)
+                  method=args.method, negative=args.negative, pack_bytes=report[23], tokens=args.tokens)
     (out / "validation.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result))
     return 0 if all(checks.values()) else 1

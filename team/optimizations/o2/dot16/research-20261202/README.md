@@ -27,3 +27,20 @@ gcc -O2 -DMODE_SYSTEM -D__ISA_riscv64__ -I"$NEMU_SRC/include" -I"$NEMU_SRC/src/i
 python3 -B "$HERE/reference_forward.py" "$RUN/profile" "$RUN/reference-runner" "$RUN/inputs/reference.so" \
   "$RUN/seed/build-01/fixture/host-state-p0.bin" "$RUN/profile-reference"
 ```
+
+## 完整前向的尺度、分类器与激活候选
+
+在 `build_forward.py` 加 `--study` 可以生成同一个 ELF。七条路径包括 NQ、PQ、两者对应的 packed-Ws、连续分类器、连续分类器与 packed-Ws 的组合，以及 SwiGLU 与 GS32 量化融合。分类器一次调用处理 4,000 组八行，最后一块处理 32 个有效输出。融合保留原始 FP32 运算次序，在产生激活时记录组内最大绝对值，量化沿用相同的转换、异常标志恢复和标量后备路径。
+
+研究镜像 `forward-study-02` 支持原参考导出程序的 token 序列 1、7、19，初始状态为零。对七条路径分别运行长度 1、2、3 共 21 次。每次都检查末位置全部 3,691,424 字节、全部 logits、护栏、异常标志和终态陷阱；三个位置各有独立 gold。七条路径全部通过。前向计时结束后才输出 UART 和比较整个状态。尺度缓存为 1,949,184 字节，首次按量程 9 或 24 用 RVV 按步长读取八行，随后各 token 共用同一缓存。旧逐字节打包器保留在同一镜像，供独立比较。
+
+实测周期从 `reuse-target-02-{nq,pq,packed_nq,packed_pq}/run/result.json` 读取。四项共用 f149、同一 ELF、相同三 token 序列和 DiffTest。每次装载镜像前，`study_emu.py` 还核对关闭 UART 后的镜像与已通过的参考试验 SHA-256 相同。单项的首 token 成本为准备时间加位置 0 前向；后两项位置分别记录复用后的周期。可用以下命令复现其中一组。
+
+```sh
+python3 -B "$HERE/build_forward.py" "$RUN/seed/build-01" "$AM_HOME" "$RUN/study" --study
+python3 -B "$HERE/reference_forward.py" "$RUN/study" "$RUN/reference-runner" "$RUN/inputs/reference.so" \
+  "$RUN/seed/build-01/fixture/host-state-p2.bin" "$RUN/ref-packed" --method 0x4e575331 --tokens 3
+python3 -B "$HERE/study_emu.py" "$RUN/inputs" "$RUN/study" "$RUN/ref-packed/validation.json" "$RUN/emu-packed" --cpu 11
+```
+
+本轮清理 555,441,731 字节，包含与冻结输入逐字节一致的镜像、可重建目标文件以及已与独立 gold 核对的重复状态转储。清理前后 D 卷均为 92.71 GiB 可用；WSL 文件系统回收了约 530 MiB。原始日志、收据、工作树、冻结输入和运行中的镜像均保留。记录见 `receipts/disk-pass01.json`。
