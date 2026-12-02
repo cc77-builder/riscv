@@ -7,10 +7,12 @@ import math
 from pathlib import Path
 import re
 
+from calibrate_cold_clock import check_guest_counter_usage
 from restore_nq import HASHES
 
 
 METHODS = {"nq":0x44313651, "pq":0x50535131, "packed_nq":0x4e575331, "packed_pq":0x50575331}
+MASK = (1 << 64) - 1
 
 
 def first_forward_timestamps(run):
@@ -21,9 +23,24 @@ def first_forward_timestamps(run):
     if not match or int(match[1]) != run["method"]:
         raise ValueError("Unrecognized first-forward counter record")
     start, finish = int(match[2], 16), int(match[3], 16)
-    if finish - start != run["cycles"]:
+    if ((finish - start) & MASK) != run["cycles"]:
         raise ValueError("First-forward timestamps do not match the accepted ROI")
     return start, finish
+
+
+def guest_epochs(start, finish, guest_total, calibration):
+    if (calibration["status"] != "PASS" or calibration["seed"] != 1 or calibration["ram_mib"] != 128 or
+            calibration["hardware"] != {key:HASHES[key] for key in ("f149","reference.so","boot.bin")}):
+        raise ValueError("Incompatible cold-clock calibration")
+    anchor = int(calibration["anchor_hex"],16)
+    lower,upper = calibration["anchor_tick_bounds"]
+    since = (finish-anchor) & MASK
+    start_since = (start-anchor) & MASK
+    if not (0 <= lower <= upper and start_since <= since and since+lower <= guest_total):
+        raise ValueError("Raw CSR values cannot correspond to a tick in this native execution")
+    return dict(first_forward_start_rdcycle_hex=f"{start:016x}",first_logits_rdcycle_hex=f"{finish:016x}",
+                first_logits_since_calibration_read=since,
+                guest_start_to_first_logits_bounds=[since+lower,min(since+upper,guest_total)])
 
 
 def comparison(candidate, other):
@@ -32,7 +49,7 @@ def comparison(candidate, other):
     gains=[b-a for a,b in zip(candidate["cycles"],other["cycles"])]
     debt=candidate["pack_cycles"]-other["pack_cycles"]
     cumulative=[sum(gains[:i])-debt for i in range(1,len(gains)+1)]
-    from_start = [b-a for a,b in zip(candidate["first_timestamp_plus_warm"],other["first_timestamp_plus_warm"])]
+    from_start = [b-a for a,b in zip(candidate["first_since_anchor_plus_warm"],other["first_since_anchor_plus_warm"])]
     warm=Fraction(sum(gains[1:]),len(gains)-1)
     extrapolated=None
     if cumulative[-1]<0 and warm>0:
@@ -45,7 +62,7 @@ def comparison(candidate, other):
                 mean_observed_warm_saving=float(warm),extrapolated_token_if_observed_warm_mean_persists=extrapolated)
 
 
-def measure(path):
+def measure(path, calibration):
     done = path/"run/result.json"
     if not done.is_file():
         raise SystemExit(f"Awaiting {done}")
@@ -55,23 +72,28 @@ def measure(path):
     reference = json.loads(Path(stimulus["reference"]).read_text())
     names = {v:k for k,v in METHODS.items()}
     count = run["tokens"]
+    raw = (path/"run/stdout.log").read_bytes()
     if (run["status"] != "PASS" or run["method"] not in names or count < 2 or
             run["hardware_sha256"] != HASHES["f149"] or run["reference_sha256"] != HASHES["reference.so"] or
             run["flash_sha256"] != HASHES["boot.bin"] or stimulus["uart_image_sha256"] != run["image_sha256"] or
             reference["status"] != "PASS" or reference["negative"] or reference["tokens"] != count or
             reference["method"] != run["method"] or
             ("reference_sha256" in reference and reference["reference_sha256"] != run["reference_sha256"]) or
-            sha256((path/"run/stdout.log").read_bytes()).hexdigest() != run["stdout_sha256"] or
+            sha256(raw).hexdigest() != run["stdout_sha256"] or "--seed=1" not in run["argv"] or
+            "--ram-size=128MB" not in run["argv"] or any(arg.startswith("--load-snapshot") for arg in run["argv"]) or
             [v["position"] for v in run["warm"]] != list(range(1,count))):
         raise ValueError(f"Unqualified reuse experiment at {path}")
     identity = (build["elf"],build["common_bin"],run["hardware_sha256"],run["reference_sha256"],
                 run["flash_sha256"],reference["state_sha256"],count)
+    check_guest_counter_usage(Path(stimulus["build"])/"first-forward-w2np.elf",build["elf"])
     cycles = [run["cycles"],*[x["cycles"] for x in run["warm"]]]
     pack = run["pack"][0]["cycles"] if run["pack"] else 0
     start, finish = first_forward_timestamps(run)
+    total, = re.findall(rb"Seed=1 Guest cycle spent: (\d+)",raw)
+    timing = guest_epochs(start,finish,int(total),calibration)
+    first = timing["first_logits_since_calibration_read"]
     return identity,dict(name=names[run["method"]],cycles=cycles,pack_cycles=pack,cold_first=pack+cycles[0],
-                         first_forward_start_rdcycle=start,first_logits_rdcycle=finish,
-                         first_timestamp_plus_warm=[finish+sum(cycles[1:n]) for n in range(1,count+1)],
+                         **timing,first_since_anchor_plus_warm=[first+sum(cycles[1:n]) for n in range(1,count+1)],
                          total_by_token=[pack+sum(cycles[:n]) for n in range(1,count+1)],
                          added_scale_bytes=run["pack"][0]["bytes"] if run["pack"] else 0)
 
@@ -83,17 +105,23 @@ def main():
     parser.add_argument("--pair", type=Path, nargs=2, metavar=("CANDIDATE","BASELINE"),
                         help="compare two completed run directories relative to run, at their measured horizon")
     args=parser.parse_args()
+    clock_path = Path(__file__).with_name("receipts")/"f149-clock-origin01.json"
+    calibration = json.loads(clock_path.read_text())
     rows={}
     identities=set()
     for directory in args.pair or ["reuse-target-02-"+name for name in METHODS]:
-        identity,row=measure(args.run/directory)
+        identity,row=measure(args.run/directory,calibration)
         if row["name"] in rows or (not args.pair and (identity[-1]!=3 or directory!="reuse-target-02-"+row["name"])):
             raise ValueError(f"Unexpected or duplicate method at {directory}")
         rows[row["name"]]=row
         identities.add(identity)
     if len(identities)!=1:raise ValueError("Mismatched application or target identity")
     identity=identities.pop()
-    result=dict(identity=identity,tokens=[(1,7,19)[i%3] for i in range(identity[-1])],rows=rows)
+    result=dict(identity=identity,tokens=[(1,7,19)[i%3] for i in range(identity[-1])],rows=rows,
+                cold_first_definition="measured one-time preparation plus first forward after common model binding",
+                guest_time_basis=dict(calibration=clock_path.name,anchor_rdcycle_hex=calibration["anchor_hex"],
+                                      anchor_guest_tick_bounds=calibration["anchor_tick_bounds"],
+                                      warm_windows_exclude_intertoken_harness=True))
     if args.pair:
         result["comparisons"]=[comparison(*rows.values())]
     else:
@@ -102,7 +130,7 @@ def main():
         result["fastest_qualified_rvv_for_cumulative_token_counts_1_to_3"]=[
             min(("pq","packed_pq"),key=lambda n:rows[n]["total_by_token"][i]) for i in range(3)]
         result["fastest_rvv_including_cold_guest_preamble"]=[
-            min(("pq","packed_pq"),key=lambda n:rows[n]["first_timestamp_plus_warm"][i]) for i in range(3)]
+            min(("pq","packed_pq"),key=lambda n:rows[n]["first_since_anchor_plus_warm"][i]) for i in range(3)]
         result["fastest_rvv_for_two_reuse_windows"]=min(("pq","packed_pq"),key=lambda n:sum(rows[n]["cycles"][1:]))
     content=json.dumps(result,indent=2)+"\n"
     if args.out:args.out.write_text(content)
