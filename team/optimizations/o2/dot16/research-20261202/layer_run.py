@@ -46,6 +46,7 @@ def main():
     fused=2 if args.method=="vector" else int(args.method=="fused")
     selector=SELECTORS[args.method]
     is_schedule=args.method in ("packed","schedule","quad")
+    is_stream=is_schedule and json.loads((build/"build-result.json").read_text()).get("stream_probe",False)
     is_pack=args.method in ("pack_rvv","pack_scalar")
     struct.pack_into("<III",data,offset,selector,0,0)
     ref_digest=hashlib.sha256(data).hexdigest()
@@ -89,6 +90,11 @@ def main():
             evidence["rows"]=records(log,r"EXPAND k=(\d+) token=(\d+) cycles=(\d+) instret=(\d+)",("k","token","cycles","instret"))
             checked=("EXPAND_PASS shapes=2 tokens=2" in log and
                      [(d["k"],d["token"]) for d in evidence["rows"]]==[(288,0),(288,1),(768,0),(768,1)])
+        elif is_stream:
+            evidence["rows"]=records(log,r"STREAM token=(\d+) panels=(\d+) cycles=(\d+) instret=(\d+) flags=(\d+)",
+                                     ("token","panels","cycles","instret","flags"))
+            checked=("STREAM_PASS rows=4608 tokens=2" in log and
+                     [(d["token"],d["panels"],d["flags"]) for d in evidence["rows"]]==[(0,16,0),(1,16,0)])
         elif is_schedule:
             evidence["rows"]=records(log,r"SHAPE k=(\d+) token=(\d+) cycles=(\d+) instret=(\d+) flags=(\d+)",("k","token","cycles","instret","flags"))
             evidence["repack"]=records(log,r"REPACK k=(\d+) cycles=(\d+) instret=(\d+)",("k","cycles","instret"))
@@ -107,7 +113,9 @@ def main():
         report=struct.unpack("<64Q",(out/"report.bin").read_bytes())
         evidence["report"]=report
         expected_magic={"expand":selector,"pack_rvv":0x5041434b,"pack_scalar":0x5041434b}
-        if is_schedule or args.method in expected_magic:
+        if is_stream:
+            checked=report[:3]==(0x5354524d,selector,16) and report[6]==report[9]==0
+        elif is_schedule or args.method in expected_magic:
             checked=report[:2]==(expected_magic.get(args.method,0x53434844),selector)
         else:
             checked=report[0]==0x4c415952 and report[1]==6 and report[2] in (12,36) and report[3]==fused

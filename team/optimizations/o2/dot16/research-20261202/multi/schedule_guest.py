@@ -7,9 +7,9 @@ import shutil
 import struct
 
 
-def prepare(source):
+def prepare(source, stream=False):
     here=Path(__file__).resolve().parent
-    shutil.copyfile(here/"schedule_main.c",source/"main.c")
+    shutil.copyfile(here/("stream_main.c" if stream else "schedule_main.c"),source/"main.c")
     # The old dot16 writes only lane zero. With zero rows 1..3 in every four-row block,
     # both operations produce exactly the same destination bits at every instruction.
     grouped=(source/"quad_grouped.S").read_text()
@@ -27,15 +27,15 @@ def prepare(source):
     hashes={}
     def save(name,data):
         dest=fixture/(name+".bin");dest.write_bytes(data)
-        asm.extend([".balign 64",".global "+name,name+":",f'.incbin "{dest}"'])
+        asm.extend([".balign 4096" if stream else ".balign 64",".global "+name,name+":",f'.incbin "{dest}"'])
         hashes[name]=hashlib.sha256(data).hexdigest()
     rng=random.Random(0x47505258)
-    for k in (288,768):
+    for k in ((288,) if stream else (288,768)):
         groups=k//32
         act=[[rng.randrange(-65,65) for _ in range(k)] for _ in range(2)]
         xs=[[2.0**(-1-(i+j)%2) for i in range(groups)] for j in range(2)]
         w=bytearray();transposed=bytearray();scales=[];gold=[[],[]]
-        for tile in range(36):
+        for tile in range(36*(16 if stream else 1)):
             outputs=[[0.0]*8 for _ in range(2)]
             for group in range(groups):
                 rows=[[rng.randrange(-65,65) if row%4==0 else 0 for _ in range(32)] for row in range(8)]

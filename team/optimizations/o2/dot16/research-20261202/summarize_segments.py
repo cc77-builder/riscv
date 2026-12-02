@@ -40,7 +40,7 @@ def measurements(path):
     raw = (run / "stdout.log").read_bytes()
     if hashlib.sha256(raw).hexdigest() != result["stdout_sha256"]:
         raise ValueError(f"Transcript digest mismatch at {run}")
-    log = re.sub(r"\x1b\[[\d;]*m", "", raw.decode())
+    log = "\n".join(re.sub(r"\x1b\[[\d;]*m", "", raw.decode()).splitlines())
     cls = re.findall(r"^PROFILE classifier=(\d+)$", log, re.MULTILINE)
     pairs = re.findall(r"^PROFILE layer=(\d+) swiglu_quant=(\d+)$", log, re.MULTILINE)
     if len(cls) != 1 or [int(i) for i, _ in pairs] != list(range(6)):

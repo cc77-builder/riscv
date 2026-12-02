@@ -25,7 +25,7 @@ def main():
         process=Path("/proc")/str(pid)
         active=False
         try:
-            active=(process/"cwd").resolve(strict=True)==dest and Path(os.readlink(process/"exe")).name==Path(argv[0]).name
+            active=(process/"cwd").resolve(strict=True)==dest and Path(os.readlink(process/"exe"))==Path(argv[0]).resolve()
         except (FileNotFoundError,PermissionError):
             pass
         log=dest/"stdout.log"
@@ -36,7 +36,7 @@ def main():
                 data=f.read()
             lines=data.split(b"\n")[:-1]
             marker=next((l.decode(errors="replace").strip() for l in reversed(lines)
-                         if re.match(rb"^(?:CONSUMER_|LAYER|SHAPE |REPACK |WARM |PROFILE |PACK[ _]|PACKING_|BIND |EXPAND[ _]|SCHEDULE_)",l)),None)
+                         if re.match(rb"^(?:CONSUMER_|LAYER|SHAPE |REPACK |WARM |PROFILE |PACK[ _]|PACKING_|BIND |EXPAND[ _]|SCHEDULE_|STREAM[ _])",l)),None)
         status=json.loads(terminal.read_text())["status"] if terminal else ("RUNNING" if active else "CHECK_SUPERVISOR")
         jobs.append(dict(run=str(dest.relative_to(root)),pid=pid,status=status,active=active,
                          latest_uart=marker,launch=str(launch)))

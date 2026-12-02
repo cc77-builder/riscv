@@ -56,6 +56,7 @@ def main():
     parser.add_argument("--segments", action="store_true", help="measure each SwiGLU+Q and classifier interval")
     parser.add_argument("--layer-fixture",type=Path,help="build a small target for the six captured layers")
     parser.add_argument("--schedule-probe",action="store_true",help="time the group-dot schedule with a restricted exact fixture")
+    parser.add_argument("--stream-probe",action="store_true",help="time the classifier schedule across sixteen distinct panels")
     parser.add_argument("--pack-only",action="store_true",help="separately measure model binding and both scale transforms")
     args = parser.parse_args()
     seed, am, out = (p.resolve() for p in (args.seed, args.am, args.out))
@@ -72,6 +73,8 @@ def main():
         parser.error("use standalone --profile or --study")
     if args.schedule_probe and (not args.quad or args.layer_fixture):
         parser.error("--schedule-probe requires --study --quad")
+    if args.stream_probe and not args.schedule_probe:
+        parser.error("--stream-probe requires --study --quad --schedule-probe")
     if args.pack_only and (not args.study or args.quad or args.layer_fixture or args.capture or args.segments):
         parser.error("--pack-only requires plain --study")
     if args.quad and not args.study:
@@ -93,7 +96,7 @@ def main():
             import sys
             sys.path.insert(0,str(Path(__file__).resolve().parent/"multi"))
             from schedule_guest import prepare as schedule
-            schedule(source)
+            schedule(source, stream=args.stream_probe)
         if args.pack_only:
             from pack_guest import prepare as packing
             packing(source,seed/"fixture")
@@ -133,7 +136,7 @@ def main():
     selected.write_bytes(image)
     result = dict(elf=digest(elf), common_bin=digest(binary), nq=digest(selected),
                   profile=args.profile, study=args.study, quad=args.quad, capture=args.capture,
-                  segments=args.segments, pack_only=args.pack_only, schedule_probe=args.schedule_probe,
+                  segments=args.segments, pack_only=args.pack_only, schedule_probe=args.schedule_probe, stream_probe=args.stream_probe,
                   layer_fixture=bool(args.layer_fixture), trap=hex(symbols["full_success_trap"]), method_offset=offset)
     (out / "build-result.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result))
