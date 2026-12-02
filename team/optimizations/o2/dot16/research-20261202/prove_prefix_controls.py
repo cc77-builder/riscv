@@ -12,13 +12,16 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def observe_stages(text):
+def observe_stages(text, transfers=False):
     """Expose existing Q nets as read-only outputs for the induction hypothesis."""
     leaf = re.search(r"(?ms)^module VDotElastic\s*\((.*?)\);(.*?)^endmodule", text)
     regs = re.findall(r"^\s*reg\s+(?:\[(\d+):0\]\s+)?(\w+)\s*;", leaf[2], re.M)
     groups = {"pv": [("", "pValid")], "rv": [("", "rValid")],
               "pm": [(h,n) for h,n in regs if n.startswith(("pCtrl_","pPerf_"))],
               "rm": [(h,n) for h,n in regs if n.startswith(("rPacket_ctrl_","rPacket_perfDebugInfo_"))]}
+    if transfers:
+        groups.update(take=[("", "_pValid_T_2")], move=[("", "move")],
+                      wide=[("", "isDot16")], exc=[("", "pCtrl_exceptionVec_2")])
     widths = {key:sum(int(h or 0)+1 for h,_ in fields) for key,fields in groups.items()}
     if len(groups["pm"]) != 52 or len(groups["rm"]) != 52 or widths["pm"] != widths["rm"]:
         raise ValueError("Unexpected stage metadata layout")
@@ -36,14 +39,14 @@ def observe_stages(text):
     return text[:top.start()]+updated+text[top.end():], groups
 
 
-def renamed_design(path, tag):
+def renamed_design(path, tag, transfers=False):
     text = path.read_text()
     top = re.search(r"(?ms)^module CommonFuCostTop\s*\((.*?)\);(.*?)^endmodule", text)
     declared = [s.strip() for s in top[1].split(",")]
     ports = re.findall(r"^\s*(input|output)\s+(?:wire\s+)?(?:\[(\d+):0\]\s+)?(\w+);", top[2], re.M)
     if declared != [n for _,_,n in ports]:
         raise ValueError("Top-level port declarations changed")
-    text, groups = observe_stages(text)
+    text, groups = observe_stages(text, transfers)
     modules = re.findall(r"^module\s+(\w+)", text, re.M)
     pattern = r"\b(?:" + "|".join(modules) + r")\b"
     return re.sub(pattern, lambda m: tag+"_"+m[0], text), ports, groups
@@ -88,6 +91,24 @@ def harness(ports, groups):
               # Perturb only one valid response's ROB tag. Invalid cycles do not expose stale data.
               "assign changed_tag_same = same && (!initialized || !a_io_out_valid ||",
               "    (a_io_out_bits_ctrl_robIdx_value[0] == ~b_io_out_bits_ctrl_robIdx_value[0]));", "endmodule"]
+    if "take" in groups:
+        # These witnesses distinguish meaningful datapath state after reset
+        # from arbitrary power-on register contents.
+        lines.insert(-1, """reg p_written = 0, r_written = 0;
+always @(posedge clock) begin
+    if (reset) begin p_written <= 0; r_written <= 0; end
+    else begin
+        if (a_take) p_written <= 1;
+        if (a_move) r_written <= 1;
+    end
+end
+wire transfers_ok = a_take == b_take && a_take == (a_io_in_ready && io_in_valid) &&
+    a_move == b_move && a_wide == b_wide &&
+    (!a_move || (a_pv && p_written && a_exc == b_exc)) &&
+    (!a_pv || p_written) && (!a_rv || r_written) && (!a_io_out_valid || a_rv);
+""")
+        i = next(i for i,line in enumerate(lines) if line.startswith("assign same"))
+        lines[i] = lines[i].replace("(stages_ok &&", "(transfers_ok && stages_ok &&")
     return "\n".join(lines)+"\n"
 
 
