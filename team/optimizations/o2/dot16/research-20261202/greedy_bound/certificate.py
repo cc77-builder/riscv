@@ -34,21 +34,32 @@ def exact_groups(weights,scales,x,xs):
 
 def screen(weights,scales,state,prompt_token):
     x,xs=activation(state)
-    partial=exact_groups(weights,scales,x,xs)
     logits=np.frombuffer(state,"<f4",ROWS,24480)
+    return screen_activation(weights,scales,x,xs,logits,prompt_token,bounds(weights,scales))
+
+
+def screen_activation(weights,scales,x,xs,logits,prompt_token,norms):
+    partial=exact_groups(weights,scales,x,xs)
     if not np.array_equal(logits.view("<u4"),partial[:,-1].view("<u4")):
         raise ValueError("Frozen classifier scores differ")
-    tile,largest=bounds(weights,scales)
+    tile,largest=norms
     xsq=(x.astype("f8")**2).sum(1)*xs.astype("f8")**2
     guard=np.float32((1+float(largest)*np.sqrt(xsq.sum()))*2**-15)
     tail=np.float32(np.sqrt(xsq[CUT:].sum()))
     high=partial[:,CUT-1].reshape(-1,8).max(1)+tile*tail
-    # The seed score is available only after computing its tile. Charge that tile.
     seed_tile=prompt_token//8
-    incumbent=logits.reshape(-1,8)[seed_tile].max()
-    skip=high<np.float32(incumbent-guard)
-    skip[seed_tile]=False
-    if np.any(logits.reshape(-1,8).max(1)[skip]>=incumbent):raise ValueError("Bound discarded a contender")
-    return dict(seed_tile=seed_tile,initial_score=float(incumbent),winner=int(np.argmax(logits)),
-                winner_score=float(np.max(logits)),tiles_skipped=int(skip.sum()),tiles=len(tile),
-                groups_avoided=int(skip.sum())*(GROUPS-CUT),total_groups=len(tile)*GROUPS)
+    incumbent=logits[prompt_token]
+    winner=prompt_token
+    skipped=0
+    for i,values in enumerate(logits.reshape(-1,8)):
+        if high[i]<np.float32(incumbent-guard):
+            if values.max()>=incumbent:raise ValueError("Bound discarded a contender")
+            skipped+=1
+            continue
+        candidate=i*8+int(np.argmax(values))
+        if logits[candidate]>incumbent or (logits[candidate]==incumbent and candidate<winner):
+            winner,incumbent=candidate,logits[candidate]
+    if winner!=np.argmax(logits):raise ValueError("Incorrect streaming greedy decision")
+    return dict(seed_tile=seed_tile,initial_score=float(logits[prompt_token]),winner=winner,
+                winner_score=float(incumbent),tiles_skipped=skipped,tiles=len(tile),
+                groups_avoided=skipped*(GROUPS-CUT),total_groups=len(tile)*GROUPS)
