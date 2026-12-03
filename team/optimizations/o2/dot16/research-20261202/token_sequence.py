@@ -25,7 +25,7 @@ def load_oracle(receipt):
     return final, len(rows)
 
 
-def prepare(source, oracle=None):
+def prepare(source, oracle=None,explicit_prompt=False):
     fixture = source / "fixture.S"
     text = fixture.read_text()
     line, = [l for l in text.splitlines() if l.endswith('host-state-p0.bin"')]
@@ -87,7 +87,12 @@ extern unsigned char fixture_gold_1[],fixture_gold_2[];
                             "research_tokens==1 ? fixture_gold : fixture_gold_last")
         text = replace_once(text, "research_tokens>=1 && research_tokens<=3",
                             f"(research_tokens==1 || research_tokens=={count})")
-        text = text.replace("token_ids[position]", "token_ids[position % 3]")
+        if explicit_prompt:
+            tokens=[r["token"] for r in json.loads(oracle.read_bytes())["positions"]]
+            table=",".join(map(str,tokens))
+            text=replace_once(text,"static const int token_ids[] = {1,7,19};",
+                              "static const volatile int token_ids[] = {"+table+"};")
+        else:text = text.replace("token_ids[position]", "token_ids[position % 3]")
         # Warm triples must stay disjoint from the original scale and weight counters.
         text = text.replace("24+(pos-1)*3", "(pos-1)*3").replace("target_report[ix", "research_warm[ix")
     main.write_text(text)

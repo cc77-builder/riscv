@@ -60,7 +60,7 @@ def main():
     parser.add_argument("--greedy",action="store_true",help="include exact dense and bounded argmax consumers for temperature-zero decode")
     parser.add_argument("--seed-bounds",type=Path,help="use a verified offline projection table in the greedy consumer")
     parser.add_argument("--attention-state", type=Path, help="replay the final position in an oracle with a saved previous state")
-    parser.add_argument("--ordered-softmax",action="store_true",help="measure ordered RVV softmax on a reached checkpoint")
+    parser.add_argument("--ordered-softmax",action="store_true",help="add ordered RVV softmax to checkpoint or continuous attention methods")
     parser.add_argument("--fusion-combinations", action="store_true",
                         help="include grouped activation on packed and continuous-classifier routes")
     parser.add_argument("--w2-scale-reuse",action="store_true",help="pack only the six K=768 W2 tables in a common NQ/PQ reuse guest")
@@ -76,8 +76,8 @@ def main():
     args = parser.parse_args()
     if args.seed_bounds and not args.greedy:
         parser.error("--seed-bounds requires --greedy")
-    if args.ordered_softmax and not args.attention_state:
-        parser.error("--ordered-softmax requires --attention-state")
+    if args.ordered_softmax and not (args.attention_state or args.fast_attention):
+        parser.error("--ordered-softmax requires --attention-state or --fast-attention")
     if args.prompt_kv_only and not args.fast_attention:
         parser.error("--prompt-kv-only requires the compact --fast-attention prompt entry")
     if (args.prompt_prefill or args.fast_attention) and not args.compact_model:
@@ -131,7 +131,7 @@ def main():
         from study_forward import prepare
         prepare(source, args.quad, args.w2_scale_reuse, args.fusion_combinations, direct_layout)
         from token_sequence import prepare as prepare_tokens
-        prepare_tokens(source, args.reuse_oracle)
+        prepare_tokens(source, args.reuse_oracle,explicit_prompt=args.prompt_kv_only)
         if direct_layout:
             from small_layout.direct_guest import prepare_guest
             prepare_guest(source)
@@ -140,7 +140,7 @@ def main():
             compact_receipt = prepare_compact(source, args.compact_model, seed/"fixture")
             if args.prompt_prefill or args.fast_attention:
                 from small_embedding.prefill_guest import prepare as prepare_prefill
-                prepare_prefill(source,fast_attention=args.fast_attention,kv_only_prompt=args.prompt_kv_only)
+                prepare_prefill(source,fast_attention=args.fast_attention,kv_only_prompt=args.prompt_kv_only,ordered_softmax=args.ordered_softmax)
             if args.prefix_fork:
                 from prefix_cache.guest import prepare as prepare_prefix
                 fork = prepare_prefix(source,seed/"fixture",args.prefix_fork)
@@ -220,6 +220,12 @@ def main():
                   layer_fixture=bool(args.layer_fixture), trap=hex(symbols["full_success_trap"]), method_offset=offset)
     if args.reuse_oracle:
         result.update(reuse_tokens=count, oracle_sha256=digest(out/"reuse-oracle.json"), final_state_sha256=digest(final))
+        if args.prompt_kv_only:
+            ids=[v["token"] for v in json.loads((out/"reuse-oracle.json").read_bytes())["positions"]]
+            start=symbols["token_ids"]-symbols["_start"]
+            if image[start:start+count*4]!=b"".join(v.to_bytes(4,"little") for v in ids):
+                raise ValueError("Linked prompt differs from the upstream token sequence")
+            result["prompt_table_tokens"]=count
     if args.direct_scales:
         from small_layout.model_layout import scale_fields
         if ("panel_scales" in symbols or "w2_scales" in symbols or
@@ -262,10 +268,10 @@ def main():
                 if hashlib.sha256(image[loc:loc+3691424]).hexdigest()!=checkpoint[key]:
                     raise ValueError("Linked replay state differs from upstream")
             result["attention_state"] = checkpoint
-            if args.ordered_softmax:
-                if digest(Path("/usr/riscv64-linux-gnu/lib/libm.a"))!="fab30dd1171318d09d987f7f84a9542e2b0504b27bca4170ddc22454c6b8041b":
-                    raise ValueError("Ordered softmax requires the qualified RISC-V expf table and fused polynomial")
-                result["ordered_softmax"]=True
+        if args.ordered_softmax:
+            if digest(Path("/usr/riscv64-linux-gnu/lib/libm.a"))!="fab30dd1171318d09d987f7f84a9542e2b0504b27bca4170ddc22454c6b8041b":
+                raise ValueError("Ordered softmax requires the qualified RISC-V expf table and fused polynomial")
+            result["ordered_softmax"]=True
     if args.classifier_probe:
         result.update(classifier_probe=True, classifier_fixture=digest(out/"classifier-fixture.json"))
     if args.fusion_combinations:

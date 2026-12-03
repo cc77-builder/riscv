@@ -90,10 +90,8 @@ static inline uint64_t atten_inst(void) {
     score,soft,val=body[a:b],body[b:c0],body[c0:e]
     methods=[(COMPACT_NQ,0),(VALUES,1),(BOTH,3)]
     if ordered_softmax:
-        shutil.copyfile(HERE/"softmax.S",source/"attention_softmax.S")
-        make.write_text(replace_once(make.read_text(),"SRCS = ","SRCS = attention_softmax.S "))
-        c.write_text(replace_once(c.read_text(),'#include "consumer.inc"',
-                                  'extern void research_ordered_softmax(float *,int);\n#include "consumer.inc"'))
+        from attention.live import install_softmax
+        install_softmax(source)
         soft=replace_once(soft,"softmax(att, pos + 1);",
                           "if (mode & 4) research_ordered_softmax(att,pos+1); else softmax(att,pos+1);")
         methods.append((ALL_PHASES,7))
