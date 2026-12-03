@@ -26,8 +26,10 @@ def main():
     ap.add_argument("--position",type=int,help="select a saved state or one of the three frozen positions")
     ap.add_argument("--scores",action="store_true",help="measure ordered QK scores instead of weighted values")
     ap.add_argument("--tile-keys",action="store_true",help="compare normal and mirrored eight-position keys including the current key append")
+    ap.add_argument("--row-scores",action="store_true",help="compare the current QK dispatch to ordered reductions on contiguous key coordinates")
     a=ap.parse_args()
     if a.tile_keys and not a.scores:ap.error("--tile-keys requires --scores")
+    if a.row_scores and (not a.scores or a.tile_keys):ap.error("--row-scores requires --scores and the original key layout")
     root,out=a.root.resolve(),a.out.resolve()
     os.sched_setaffinity(0,{a.cpu})
     resource.setrlimit(resource.RLIMIT_FSIZE,(64<<20,64<<20))
@@ -93,10 +95,12 @@ def main():
                     "-Wl,--gc-sections,--build-id=none,--no-relax,-T,pilot.ld",f"-DCOUNT={count}",f"-DOUTPUTS={len(expected)}",
                     f"-DDENOM={struct.unpack('<I',denominator.tobytes())[0]}",*(["-DSCORES"] if a.scores else []),
                     *(["-DTILE_KEYS",HERE/"blocked.S"] if a.tile_keys else []),
+                    *(["-DROW_SCORES",HERE/"row_scores.S"] if a.row_scores else []),
                     HERE/"entry.S",HERE/("scores.S" if a.scores else "values.S"),HERE/"scalar.c","model.S",klib,"-o","pilot.elf"],cwd=out,check=True)
     subprocess.run([prefix+"objcopy","-O","binary","pilot.elf","pilot.bin"],cwd=out,check=True)
     names=symbols(out/"pilot.elf");img=(out/"pilot.bin").read_bytes()
     methods=("strided","tiled") if a.tile_keys else ("scalar","rvv")
+    if a.row_scores:methods=("strided" if count>=12 else "scalar","contiguous_ordered")
     trials={name:run(root,out/name,img,names,mode,b"") for mode,name in enumerate(methods)}
     bad=run(root,out/"corrupt_gold",img,names,1,b"",negative=True)
     if trials[methods[0]]["fcsr"]!=trials[methods[1]]["fcsr"]:raise ValueError("FP flags differ")

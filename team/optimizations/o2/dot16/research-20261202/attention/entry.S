@@ -38,7 +38,16 @@ _start:
   li t1, DENOM
   fmv.w.x fa0, t1
   bnez t0, 1f
-#ifdef TILE_KEYS
+#ifdef ROW_SCORES
+#if COUNT >= 12
+  call research_attention_scores_48
+#else
+  call scalar_scores
+#endif
+  j 2f
+1:
+  call research_row_scores_48
+#elif defined(TILE_KEYS)
   call research_attention_scores_48
   j 2f
 1:
