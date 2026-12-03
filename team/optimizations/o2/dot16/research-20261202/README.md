@@ -4,14 +4,14 @@
 
 ## 五项验证进度
 
-目前四项在验证，一项已凭实测关闭。下表中的整核周期来自 f149 或 prefix，同一方法的 NEMU 记录用于验证正确性。
+目前三项在验证。分组 RVV 融合已通过单项验收，四结果点积的当前布局已否决。下表中的整核周期来自 f149 或 prefix，同一方法的 NEMU 记录用于验证正确性。
 
 | 方向 | 已取得的结果 | 下一项判定 |
 |---|---|---|
-| packed-Ws | 同 ELF 原核打包从标量的 10,004,319 降至 RVV 的 2,873,610 周期。尺度缓存 1,949,184 字节，其中填充行占 50,688 字节。两颗核的 16 个面板窗口逐项相同，四条路径在 NEMU 均通过十二 token 最终状态比对。[计时与空间](receipts/packed-scale-cost02.json) | 同 ELF 四路完整前向的首 token 成本、两个复用位置的周期与累计回本点。 |
+| packed-Ws | 同 ELF 原核打包从标量的 10,004,319 降至 RVV 的 2,873,610 周期。尺度缓存 1,949,184 字节，其中填充行占 50,688 字节。两颗核的 16 个面板窗口逐项相同，四条路径在 NEMU 均通过十二 token 最终状态比对。[计时与空间](receipts/packed-scale-cost02.json) | 同一分段 ELF 首 token 前向省 1,836,651 周期，加上 2,815,885 周期打包后仍多用 979,234 周期。打包路径的整核终态与连续复用的累计回本点待签收。[首 token 窗口](receipts/packed-forward-window01.json) |
 | prefix 硬件 | 实际整核生成边界下，FU 面积减少 26.97%，VFEX4 减少 2.13%。4 ns 下父级最差裕量从 0.517061 ns 降至 0.465545 ns，真实异步复位接口已证明 727 位等价。原 dot16 与 prefix 的冻结 NQ 均为 **13,485,355 周期、2,848,037 条指令**。[综合](receipts/integrated-ppa01.json) · [同程序窗口](receipts/nq-prefix-window01.json) | 原核完整状态通过，prefix 正在执行终态比较。 |
 | 分类器 | 原 NQ 首 token 的分类器占前向 **57.52% 周期**，完整状态通过。在独立整核分类器中，仅裁尾块省 50,530 周期，再连续遍历省 38,779 周期。三路全部 32,000 个 logits、浮点标志、护栏与成功陷阱通过。[原核占比](receipts/nq-baselines-signed01.json) · [三路终态](receipts/classifier-terminal02.json) | 测连续分类器嵌入完整前向后的单项贡献，再与 packed-Ws 组合。 |
-| SwiGLU＋量化 | 分组 RVV 在完整首 token 内使六层激活与量化少用 16,789 周期，整个前向少用 **14,226 周期（0.1083%）**。首版标量融合使整个前向多用 54,165 周期。另有六层独立片段及 36 组特殊输入通过原核检查。[成对应用窗口](receipts/fusion-forward-observed01.json) · [逐层对照](分组激活与量化.md) | 四个完整程序继续执行最终状态比较；签收成功陷阱后再决定组合。 |
+| SwiGLU＋量化 | 分组 RVV 在完整首 token 内使六层激活与量化少用 16,789 周期，整个前向少用 **14,226 周期（0.1083%）**。首版标量融合使整个前向多用 54,165 周期。另有六层独立片段及 36 组特殊输入通过原核检查。[成对应用窗口](receipts/fusion-forward-observed01.json) · [逐层对照](分组激活与量化.md) | 四个完整程序均已逐字节核对 3,691,424 字节并通过成功陷阱。保留分组 RVV 进入最佳组合回归。[终态](receipts/fusion-forward-final02.json) |
 | 四结果点积 | **当前原型已否决。** 三种操作共存的 FU 面积增加 6.45%。原核上，16 个连续面板共享一次激活展开的等价调度仍多用 24.53% 和 23.60% 周期。真实新指令的参考模型与独立 RTL 已验收。[连续面板实测](receipts/stream-target01.json) | 本轮关闭此布局，保留可执行参考、八行内核和否决依据。 |
 
 位置 0 的内核计数见 [退休 PC 记录](receipts/kernel-paths01.json)，逐层周期见[激活与量化](分组激活与量化.md)，局部面积、关键路径及四结果成本见[硬件与内核](硬件与内核.md)。
@@ -24,6 +24,8 @@
 - 在同一份 ELF 上切换 UART 和原负控选择，运行原 NEMU 参考。正常例的全部 3,691,424 字节与原始独立 golden 逐字节匹配，异常标志、护栏和成功陷阱通过。负控翻转最后一个 logit 的字节后命中指定的拒绝码 94。运行摘要在 `receipts/`。
 
 ## 本机续接
+
+已结束的完整融合程序可按原 ELF 恢复选路镜像。例如运行 `python3 -B "$HERE/archive_study_runs.py" "$RUN" "$HERE/receipts/fusion-rvv-final02.zip" segments-target-02-nq segments-target-02-vec --restore`。脚本核对三处选路控制、镜像摘要、归档和原核终态。标量对照已实际恢复并再清理一次。[标量空间记录](receipts/disk-pass20.json) · [分组 RVV 空间记录](receipts/disk-pass22.json)。
 
 `summarize_nq_pair.py "$RUN" --arm f149` 核对冻结 ELF 的控制字和内嵌 gold、完整状态检查、四个原始 CSR 读数、DiffTest 及陷阱。原核本次前向退休 2,848,037 条，完整运行至成功陷阱共 20,068,095 客机周期。两颗核都结束后，去掉 `--arm f149` 可直接生成各项差值。[两个 NQ 基线的原始终态日志](receipts/nq-baselines-signed01.zip)。
 
