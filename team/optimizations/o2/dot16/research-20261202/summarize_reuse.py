@@ -6,6 +6,7 @@ import json
 import math
 from pathlib import Path
 import re
+import struct
 
 from calibrate_cold_clock import check_guest_counter_usage
 from restore_nq import HASHES
@@ -63,6 +64,21 @@ def comparison(candidate, other):
                 mean_observed_warm_saving=float(warm),extrapolated_token_if_observed_warm_mean_persists=extrapolated)
 
 
+def reference_retirements(path, method, count, extended=False):
+    report = struct.unpack("<64Q", (path/"report.bin").read_bytes())
+    if (report[2], report[3], report[8], report[20], report[23]) != (method, 0, 3691424, 1, expected_scale_bytes(method)):
+        raise ValueError(f"Unexpected reference state in {path}")
+    if extended:
+        warm = list(struct.iter_unpack("<3Q", (path/"warm.bin").read_bytes()))
+    else:
+        if count > 3:
+            raise ValueError("Frozen inline report supports at most three tokens")
+        warm = [report[24+3*i:27+3*i] for i in range(count-1)]
+    if len(warm) != count-1 or any(inst == 0 or flags != 1 for _, inst, flags in warm):
+        raise ValueError("Incomplete independent per-position retirement or exception report")
+    return [(report[18]-report[17]) & MASK, *[inst for _, inst, _ in warm]]
+
+
 def measure(path, calibration):
     done = path/"run/result.json"
     if not done.is_file():
@@ -88,6 +104,10 @@ def measure(path, calibration):
                 run["flash_sha256"],reference["state_sha256"],count)
     check_guest_counter_usage(Path(stimulus["build"])/"first-forward-w2np.elf",build["elf"])
     cycles = [run["cycles"],*[x["cycles"] for x in run["warm"]]]
+    retired = [run["instret"], *[row["instret"] for row in run["warm"]]]
+    ref_path = Path(stimulus["reference"]).parent
+    if retired != reference_retirements(ref_path, run["method"], count, bool(build.get("reuse_tokens"))):
+        raise ValueError(f"Hardware and independent per-position retired counts differ at {path}")
     pack = run["pack"][0]["cycles"] if run["pack"] else 0
     packed_bytes = run["pack"][0]["bytes"] if run["pack"] else 0
     if packed_bytes!=expected_scale_bytes(run["method"]) or (run["method"] in W2_METHODS.values() and not build.get("w2_scale_reuse")):
@@ -96,26 +116,54 @@ def measure(path, calibration):
     total, = re.findall(rb"Seed=1 Guest cycle spent: (\d+)",raw)
     timing = guest_epochs(start,finish,int(total),calibration)
     first = timing["first_logits_since_calibration_read"]
-    return identity,dict(name=names[run["method"]],cycles=cycles,pack_cycles=pack,cold_first=pack+cycles[0],
+    return identity,dict(name=names[run["method"]],cycles=cycles,matched_reference_instret=retired,
+                         reference_report=str(ref_path/"report.bin"),pack_cycles=pack,cold_first=pack+cycles[0],
                          **timing,first_since_anchor_plus_warm=[first+sum(cycles[1:n]) for n in range(1,count+1)],
                          total_by_token=[pack+sum(cycles[:n]) for n in range(1,count+1)],
                          added_scale_bytes=packed_bytes)
+
+
+def compare_campaign(rows, packed_nq, packed_pq):
+    rvv = ("pq", packed_pq)
+    comparisons = [comparison(rows[a], rows[b]) for a,b in
+                   ((packed_nq,"nq"), (packed_pq,"pq"), (packed_nq,"pq"), (packed_nq,packed_pq))]
+    fastest = {}
+    for basis in ("cycles", "total_by_token", "first_since_anchor_plus_warm"):
+        windows = []
+        for i, measured in enumerate(rows[packed_nq][basis]):
+            best = min(rows[name][basis][i] for name in rvv)
+            windows.append(dict(token_count=i+1, methods=[name for name in rvv if rows[name][basis][i]==best],
+                                rvv_cycles=best, dot16_cycles=measured, dot16_saved=best-measured))
+        fastest[basis] = windows
+    return dict(comparisons=comparisons, fastest_rvv_by_basis=fastest,
+                first_observed_break_even_vs_fastest_rvv=next(
+                    (w["token_count"] for w in fastest["total_by_token"] if w["dot16_saved"]>=0),None),
+                fastest_qualified_rvv_for_cumulative_token_counts_1_to_3=[
+                    w["methods"][0] for w in fastest["total_by_token"]],
+                fastest_rvv_including_cold_guest_preamble=[
+                    w["methods"][0] for w in fastest["first_since_anchor_plus_warm"]],
+                fastest_rvv_for_two_reuse_windows=min(rvv,key=lambda n:sum(rows[n]["cycles"][1:])))
 
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("run",type=Path)
     parser.add_argument("--out",type=Path)
-    parser.add_argument("--pair", type=Path, nargs=2, metavar=("CANDIDATE","BASELINE"),
+    campaign = parser.add_mutually_exclusive_group()
+    campaign.add_argument("--w2-only", action="store_true", help="compare all four methods in the selective W2 build")
+    campaign.add_argument("--pair", type=Path, nargs=2, metavar=("CANDIDATE","BASELINE"),
                         help="compare two completed run directories relative to run, at their measured horizon")
     args=parser.parse_args()
     clock_path = Path(__file__).with_name("receipts")/"f149-clock-origin01.json"
     calibration = json.loads(clock_path.read_text())
     rows={}
     identities=set()
-    for directory in args.pair or ["reuse-target-02-"+name for name in METHODS]:
+    prefix = "w2-scale-target-01-" if args.w2_only else "reuse-target-02-"
+    packed_nq, packed_pq = ("w2_packed_nq","w2_packed_pq") if args.w2_only else ("packed_nq","packed_pq")
+    methods = ("nq", "pq", packed_nq, packed_pq)
+    for directory in args.pair or [prefix+name for name in methods]:
         identity,row=measure(args.run/directory,calibration)
-        if row["name"] in rows or (not args.pair and (identity[-1]!=3 or directory!="reuse-target-02-"+row["name"])):
+        if row["name"] in rows or (not args.pair and (identity[-1]!=3 or directory!=prefix+row["name"])):
             raise ValueError(f"Unexpected or duplicate method at {directory}")
         rows[row["name"]]=row
         identities.add(identity)
@@ -129,13 +177,7 @@ def main():
     if args.pair:
         result["comparisons"]=[comparison(*rows.values())]
     else:
-        result["comparisons"]=[comparison(rows[a],rows[b]) for a,b in [("packed_nq","nq"),("packed_pq","pq"),
-                                                                      ("packed_nq","pq"),("packed_nq","packed_pq")]]
-        result["fastest_qualified_rvv_for_cumulative_token_counts_1_to_3"]=[
-            min(("pq","packed_pq"),key=lambda n:rows[n]["total_by_token"][i]) for i in range(3)]
-        result["fastest_rvv_including_cold_guest_preamble"]=[
-            min(("pq","packed_pq"),key=lambda n:rows[n]["first_since_anchor_plus_warm"][i]) for i in range(3)]
-        result["fastest_rvv_for_two_reuse_windows"]=min(("pq","packed_pq"),key=lambda n:sum(rows[n]["cycles"][1:]))
+        result.update(compare_campaign(rows, packed_nq, packed_pq))
     content=json.dumps(result,indent=2)+"\n"
     if args.out:args.out.write_text(content)
     print(content)
