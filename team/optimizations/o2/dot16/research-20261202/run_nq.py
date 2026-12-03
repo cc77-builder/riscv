@@ -22,6 +22,8 @@ def main():
     parser.add_argument("--image", type=Path)
     parser.add_argument("--image-sha256")
     parser.add_argument("--method", type=lambda value: int(value, 0), default=0x44313651)
+    parser.add_argument("--first-position",type=int,default=0,choices=range(256),metavar="0..255")
+    parser.add_argument("--first-token",type=int,default=1,choices=range(32000),metavar="0..31999")
     parser.add_argument("--tokens", type=int, choices=range(1,257), metavar="1..256", default=1)
     parser.add_argument("--wall-seconds", type=int, help="optional host watchdog, in addition to the guest cycle limit")
     args = parser.parse_args()
@@ -43,15 +45,18 @@ def main():
     os.nice(5)
     resource.setrlimit(resource.RLIMIT_CORE, (0, 0))
     resource.setrlimit(resource.RLIMIT_FSIZE, (16 << 20, 16 << 20))
+    limit = 60000000 if args.first_position else 40000000*args.tokens
     cmd = [str(inputs / args.hardware), "-i", str(image),
            f"--flash={inputs / 'boot.bin'}", "--ram-size=128MB",
-           f"--diff={inputs / 'reference.so'}", f"--max-cycles={40000000*args.tokens}", "--seed=1", "--log-end=0"]
+           f"--diff={inputs / 'reference.so'}", f"--max-cycles={limit}", "--seed=1", "--log-end=0"]
     env = dict(os.environ, OMP_NUM_THREADS="1", EMU_THREADS="1")
     env.pop("XS_NEGATIVE_VECTOR_TARGET", None)
     start = time.monotonic()
     record = dict(argv=cmd, hardware_sha256=HASHES[args.hardware], reference_sha256=HASHES["reference.so"],
                   flash_sha256=HASHES["boot.bin"], image_sha256=image_digest, method=args.method,
                   cpu=args.cpu, tokens=args.tokens, wall_seconds=args.wall_seconds, started_unix=time.time())
+    if args.first_position:
+        record.update(first_position=args.first_position, first_token=args.first_token)
     with (out / "stdout.log").open("wb") as stdout, (out / "stderr.log").open("wb") as stderr:
         with subprocess.Popen(cmd, stdout=stdout, stderr=stderr, cwd=out, env=env) as emu:
             record.update(pid=emu.pid, supervisor=os.getpid(), status="RUNNING")
@@ -68,7 +73,7 @@ def main():
     counter = re.fullmatch("CONSUMER_COUNTERS " + str(args.method) + r" ((?:[0-9a-f]{16} ){3}[0-9a-f]{16})",
                            markers[1]) if len(markers) == 3 else None
     good = (code == 0 and not (out / "stderr.log").stat().st_size and counter
-            and markers[0] == "CONSUMER_BEGIN token=1 position=0"
+            and markers[0] == f"CONSUMER_BEGIN token={args.first_token} position={args.first_position}"
             and markers[-1] == "CONSUMER_PASS bytes=3691424 flags=1"
             and any("Difftest enabled" in line for line in lines)
             and sum("HIT GOOD TRAP at pc = 0x8000013c" in line for line in lines) == 1)
@@ -88,6 +93,14 @@ def main():
         else:
             good = good and not packs
         record["pack"] = [dict(cycles=c,bytes=n) for c,n in packs]
+        if args.first_position:
+            att=[m.groups() for line in lines if (m:=re.fullmatch(
+                r"ATTENTION heads=(\d+) qk=(\d+) softmax=(\d+) values=(\d+) qki=(\d+) softmaxi=(\d+) valuesi=(\d+)",line))]
+            good=good and len(att)==1
+            if len(att)==1:
+                heads,*phase=map(int,att[0])
+                good=good and heads==36 and all(phase) and sum(phase[:3])<record["cycles"] and sum(phase[3:])<record["instret"]
+                record["attention"]=dict(heads=heads,cycles=phase[:3],instret=phase[3:])
     record.update(status="PASS" if good else "FAIL", exit_code=code,
                   seconds=time.monotonic()-start, transcript=markers,
                   stdout_sha256=hashlib.sha256(raw).hexdigest())

@@ -42,6 +42,7 @@ def main():
     ap.add_argument("fixture", type=Path)
     ap.add_argument("out", type=Path)
     ap.add_argument("--tokens", type=int, required=True)
+    ap.add_argument("--keep-previous", action="store_true", help="retain the prior reachable state for a single-position replay")
     args = ap.parse_args()
     if not 3 <= args.tokens <= 256:
         ap.error("choose 3..256 tokens")
@@ -72,6 +73,11 @@ def main():
                     if pos < 3:
                         check_frozen(f"host-state-p{pos}.bin", state, args.fixture)
                     records.append(dict(position=pos,token=tokens[pos%3],sha256=sha256(state).hexdigest()))
+                    if args.keep_previous and pos == args.tokens-2:
+                        previous = out/f"host-state-p{pos}.bin"
+                        previous.write_bytes(state)
+                        if sha256(previous.read_bytes()).hexdigest() != records[-1]["sha256"]:
+                            raise ValueError("Saved previous state failed readback")
                 if proc.stdout.read(1) or proc.wait():
                     raise ValueError("Unexpected bytes or failed upstream forward export")
             finally:
@@ -85,6 +91,8 @@ def main():
                    compiler=subprocess.check_output(["gcc","--version"],text=True).splitlines()[0],
                    cflags=FLAGS,source_sha256=pins,wrapper_sha256=sha256(wrapper.read_bytes()).hexdigest(),
                    frozen_byte_comparisons=list(FROZEN),state_bytes=len(state),positions=records,final_file=final.name)
+    if args.keep_previous:
+        receipt["previous_file"] = previous.name
     (out/"result.json").write_text(json.dumps(receipt,indent=2)+"\n")
     print(f"REUSE_ORACLE_PASS positions={args.tokens} state_bytes={len(state)} final={records[-1]['sha256']}")
 

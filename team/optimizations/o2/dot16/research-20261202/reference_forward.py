@@ -67,7 +67,12 @@ def main():
                    "d7b029d0da85b9d55e4095615d04c4cb86cb181b55cbd0dfb82cc59f330eef5c",
                    "1c2b3ff1c04fda9deb3a2a02aee820c4bbfe46a8f187186c6f7945ff8d8d0674")
     extended = "research_warm" in names
-    if extended:
+    checkpoint = json.loads((build/"build-result.json").read_text())["attention_state"] if "research_previous_state" in names else None
+    if checkpoint:
+        if args.tokens != 1:
+            raise ValueError("The warmed-state guest executes one reached position")
+        expected_hash = checkpoint["final_sha256"]
+    elif extended:
         rows = json.loads((build/"reuse-oracle.json").read_text())["positions"]
         if args.tokens not in (1, len(rows)):
             raise ValueError("Token count differs from the oracle embedded in this build")
@@ -105,6 +110,9 @@ def main():
     observed = (out / "guarded-state.bin").read_bytes()
     guard = struct.pack("<QQ", *([0xb5e9c13f6a0742d8]*2))
     checks = dict(guard=observed[:16] == observed[-16:] == guard, method=report[2]==args.method)
+    if checkpoint:
+        checks["replay_position"] = (report[47],report[48])==(checkpoint["token"],checkpoint["position"])
+        checks["attention_phases"] = report[40]==36 and all(report[41:47]) and sum(report[44:47]) < report[18]-report[17]
     quad = args.method in (0x51443431, 0x51443432)
     if "research_tokens" in names:
         checks["pack_extent"] = report[23] == expected_scale_bytes(args.method)
@@ -140,6 +148,9 @@ def main():
                   method=args.method, negative=args.negative, pack_bytes=report[23], tokens=args.tokens,
                   reference_sha256=ref_sha, forward_instret=report[18]-report[17], scale_pack_instret=report[32],
                   weight_repack_instret=report[33], weight_repack_bytes=report[31])
+    if checkpoint:
+        result["checkpoint"] = checkpoint
+        result["attention_instructions"] = dict(zip(("scores","softmax","values"),report[44:47]))
     (out / "validation.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result))
     return 0 if all(checks.values()) else 1
