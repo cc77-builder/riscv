@@ -61,14 +61,14 @@ def replay(root,out,base,names,slot,token,method,state,decision,corrupt=False):
                     image_sha256=digest(image),public_sha256=digest(public_state(state)),trap=run["reason"])
 
 
-def code_end(elf,names):
+def code_end(elf,names,mutable=("token_ids","greedy_gold","fixture_gold","target_control")):
     sections=subprocess.check_output(["riscv64-linux-gnu-objdump","-h",elf],text=True).splitlines()
     ends=[]
     for ix,line in enumerate(sections[:-1]):
         fields=line.split()
         if len(fields)>=7 and fields[0].isdigit() and "CODE" in sections[ix+1]:
             ends.append(int(fields[3],16)+int(fields[2],16))
-    if not ends or min(names[k] for k in ("token_ids","greedy_gold","fixture_gold","target_control"))<max(ends):
+    if not ends or min(names[k] for k in mutable)<max(ends):
         raise ValueError("Fixture patches must stay outside executable code")
     return max(ends)-names["_start"]
 

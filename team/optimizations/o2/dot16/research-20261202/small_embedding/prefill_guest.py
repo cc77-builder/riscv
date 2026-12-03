@@ -3,9 +3,10 @@ from build_forward import replace_once
 from small_embedding.compact_guest import COMPACT_NQ
 
 PREFILL_NQ = 0x50464C31
+KV_ONLY_PROMPT = 0x4B565031
 
 
-def prepare(source, fast_attention=False):
+def prepare(source, fast_attention=False,kv_only_prompt=False):
     if fast_attention:
         from attention.live import install, select_in_head, FAST_DECODE, FAST_PROMPT
         install(source)
@@ -19,6 +20,15 @@ def prepare(source, fast_attention=False):
     if fast_attention:
         body=replace_once(body,"int emit_logits) {","int emit_logits, int fast_attention) {")
         body=select_in_head(body)
+    if kv_only_prompt:
+        # Intermediate prompt positions expose only persistent KV. The next
+        # complete position overwrites transient query, attention and FFN state.
+        marker="        // qkv matmuls for this position"
+        body=replace_once(body,marker,"        int last_layer_kv = fast_attention==2 && !emit_logits && l+1==p->n_layers;\n"+marker)
+        body=replace_once(body,"        route_packed(s->q,","        if (!last_layer_kv) route_packed(s->q,")
+        body=replace_once(body,"for (int v = 0; v < rotn; v++)","for (int v = last_layer_kv; v < rotn; v++)")
+        marker="        // multihead attention. iterate over all heads"
+        body=replace_once(body,marker,"        if (last_layer_kv) return s->logits;\n\n"+marker)
     inc.write_text(text[:first]+body+text[last:])
     c=source/"consumer.c"
     text=c.read_text()
@@ -39,7 +49,9 @@ def prepare(source, fast_attention=False):
         step=replace_once(step,"int last,float **logits) {","int last,int fast,float **logits) {")
         step=replace_once(step,"consumer_direct_nq(&t,token,position,last);",
                           "consumer_direct_nq(&t,token,position,last,fast);")
-        for name,fast in (("research_compact_prompt_step",0),("research_compact_attention_step",1)):
+        entries=[("research_compact_prompt_step",0),("research_compact_attention_step",1)]
+        if kv_only_prompt:entries.append(("research_known_prompt_step",2))
+        for name,fast in entries:
             step+=f"""
 int {name}(struct r2_consumer_state *state,int token,int position,int last,float **logits) {{
     return compact_step(state,token,position,last,{fast},logits);
@@ -56,6 +68,9 @@ int {name}(struct r2_consumer_state *state,int token,int position,int last,float
         text=replace_once(text,prototype,prototype+"\n"+prototype.replace("prompt_step","attention_step"))
         methods.extend(((FAST_DECODE,"research_compact_attention_step","1"),
                         (FAST_PROMPT,"research_compact_attention_step","position + 1 == research_tokens")))
+        if kv_only_prompt:
+            text=replace_once(text,prototype,prototype+"\n"+prototype.replace("research_compact_prompt_step","research_known_prompt_step"))
+            methods.append((KV_ONLY_PROMPT,"research_known_prompt_step","position + 1 == research_tokens"))
     token_expr="token_ids[position % 3]" if "token_ids[position % 3]" in line else "token_ids[position]"
     cases=""
     for method,step_name,last_expr in methods:

@@ -54,6 +54,7 @@ def main():
     parser.add_argument("--direct-scales", action="store_true", help="borrow offline scale fields in the original model extents")
     parser.add_argument("--compact-model", type=Path, help="link only the packed tensors and reconstruct embeddings on demand")
     parser.add_argument("--prompt-prefill", action="store_true", help="add a last-logits method for known prompt tokens")
+    parser.add_argument("--prompt-kv-only",action="store_true",help="finish intermediate known prompt positions after writing all layer keys and values")
     parser.add_argument("--fast-attention", action="store_true", help="include uninstrumented compact decode and last-logits paths with ordered RVV attention")
     parser.add_argument("--prefix-fork", type=Path, help="add uncached, cache-miss and cache-hit three-token requests using the qualified two-branch oracle")
     parser.add_argument("--greedy",action="store_true",help="include exact dense and bounded argmax consumers for temperature-zero decode")
@@ -77,6 +78,8 @@ def main():
         parser.error("--seed-bounds requires --greedy")
     if args.ordered_softmax and not args.attention_state:
         parser.error("--ordered-softmax requires --attention-state")
+    if args.prompt_kv_only and not args.fast_attention:
+        parser.error("--prompt-kv-only requires the compact --fast-attention prompt entry")
     if (args.prompt_prefill or args.fast_attention) and not args.compact_model:
         parser.error("compact prompt and attention paths require --compact-model")
     if args.prefix_fork and (not args.fast_attention or args.reuse_oracle or args.attention_state):
@@ -137,7 +140,7 @@ def main():
             compact_receipt = prepare_compact(source, args.compact_model, seed/"fixture")
             if args.prompt_prefill or args.fast_attention:
                 from small_embedding.prefill_guest import prepare as prepare_prefill
-                prepare_prefill(source,fast_attention=args.fast_attention)
+                prepare_prefill(source,fast_attention=args.fast_attention,kv_only_prompt=args.prompt_kv_only)
             if args.prefix_fork:
                 from prefix_cache.guest import prepare as prepare_prefix
                 fork = prepare_prefix(source,seed/"fixture",args.prefix_fork)
@@ -232,6 +235,7 @@ def main():
         result["compact_model"] = compact_receipt
         if args.prompt_prefill or args.fast_attention:
             result["prompt_prefill"] = True
+        if args.prompt_kv_only:result["known_prompt_last_layer_kv"]=True
         if args.fast_attention:
             from attention.live import SCORES_MIN_CONTEXT
             result["fast_attention"] = dict(scores_min_context=SCORES_MIN_CONTEXT, values_min_context=1)
