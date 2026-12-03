@@ -89,7 +89,7 @@ def build_observer(adapter, headers, names, out, *, stack=False, segment_pcs=())
                         span[1]=current.gpr[2]._64;
                         span[3]=before_pc;
                     }}
-                    if (before_pc=={names['research_activate_quant32']}ull) ++span[6];
+                    if (before_pc=={names.get('research_activate_quant32',0)}ull) ++span[6];
                     if (before_pc=={names['r2_quantize_gs32_rvv']}ull) ++span[7];
                 }}""")
         text = replace_once(text, 'save_bytes(argv[3],"stack-window.bin",sp_window,sizeof(sp_window));',

@@ -10,13 +10,17 @@ import sys
 from audit_kernel_paths import BASE, SLOTS, build_observer, sha
 from reference_forward import symbols
 from restore_nq import HASHES
-from scale_oracle import FUSED_PACKED
+from scale_oracle import FUSED_PACKED, FUSED_PACKED_CLASS
 
 CONSUMERS = {
     0x44313651: "consumer_dot16_quantize_cache",
     0x56465131: "consumer_vector_fused_nq",
     0x4E575331: "consumer_packed_nq",
     FUSED_PACKED: "consumer_packed_vector_fused_nq",
+    0x4E434C31: "consumer_class_nq",
+    0x43564631: "consumer_class_vector_fused_nq",
+    0x57434C31: "consumer_packed_class_nq",
+    FUSED_PACKED_CLASS: "consumer_packed_class_vector_fused_nq",
 }
 
 

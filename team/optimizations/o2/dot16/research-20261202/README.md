@@ -10,7 +10,7 @@
 |---|---|---|
 | packed-Ws | 同 ELF 原核打包从标量的 10,004,319 降至 RVV 的 2,873,610 周期。尺度缓存 1,949,184 字节，其中填充行占 50,688 字节。两颗核的 16 个面板窗口逐项相同，四条路径在 NEMU 均通过十二 token 最终状态比对。[计时与空间](receipts/packed-scale-cost02.json) | 同一分段 ELF 首 token 前向省 1,836,651 周期，加上 2,815,885 周期打包后仍多用 979,234 周期。两条路径的整核全状态与成功陷阱均通过。连续 token 的累计回本点仍在测。[首 token 完整结果](receipts/packed-forward-final02.json) |
 | prefix 硬件 | 实际整核生成边界下，FU 面积减少 26.97%，VFEX4 减少 2.13%。4 ns 下父级最差裕量从 0.517061 ns 降至 0.465545 ns，真实异步复位接口已证明 727 位等价。原 dot16 与 prefix 的冻结 NQ 均为 **13,485,355 周期、2,848,037 条指令**。[综合](receipts/integrated-ppa01.json) · [同程序窗口](receipts/nq-prefix-window01.json) | 原核完整状态通过，prefix 正在执行终态比较。 |
-| 分类器 | 原 NQ 首 token 的分类器占前向 **57.52% 周期**，完整状态通过。在独立整核分类器中，仅裁尾块省 50,530 周期，再连续遍历省 38,779 周期。三路全部 32,000 个 logits、浮点标志、护栏与成功陷阱通过。[原核占比](receipts/nq-baselines-signed01.json) · [三路终态](receipts/classifier-terminal02.json) | 测连续分类器嵌入完整前向后的单项贡献，再与 packed-Ws 组合。 |
+| 分类器 | 原 NQ 首 token 的分类器占前向 **57.52% 周期**，完整状态通过。在独立整核分类器中，仅裁尾块省 50,530 周期，再连续遍历省 38,779 周期。三路全部 32,000 个 logits、浮点标志、护栏与成功陷阱通过。[原核占比](receipts/nq-baselines-signed01.json) · [三路终态](receipts/classifier-terminal02.json) | 嵌入完整前向后，分类器少用 84,258 周期，整个前向少用 83,251 周期（0.634%）。原核终态比较在途，已开始与 packed-Ws 的同 ELF 对照。[应用窗口](receipts/classifier-forward-window01.json) |
 | SwiGLU＋量化 | 分组 RVV 在完整首 token 内使六层激活与量化少用 16,789 周期，整个前向少用 **14,226 周期（0.1083%）**。首版标量融合使整个前向多用 54,165 周期。另有六层独立片段及 36 组特殊输入通过原核检查。[成对应用窗口](receipts/fusion-forward-observed01.json) · [逐层对照](分组激活与量化.md) | 四个完整程序均已逐字节核对 3,691,424 字节并通过成功陷阱。保留分组 RVV 进入最佳组合回归。[终态](receipts/fusion-forward-final02.json) |
 | 四结果点积 | **当前原型已否决。** 三种操作共存的 FU 面积增加 6.45%。原核上，16 个连续面板共享一次激活展开的等价调度仍多用 24.53% 和 23.60% 周期。真实新指令的参考模型与独立 RTL 已验收。[连续面板实测](receipts/stream-target01.json) | 本轮关闭此布局，保留可执行参考、八行内核和否决依据。 |
 
@@ -54,6 +54,12 @@
 三路使用相同的分类器独立 ELF、原核及位置 0 输入。完整输出均通过，连续遍历且裁尾共减少 89,309 周期（1.377%）。[带终态的原始日志及两步差值](receipts/classifier-terminal02.json)。
 
 在分类器入口记录栈指针后，对每条退休指令取最低值并核对返回时已恢复。原分块和仅裁尾块各含调用方的 32 字节和分块函数的 1,472 字节。连续路径在进入专用函数前已释放调用方栈帧，峰值少 1,296 字节。三次采样的退休 PC 直方图与此前的逐字节一致。[栈指针与反汇编](receipts/classifier-stack01.json)。
+
+在完整程序中，分块和连续裁尾的分类器分别用 7,549,313 和 7,465,055 周期。前向分别用 13,137,227 和 13,053,976 周期，分类器之外合计多用 1,007 周期。与打包合用的作业在 `segments-target-01-packedclass/run`，参照同一 ELF 的 `segments-target-01-packed_nq/run`。[应用窗口与运行编号](receipts/classifier-forward-window01.json)。
+
+完整程序的栈峰值由其余矩阵内核决定。编译器把连续分类器的临时数据放进前向函数的固定栈帧，使其从 544 增至 736 字节。分类器窗口内追加的栈深从 1,472 降到 0，但整次前向仍会调用其他矩阵内核，峰值从 2,352 增至 2,544 字节。[完整栈轨迹和反汇编](receipts/classifier-combinations01.zip)。
+
+同一组合 ELF 还验证了普通尺度、全量打包两种布局各自的连续分类器与分组激活。四路均通过位置 0、1、2 的全部状态比对，两个融合版本的末 logit 负控检出预期差异。每次前向的 dot16 从 974,592 减至 969,984，恰好省去 256 个填充行的 4,608 条；六层激活另外加速多少，以组合原核周期为准。[四路参考结果](receipts/classifier-combinations01.json)。
 
 内核调用及访存次数由 NEMU 退休 PC 复算，周期取自 f149。完整原核分段对照位于 `segments-target-01-{nq,class}/run`；分类器独立周期位于 `classifier-target-01-{panel,tail,stream}`。用 `build_forward.py --study --classifier-probe` 生成共同 ELF，`layer_run.py` 的三个方法为 `class_panel`、`class_tail`、`class_stream`。参考运行可加 `--bad-last-logit` 复现负控。`audit_classifier.py` 使用原 NEMU 参考源码树中的已配置头文件和三次正例的输入镜像，导出调用、输出和槽位存储计数。[原始日志及镜像还原参数](receipts/classifier-ablation01.zip) · [本轮空间核验](receipts/disk-pass15.json)
 
