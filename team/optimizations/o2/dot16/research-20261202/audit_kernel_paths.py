@@ -23,7 +23,7 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def build_observer(adapter, headers, names, out):
+def build_observer(adapter, headers, names, out, *, stack=False):
     if sha(adapter) != ADAPTER_SHA:
         raise ValueError("Unexpected reference adapter source")
     text = adapter.read_text()
@@ -46,6 +46,21 @@ def build_observer(adapter, headers, names, out):
     require(entries==1 && exits==1 && !inside,"one completed forward");
     save_bytes(argv[3],"forward-pc.bin",histogram,sizeof(histogram));
     require(fclose(trace)==0,"trace close");""")
+    if stack:
+        text = replace_once(text, "unsigned inside=0,entries=0,exits=0;",
+                            "unsigned inside=0,entries=0,exits=0; uint64_t sp_window[4]={0};")
+        text = replace_once(text, "uint64_t before_pc=current.pc;",
+                            "uint64_t before_pc=current.pc, before_sp=current.gpr[2]._64;")
+        text = replace_once(text, "++entries;inside=1;", "++entries;inside=1;sp_window[0]=sp_window[1]=before_sp;")
+        text = replace_once(text, "++exits;inside=0;", "++exits;inside=0;sp_window[2]=before_sp;")
+        text = replace_once(text, "if(inside) {", """if(inside) {
+                if(current.gpr[2]._64<sp_window[1]) {
+                    sp_window[1]=current.gpr[2]._64;
+                    sp_window[3]=before_pc;
+                }""")
+        text = replace_once(text, 'save_bytes(argv[3],"forward-pc.bin",histogram,sizeof(histogram));',
+                            'save_bytes(argv[3],"forward-pc.bin",histogram,sizeof(histogram));\n'
+                            '    save_bytes(argv[3],"stack-window.bin",sp_window,sizeof(sp_window));')
     source = out / "observed-adapter.c"
     source.write_text(text)
     binary = out / "observed-adapter"

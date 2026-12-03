@@ -30,7 +30,7 @@ def main():
     if len(calls)!=1: raise ValueError("Expected one 4-byte classifier call instruction")
     dest.mkdir(parents=True,exist_ok=False)
     runner=build_observer(args.adapter,args.headers,dict(first_forward_call_begin=names["research_class_only"],
-                          first_forward_call_end=int(calls[0],16)+4),dest)
+                          first_forward_call_end=int(calls[0],16)+4),dest,stack=True)
     kernels=("q288_dot16_whole8_narrow","q288_classifier_last32","q288_classifier_contiguous")
     routes={"class_panel":(112,0,0),"class_tail":(111,1,0),"class_stream":(0,0,1)}
     ops=("vse32.v","vs1r.v","vlse32.v")
@@ -61,8 +61,12 @@ def main():
                        any(names[s]<=pc<names[s]+sizes[s] for s in kernels)) for op in ops}
         groups=(4032 if mode=="class_panel" else 4000)
         assert totals=={"vse32.v":groups,"vs1r.v":8*sum(counts.values()),"vlse32.v":9*groups}
+        initial,lowest,restored,at_pc=struct.unpack("<4Q",(out/"stack-window.bin").read_bytes())
+        assert 0x80000000<lowest<initial==restored<=0x88000000 and not ((lowest|initial)&15) and hits(at_pc)>0
         cases[mode]=dict(calls=counts,vector_memory=totals,classifier_retired=sum(rows),
                          measured_window_instret=v["report"][5],flags=v["report"][3],
+                         stack_bytes=initial-lowest,entry_sp=hex(initial),lowest_sp=hex(lowest),
+                         restored_sp=hex(restored),minimum_reached_at=hex(at_pc),
                          stimulus_sha256=v["reference_guest"],histogram_sha256=sha(out/"forward-pc.bin"))
     assert cases.keys()==routes.keys()
     result=dict(elf_sha256=sha(elf),reference_sha256=sha(args.reference),observer_sha256=sha(runner),cases=cases)
