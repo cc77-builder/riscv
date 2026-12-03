@@ -1,0 +1,131 @@
+{
+  "scope": "Complete original-order logits for two interleaved trained-model sessions on RV64 NEMU",
+  "model": {
+    "sha256": "b312972890747998856cf1eea7659a75aae44c0fdc97c6b20e4e8e040ef2588f",
+    "ordinary_sha256": "71441024d341e7f5d2fe4784a3d2e732c829585a35227d153e1a71ea806ebb10",
+    "raw_sha256": "c156fdab422ec63dd1a819edbd51b67f53bba112ce089c89b0c011611abca599",
+    "ordinary_bytes": 17557696,
+    "bytes": 12743692,
+    "saved_bytes": 4814004,
+    "percent_saved": 27.418198834288965,
+    "shared_group_rows": [
+      15192,
+      1032,
+      672
+    ],
+    "dense_rows": 15104,
+    "template_tile_bytes": 6912,
+    "permutation_bytes": 128000,
+    "exact_int8_coordinates": 9216000,
+    "exact_scale_words": 288000,
+    "distinct_whole_q": 15068,
+    "unique_q_and_scales": 32000
+  },
+  "reference_source": "https://huggingface.co/karpathy/tinyllamas/blob/58e1696980dcbdf80b2dfe876819104a174f5e78/stories15M.bin",
+  "dense_instret": 14157005,
+  "shared_instret": 13478332,
+  "forward_saving_pct": 4.7939023826014004,
+  "inclusive_saving_pct": 2.758531359717764,
+  "decisions": {
+    "dense": {
+      "trap": "good_trap",
+      "halt": 0,
+      "image_sha256": "c4f8dd20f8a92a91331c4a38784bf003a81d598aba9e79c20e06bf6bd326a6fb",
+      "bind_instret": 2051,
+      "embedding_rows": 8,
+      "per_forward": [
+        2827812,
+        2816290,
+        2832401,
+        2832433,
+        2848069
+      ],
+      "flags": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "compared": 835852
+    },
+    "shared": {
+      "trap": "good_trap",
+      "halt": 0,
+      "image_sha256": "374684c0f19672b38771951613d052da6d0c3324d475f6d73dff3f32e481955f",
+      "bind_instret": 290142,
+      "embedding_rows": 8,
+      "per_forward": [
+        2692073,
+        2680551,
+        2696662,
+        2696694,
+        2712352
+      ],
+      "flags": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "compared": 835852
+    },
+    "corrupt_logit": {
+      "trap": "bad_trap",
+      "halt": 5,
+      "image_sha256": "3925139cd036ed4f64549f03b3372bbedf8fdaf0701d2e585c25e3b5270d7fc3",
+      "bind_instret": 290142,
+      "embedding_rows": 8,
+      "per_forward": [
+        2692073,
+        0,
+        0,
+        0,
+        0
+      ],
+      "flags": [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "compared": 0
+    },
+    "corrupt_template_map": {
+      "trap": "bad_trap",
+      "halt": 1,
+      "image_sha256": "5279fb84e7c7d029b4df9a41984e63f309a3cae8b7a20b99517c4eaf9aa7601c",
+      "bind_instret": 288651,
+      "embedding_rows": 0,
+      "per_forward": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "flags": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "compared": 0
+    }
+  },
+  "embeddings": [
+    1,
+    31999,
+    2,
+    31993,
+    19,
+    31913,
+    0,
+    31856
+  ],
+  "archive": "shared-logits-forward01.zip",
+  "archive_sha256": "8a39678dccb9144dfc7e5d071c0a244ed3adb3a95a9910ec157f6fbd68269d21"
+}
