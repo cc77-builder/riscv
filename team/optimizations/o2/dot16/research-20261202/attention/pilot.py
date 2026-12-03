@@ -1,4 +1,4 @@
-"""Measure the real value-weighted sum of the last head at a saved prompt position."""
+"""Measure ordered QK scores or weighted values of the last head at a reached position."""
 import argparse
 from hashlib import sha256
 import json
@@ -23,6 +23,7 @@ def main():
     ap.add_argument("oracle",type=Path,help="reuse_oracle.py result.json")
     ap.add_argument("out",type=Path)
     ap.add_argument("--cpu",type=int,required=True)
+    ap.add_argument("--position",type=int,help="select a saved state or one of the three frozen positions")
     ap.add_argument("--scores",action="store_true",help="measure ordered QK scores instead of weighted values")
     a=ap.parse_args()
     root,out=a.root.resolve(),a.out.resolve()
@@ -31,10 +32,18 @@ def main():
     for name in ("f149","boot.bin","reference.so"):
         if sha256((root/"inputs"/name).read_bytes()).hexdigest()!=HASHES[name]:raise ValueError(name)
     oracle=json.loads(a.oracle.read_text())
-    count=len(oracle["positions"])
-    state=(a.oracle.parent/oracle["final_file"]).read_bytes()
-    if (oracle["status"]!="PASS" or not 1<=count<=256 or len(state)!=3691424 or
-            sha256(state).hexdigest()!=oracle["positions"][-1]["sha256"]):
+    rows=oracle["positions"]
+    pos=len(rows)-1 if a.position is None else a.position
+    if not 0<=pos<len(rows)<=256 or rows[pos]["position"]!=pos:
+        raise ValueError("Requested position is outside the recorded sequence")
+    name=f"host-state-p{pos}.bin"
+    path=a.oracle.parent/name
+    if not path.is_file() and pos<3:
+        path=root/"seed/build-01/fixture"/name
+    state=path.read_bytes()
+    count=pos+1
+    if (oracle["status"]!="PASS" or len(state)!=3691424 or
+            sha256(state).hexdigest()!=rows[pos]["sha256"]):
         raise ValueError("Unqualified model state")
     start=152480+(6+5)*256*288*4
     values=state[start:start+count*288*4]

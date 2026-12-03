@@ -54,6 +54,7 @@ def main():
     parser.add_argument("--direct-scales", action="store_true", help="borrow offline scale fields in the original model extents")
     parser.add_argument("--compact-model", type=Path, help="link only the packed tensors and reconstruct embeddings on demand")
     parser.add_argument("--prompt-prefill", action="store_true", help="add a last-logits method for known prompt tokens")
+    parser.add_argument("--fast-attention", action="store_true", help="include uninstrumented compact decode and last-logits paths with ordered RVV attention")
     parser.add_argument("--attention-state", type=Path, help="replay the final position in an oracle with a saved previous state")
     parser.add_argument("--fusion-combinations", action="store_true",
                         help="include grouped activation on packed and continuous-classifier routes")
@@ -68,15 +69,15 @@ def main():
     parser.add_argument("--classifier-probe",action="store_true",help="measure panel, tail-only and contiguous classifiers on the upstream position-0 activation")
     parser.add_argument("--reuse-oracle", type=Path, help="longer common-ELF plain study using an upstream oracle result.json")
     args = parser.parse_args()
-    if args.prompt_prefill and not args.compact_model:
-        parser.error("--prompt-prefill requires --compact-model")
-    if args.attention_state and (not args.compact_model or args.prompt_prefill):
+    if (args.prompt_prefill or args.fast_attention) and not args.compact_model:
+        parser.error("compact prompt and attention paths require --compact-model")
+    if args.attention_state and (not args.compact_model or args.prompt_prefill or args.fast_attention or args.reuse_oracle):
         parser.error("--attention-state requires a compact guest for one explicit position")
     direct_layout = args.direct_scales or args.compact_model is not None
     if args.direct_scales and args.compact_model:
         parser.error("choose one serialized model format")
     if direct_layout and (not args.study or any((args.profile, args.quad, args.capture, args.segments, args.layer_fixture,
-            args.schedule_probe, args.stream_probe, args.pack_only, args.classifier_probe, args.reuse_oracle,
+            args.schedule_probe, args.stream_probe, args.pack_only, args.classifier_probe, args.direct_scales and args.reuse_oracle,
             args.fusion_combinations, args.w2_scale_reuse))):
         parser.error("the serialized model requires a plain --study guest")
     if args.fusion_combinations and (not args.study or any((args.quad, args.w2_scale_reuse, args.layer_fixture,
@@ -122,9 +123,9 @@ def main():
         if args.compact_model:
             from small_embedding.compact_guest import prepare as prepare_compact
             compact_receipt = prepare_compact(source, args.compact_model, seed/"fixture")
-            if args.prompt_prefill:
+            if args.prompt_prefill or args.fast_attention:
                 from small_embedding.prefill_guest import prepare as prepare_prefill
-                prepare_prefill(source)
+                prepare_prefill(source,fast_attention=args.fast_attention)
             if args.attention_state:
                 from attention.checkpoint import prepare as prepare_attention
                 checkpoint = prepare_attention(source,args.attention_state)
@@ -211,8 +212,11 @@ def main():
                     "fixture_w2_packed","panel_scales","w2_scales","research_scale_format"))):
             raise ValueError("Linked program retains redundant model storage or has a misaligned compact file")
         result["compact_model"] = compact_receipt
-        if args.prompt_prefill:
+        if args.prompt_prefill or args.fast_attention:
             result["prompt_prefill"] = True
+        if args.fast_attention:
+            from attention.live import SCORES_MIN_CONTEXT
+            result["fast_attention"] = dict(scores_min_context=SCORES_MIN_CONTEXT, values_min_context=1)
         if args.attention_state:
             for symbol, key in (("research_previous_state","previous_sha256"),("fixture_gold","final_sha256")):
                 loc = symbols[symbol] - symbols["_start"]
