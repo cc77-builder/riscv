@@ -88,7 +88,7 @@ def inputs(root, k, rows):
     return dict(weights=packed, activation=x, activation_scales=xs, input_scales=raw, expected=gold), offline
 
 
-def build(root, out, k, tiles, blobs, variant=None, last_logits=False, batch=False, transform_variant=None):
+def build(root, out, k, tiles, blobs, variant=None, last_logits=False, batch=False, transform_variant=None,register_pair=False):
     src = root / "seed/build-01/source"
     entry = f"q{k}_dot16_whole8_narrow"
     plain = (src / ("dot16.S" if k == 288 else "w2_np.S")).read_text()
@@ -118,6 +118,7 @@ def build(root, out, k, tiles, blobs, variant=None, last_logits=False, batch=Fal
                     "-no-pie", "-Wl,--build-id=none,--no-relax,-T,pilot.ld",
                     f"-DGROUPS={k//32}", f"-DROWS={tiles*8}", *(["-DHAS_VARIANT"] if variant else []),
                     *(["-DLAST_LOGITS_PROBE"] if last_logits else []),
+                    *(["-DREGISTER_PAIR",HERE/"register_pair.S"] if register_pair else []),
                     *(["-DBATCH_PROBE","-O2","-ffreestanding","-fno-builtin","-mcmodel=medany",HERE/"batch.c"] if batch else []), HERE / "entry.S",
                     "kernels.S", "model.S", "-o", "pilot.elf"], cwd=out, check=True)
     subprocess.run([prefix + "objcopy", "-O", "binary", "pilot.elf", "pilot.bin"], cwd=out, check=True)
@@ -168,7 +169,9 @@ def main():
     ap.add_argument("--variant", choices=["prefetch2", "split4", "overlap"])
     ap.add_argument("--last-logits", action="store_true", help="compare both classifier calls with last-only for a fixed two-token prompt")
     ap.add_argument("--batch", action="store_true", help="measure two actual inputs, returning both sets of classifier outputs")
+    ap.add_argument("--register-pair", action="store_true", help="share each four-row weight load between both complete outputs")
     args = ap.parse_args()
+    if args.register_pair and not args.batch:ap.error("--register-pair requires --batch")
     if args.last_logits and (args.k != 288 or args.variant):
         ap.error("--last-logits requires a K288 classifier without extra scheduling variants")
     if args.batch and (args.last_logits or args.variant or args.k != 288 or args.tiles % 4):
@@ -188,12 +191,12 @@ def main():
                      second_activation_scales=second[q+288:q+324], expected=second[24480:24480+args.tiles*32])
         if args.batch:
             blobs["expected"] = first_gold + blobs["expected"]
-    image, symbols = build(root, out, args.k, args.tiles, blobs, args.variant, args.last_logits, args.batch)
+    image, symbols = build(root, out, args.k, args.tiles, blobs, args.variant, args.last_logits, args.batch,register_pair=args.register_pair)
     methods = [(0, "row_major"), (1, "runtime_pack"), (2, "direct")] if args.variant is None else [(2, "direct"), (3, args.variant)]
     if args.last_logits:
         methods = [(0,"both_positions"),(1,"last_position")]
     if args.batch:
-        methods = [(0,"separate_calls"),(1,"blocked_32_rows")]
+        methods = [(0,"separate_calls"),(1,"register_pair" if args.register_pair else "blocked_32_rows")]
     trials = {name: run(root, out / name, image, symbols, mode, offline) for mode, name in methods}
     bad = run(root, out / "corrupt_gold", image, symbols, methods[-1][0], offline, negative=True)
     assert len({t["fcsr"] for t in trials.values()}) == 1
