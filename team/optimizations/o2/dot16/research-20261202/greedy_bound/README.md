@@ -33,3 +33,9 @@
 单候选 f149 窗口为 2,319 周期，错误候选在 2,344 周期后返回未证明。合成模型同一 ELF 的三位置完整前向退休指令由 9,042,774 降至 4,155,784，少 54.04%。16 个单独输入均获证明，合计少 54.19%。在构造的并列和非提示行胜出场景，均正确回退并选择行 0，各额外退休 834 条指令。完整状态和胜出分数逐位比对。普通全 logits 入口及翻转分数的负控通过。整核完整周期由单独的 f149 配对运行测量。
 
 离线先运行 `greedy_bound/build_seed_table.py WEIGHTS OUT --cpu CPU`，随后在贪心构建命令中增加 `--seed-bounds OUT/result.json`。客机分别校验原权重、表文件与链接后数据的摘要。[实验明细](../receipts/greedy-seed01.json) · [原始记录与表](../receipts/greedy-seed01.zip)。
+
+## 训练权重上的小样本
+
+取公开的 TinyStories 15M 原始 FP32 权重，用上游导出规则量化为 GS32。配置与竞赛夹具相同。固定版原始 `runq.c` 从 BOS 连续贪心生成八步，逐位置独立重算全部 32,000 个分数，逐位匹配。八个输入的实际胜出词均不同于当前输入。即使直接提供正确胜出行，投影上界仍在 90.6～110.9，而最高分仅 12.28～25.27，八次均须回退。原八行分块上界在全部 32,000 次块判断中也没有提前结束。由此停止扩大该权重上的剪枝验证；合成夹具上的降幅仅在其条件下成立。
+
+复现命令为 `python3 -B greedy_bound/trained_screen.py GIT_DIR stories15M.bin OUT`。权重单独按 SHA-256 校验，本地 Git 保存复现入口与结果。[作者发布的权重](https://huggingface.co/karpathy/tinyllamas/blob/58e1696980dcbdf80b2dfe876819104a174f5e78/stories15M.bin) · [上游量化规则](https://github.com/karpathy/llama2.c/blob/master/export.py) · [逐步分数和上界](../receipts/trained-greedy-screen01.json)。
