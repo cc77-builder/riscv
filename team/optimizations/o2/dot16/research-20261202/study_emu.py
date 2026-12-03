@@ -53,6 +53,9 @@ def main():
            "--method",str(v["method"]),"--tokens",str(v["tokens"])]
     if "checkpoint" in v:
         cmd.extend(("--first-position",str(v["checkpoint"]["position"]),"--first-token",str(v["checkpoint"]["token"])))
+    if "prefix_request" in v:
+        request=v["prefix_request"]
+        cmd.extend(("--prefix-request",str(request["suffix"]),str(request["mode"])))
     (out/"stimulus.json").write_text(json.dumps(dict(reference=str(args.validation.resolve()),argv=cmd,
           uart_image_sha256=digest,build=str(args.build.resolve()),hardware=args.hardware),indent=2)+"\n")
     return subprocess.run(cmd).returncode

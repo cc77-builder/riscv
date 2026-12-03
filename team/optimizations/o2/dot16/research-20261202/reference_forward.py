@@ -68,7 +68,16 @@ def main():
                    "1c2b3ff1c04fda9deb3a2a02aee820c4bbfe46a8f187186c6f7945ff8d8d0674")
     extended = "research_warm" in names
     checkpoint = json.loads((build/"build-result.json").read_text())["attention_state"] if "research_previous_state" in names else None
-    if checkpoint:
+    fork = None
+    if "fixture_prefix" in names:
+        from prefix_cache.guest import REQUESTS
+        if args.method in REQUESTS:
+            fork=json.loads((build/"build-result.json").read_text())["prefix_fork"]
+    if fork:
+        suffix,mode=REQUESTS[args.method]
+        if args.tokens!=1:raise ValueError("One counter covers the entire three-token request")
+        expected_hash=fork["branch_sha256"][str(suffix)]
+    elif checkpoint:
         if args.tokens != 1:
             raise ValueError("The warmed-state guest executes one reached position")
         expected_hash = checkpoint["final_sha256"]
@@ -110,6 +119,8 @@ def main():
     observed = (out / "guarded-state.bin").read_bytes()
     guard = struct.pack("<QQ", *([0xb5e9c13f6a0742d8]*2))
     checks = dict(guard=observed[:16] == observed[-16:] == guard, method=report[2]==args.method)
+    if fork:
+        checks["prefix_request"] = report[40:45]==(2,suffix,mode,fork["entry_bytes"] if mode else 0,0 if mode==2 else 2)
     if checkpoint:
         checks["replay_position"] = (report[47],report[48])==(checkpoint["token"],checkpoint["position"])
         checks["attention_phases"] = report[40]==36 and all(report[41:47]) and sum(report[44:47]) < report[18]-report[17]
@@ -151,6 +162,9 @@ def main():
     if checkpoint:
         result["checkpoint"] = checkpoint
         result["attention_instructions"] = dict(zip(("scores","softmax","values"),report[44:47]))
+    if fork:
+        result["prefix_request"] = dict(prefix=fork["prefix"],suffix=suffix,mode=mode,
+                                        cache_bytes=report[43],prefix_positions_computed=report[44])
     (out / "validation.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result))
     return 0 if all(checks.values()) else 1

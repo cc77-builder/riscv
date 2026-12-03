@@ -25,6 +25,7 @@ def main():
     parser.add_argument("--first-position",type=int,default=0,choices=range(256),metavar="0..255")
     parser.add_argument("--first-token",type=int,default=1,choices=range(32000),metavar="0..31999")
     parser.add_argument("--tokens", type=int, choices=range(1,257), metavar="1..256", default=1)
+    parser.add_argument("--prefix-request",nargs=2,type=int,metavar=("SUFFIX","MODE"),help="verify a complete three-token cache request")
     parser.add_argument("--wall-seconds", type=int, help="optional host watchdog, in addition to the guest cycle limit")
     args = parser.parse_args()
     if args.wall_seconds is not None and args.wall_seconds <= 0:
@@ -93,6 +94,13 @@ def main():
         else:
             good = good and not packs
         record["pack"] = [dict(cycles=c,bytes=n) for c,n in packs]
+        if args.prefix_request:
+            suffix,mode=args.prefix_request
+            size=27672 if mode else 0
+            computed=0 if mode==2 else 2
+            expected=f"PREFIX_REQUEST prefix=2 suffix={suffix} mode={mode} bytes={size} computed={computed}"
+            good=good and [line for line in lines if line.startswith("PREFIX_REQUEST ")]==[expected]
+            record["prefix_request"]=dict(prefix=[1,7],suffix=suffix,mode=mode,cache_bytes=size,prefix_positions_computed=computed)
         if args.first_position:
             att=[m.groups() for line in lines if (m:=re.fullmatch(
                 r"ATTENTION heads=(\d+) qk=(\d+) softmax=(\d+) values=(\d+) qki=(\d+) softmaxi=(\d+) valuesi=(\d+)",line))]

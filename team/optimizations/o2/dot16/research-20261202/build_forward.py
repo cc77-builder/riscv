@@ -55,6 +55,7 @@ def main():
     parser.add_argument("--compact-model", type=Path, help="link only the packed tensors and reconstruct embeddings on demand")
     parser.add_argument("--prompt-prefill", action="store_true", help="add a last-logits method for known prompt tokens")
     parser.add_argument("--fast-attention", action="store_true", help="include uninstrumented compact decode and last-logits paths with ordered RVV attention")
+    parser.add_argument("--prefix-fork", type=Path, help="add uncached, cache-miss and cache-hit three-token requests using the qualified two-branch oracle")
     parser.add_argument("--attention-state", type=Path, help="replay the final position in an oracle with a saved previous state")
     parser.add_argument("--fusion-combinations", action="store_true",
                         help="include grouped activation on packed and continuous-classifier routes")
@@ -71,6 +72,8 @@ def main():
     args = parser.parse_args()
     if (args.prompt_prefill or args.fast_attention) and not args.compact_model:
         parser.error("compact prompt and attention paths require --compact-model")
+    if args.prefix_fork and (not args.fast_attention or args.reuse_oracle or args.attention_state):
+        parser.error("--prefix-fork requires --fast-attention with the standard compact fixture")
     if args.attention_state and (not args.compact_model or args.prompt_prefill or args.fast_attention or args.reuse_oracle):
         parser.error("--attention-state requires a compact guest for one explicit position")
     direct_layout = args.direct_scales or args.compact_model is not None
@@ -126,6 +129,9 @@ def main():
             if args.prompt_prefill or args.fast_attention:
                 from small_embedding.prefill_guest import prepare as prepare_prefill
                 prepare_prefill(source,fast_attention=args.fast_attention)
+            if args.prefix_fork:
+                from prefix_cache.guest import prepare as prepare_prefix
+                fork = prepare_prefix(source,seed/"fixture",args.prefix_fork)
             if args.attention_state:
                 from attention.checkpoint import prepare as prepare_attention
                 checkpoint = prepare_attention(source,args.attention_state)
@@ -217,6 +223,13 @@ def main():
         if args.fast_attention:
             from attention.live import SCORES_MIN_CONTEXT
             result["fast_attention"] = dict(scores_min_context=SCORES_MIN_CONTEXT, values_min_context=1)
+        if args.prefix_fork:
+            head = symbols["fixture_prefix"] - symbols["_start"]
+            if (symbols["fixture_prefix_end"]-symbols["fixture_prefix"]!=fork["entry_bytes"] or
+                    int.from_bytes(image[head:head+8],"little")!=symbols["compact_model"] or
+                    digest(source/"prefix-kv.bin")!=hashlib.sha256(image[head+24:head+fork["entry_bytes"]]).hexdigest()):
+                raise ValueError("Linked KV entry differs from the qualified two-token prefix")
+            result["prefix_fork"] = fork
         if args.attention_state:
             for symbol, key in (("research_previous_state","previous_sha256"),("fixture_gold","final_sha256")):
                 loc = symbols[symbol] - symbols["_start"]

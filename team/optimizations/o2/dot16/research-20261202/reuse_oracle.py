@@ -36,6 +36,21 @@ def check_frozen(name, data, fixture):
         raise ValueError(f"Frozen reference mismatch: {name}")
 
 
+def compile_upstream(git_dir, root, wrapper):
+    pins = {}
+    for rel in INPUTS:
+        data = subprocess.check_output(["git","--git-dir",git_dir,"show",f"{REVISION}:{CALLER/rel}"])
+        dest = root/rel
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(data)
+        pins[str(CALLER/rel)] = sha256(data).hexdigest()
+    includes = [root/F,root/F/"stages/full",root/Q,root/"split",root]
+    binary = root/"oracle"
+    subprocess.run(["gcc",*FLAGS,wrapper,root/Q/"acc8/q288.c",
+                    *["-I"+str(p) for p in includes],"-lm","-o",binary], check=True)
+    return binary, pins
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("git_dir", type=Path)
@@ -49,19 +64,9 @@ def main():
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     wrapper = Path(__file__).with_suffix(".c").resolve()
-    pins = {}
     with tempfile.TemporaryDirectory(dir=out) as scratch:
         root = Path(scratch)
-        for rel in INPUTS:
-            data = subprocess.check_output(["git","--git-dir",args.git_dir,"show",f"{REVISION}:{CALLER/rel}"])
-            dest = root/rel
-            dest.parent.mkdir(parents=True, exist_ok=True)
-            dest.write_bytes(data)
-            pins[str(CALLER/rel)] = sha256(data).hexdigest()
-        includes = [root/F,root/F/"stages/full",root/Q,root/"split",root]
-        binary = root/"oracle"
-        subprocess.run(["gcc",*FLAGS,wrapper,root/Q/"acc8/q288.c",
-                        *["-I"+str(p) for p in includes],"-lm","-o",binary], check=True)
+        binary, pins = compile_upstream(args.git_dir, root, wrapper)
         records = []
         tokens = (1,7,19)
         with subprocess.Popen([binary,str(args.tokens)], stdout=subprocess.PIPE) as proc:
