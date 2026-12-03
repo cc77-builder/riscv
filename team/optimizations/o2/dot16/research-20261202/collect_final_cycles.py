@@ -38,7 +38,7 @@ def main():
     a=ap.parse_args();runs={k:read_run(Path(v)) for k,v in (p.split("=",1) for p in a.runs)}
     expected={"original_f149_greedy","original_prefix_greedy","original_prefix_logits","final_f149_greedy",
               "final_prefix_greedy","final_prefix_logits"}
-    if set(runs)!=expected:raise ValueError("Missing or duplicate comparison case")
+    if set(runs)!=expected or len(runs)!=len(a.runs):raise ValueError("Missing or duplicate comparison case")
     check=["gold","flags","winner","score_bits","checked_oracle_bytes"]
     first=next(iter(runs.values()))["result"]
     for k,v in runs.items():

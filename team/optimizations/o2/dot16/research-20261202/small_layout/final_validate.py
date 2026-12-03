@@ -43,19 +43,32 @@ def compare(worker,kv,gold,length):
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     for k in ("git_dir","root","checkpoint","build","out"):ap.add_argument(k,type=Path)
+    ap.add_argument("--keyed",type=Path,metavar="BASE_BUILD",help="relink the public client with exact-token prefix caching")
     a=ap.parse_args();out=a.out.resolve();out.mkdir();r=a.root.resolve();b=a.build.resolve()
     manifest=json.loads((b/"result.json").read_bytes());base=(b/"vdot.bin").read_bytes()
     if digest(base)!=manifest["files"]["vdot.bin"]["sha256"] or digest((r/"inputs/reference.so").read_bytes())!=HASHES["reference.so"]:
         raise ValueError("Input mismatch")
-    sym=symbols(b/"vdot.elf");offset=lambda n:sym[n]-sym["_start"];result={}
+    elf=b/"vdot.elf"
+    if a.keyed:
+        pins=json.loads((a.keyed/"input-hashes.json").read_bytes())
+        klib,=[Path(p) for p in pins if p.endswith("/klib-riscv64-xs.a")]
+        elf=out/"keyed.elf"
+        if digest((b/"libvdot.a").read_bytes())!=manifest["files"]["libvdot.a"]["sha256"]:raise ValueError("Archive changed")
+        subprocess.run(["riscv64-linux-gnu-gcc","-march=rv64gcv","-mabi=lp64d","-mcmodel=medany","-O2","-ffp-contract=off",
+            "-ffreestanding","-fno-builtin","-fno-stack-protector","-nostdlib","-static","-no-pie","-DVDOT_KEYED_PREFIX",
+            "-Wl,--gc-sections,--build-id=none,--no-relax,-T,probe.ld","-I"+str(HERE.parent/"session_kv"),"-I"+str(HERE.parent/"prefix_cache"),
+            HERE.parent/"session_kv/entry.S",HERE/"final_app.c","fixture.S","libvdot.a",klib,"-lm","-lgcc","-o",elf],cwd=b,check=True)
+        subprocess.run(["riscv64-linux-gnu-objcopy","-O","binary",elf,out/"keyed.bin"],check=True)
+        base=(out/"keyed.bin").read_bytes()
+    sym=symbols(elf);offset=lambda n:sym[n]-sym["_start"];result={}
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         tmp=Path(tmp);model=tmp/"gs32.bin";convert(a.checkpoint,model)
         host,pins=compile_upstream(a.git_dir,tmp,HERE.parent/"attention/trained_head.c")
-        for n in (12,256):
+        for n in ((12,) if a.keyed else (12,256)):
             trace=subprocess.check_output([host,model,str(n)])
             if trace[:4*n]!=base[offset("prompt_tokens"):offset("prompt_tokens")+4*n]:raise ValueError("Token trace")
             gold=trace[4*n:-4*n]
-            for cap,fork in ([(0,0),(1,0),(2,2)] if n==12 else [(2,2)]):
+            for cap,fork in ([(0,0),(2,2)] if a.keyed else ([(0,0),(1,0),(2,2)] if n==12 else [(2,2)])):
                 name=f"prompt{n}-cap{cap}-fork{fork}";d=out/name;d.mkdir();img=bytearray(base)
                 for k,v in (("prompt_length",n),("initial_capacity",cap),("fork_at",fork)):
                     struct.pack_into("<I",img,offset(k),v)
@@ -69,7 +82,10 @@ def main():
                 if (pr.returncode or run["reason"]!="good_trap" or run["halt_pc"]!=sym["session_trap"] or rep[0]!=n or
                     rep[2]!=sum(rep[8:8+n]) or not all(rep[8:8+n]) or rep[4]!=manifest["bytes"]):raise ValueError((name,run,rep[:5]))
                 size,h=compare((d/"work.bin").read_bytes(),(d/"kv.bin").read_bytes(),gold,n)
+                if a.keyed and fork and not (rep[5] and rep[6]):raise ValueError("Missing prefix capture/restore windows")
                 result[name]=dict(positions=n,flags_all=1,bind_instret=rep[1],forward_instret=rep[2],copy_instret=rep[3],
+                                  capture_instret=rep[6],hit_restore_instret=rep[5],
+                                  hit_plus_suffix_instret=rep[5]+sum(rep[8+fork:8+n]) if a.keyed and fork else None,
                                   live_bytes=size,live_sha256=h,canonical_full_sha256=digest(gold),trap=run["reason"],
                                   selected_image_sha256=digest(img),per_position=list(rep[8:8+n]))
     (out/"result.json").write_text(json.dumps(dict(artifact=manifest["files"],source_pins=pins,trials=result),indent=2)+"\n")

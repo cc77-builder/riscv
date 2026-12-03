@@ -1,5 +1,9 @@
 /* Bare-metal sample. The host supplies token IDs only. All output is computed here. */
 #include "vdot_final.h"
+#ifdef VDOT_KEYED_PREFIX
+#include "vdot_prefix.h"
+static unsigned char prefix_entry[27672] __attribute__((aligned(16)));
+#endif
 extern const unsigned char compact_model[],compact_end[];
 extern const unsigned prompt_tokens[];
 volatile unsigned prompt_length __attribute__((section(".data")))=12;
@@ -34,7 +38,24 @@ int session_main(void) {
                 struct kv_session dest,alien;
                 if (session_init(&dest,compact_model,final_kv,sizeof(final_kv),256)) return 4;
                 alien=dest;alien.model=&s;
+#ifdef VDOT_KEYED_PREFIX
+                struct research_prefix *entry=(void *)prefix_entry;
+                const int32_t *ids=(const int32_t *)prompt_tokens;
+                uint64_t save_start=instructions();
+                if (cap!=2 || research_prefix_bytes(cap)!=sizeof(prefix_entry) ||
+                    vdot_prefix_save(entry,sizeof(prefix_entry),ids,cap,&s)!=sizeof(prefix_entry)) return 8;
+                final_report[6]=instructions()-save_start;
+                uint64_t hit_start=instructions();
+                if (!vdot_prefix_resume(entry,sizeof(prefix_entry),ids,cap,&dest)) return 9;
+                final_report[5]=instructions()-hit_start;
+                struct kv_session miss=dest;miss.used=0;
+                if (vdot_prefix_resume(entry,sizeof(prefix_entry),ids,cap,&alien) ||
+                    vdot_prefix_resume(entry,sizeof(prefix_entry),ids+1,cap,&miss) ||
+                    vdot_prefix_resume(entry,sizeof(prefix_entry)-1,ids,cap,&miss) || miss.used ||
+                    vdot_prefix_resume(entry,sizeof(prefix_entry),ids,cap,&dest)) return 10;
+#else
                 if (!session_fork(&s,&alien) || !session_fork(&s,&s) || session_fork(&s,&dest)) return 5;
+#endif
                 s=dest;
             } else if (session_grow(&s,compact_model,final_kv,sizeof(final_kv),256)) return 6;
             final_report[3]=instructions()-start;

@@ -32,6 +32,7 @@ def main():
                           emu_sha256="6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
                           emu_archive=HW+"/core/build-02/raw.zip",restore_command="restore_nq.py")
     for name,path in {"vdot_final.h":HERE.parent/"small_layout/vdot_final.h","session.h":HERE.parent/"session_kv/session.h",
+                      "vdot_prefix.h":HERE.parent/"small_layout/vdot_prefix.h","cache.h":HERE.parent/"prefix_cache/cache.h",
                       "example.c":HERE.parent/"small_layout/final_app.c","extract_model.py":HERE/"extract_model.py",
                       "README.md":HERE/"复现.md"}.items():items[name]=path.read_bytes()
     items["manifest.json"]=(json.dumps(meta,indent=2)+"\n").encode()

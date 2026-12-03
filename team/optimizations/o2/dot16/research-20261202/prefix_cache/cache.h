@@ -22,17 +22,18 @@ static inline size_t research_prefix_bytes(unsigned count) {
            + 2u * PREFIX_LAYERS * count * PREFIX_WIDTH * sizeof(float);
 }
 
-static inline size_t research_prefix_capture(struct research_prefix *entry, size_t capacity,
-        const void *model, const int32_t *tokens, unsigned count, const float *key, const float *value) {
+static inline size_t research_prefix_capture_strided(struct research_prefix *entry, size_t capacity,
+        const void *model, const int32_t *tokens, unsigned count, const float *key, const float *value,
+        unsigned stride) {
     size_t need = research_prefix_bytes(count);
-    if (!need || capacity < need || !entry || !model || !tokens || !key || !value) return 0;
+    if (!need || count>stride || stride>PREFIX_LIMIT || capacity < need || !entry || !model || !tokens || !key || !value) return 0;
     for (unsigned i = 0; i < count; ++i) if ((uint32_t)tokens[i] >= 32000u) return 0;
     size_t token_bytes = count * sizeof(*tokens);
     memcpy(entry->bytes, tokens, token_bytes);
     unsigned char *dst = entry->bytes + token_bytes;
     size_t layer_bytes = count * PREFIX_WIDTH * sizeof(float);
     for (unsigned l = 0; l < PREFIX_LAYERS; ++l) {
-        size_t start = l * PREFIX_LIMIT * PREFIX_WIDTH;
+        size_t start = l * stride * PREFIX_WIDTH;
         memcpy(dst, key + start, layer_bytes);
         memcpy(dst + layer_bytes, value + start, layer_bytes);
         dst += 2 * layer_bytes;
@@ -43,10 +44,10 @@ static inline size_t research_prefix_capture(struct research_prefix *entry, size
     return need;
 }
 
-static inline int research_prefix_restore(const struct research_prefix *entry, size_t capacity,
-        const void *model, const int32_t *tokens, unsigned count, float *key, float *value) {
+static inline int research_prefix_restore_strided(const struct research_prefix *entry, size_t capacity,
+        const void *model, const int32_t *tokens, unsigned count, float *key, float *value,unsigned stride) {
     size_t need = research_prefix_bytes(count);
-    if (!need || capacity < need || !entry || !model || !tokens || !key || !value ||
+    if (!need || count>stride || stride>PREFIX_LIMIT || capacity < need || !entry || !model || !tokens || !key || !value ||
         entry->tag != UINT32_C(0x4b565031) || entry->model != model || entry->count != count)
         return 0;
     size_t token_bytes = count * sizeof(*tokens);
@@ -54,11 +55,19 @@ static inline int research_prefix_restore(const struct research_prefix *entry, s
     const unsigned char *src = entry->bytes + token_bytes;
     size_t layer_bytes = count * PREFIX_WIDTH * sizeof(float);
     for (unsigned l = 0; l < PREFIX_LAYERS; ++l) {
-        size_t start = l * PREFIX_LIMIT * PREFIX_WIDTH;
+        size_t start = l * stride * PREFIX_WIDTH;
         memcpy(key + start, src, layer_bytes);
         memcpy(value + start, src + layer_bytes, layer_bytes);
         src += 2 * layer_bytes;
     }
     return 1;
+}
+static inline size_t research_prefix_capture(struct research_prefix *entry,size_t capacity,const void *model,
+        const int32_t *tokens,unsigned count,const float *key,const float *value) {
+    return research_prefix_capture_strided(entry,capacity,model,tokens,count,key,value,PREFIX_LIMIT);
+}
+static inline int research_prefix_restore(const struct research_prefix *entry,size_t capacity,const void *model,
+        const int32_t *tokens,unsigned count,float *key,float *value) {
+    return research_prefix_restore_strided(entry,capacity,model,tokens,count,key,value,PREFIX_LIMIT);
 }
 #endif
