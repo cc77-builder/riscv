@@ -25,7 +25,7 @@ def sha(path):
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def build_observer(adapter, headers, names, out, *, stack=False):
+def build_observer(adapter, headers, names, out, *, stack=False, segment_pcs=()):
     if sha(adapter) != ADAPTER_SHA:
         raise ValueError("Unexpected reference adapter source")
     text = adapter.read_text()
@@ -63,6 +63,39 @@ def build_observer(adapter, headers, names, out, *, stack=False):
         text = replace_once(text, 'save_bytes(argv[3],"forward-pc.bin",histogram,sizeof(histogram));',
                             'save_bytes(argv[3],"forward-pc.bin",histogram,sizeof(histogram));\n'
                             '    save_bytes(argv[3],"stack-window.bin",sp_window,sizeof(sp_window));')
+    if segment_pcs:
+        if not stack or len(set(segment_pcs)) != 4:
+            raise ValueError("Expected four distinct fenced cycle reads in one consumer")
+        match_pc = " || ".join(f"before_pc == {pc}ull" for pc in segment_pcs)
+        text = replace_once(text, "uint64_t sp_window[4]={0};", """uint64_t sp_window[4]={0};
+    uint64_t spans[7][8]={0};
+    unsigned boundaries=0;""")
+        text = replace_once(text, "if(inside) {", f"""if(inside) {{
+                if ({match_pc}) {{
+                    require(boundaries < 14,"too many fused or classifier regions");
+                    uint64_t *span=spans[boundaries/2];
+                    if ((boundaries & 1) == 0) {{
+                        span[0]=span[1]=before_sp;
+                        span[4]=before_pc;
+                    }} else {{
+                        span[2]=before_sp;
+                        span[5]=before_pc;
+                    }}
+                    ++boundaries;
+                }}
+                if (boundaries & 1) {{
+                    uint64_t *span=spans[boundaries/2];
+                    if (current.gpr[2]._64 < span[1]) {{
+                        span[1]=current.gpr[2]._64;
+                        span[3]=before_pc;
+                    }}
+                    if (before_pc=={names['research_activate_quant32']}ull) ++span[6];
+                    if (before_pc=={names['r2_quantize_gs32_rvv']}ull) ++span[7];
+                }}""")
+        text = replace_once(text, 'save_bytes(argv[3],"stack-window.bin",sp_window,sizeof(sp_window));',
+                            'save_bytes(argv[3],"stack-window.bin",sp_window,sizeof(sp_window));\n'
+                            '    require(boundaries==14,"six activation regions and one classifier");\n'
+                            '    save_bytes(argv[3],"segment-stack.bin",spans,sizeof(spans));')
     source = out / "observed-adapter.c"
     source.write_text(text)
     binary = out / "observed-adapter"
