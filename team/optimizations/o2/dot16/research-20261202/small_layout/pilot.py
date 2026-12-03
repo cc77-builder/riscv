@@ -88,7 +88,7 @@ def inputs(root, k, rows):
     return dict(weights=packed, activation=x, activation_scales=xs, input_scales=raw, expected=gold), offline
 
 
-def build(root, out, k, tiles, blobs, variant=None, last_logits=False):
+def build(root, out, k, tiles, blobs, variant=None, last_logits=False, batch=False, transform_variant=None):
     src = root / "seed/build-01/source"
     entry = f"q{k}_dot16_whole8_narrow"
     plain = (src / ("dot16.S" if k == 288 else "w2_np.S")).read_text()
@@ -96,10 +96,13 @@ def build(root, out, k, tiles, blobs, variant=None, last_logits=False):
     kernel = ".option norvc\n.option norelax\n.text\n"
     kernel += class_kernel(plain, entry, "ordinary_kernel", tiles)
     kernel += class_kernel(packed, entry + "_packed_ws", "packed_kernel", tiles)
+    if batch:
+        kernel += class_kernel(packed, entry + "_packed_ws", "chunk_kernel", 4)
     if variant:
-        from load_schedule import transform
+        if transform_variant is None:
+            from load_schedule import transform as transform_variant
         candidate = class_kernel(packed, entry + "_packed_ws", "variant_kernel", tiles)
-        kernel += transform(candidate, variant, k, tiles)
+        kernel += transform_variant(candidate, variant, k, tiles)
     packer = (HERE.parent / "pack_scales.S").read_text()
     assert packer.count("li t2, 36") == 1
     kernel += packer.replace("li t2, 36", f"li t2, {tiles}")
@@ -114,7 +117,8 @@ def build(root, out, k, tiles, blobs, variant=None, last_logits=False):
     subprocess.run([prefix + "gcc", "-march=rv64gcv", "-mabi=lp64d", "-nostdlib", "-static",
                     "-no-pie", "-Wl,--build-id=none,--no-relax,-T,pilot.ld",
                     f"-DGROUPS={k//32}", f"-DROWS={tiles*8}", *(["-DHAS_VARIANT"] if variant else []),
-                    *(["-DLAST_LOGITS_PROBE"] if last_logits else []), HERE / "entry.S",
+                    *(["-DLAST_LOGITS_PROBE"] if last_logits else []),
+                    *(["-DBATCH_PROBE","-O2","-ffreestanding","-fno-builtin","-mcmodel=medany",HERE/"batch.c"] if batch else []), HERE / "entry.S",
                     "kernels.S", "model.S", "-o", "pilot.elf"], cwd=out, check=True)
     subprocess.run([prefix + "objcopy", "-O", "binary", "pilot.elf", "pilot.bin"], cwd=out, check=True)
     nm = subprocess.check_output([prefix + "nm", "pilot.elf"], cwd=out, text=True)
@@ -123,13 +127,16 @@ def build(root, out, k, tiles, blobs, variant=None, last_logits=False):
     return (out / "pilot.bin").read_bytes(), symbols
 
 
-def run(root, out, base_image, symbols, mode, offline, negative=False):
+def run(root, out, base_image, symbols, mode, offline, negative=False, weights=None):
     out.mkdir()
     img = bytearray(base_image)
     struct.pack_into("<I", img, symbols["mode"] - BASE, mode)
     if mode >= 2:
         off = symbols["input_scales"] - BASE
         img[off:off + len(offline)] = offline
+    if weights is not None:
+        off = symbols["weights"] - BASE
+        img[off:off + len(weights)] = weights
     if negative:
         img[symbols["expected"] - BASE] ^= 1
     (out / "trial.bin").write_bytes(img)
@@ -160,9 +167,12 @@ def main():
     ap.add_argument("--tiles", type=int, default=1, choices=[1, 2, 4, 12, 36])
     ap.add_argument("--variant", choices=["prefetch2", "split4", "overlap"])
     ap.add_argument("--last-logits", action="store_true", help="compare both classifier calls with last-only for a fixed two-token prompt")
+    ap.add_argument("--batch", action="store_true", help="measure two actual inputs, returning both sets of classifier outputs")
     args = ap.parse_args()
     if args.last_logits and (args.k != 288 or args.variant):
         ap.error("--last-logits requires a K288 classifier without extra scheduling variants")
+    if args.batch and (args.last_logits or args.variant or args.k != 288 or args.tiles % 4):
+        ap.error("--batch needs a K288 multiple of 32 rows and two independent outputs")
     root, out = args.root.resolve(), args.out.resolve()
     os.sched_setaffinity(0, {args.cpu})
     resource.setrlimit(resource.RLIMIT_FSIZE, (64 << 20, 64 << 20))
@@ -170,15 +180,20 @@ def main():
         assert digest((root / "inputs" / name).read_bytes()) == HASHES[name]
     out.mkdir()
     blobs, offline = inputs(root, args.k, args.tiles * 8)
-    if args.last_logits:
+    if args.last_logits or args.batch:
         second = (root/"seed/build-01/fixture/host-state-p1.bin").read_bytes()
         q = (3 * 288 + 2 * 768) * 4
+        first_gold = blobs["expected"]
         blobs.update(input_scales=offline, second_activation=second[q:q+288],
                      second_activation_scales=second[q+288:q+324], expected=second[24480:24480+args.tiles*32])
-    image, symbols = build(root, out, args.k, args.tiles, blobs, args.variant, args.last_logits)
+        if args.batch:
+            blobs["expected"] = first_gold + blobs["expected"]
+    image, symbols = build(root, out, args.k, args.tiles, blobs, args.variant, args.last_logits, args.batch)
     methods = [(0, "row_major"), (1, "runtime_pack"), (2, "direct")] if args.variant is None else [(2, "direct"), (3, args.variant)]
     if args.last_logits:
         methods = [(0,"both_positions"),(1,"last_position")]
+    if args.batch:
+        methods = [(0,"separate_calls"),(1,"blocked_32_rows")]
     trials = {name: run(root, out / name, image, symbols, mode, offline) for mode, name in methods}
     bad = run(root, out / "corrupt_gold", image, symbols, methods[-1][0], offline, negative=True)
     assert len({t["fcsr"] for t in trials.values()}) == 1

@@ -14,7 +14,11 @@ _start:
   rdcycle s2
   fence iorw, iorw
   lw s3, 0(s1)
-#ifdef LAST_LOGITS_PROBE
+#ifdef BATCH_PROBE
+  mv a0, s0
+  mv a1, s3
+  call batch_probe
+#elif defined(LAST_LOGITS_PROBE)
   bnez s3, 7f
   mv a0, s0
   call packed_kernel
@@ -60,7 +64,11 @@ observed_fcsr:
   csrr t0, fcsr
   la t1, output
   la t2, expected
+#ifdef BATCH_PROBE
+  li t3, 2 * ROWS
+#else
   li t3, ROWS
+#endif
   li a0, 1
 4:
   lw t4, 0(t1)
@@ -89,7 +97,11 @@ scratch:
   .space ROWS * GROUPS * 4
 .balign 64
 output:
+#ifdef BATCH_PROBE
+  .space ROWS * 8
+#else
   .space ROWS * 4
+#endif
 .balign 64
 slots:
   .space 128

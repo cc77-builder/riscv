@@ -15,6 +15,16 @@ from small_layout.model_layout import convert, scale_fields
 HEADER = struct.Struct("<8s14I")
 MAGIC = b"XSD16C01"
 SHAPES = (288, 768, 6, 6, 32000, 32)
+SECTION_BYTES = (14976, 172*82944, 6*221184, 172*10368, 6*27648)
+
+
+def header():
+    offsets = []
+    size = HEADER.size
+    for length in SECTION_BYTES:
+        offsets.append(size)
+        size += length
+    return HEADER.pack(MAGIC,*SHAPES,*offsets,size,0,0), offsets, size
 
 
 def build(fixture):
@@ -65,13 +75,10 @@ def build(fixture):
         if not np.array_equal(embedded.view("<u4"),original_embeddings[sl].view("<u4")):
             raise ValueError("FP32 embedding cannot be reconstructed losslessly")
     sections = [original[:14976],main_q,w2_q,main_s,w2_s]
-    offsets = []
-    end = HEADER.size
-    for data in sections:
-        offsets.append(end)
-        end += len(data)
-    header = HEADER.pack(MAGIC,*SHAPES,*offsets,end,0,0)
-    payload = b"".join((header,*sections))
+    prefix, offsets, _ = header()
+    if tuple(map(len,sections)) != SECTION_BYTES:
+        raise ValueError("Section size differs from the compact format")
+    payload = b"".join((prefix,*sections))
     receipt = dict(format=MAGIC.decode(), fields=dict(zip(("rms","q288","q768","s288","s768"),offsets)),
                    input_files=lengths, input_bytes=sum(lengths.values()), model_bytes=len(payload),
                    bytes_saved=sum(lengths.values())-len(payload), tensors_verified=len(fields),
