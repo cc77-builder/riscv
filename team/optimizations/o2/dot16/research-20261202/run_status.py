@@ -24,8 +24,11 @@ def main():
         pid=r["pid"]
         process=Path("/proc")/str(pid)
         active=False
+        paused=False
         try:
             active=(process/"cwd").resolve(strict=True)==dest and Path(os.readlink(process/"exe"))==Path(argv[0]).resolve()
+            if active:
+                paused=(process/"stat").read_text().rsplit(")",1)[1].split()[0] in ("T","t")
         except (FileNotFoundError,PermissionError):
             pass
         log=dest/"stdout.log"
@@ -38,7 +41,9 @@ def main():
             marker=next((l.decode(errors="replace").strip() for l in reversed(lines)
                          if re.match(rb"^(?:CONSUMER_|LAYER|SHAPE |REPACK |WARM |PROFILE |PACK[ _]|PACKING_|BIND |EXPAND[ _]|SCHEDULE_|STREAM[ _]|PWS_|CLASS_)",l)),None)
         status=json.loads(terminal.read_text())["status"] if terminal else ("RUNNING" if active else "CHECK_SUPERVISOR")
-        jobs.append(dict(run=str(dest.relative_to(root)),pid=pid,status=status,active=active,
+        if paused and not terminal:
+            status="PAUSED"
+        jobs.append(dict(run=str(dest.relative_to(root)),pid=pid,status=status,active=active and not paused,
                          latest_uart=marker,launch=str(launch)))
     summary=dict(unix=time.time(),host_free_bytes=shutil.disk_usage("/mnt/d").free,
                  guest_free_bytes=shutil.disk_usage(root).free,jobs=jobs)
