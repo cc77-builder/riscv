@@ -14,6 +14,18 @@ _start:
   rdcycle s2
   fence iorw, iorw
   lw s3, 0(s1)
+#ifdef LAST_LOGITS_PROBE
+  bnez s3, 7f
+  mv a0, s0
+  call packed_kernel
+7:
+  la t0, second_activation
+  sd t0, 8(s0)
+  la t0, second_activation_scales
+  sd t0, 24(s0)
+  mv a0, s0
+  call packed_kernel
+#else
   li t0, 1
   bne s3, t0, 1f
   la a0, scratch
@@ -24,11 +36,19 @@ _start:
 1:
   mv a0, s0
   beqz s3, 2f
+#ifdef HAS_VARIANT
+  li t0, 3
+  bne s3, t0, 6f
+  call variant_kernel
+  j 3f
+6:
+#endif
   call packed_kernel
   j 3f
 2:
   call ordinary_kernel
 3:
+#endif
   fence iorw, iorw
   rdcycle s4
   fence iorw, iorw

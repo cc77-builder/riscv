@@ -38,6 +38,10 @@ def main():
     elf = build / "first-forward-w2np.elf"
     names = symbols(elf)
     data = bytearray((build / "first-forward-w2np.bin").read_bytes())
+    if "research_scale_format" in names:
+        from small_layout.model_layout import select_format
+        pins = json.loads((build/"build-result.json").read_text())["direct_scale_inputs"]
+        select_format(data, names, args.method, pins)
     offset = names["target_control"] - names["_start"]
     if data[offset:offset+12] != struct.pack("<III", 3, 0, 1):
         raise ValueError("Unexpected control layout")

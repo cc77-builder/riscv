@@ -48,13 +48,18 @@ def keep_w2_routes(path):
     path.write_text(text[:text.index("extern void q288_classifier_contiguous")])
 
 
-def prepare(source, quad=False, w2_only=False, fusion_combinations=False):
+def prepare(source, quad=False, w2_only=False, fusion_combinations=False, direct=False):
     packed = HERE.parent / "whole2" / "packed-ws"
     for name in ("pack.c", "packed.S", "packed_ws.h"):
         shutil.copyfile(packed / name, source / name)
     for name in ("packed_routes.inc", "swiglu.inc", "pack_scales.S","swiglu_vector.S"):
         shutil.copyfile(HERE / name, source / name)
     methods = METHODS + FUSION_COMBINATIONS if fusion_combinations else METHODS
+    if direct:
+        from small_layout.model_layout import DIRECT_NQ, DIRECT_PQ
+        methods = ((DIRECT_NQ, "direct_nq", True, False, False),
+                   (DIRECT_PQ, "direct_pq", True, True, False))
+        shutil.copyfile(HERE/"small_layout/direct_routes.inc", source/"packed_routes.inc")
     if w2_only:
         keep_w2_routes(source/"packed_routes.inc")
         methods=tuple((code,name,True,name.endswith("_pq"),False) for name,code in W2_METHODS.items())

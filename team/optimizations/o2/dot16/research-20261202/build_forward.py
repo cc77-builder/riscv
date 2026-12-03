@@ -51,6 +51,9 @@ def main():
     parser.add_argument("out", type=Path)
     parser.add_argument("--profile", action="store_true")
     parser.add_argument("--study", action="store_true")
+    parser.add_argument("--direct-scales", action="store_true", help="borrow offline scale fields in the original model extents")
+    parser.add_argument("--compact-model", type=Path, help="link only the packed tensors and reconstruct embeddings on demand")
+    parser.add_argument("--prompt-prefill", action="store_true", help="add a last-logits method for known prompt tokens")
     parser.add_argument("--fusion-combinations", action="store_true",
                         help="include grouped activation on packed and continuous-classifier routes")
     parser.add_argument("--w2-scale-reuse",action="store_true",help="pack only the six K=768 W2 tables in a common NQ/PQ reuse guest")
@@ -64,6 +67,15 @@ def main():
     parser.add_argument("--classifier-probe",action="store_true",help="measure panel, tail-only and contiguous classifiers on the upstream position-0 activation")
     parser.add_argument("--reuse-oracle", type=Path, help="longer common-ELF plain study using an upstream oracle result.json")
     args = parser.parse_args()
+    if args.prompt_prefill and not args.compact_model:
+        parser.error("--prompt-prefill requires --compact-model")
+    direct_layout = args.direct_scales or args.compact_model is not None
+    if args.direct_scales and args.compact_model:
+        parser.error("choose one serialized model format")
+    if direct_layout and (not args.study or any((args.profile, args.quad, args.capture, args.segments, args.layer_fixture,
+            args.schedule_probe, args.stream_probe, args.pack_only, args.classifier_probe, args.reuse_oracle,
+            args.fusion_combinations, args.w2_scale_reuse))):
+        parser.error("the serialized model requires a plain --study guest")
     if args.fusion_combinations and (not args.study or any((args.quad, args.w2_scale_reuse, args.layer_fixture,
                                                             args.pack_only, args.schedule_probe, args.classifier_probe))):
         parser.error("--fusion-combinations requires a full forward study")
@@ -98,9 +110,18 @@ def main():
         parser.error("choose one of --study --capture and --study --segments")
     if args.study:
         from study_forward import prepare
-        prepare(source, args.quad, args.w2_scale_reuse, args.fusion_combinations)
+        prepare(source, args.quad, args.w2_scale_reuse, args.fusion_combinations, direct_layout)
         from token_sequence import prepare as prepare_tokens
         prepare_tokens(source, args.reuse_oracle)
+        if direct_layout:
+            from small_layout.direct_guest import prepare_guest
+            prepare_guest(source)
+        if args.compact_model:
+            from small_embedding.compact_guest import prepare as prepare_compact
+            compact_receipt = prepare_compact(source, args.compact_model, seed/"fixture")
+            if args.prompt_prefill:
+                from small_embedding.prefill_guest import prepare as prepare_prefill
+                prepare_prefill(source)
         if args.reuse_oracle:
             shutil.copyfile(args.reuse_oracle, out/"reuse-oracle.json")
         if args.capture or args.segments:
@@ -158,7 +179,11 @@ def main():
         if (image[gold_offset:gold_offset+final.stat().st_size] != final.read_bytes() or
                 len(image) > 128*1024**2 or symbols["_heap_start"] >= 0x88000000):
             raise ValueError("Embedded last state or guest memory bounds mismatch")
-    image[offset:offset+4] = (0x44313651).to_bytes(4, "little")
+    if args.compact_model:
+        from small_embedding.compact_guest import COMPACT_NQ
+        image[offset:offset+4] = COMPACT_NQ.to_bytes(4,"little")
+    else:
+        image[offset:offset+4] = (0x44313651).to_bytes(4, "little")
     selected = out / "nq.bin"
     selected.write_bytes(image)
     result = dict(elf=digest(elf), common_bin=digest(binary), nq=digest(selected),
@@ -167,6 +192,21 @@ def main():
                   layer_fixture=bool(args.layer_fixture), trap=hex(symbols["full_success_trap"]), method_offset=offset)
     if args.reuse_oracle:
         result.update(reuse_tokens=count, oracle_sha256=digest(out/"reuse-oracle.json"), final_state_sha256=digest(final))
+    if args.direct_scales:
+        from small_layout.model_layout import scale_fields
+        if ("panel_scales" in symbols or "w2_scales" in symbols or
+                symbols["fixture_tail_scales"] % 64 or
+                any((symbols["fixture_weights"] + field[0]) % 64 for field in scale_fields())):
+            raise ValueError("Expected aligned, immutable model fields and no runtime scale caches")
+        result["direct_scale_inputs"] = [digest(seed / "fixture" / name) for name in ("weights.bin", "tail-scales.bin")]
+    if args.compact_model:
+        if (symbols["compact_model"] % 64 or symbols["compact_end"]-symbols["compact_model"] != compact_receipt["model_bytes"] or
+                any(name in symbols for name in ("fixture_weights","fixture_embedding","fixture_packed","fixture_tail_scales",
+                    "fixture_w2_packed","panel_scales","w2_scales","research_scale_format"))):
+            raise ValueError("Linked program retains redundant model storage or has a misaligned compact file")
+        result["compact_model"] = compact_receipt
+        if args.prompt_prefill:
+            result["prompt_prefill"] = True
     if args.classifier_probe:
         result.update(classifier_probe=True, classifier_fixture=digest(out/"classifier-fixture.json"))
     if args.fusion_combinations:

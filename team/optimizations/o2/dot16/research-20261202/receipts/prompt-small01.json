@@ -1,0 +1,218 @@
+{
+  "small": {
+    "k": 288,
+    "rows": 96,
+    "scale_field_bytes": 3456,
+    "golden_sha256": "4fae10e2c90c279cd50c0ca088a01fda7f9cf48c6b3e2cd4919b8973874dba37",
+    "trials": {
+      "both_positions": {
+        "cycles": 21960,
+        "fcsr": 1,
+        "trap": "GOOD",
+        "image_bytes": 33360,
+        "sha256": "6cc3d8d88be8fd85bdfa8670da799497c08c07fbf11e3971d3ca765119d2d05b"
+      },
+      "last_position": {
+        "cycles": 14135,
+        "fcsr": 1,
+        "trap": "GOOD",
+        "image_bytes": 33360,
+        "sha256": "ae3b2a1d1241aaec7dcbea1843b3fe74186e36871243240a7fb770bb37a3f840"
+      }
+    },
+    "negative": {
+      "cycles": 14135,
+      "fcsr": 1,
+      "trap": "BAD",
+      "image_bytes": 33360,
+      "sha256": "48b1e69094ab769c97780ced0390aca78c3273f90f388b2c05a89a0ffe29684f"
+    }
+  },
+  "reference": {
+    "prompt-compact-ref-01-baseline-t2": {
+      "validation": {
+        "status": "PASS",
+        "checks": {
+          "guard": true,
+          "method": true,
+          "pack_extent": true,
+          "warm_flags": true,
+          "weight_repack_extent": true,
+          "exit_zero": true,
+          "trap": true,
+          "state": true,
+          "report": true,
+          "flags": true
+        },
+        "scale_buffers": {},
+        "image": "24961cffb874464ecade9d9eff8d383692a55340a5d0d9ba8a5ffc4da860867a",
+        "reference_retired": 9409011,
+        "state_sha256": "d7b029d0da85b9d55e4095615d04c4cb86cb181b55cbd0dfb82cc59f330eef5c",
+        "method": 1129140273,
+        "negative": false,
+        "pack_bytes": 0,
+        "tokens": 2,
+        "reference_sha256": "cc768488944941d59442727a96e0a19206e24872dcefed0052cf6cb3694a3fae",
+        "forward_instret": 2848409,
+        "scale_pack_instret": 0,
+        "weight_repack_instret": 0,
+        "weight_repack_bytes": 0
+      },
+      "position_instret": [
+        2848409,
+        2866661
+      ]
+    },
+    "prompt-compact-ref-01-prompt-t1": {
+      "validation": {
+        "status": "PASS",
+        "checks": {
+          "guard": true,
+          "method": true,
+          "pack_extent": true,
+          "warm_flags": true,
+          "weight_repack_extent": true,
+          "exit_zero": true,
+          "trap": true,
+          "state": true,
+          "report": true,
+          "flags": true
+        },
+        "scale_buffers": {},
+        "image": "6436deabb663220343e1db2c65794a539626b80373b093c3de4a46f0b02a7a7c",
+        "reference_retired": 6542338,
+        "state_sha256": "7cc7fb1135fa9107ad4aeaa2dabf2551c00c49a489452df7afe41e93ea92eee3",
+        "method": 1346784305,
+        "negative": false,
+        "pack_bytes": 0,
+        "tokens": 1,
+        "reference_sha256": "cc768488944941d59442727a96e0a19206e24872dcefed0052cf6cb3694a3fae",
+        "forward_instret": 2848436,
+        "scale_pack_instret": 0,
+        "weight_repack_instret": 0,
+        "weight_repack_bytes": 0
+      },
+      "position_instret": [
+        2848436
+      ]
+    },
+    "prompt-compact-ref-01-prompt-t2": {
+      "validation": {
+        "status": "PASS",
+        "checks": {
+          "guard": true,
+          "method": true,
+          "pack_extent": true,
+          "warm_flags": true,
+          "weight_repack_extent": true,
+          "exit_zero": true,
+          "trap": true,
+          "state": true,
+          "report": true,
+          "flags": true
+        },
+        "scale_buffers": {},
+        "image": "ea893f28cf07720c2f039ede4d82da23df77bbf4e7e092dc1f84da6a603e20a3",
+        "reference_retired": 7949377,
+        "state_sha256": "d7b029d0da85b9d55e4095615d04c4cb86cb181b55cbd0dfb82cc59f330eef5c",
+        "method": 1346784305,
+        "negative": false,
+        "pack_bytes": 0,
+        "tokens": 2,
+        "reference_sha256": "cc768488944941d59442727a96e0a19206e24872dcefed0052cf6cb3694a3fae",
+        "forward_instret": 1388748,
+        "scale_pack_instret": 0,
+        "weight_repack_instret": 0,
+        "weight_repack_bytes": 0
+      },
+      "position_instret": [
+        1388748,
+        2866688
+      ]
+    },
+    "prompt-compact-ref-01-prompt-t2-negative": {
+      "validation": {
+        "status": "PASS",
+        "checks": {
+          "guard": true,
+          "method": true,
+          "pack_extent": true,
+          "warm_flags": true,
+          "weight_repack_extent": true,
+          "expected_rejection": true,
+          "single_changed_byte": true
+        },
+        "scale_buffers": {},
+        "image": "f3cc075c28e599407e3ea8c582c8cbb78466fc49f086d8b24b9ba1dc1b695e86",
+        "reference_retired": 4410474,
+        "state_sha256": "c3fcd913e33d98fe832388b7535d553b313feeab1dcf1cfcf98be60aaf91ebad",
+        "method": 1346784305,
+        "negative": true,
+        "pack_bytes": 0,
+        "tokens": 2,
+        "reference_sha256": "cc768488944941d59442727a96e0a19206e24872dcefed0052cf6cb3694a3fae",
+        "forward_instret": 1388748,
+        "scale_pack_instret": 0,
+        "weight_repack_instret": 0,
+        "weight_repack_bytes": 0
+      },
+      "position_instret": [
+        1388748,
+        2866688
+      ]
+    },
+    "prompt-compact-ref-01-prompt-t3": {
+      "validation": {
+        "status": "PASS",
+        "checks": {
+          "guard": true,
+          "method": true,
+          "pack_extent": true,
+          "warm_flags": true,
+          "weight_repack_extent": true,
+          "exit_zero": true,
+          "trap": true,
+          "state": true,
+          "report": true,
+          "flags": true
+        },
+        "scale_buffers": {},
+        "image": "ac0dae837136ca5070d89e5ee8e0820ab94ff1e2092c2503a08ca151a3bb301c",
+        "reference_retired": 9385697,
+        "state_sha256": "1c2b3ff1c04fda9deb3a2a02aee820c4bbfe46a8f187186c6f7945ff8d8d0674",
+        "method": 1346784305,
+        "negative": false,
+        "pack_bytes": 0,
+        "tokens": 3,
+        "reference_sha256": "cc768488944941d59442727a96e0a19206e24872dcefed0052cf6cb3694a3fae",
+        "forward_instret": 1388748,
+        "scale_pack_instret": 0,
+        "weight_repack_instret": 0,
+        "weight_repack_bytes": 0
+      },
+      "position_instret": [
+        1388748,
+        1407000,
+        2895975
+      ]
+    }
+  },
+  "format_negative": {
+    "compact_magic": {
+      "halt_ret": 84,
+      "retired": 454,
+      "image_sha256": "86fe4f8af3afbb9ad1451ebad15d789716f3a391dbe4c9607c5ebe60fc5416c9"
+    },
+    "compact_offset": {
+      "halt_ret": 84,
+      "retired": 707,
+      "image_sha256": "8c05ea15d7d96a14d3f420bae9cc0c0b44f02c62d7a4c4a65335eaed1fbdf6ca"
+    },
+    "direct_method_row_file": {
+      "halt_ret": 90,
+      "retired": 150,
+      "image_sha256": "a88177762bb2fa579a6be37e187f12f17bde993f134150fd7464e19140f2da26"
+    }
+  },
+  "archive_sha256": "664b9f2620895141af184d90c4fc15dcc1ffee0fcc148a7dfcee5f26f1e3fa0a"
+}

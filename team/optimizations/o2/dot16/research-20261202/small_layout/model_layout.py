@@ -65,3 +65,24 @@ def select_format(image, symbols, method, pins):
     if struct.unpack_from("<I", image, tag)[0] != 0x57530000:
         raise ValueError("Unexpected model format tag")
     struct.pack_into("<I", image, tag, FORMAT_V1)
+
+
+def main():
+    import argparse
+    from pathlib import Path
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("source", type=Path, help="directory containing weights.bin and tail-scales.bin")
+    ap.add_argument("out", type=Path, help="new directory for the converted fields")
+    ap.add_argument("--inverse", action="store_true")
+    args = ap.parse_args()
+    files = ("weights.bin", "tail-scales.bin")
+    raw = [(args.source/name).read_bytes() for name in files]
+    converted = convert(*raw, inverse=args.inverse)
+    args.out.mkdir()
+    for name, data in zip(files, converted, strict=True):
+        (args.out/name).write_bytes(data)
+        print(f"{name}  {len(data)} bytes  {sha256(data).hexdigest()}")
+
+
+if __name__ == "__main__":
+    main()

@@ -4,6 +4,12 @@
 
 ## 五项验证进度
 
+**模型体积。** 固定六层模型原有五份输入合计 69,693,696 字节。紧凑格式用一份 17,557,696 字节的只读数据保存归一化权重、两种形状的 INT8 权重及尺度，体积减少 **74.81%**。导出时核对 43 个张量及整张词嵌入表的 9,216,000 个 FP32 位模式。f149 上，冷读词表末项并恢复 288 个 FP32，查原表用 974 周期，按需解码用 1,029 周期。正负控也核对了浮点和向量状态。完整程序的 NQ 首 token、NQ 连续三个 token 与 RVV 首 token 在 NEMU 上均通过 3,691,424 字节状态核对。零拷贝原尺寸布局的一对首 token 和紧凑格式的两 token 对照正在原核运行。[小实验及模型文件大小](receipts/direct-and-embedding01.json) · [完整程序身份及正确性](receipts/compact-full01.json)。
+
+**已知提示词。** 上游 `generate()` 在提示词中间位置直接读取下一个输入 token。紧凑程序提供 `research_compact_prompt_step`，中间步更新状态，最后一步交付 logits。对两个真实输入位置，96 行分类器从 21,960 降至 14,135 周期。完整两 token 在相同 ELF 的 NEMU 前向窗口中少退休 1,459,634 条指令（25.54%），末状态逐字节相同。单 token 仍执行分类器。整核的两 token 总周期待签收。[小实验、参考及错误格式负控](receipts/prompt-small01.json)。
+
+复现时，`python3 -B small_embedding/compact_model.py FIXTURE NEW_DIR` 导出 `model.bin`。使用 `build_forward.py SEED AM OUT --study --compact-model NEW_DIR/model.bin` 链接紧凑客机，可加 `--prompt-prefill` 编入上述提示词入口。两种前向的方法码分别为 `0x434d5031` 和 `0x50464c31`，均沿用原全状态参考和 `study_emu.py`。保留原五个文件尺寸的尺度布局可用 `small_layout/model_layout.py FIXTURE NEW_DIR` 导出，用 `--inverse` 恢复两个原尺度文件。
+
 12 月 3 日起优先验证能显著改善整个前向的方案。分类器裁尾、激活融合及仅 W2 打包的十个低收益整核任务已暂停。连续 token 的全量打包和 prefix 硬件复验仍在运行。
 
 **离线尺度布局。** 在已加载模型上，让 f149 从冷缓存直接读取离线排好的尺度。保留相同的 INT8 权重、模型字段地址、文件大小和计算顺序。

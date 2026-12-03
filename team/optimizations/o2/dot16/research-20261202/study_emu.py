@@ -28,6 +28,10 @@ def main():
         raise ValueError("Require successful full-state positive controls")
     names = symbols(args.build/"first-forward-w2np.elf")
     data = bytearray((args.build/"first-forward-w2np.bin").read_bytes())
+    if "research_scale_format" in names:
+        from small_layout.model_layout import select_format
+        pins = json.loads((args.build/"build-result.json").read_text())["direct_scale_inputs"]
+        select_format(data, names, v["method"], pins)
     for name, words in (("target_control",(v["method"],0,0)),("research_tokens",(v["tokens"],)),
                         ("research_vector_pack",(int(not args.scalar_pack),))):
         struct.pack_into("<"+"I"*len(words),data,names[name]-names["_start"],*words)
