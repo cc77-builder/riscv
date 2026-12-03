@@ -236,3 +236,7 @@ f149 的机器周期寄存器以仿真随机种子初始化。在原配置中，
 每项逐位比对全部归一化系数和浮点标志。另有 54 组标量对照，覆盖 3,145 个输入、变长尾块、范围边界、NaN、无穷以及五种舍入模式。第 255 位置从上游已到达的 KV 状态开始，在同一 ELF 的优化 QK 和 V 路径上，仅改 softmax，36 个头的 softmax 退休指令由 508,554 降到 50,004，完整前向由 3,933,821 降到 3,475,273，少 11.66%。3,691,424 字节状态通过核对，单字节负控被拒绝。完整前向的实际周期取决于原核上 softmax 的周期占比，等待原有阶段计数。
 
 复现使用 `attention/softmax_pilot.py`、`attention/softmax_controls.py` 和 `attention/trained_softmax.py`。完整位置用 `build_forward.py --study --compact-model MODEL --attention-state ORACLE/result.json --ordered-softmax` 构建。方法 `0x41544231` 和 `0x41545331` 分别使用原标量及有序向量 softmax。[微测试及完整功能记录](receipts/ordered-softmax01.json) · [原始日志和固定输入](receipts/ordered-softmax01.zip)。
+
+### 三 token 观察到 packed-NQ 在第二个位置回本
+
+原 f149 的同一 ELF 执行 1、7、19 三个输入。原 NQ 的三个前向窗口分别为 13,140,866、13,107,178、13,150,635 周期。packed-NQ 为 11,297,405、11,307,937、11,347,362 周期，另付打包 2,812,164 周期和 1,949,184 字节。计入打包后，首 token 多花 968,703 周期，第二个累计省 830,538，第三个累计省 2,633,811（6.69%）。两路所有退休计数都与各自 NEMU 窗口一致。本记录截取自原 UART，采样当时两路都还未抵达终态。RVV 对照另行计数。[已输出的窗口和共同 ELF](receipts/reuse-nq-three-roi01.json) · [原始 UART 前缀](receipts/reuse-nq-three-roi01.zip)。
