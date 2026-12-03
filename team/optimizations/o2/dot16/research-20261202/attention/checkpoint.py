@@ -8,10 +8,10 @@ from reuse_oracle import REVISION, FROZEN
 from small_embedding.compact_guest import COMPACT_NQ
 
 HERE=Path(__file__).resolve().parent
-VALUES, BOTH = 0x41545631, 0x41544231
+VALUES, BOTH, ALL_PHASES = 0x41545631, 0x41544231, 0x41545331
 
 
-def prepare(source, receipt):
+def prepare(source, receipt,ordered_softmax=False):
     receipt=receipt.resolve(strict=True)
     data=json.loads(receipt.read_text())
     rows=data["positions"]
@@ -88,6 +88,15 @@ static inline uint64_t atten_inst(void) {
     c0=body.index("            // weighted sum",b)
     e=body.index("\n        }\n",c0)
     score,soft,val=body[a:b],body[b:c0],body[c0:e]
+    methods=[(COMPACT_NQ,0),(VALUES,1),(BOTH,3)]
+    if ordered_softmax:
+        shutil.copyfile(HERE/"softmax.S",source/"attention_softmax.S")
+        make.write_text(replace_once(make.read_text(),"SRCS = ","SRCS = attention_softmax.S "))
+        c.write_text(replace_once(c.read_text(),'#include "consumer.inc"',
+                                  'extern void research_ordered_softmax(float *,int);\n#include "consumer.inc"'))
+        soft=replace_once(soft,"softmax(att, pos + 1);",
+                          "if (mode & 4) research_ordered_softmax(att,pos+1); else softmax(att,pos+1);")
+        methods.append((ALL_PHASES,7))
     block="""            uint64_t c0=atten_cycles(), i0=atten_inst();
             if (mode & 2) {
                 const float *keys=s->key_cache+loff+(h/kv_mul)*head_size;
@@ -116,7 +125,7 @@ static inline uint64_t atten_inst(void) {
     a=text.index("    switch(method) {");b=text.index("        default: reject(88,0);",a)
     text=text[:a]+"    switch(method) {\n"+"".join(
         f"        case 0x{code:08x}u: return research_atten_step(&target_state,{token},{pos},{mode});\n"
-        for code,mode in ((COMPACT_NQ,0),(VALUES,1),(BOTH,3)))+text[b:]
+        for code,mode in methods)+text[b:]
     text=replace_once(text,"research_tokens>=1 && research_tokens<=3","research_tokens==1")
     text=replace_once(text,"CONSUMER_BEGIN token=1 position=0",f"CONSUMER_BEGIN token={token} position={pos}")
     text=replace_once(text,"    complete_compare();",f"""

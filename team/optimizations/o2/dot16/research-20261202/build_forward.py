@@ -59,6 +59,7 @@ def main():
     parser.add_argument("--greedy",action="store_true",help="include exact dense and bounded argmax consumers for temperature-zero decode")
     parser.add_argument("--seed-bounds",type=Path,help="use a verified offline projection table in the greedy consumer")
     parser.add_argument("--attention-state", type=Path, help="replay the final position in an oracle with a saved previous state")
+    parser.add_argument("--ordered-softmax",action="store_true",help="measure ordered RVV softmax on a reached checkpoint")
     parser.add_argument("--fusion-combinations", action="store_true",
                         help="include grouped activation on packed and continuous-classifier routes")
     parser.add_argument("--w2-scale-reuse",action="store_true",help="pack only the six K=768 W2 tables in a common NQ/PQ reuse guest")
@@ -74,6 +75,8 @@ def main():
     args = parser.parse_args()
     if args.seed_bounds and not args.greedy:
         parser.error("--seed-bounds requires --greedy")
+    if args.ordered_softmax and not args.attention_state:
+        parser.error("--ordered-softmax requires --attention-state")
     if (args.prompt_prefill or args.fast_attention) and not args.compact_model:
         parser.error("compact prompt and attention paths require --compact-model")
     if args.prefix_fork and (not args.fast_attention or args.reuse_oracle or args.attention_state):
@@ -143,7 +146,7 @@ def main():
                 greedy=prepare_greedy(source,seed/"fixture",args.seed_bounds)
             if args.attention_state:
                 from attention.checkpoint import prepare as prepare_attention
-                checkpoint = prepare_attention(source,args.attention_state)
+                checkpoint = prepare_attention(source,args.attention_state,args.ordered_softmax)
         if args.reuse_oracle:
             shutil.copyfile(args.reuse_oracle, out/"reuse-oracle.json")
         if args.capture or args.segments:
@@ -255,6 +258,10 @@ def main():
                 if hashlib.sha256(image[loc:loc+3691424]).hexdigest()!=checkpoint[key]:
                     raise ValueError("Linked replay state differs from upstream")
             result["attention_state"] = checkpoint
+            if args.ordered_softmax:
+                if digest(Path("/usr/riscv64-linux-gnu/lib/libm.a"))!="fab30dd1171318d09d987f7f84a9542e2b0504b27bca4170ddc22454c6b8041b":
+                    raise ValueError("Ordered softmax requires the qualified RISC-V expf table and fused polynomial")
+                result["ordered_softmax"]=True
     if args.classifier_probe:
         result.update(classifier_probe=True, classifier_fixture=digest(out/"classifier-fixture.json"))
     if args.fusion_combinations:

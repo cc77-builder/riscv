@@ -222,3 +222,17 @@ f149 的机器周期寄存器以仿真随机种子初始化。在原配置中，
 原 NQ 在 f149 的分段 ELF 中，完整前向用 13,482,075 周期。分类器用 7,754,822 周期，占 57.5195%。六层激活与量化合计 268,884 周期，占 1.9944%。其余前向和计数边界合计 5,458,369 周期。此前的 51.08% 只对应分类器面板内核的退休指令占比。
 
 `summarize_segments.py RUN --observe` 可读出已经完整输出的窗口，记录当时 UART 前缀的字节数和 SHA-256。前三项检查包括同核同参考、前向方法和六层窗口齐全。后续的 3,691,424 字节全状态比较及成功陷阱由正式结果签收。独立分类器对照为 `segments-target-01-{nq,class}/run`。[实测窗口和基线身份](receipts/profile-baseline-observed01.json)。[原始 UART 前缀与单项启动记录](receipts/profile-baseline-observed01.zip)。
+
+### 长上下文 softmax 的逐位等价向量化
+
+同一已链接的 RISC-V libm 中，普通范围的 `expf` 用 32 项表及双精度融合乘加计算。本实现并行处理不同的输入，沿用其常数、运算顺序和 FP32 输出。求和使用有序归约，最后每项仍直接做浮点除法。在非最近偶数舍入、非有限输入或分数绝对值超过 32 时，交回原标量函数。这个范围让进入向量分支的最大值减法及指数参数都落入已核对的常规路径。
+
+| 一头的实际输入 | 标量 f149 周期 | 向量 f149 周期 |
+|---|---:|---:|
+| 合成模型，12 个位置 | 1,189 | 606 |
+| 合成模型，256 个位置 | 13,646 | 5,062 |
+| TinyStories 15M，12 个连续生成位置 | 1,159 | 657 |
+
+每项逐位比对全部归一化系数和浮点标志。另有 54 组标量对照，覆盖 3,145 个输入、变长尾块、范围边界、NaN、无穷以及五种舍入模式。第 255 位置从上游已到达的 KV 状态开始，在同一 ELF 的优化 QK 和 V 路径上，仅改 softmax，36 个头的 softmax 退休指令由 508,554 降到 50,004，完整前向由 3,933,821 降到 3,475,273，少 11.66%。3,691,424 字节状态通过核对，单字节负控被拒绝。完整前向的实际周期取决于原核上 softmax 的周期占比，等待原有阶段计数。
+
+复现使用 `attention/softmax_pilot.py`、`attention/softmax_controls.py` 和 `attention/trained_softmax.py`。完整位置用 `build_forward.py --study --compact-model MODEL --attention-state ORACLE/result.json --ordered-softmax` 构建。方法 `0x41544231` 和 `0x41545331` 分别使用原标量及有序向量 softmax。[微测试及完整功能记录](receipts/ordered-softmax01.json) · [原始日志和固定输入](receipts/ordered-softmax01.zip)。
