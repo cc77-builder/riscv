@@ -10,7 +10,7 @@ import tempfile
 
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent))
-from greedy_bound.guest import FULL,BOUNDED,public_state
+from greedy_bound.guest import FULL,BOUNDED,CERTIFIED,public_state
 from reference_forward import symbols
 from restore_nq import HASHES
 from reuse_oracle import FROZEN,compile_upstream,check_frozen,read_record
@@ -31,7 +31,8 @@ def replay(root,out,base,names,slot,token,method,state,decision,corrupt=False):
     struct.pack_into("<II",image,off("greedy_gold"),decision[0],decision[1]^int(corrupt))
     struct.pack_into("<III",image,off("target_control"),method,0,0)
     if digest(image[:slot])!=digest(base[:slot]):raise ValueError("Executable text changed")
-    mode="negative" if corrupt else "dense" if method==FULL else "bounded"
+    mode={FULL:"dense",BOUNDED:"bounded",CERTIFIED:"certified"}[method]
+    if corrupt:mode+="-negative"
     prefix=f"{token}-{mode}"
     with tempfile.TemporaryDirectory(dir=out) as tmp:
         cwd=Path(tmp);target=cwd/"target.bin";target.write_bytes(image)
@@ -53,7 +54,10 @@ def replay(root,out,base,names,slot,token,method,state,decision,corrupt=False):
               report[3]!=0 or report[8]!=len(state)):
             raise ValueError("Missing complete state acceptance")
         (out/(prefix+".report")).write_bytes(data)
-        return dict(mode=mode,id=report[40],score_bits=report[41],skipped=report[42],forward_instret=report[18]-report[17],
+        if method==CERTIFIED and (report[50] not in (0,1) or (report[50] and (report[40]!=token or report[42]))):
+            raise ValueError("Invalid certificate route")
+        trace={"seed_certified":report[50]} if method==CERTIFIED else {}
+        return dict(mode=mode,id=report[40],score_bits=report[41],skipped=report[42],forward_instret=report[18]-report[17],**trace,
                     image_sha256=digest(image),public_sha256=digest(public_state(state)),trap=run["reason"])
 
 
@@ -102,7 +106,11 @@ def main():
                 pair=[replay(r,out,base,names,slot,token,m,state,decision) for m in (FULL,BOUNDED)]
                 if pair[0]["skipped"] or pair[1]["skipped"]!=v["tiles_skipped"]:raise ValueError("Unexpected pruning decisions")
                 results.append(dict(token=token,upstream_sha256=digest(state),dense=pair[0],bounded=pair[1]))
-                if token==31999:negative=replay(r,out,base,names,slot,token,BOUNDED,state,decision,True)
+                mode=BOUNDED
+                if CERTIFIED in manifest["greedy"]["methods"]:
+                    mode=CERTIFIED
+                    results[-1]["certified"]=replay(r,out,base,names,slot,token,mode,state,decision)
+                if token==31999:negative=replay(r,out,base,names,slot,token,mode,state,decision,True)
             if proc.stdout.read(1) or proc.wait():raise ValueError("Incomplete host stream")
     result=dict(status="PASS",elf_sha256=manifest["elf"],text_prefix_sha256=digest(base[:slot]),source_sha256=pins,
                 reference_sha256=HASHES["reference.so"],requests=results,negative=negative)

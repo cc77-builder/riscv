@@ -61,6 +61,9 @@ def measure(path):
     decisions=ref.get("greedy",{}).get("decisions")
     if decisions!=result.get("greedy_decisions"):
         raise ValueError("Native greedy decisions differ from the qualified reference")
+    certified=ref.get("greedy",{}).get("seed_certified")
+    if certified!=result.get("seed_certified"):
+        raise ValueError("Native seed certificate flags differ from the qualified reference")
     attention=result.get("attention")
     if attention:
         reference_counts=ref["attention_instructions"]
@@ -79,6 +82,7 @@ def measure(path):
     row=dict(method=hex(result["method"]),image_sha256=selected,cycles=cycles,matched_instret=inst,
              prepare_cycles=prep,forward_cycles=sum(cycles),including_preparation=prep+sum(cycles),
              attention=attention,prefix_request=request,greedy_decisions=decisions,stdout_sha256=result["stdout_sha256"])
+    if certified is not None:row["seed_certified"]=certified
     return identity,row
 
 

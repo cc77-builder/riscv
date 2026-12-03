@@ -27,6 +27,7 @@ def main():
     parser.add_argument("--tokens", type=int, choices=range(1,257), metavar="1..256", default=1)
     parser.add_argument("--prefix-request",nargs=2,type=int,metavar=("SUFFIX","MODE"),help="verify a complete three-token cache request")
     parser.add_argument("--greedy-pick",action="append",default=[],metavar="ID/SCOREBITS/SKIPPED",help="expected greedy result for the next position")
+    parser.add_argument("--seed-certified",type=int,action="append",choices=(0,1),help="expected seed certificate flag for the next position")
     parser.add_argument("--wall-seconds", type=int, help="optional host watchdog, in addition to the guest cycle limit")
     args = parser.parse_args()
     if args.wall_seconds is not None and args.wall_seconds <= 0:
@@ -107,6 +108,10 @@ def main():
             good=good and len(picks)==args.tokens and [
                 f"{v['id']}/{v['score_bits']:08x}/{v['skipped']}" for v in picks]==args.greedy_pick
             record["greedy_decisions"]=picks
+        if args.seed_certified:
+            expected=[f"SEED_CERT pos={i} pass={v}" for i,v in enumerate(args.seed_certified)]
+            good=good and len(expected)==args.tokens and [s for s in lines if s.startswith("SEED_CERT ")]==expected
+            record["seed_certified"]=args.seed_certified
         if args.prefix_request:
             suffix,mode=args.prefix_request
             size=27672 if mode else 0

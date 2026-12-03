@@ -64,6 +64,8 @@ def main():
         cmd.extend(("--prefix-request",str(request["suffix"]),str(request["mode"])))
     for pick in v.get("greedy",{}).get("decisions",[]):
         cmd.extend(("--greedy-pick",f"{pick['id']}/{pick['score_bits']:08x}/{pick['skipped']}"))
+    for flag in v.get("greedy",{}).get("seed_certified",[]):
+        cmd.extend(("--seed-certified",str(flag)))
     (out/"stimulus.json").write_text(json.dumps(dict(reference=str(args.validation.resolve()),argv=cmd,
           uart_image_sha256=digest,build=str(args.build.resolve()),hardware=args.hardware,scalar_pack=args.scalar_pack),indent=2)+"\n")
     return subprocess.run(cmd).returncode

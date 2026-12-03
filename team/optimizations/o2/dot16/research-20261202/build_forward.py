@@ -57,6 +57,7 @@ def main():
     parser.add_argument("--fast-attention", action="store_true", help="include uninstrumented compact decode and last-logits paths with ordered RVV attention")
     parser.add_argument("--prefix-fork", type=Path, help="add uncached, cache-miss and cache-hit three-token requests using the qualified two-branch oracle")
     parser.add_argument("--greedy",action="store_true",help="include exact dense and bounded argmax consumers for temperature-zero decode")
+    parser.add_argument("--seed-bounds",type=Path,help="use a verified offline projection table in the greedy consumer")
     parser.add_argument("--attention-state", type=Path, help="replay the final position in an oracle with a saved previous state")
     parser.add_argument("--fusion-combinations", action="store_true",
                         help="include grouped activation on packed and continuous-classifier routes")
@@ -71,6 +72,8 @@ def main():
     parser.add_argument("--classifier-probe",action="store_true",help="measure panel, tail-only and contiguous classifiers on the upstream position-0 activation")
     parser.add_argument("--reuse-oracle", type=Path, help="longer common-ELF plain study using an upstream oracle result.json")
     args = parser.parse_args()
+    if args.seed_bounds and not args.greedy:
+        parser.error("--seed-bounds requires --greedy")
     if (args.prompt_prefill or args.fast_attention) and not args.compact_model:
         parser.error("compact prompt and attention paths require --compact-model")
     if args.prefix_fork and (not args.fast_attention or args.reuse_oracle or args.attention_state):
@@ -137,7 +140,7 @@ def main():
                 fork = prepare_prefix(source,seed/"fixture",args.prefix_fork)
             if args.greedy:
                 from greedy_bound.guest import prepare as prepare_greedy
-                greedy=prepare_greedy(source,seed/"fixture")
+                greedy=prepare_greedy(source,seed/"fixture",args.seed_bounds)
             if args.attention_state:
                 from attention.checkpoint import prepare as prepare_attention
                 checkpoint = prepare_attention(source,args.attention_state)
@@ -241,6 +244,11 @@ def main():
             if hashlib.sha256(image[start:start+greedy["norm_bytes"]]).hexdigest()!=greedy["norm_sha256"]:
                 raise ValueError("Linked classifier bounds differ from the immutable model")
             result["greedy"]=greedy
+            if args.seed_bounds:
+                start=symbols["greedy_seed_table"]-symbols["_start"]
+                receipt=greedy["seed_table"]
+                if hashlib.sha256(image[start:start+receipt["table_bytes"]]).hexdigest()!=receipt["table_sha256"]:
+                    raise ValueError("Linked competitor table differs from verified offline bounds")
         if args.attention_state:
             for symbol, key in (("research_previous_state","previous_sha256"),("fixture_gold","final_sha256")):
                 loc = symbols[symbol] - symbols["_start"]

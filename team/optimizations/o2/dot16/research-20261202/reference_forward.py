@@ -94,9 +94,10 @@ def main():
         raise ValueError("Unexpected gold fixture")
     greedy=None
     if "greedy_tile_norms" in names:
-        from greedy_bound.guest import FULL,BOUNDED,public_state
-        if args.method in (FULL,BOUNDED):
-            greedy=json.loads((build/"build-result.json").read_text())["greedy"]
+        from greedy_bound.guest import FULL,CERTIFIED,public_state
+        methods=json.loads((build/"build-result.json").read_text())["greedy"]
+        if args.method in methods["methods"]:
+            greedy=methods
             expected=public_state(expected)
             if hashlib.sha256(expected).hexdigest()!=greedy["oracle"][args.tokens-1]["public_sha256"]:
                 raise ValueError("Greedy-only public state mismatch")
@@ -184,6 +185,12 @@ def main():
                                         cache_bytes=report[43],prefix_positions_computed=report[44])
     if greedy:
         result["greedy"]=dict(decisions=picks,upstream_full_state=expected_hash,public_logits="untouched")
+        if args.method==CERTIFIED:
+            flags=list(report[50:50+args.tokens])
+            checks["certificate_trace"]=all(v in (0,1) and (not v or (p["skipped"]==0 and p["id"]==token))
+                                            for v,p,token in zip(flags,picks,(1,7,19)))
+            result["greedy"]["seed_certified"]=flags
+            result["status"]="PASS" if all(checks.values()) else "FAIL"
     (out / "validation.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result))
     return 0 if all(checks.values()) else 1

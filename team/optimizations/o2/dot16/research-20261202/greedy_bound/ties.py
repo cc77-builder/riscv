@@ -11,7 +11,8 @@ import numpy as np
 HERE=Path(__file__).resolve().parent
 sys.path.insert(0,str(HERE.parent))
 from greedy_bound.certificate import bounds,unpack_model
-from greedy_bound.guest import FULL,BOUNDED,public_state
+from greedy_bound.guest import FULL,BOUNDED,CERTIFIED,public_state
+from greedy_bound.projection import real_weights,row_bounds
 from greedy_bound.replay_survey import code_end,digest,replay
 from reference_forward import symbols
 from restore_nq import HASHES
@@ -64,11 +65,35 @@ def main():
                 image[off_q:off_q+32]=q[0,g].tobytes();image[off_s:off_s+4]=s[0,g].tobytes()
             tiles,full=bounds(q,s);data=tiles.tobytes()+full.tobytes()
             image[norm:norm+len(data)]=data
+            seed_hash=None
+            if CERTIFIED in build["greedy"]["methods"]:
+                # Row zero is the only changed participant. Keep any overestimate
+                # of its old dot product and also cover its new competitor value.
+                start=names["greedy_seed_table"]-anchor
+                meta=build["greedy"]["seed_table"]
+                original=base[start:start+meta["table_bytes"]]
+                if start<limit or digest(original)!=meta["table_sha256"]:raise ValueError("Seed table identity")
+                updated=np.frombuffer(original,"<f4").reshape(32000,2).copy()
+                mat=real_weights(q,s)
+                sq=np.einsum("ij,ij->i",mat,mat)
+                dots=np.einsum("ij,j->i",mat,mat[0])
+                cushion=(1+np.sqrt(sq.max())*np.sqrt(sq))*2**-38
+                upper=np.nextafter((dots+cushion).astype("<f4"),np.float32(np.inf))
+                updated[:,0]=np.maximum(updated[:,0],upper)
+                updated[0]=row_bounds(mat,[0],sq)[0]
+                patched=updated.tobytes()
+                image[start:start+len(patched)]=patched
+                seed_hash=digest(patched)
             if image[:limit]!=base[:limit]:raise ValueError("Modified instructions")
             bits=int(scores.view("<u4")[0]);dest=out/name;dest.mkdir()
             rows=[replay(r,dest,image,names,limit,31999,m,state,(0,bits)) for m in (FULL,BOUNDED)]
             cases[name]=dict(seed=31999,winner=0,winning_score_bits=bits,seed_score_bits=int(scores.view("<u4")[-1]),
                              normative_state_sha256=digest(state),norms_sha256=digest(data),dense=rows[0],bounded=rows[1])
+            if seed_hash:
+                trial=replay(r,dest,image,names,limit,31999,CERTIFIED,state,(0,bits))
+                if trial["seed_certified"] or trial["skipped"]!=rows[1]["skipped"]:
+                    raise ValueError("Inconclusive projection must fall back to the exact search")
+                cases[name].update(certified=trial,seed_table_sha256=seed_hash)
     result=dict(status="PASS",source_sha256=pins,base_elf=build["elf"],text_prefix_sha256=digest(base[:limit]),cases=cases)
     (out/"result.json").write_text(json.dumps(result,indent=2)+"\n")
     print([(k,v["winning_score_bits"],v["seed_score_bits"],v["bounded"]["skipped"]) for k,v in cases.items()])
