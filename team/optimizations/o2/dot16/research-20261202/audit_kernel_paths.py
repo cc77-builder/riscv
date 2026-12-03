@@ -96,6 +96,10 @@ def build_observer(adapter, headers, names, out, *, stack=False, segment_pcs=())
                             'save_bytes(argv[3],"stack-window.bin",sp_window,sizeof(sp_window));\n'
                             '    require(boundaries==14,"six activation regions and one classifier");\n'
                             '    save_bytes(argv[3],"segment-stack.bin",spans,sizeof(spans));')
+    return compile_observer(text, headers, out)
+
+
+def compile_observer(text, headers, out):
     source = out / "observed-adapter.c"
     source.write_text(text)
     binary = out / "observed-adapter"
