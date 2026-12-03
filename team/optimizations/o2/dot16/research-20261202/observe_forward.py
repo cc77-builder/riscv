@@ -1,6 +1,6 @@
 """Attach uniformly placed cycle probes or byte dumps to the fixed study methods."""
 from build_forward import replace_once
-from study_forward import METHODS
+from study_forward import FUSION_COMBINATIONS, METHODS, activation_function
 
 CAPTURE = """
 struct layer_capture {
@@ -27,17 +27,18 @@ static inline uint64_t measure_cycles(void) {
 """
 
 
-def prepare(source, capture):
+def prepare(source, capture, fusion_combinations=False):
     inc = source/"consumer.inc"
     text = inc.read_text()
-    methods = ["dot16_quantize_cache","paired16_quantize_cache", *[m[1] for m in METHODS]]
+    routes = METHODS + FUSION_COMBINATIONS if fusion_combinations else METHODS
+    methods = ["dot16_quantize_cache","paired16_quantize_cache", *[m[1] for m in routes]]
     for name in methods:
         head = "__attribute__((noinline)) static float* consumer_" + name + "("
         lhs, body = text.split(head)
         func_end = body.index("\n}")
         func, rhs = body[:func_end], body[func_end:]
-        start = {"fused_nq":"        research_swiglu(s, hidden_dim);",
-                 "vector_fused_nq":"        research_swiglu_vector(s, hidden_dim);"}.get(name,"        // SwiGLU non-linearity")
+        fn = activation_function(name)
+        start = f"        {fn}(s, hidden_dim);" if fn else "        // SwiGLU non-linearity"
         end, = [l for l in func.splitlines() if "(s->xb, &s->hq, w->w2" in l]
         classifier, = [l for l in func.splitlines() if "(s->logits, &s->xq, w->wcls" in l]
         if capture:

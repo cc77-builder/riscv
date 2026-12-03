@@ -51,6 +51,8 @@ def main():
     parser.add_argument("out", type=Path)
     parser.add_argument("--profile", action="store_true")
     parser.add_argument("--study", action="store_true")
+    parser.add_argument("--fusion-combinations", action="store_true",
+                        help="include grouped activation on packed and continuous-classifier routes")
     parser.add_argument("--w2-scale-reuse",action="store_true",help="pack only the six K=768 W2 tables in a common NQ/PQ reuse guest")
     parser.add_argument("--quad", action="store_true", help="also compile the private group-dot opcode")
     parser.add_argument("--capture", action="store_true", help="copy each layer's activation and GS32 outputs")
@@ -62,6 +64,9 @@ def main():
     parser.add_argument("--classifier-probe",action="store_true",help="measure panel, tail-only and contiguous classifiers on the upstream position-0 activation")
     parser.add_argument("--reuse-oracle", type=Path, help="longer common-ELF plain study using an upstream oracle result.json")
     args = parser.parse_args()
+    if args.fusion_combinations and (not args.study or any((args.quad, args.w2_scale_reuse, args.layer_fixture,
+                                                            args.pack_only, args.schedule_probe, args.classifier_probe))):
+        parser.error("--fusion-combinations requires a full forward study")
     if args.w2_scale_reuse and (not args.study or any((args.quad,args.capture,args.segments,args.layer_fixture,
                                                         args.pack_only,args.schedule_probe,args.classifier_probe))):
         parser.error("--w2-scale-reuse requires a plain --study reuse guest")
@@ -93,14 +98,14 @@ def main():
         parser.error("choose one of --study --capture and --study --segments")
     if args.study:
         from study_forward import prepare
-        prepare(source, args.quad, args.w2_scale_reuse)
+        prepare(source, args.quad, args.w2_scale_reuse, args.fusion_combinations)
         from token_sequence import prepare as prepare_tokens
         prepare_tokens(source, args.reuse_oracle)
         if args.reuse_oracle:
             shutil.copyfile(args.reuse_oracle, out/"reuse-oracle.json")
         if args.capture or args.segments:
             from observe_forward import prepare as observe
-            observe(source, args.capture)
+            observe(source, args.capture, args.fusion_combinations)
         if args.layer_fixture:
             from layer_guest import prepare as layers
             layers(source,args.layer_fixture)
@@ -164,6 +169,8 @@ def main():
         result.update(reuse_tokens=count, oracle_sha256=digest(out/"reuse-oracle.json"), final_state_sha256=digest(final))
     if args.classifier_probe:
         result.update(classifier_probe=True, classifier_fixture=digest(out/"classifier-fixture.json"))
+    if args.fusion_combinations:
+        result["fusion_combinations"] = True
     if args.w2_scale_reuse:
         if "panel_scales" in symbols or "w2_scales" not in symbols:
             raise ValueError("Expected only the six W2 scale tables in the linked guest")

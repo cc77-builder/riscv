@@ -5,13 +5,15 @@ import json
 from pathlib import Path
 
 W2_METHODS={"w2_packed_nq":0x4e375731,"w2_packed_pq":0x50375731}
+FUSED_PACKED = 0x57564631
+FUSED_PACKED_CLASS = 0x42564631
 TABLE_BYTES={"panel_scales":172*288*9*4,"w2_scales":6*288*24*4}
 
 
 def expected_scale_bytes(method):
     if method in W2_METHODS.values():
         return TABLE_BYTES["w2_scales"]
-    if method in (0x4e575331,0x50575331,0x57434c31,0x51443431,0x51443432):
+    if method in (0x4e575331,0x50575331,0x57434c31,0x51443431,0x51443432,FUSED_PACKED,FUSED_PACKED_CLASS):
         return sum(TABLE_BYTES.values())
     return 0
 

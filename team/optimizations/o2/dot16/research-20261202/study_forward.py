@@ -3,7 +3,7 @@ from pathlib import Path
 import shutil
 
 from build_forward import replace_once
-from scale_oracle import W2_METHODS
+from scale_oracle import FUSED_PACKED, FUSED_PACKED_CLASS, W2_METHODS
 
 HERE = Path(__file__).resolve().parent
 # code, symbol suffix, packed scales, RVV comparator, continuous classifier
@@ -15,6 +15,19 @@ METHODS = (
     (0x4E465131, "fused_nq", False, False, False),
     (0x56465131, "vector_fused_nq", False, False, False),
 )
+FUSION_COMBINATIONS = (
+    (FUSED_PACKED, "packed_vector_fused_nq", True, False, False),
+    (0x43564631, "class_vector_fused_nq", False, False, True),
+    (FUSED_PACKED_CLASS, "packed_class_vector_fused_nq", True, False, True),
+)
+
+
+def activation_function(name):
+    if name == "fused_nq":
+        return "research_swiglu"
+    if name.endswith("vector_fused_nq"):
+        return "research_swiglu_vector"
+    return None
 
 
 def class_kernel(source, entry, result, groups=4000):
@@ -35,13 +48,13 @@ def keep_w2_routes(path):
     path.write_text(text[:text.index("extern void q288_classifier_contiguous")])
 
 
-def prepare(source, quad=False, w2_only=False):
+def prepare(source, quad=False, w2_only=False, fusion_combinations=False):
     packed = HERE.parent / "whole2" / "packed-ws"
     for name in ("pack.c", "packed.S", "packed_ws.h"):
         shutil.copyfile(packed / name, source / name)
     for name in ("packed_routes.inc", "swiglu.inc", "pack_scales.S","swiglu_vector.S"):
         shutil.copyfile(HERE / name, source / name)
-    methods = METHODS
+    methods = METHODS + FUSION_COMBINATIONS if fusion_combinations else METHODS
     if w2_only:
         keep_w2_routes(source/"packed_routes.inc")
         methods=tuple((code,name,True,name.endswith("_pq"),False) for name,code in W2_METHODS.items())
@@ -89,10 +102,10 @@ def prepare(source, quad=False, w2_only=False):
         if name in ("quad4_nq","quad4_grouped"):
             new = new.replace("route_dot16(", "route_quad(" if name=="quad4_nq" else "route_grouped(")
             packed_cases.append("case " + label + ":")
-        if name in ("fused_nq","vector_fused_nq"):
+        fn = activation_function(name)
+        if fn:
             start = new.index("        // SwiGLU non-linearity")
             stop = new.index("        route_dot16(s->xb, &s->hq", start)
-            fn = "research_swiglu" if name=="fused_nq" else "research_swiglu_vector"
             new = new[:start] + f"        {fn}(s, hidden_dim);\n" + new[stop:]
         if classifier:
             new = replace_once(new, classifier_call,

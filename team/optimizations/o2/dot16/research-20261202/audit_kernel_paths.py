@@ -11,6 +11,7 @@ import sys
 from build_forward import replace_once
 from reference_forward import symbols
 from scale_oracle import W2_METHODS
+from study_forward import FUSION_COMBINATIONS
 
 
 METHODS = {"nq": 0x44313651, "pq": 0x50535131, "packed_nq": 0x4e575331, "packed_pq": 0x50575331,
@@ -87,7 +88,7 @@ def check_case(name, rows, addresses, layout):
 
     rvv = name in ("pq", "packed_pq","w2_packed_pq")
     packed = name.startswith("packed")
-    classifier = name in ("class", "packed_class")
+    classifier = name in ("class", "packed_class", "class_vector_fused_nq", "packed_class_vector_fused_nq")
     stem = "paired16_rvv" if rvv else "dot16_whole8_narrow"
     suffix = "_packed_ws" if packed else ""
     kernels = {f"q{k}_{kind}{layout}": 0 for k in (288,768)
@@ -127,14 +128,17 @@ def check_case(name, rows, addresses, layout):
         symbol = "q288_classifier_"+("packed_" if packed else "")+"contiguous"
         if kernel_retired[symbol]["vector_memory"]["vse32.v"] != 32000//8:
             raise ValueError("Classifier did not store exactly 4,000 eight-row outputs")
-    return dict(entries=counts, rvv_guard=guards, kernels=kernel_retired)
+    activation_groups = hits("research_activate_quant32") if "research_activate_quant32" in addresses else 0
+    if activation_groups != (6*768//32 if name.endswith("vector_fused_nq") else 0):
+        raise ValueError(f"Unexpected grouped activation call count for {name}: {activation_groups}")
+    return dict(entries=counts, rvv_guard=guards, kernels=kernel_retired, grouped_activation_calls=activation_groups)
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     for n in ("adapter", "headers", "build", "reference", "gold", "out"):
         p.add_argument(n, type=Path)
-    selectors={**METHODS,**W2_METHODS}
+    selectors={**METHODS,**W2_METHODS,**{route[1]:route[0] for route in FUSION_COMBINATIONS}}
     p.add_argument("--methods", nargs="+", choices=selectors, default=list(METHODS))
     args = p.parse_args()
     out = args.out.resolve()
