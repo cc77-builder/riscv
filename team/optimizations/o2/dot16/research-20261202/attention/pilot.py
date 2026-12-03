@@ -25,7 +25,9 @@ def main():
     ap.add_argument("--cpu",type=int,required=True)
     ap.add_argument("--position",type=int,help="select a saved state or one of the three frozen positions")
     ap.add_argument("--scores",action="store_true",help="measure ordered QK scores instead of weighted values")
+    ap.add_argument("--tile-keys",action="store_true",help="compare normal and mirrored eight-position keys including the current key append")
     a=ap.parse_args()
+    if a.tile_keys and not a.scores:ap.error("--tile-keys requires --scores")
     root,out=a.root.resolve(),a.out.resolve()
     os.sched_setaffinity(0,{a.cpu})
     resource.setrlimit(resource.RLIMIT_FSIZE,(64<<20,64<<20))
@@ -64,8 +66,19 @@ def main():
         expected=np.divide(expected,denominator,dtype="<f4")
     out.mkdir()
     src='.section .rodata,"a"\n'
-    for name,data in (("values",values),("attention",att.tobytes()),("expected",expected.tobytes())):
+    blobs=dict(values=values,attention=att.tobytes(),expected=expected.tobytes())
+    if a.tile_keys:
+        keys=np.frombuffer(values,dtype="<f4").reshape(count,288).copy()
+        blobs["current_key"]=keys[-1,240:288].tobytes()
+        keys[-1,240:288]=0
+        blobs["values"]=keys.tobytes()
+        tiled=np.zeros(((count+7)//8,288,8),dtype="<f4")
+        for t in range(count):tiled[t//8,:,t%8]=keys[t]
+        blobs["blocked_keys"]=tiled.tobytes()
+    for name,data in blobs.items():
         (out/(name+".bin")).write_bytes(data)
+        if a.tile_keys:
+            src+=('.section .data,"aw"\n' if name in ("values","blocked_keys") else '.section .rodata,"a"\n')
         src+=f'.balign 64\n.global {name}\n{name}:\n.incbin "{name}.bin"\n'
     (out/"model.S").write_text(src)
     (out/"pilot.ld").write_text(LINKER)
@@ -79,14 +92,18 @@ def main():
                     "-fno-tree-slp-vectorize","-fno-stack-protector","-nostdlib","-static","-no-pie",
                     "-Wl,--gc-sections,--build-id=none,--no-relax,-T,pilot.ld",f"-DCOUNT={count}",f"-DOUTPUTS={len(expected)}",
                     f"-DDENOM={struct.unpack('<I',denominator.tobytes())[0]}",*(["-DSCORES"] if a.scores else []),
+                    *(["-DTILE_KEYS",HERE/"blocked.S"] if a.tile_keys else []),
                     HERE/"entry.S",HERE/("scores.S" if a.scores else "values.S"),HERE/"scalar.c","model.S",klib,"-o","pilot.elf"],cwd=out,check=True)
     subprocess.run([prefix+"objcopy","-O","binary","pilot.elf","pilot.bin"],cwd=out,check=True)
     names=symbols(out/"pilot.elf");img=(out/"pilot.bin").read_bytes()
-    trials={name:run(root,out/name,img,names,mode,b"") for mode,name in enumerate(("scalar","rvv"))}
+    methods=("strided","tiled") if a.tile_keys else ("scalar","rvv")
+    trials={name:run(root,out/name,img,names,mode,b"") for mode,name in enumerate(methods)}
     bad=run(root,out/"corrupt_gold",img,names,1,b"",negative=True)
-    if trials["scalar"]["fcsr"]!=trials["rvv"]["fcsr"]:raise ValueError("FP flags differ")
+    if trials[methods[0]]["fcsr"]!=trials[methods[1]]["fcsr"]:raise ValueError("FP flags differ")
     result=dict(context=count,scope="scores" if a.scores else "values",layer=5,head=5,dim=48,cache_stride=288,trials=trials,negative=bad,
                 state_sha256=sha256(state).hexdigest(),gold_sha256=sha256(expected.tobytes()).hexdigest())
+    if a.tile_keys:
+        result.update(original_append=True,mirror_append=True,mirror_bytes_per_full_state=6*256*288*4)
     (out/"result.json").write_text(json.dumps(result,indent=2)+"\n");print(json.dumps(result))
 
 

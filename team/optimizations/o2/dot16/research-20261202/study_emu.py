@@ -10,6 +10,25 @@ import sys
 from reference_forward import symbols
 
 
+def selected_uart(build, validation, scalar_pack=False):
+    """Regenerate and authenticate the UART-enabled image from its NEMU counterpart."""
+    if validation["status"]!="PASS" or validation["negative"]:
+        raise ValueError("Require successful full-state positive controls")
+    names=symbols(build/"first-forward-w2np.elf")
+    data=bytearray((build/"first-forward-w2np.bin").read_bytes())
+    if "research_scale_format" in names:
+        from small_layout.model_layout import select_format
+        pins=json.loads((build/"build-result.json").read_text())["direct_scale_inputs"]
+        select_format(data,names,validation["method"],pins)
+    for name,words in (("target_control",(validation["method"],0,0)),("research_tokens",(validation["tokens"],)),
+                       ("research_vector_pack",(int(not scalar_pack),))):
+        struct.pack_into("<"+"I"*len(words),data,names[name]-names["_start"],*words)
+    if hashlib.sha256(data).hexdigest()!=validation["image"]:
+        raise ValueError("Reference image mismatch")
+    struct.pack_into("<I",data,names["target_control"]-names["_start"]+8,1)
+    return data
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("inputs", type=Path)
@@ -24,20 +43,7 @@ def main():
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
     v = json.loads(args.validation.read_text())
-    if v["status"] != "PASS" or v["negative"]:
-        raise ValueError("Require successful full-state positive controls")
-    names = symbols(args.build/"first-forward-w2np.elf")
-    data = bytearray((args.build/"first-forward-w2np.bin").read_bytes())
-    if "research_scale_format" in names:
-        from small_layout.model_layout import select_format
-        pins = json.loads((args.build/"build-result.json").read_text())["direct_scale_inputs"]
-        select_format(data, names, v["method"], pins)
-    for name, words in (("target_control",(v["method"],0,0)),("research_tokens",(v["tokens"],)),
-                        ("research_vector_pack",(int(not args.scalar_pack),))):
-        struct.pack_into("<"+"I"*len(words),data,names[name]-names["_start"],*words)
-    if hashlib.sha256(data).hexdigest() != v["image"]:
-        raise ValueError("Reference image mismatch")
-    struct.pack_into("<I",data,names["target_control"]-names["_start"]+8,1)
+    data = selected_uart(args.build,v,args.scalar_pack)
     image = out / "target.bin"
     if args.reuse_image:
         existing = args.reuse_image.resolve(strict=True)
@@ -57,7 +63,7 @@ def main():
         request=v["prefix_request"]
         cmd.extend(("--prefix-request",str(request["suffix"]),str(request["mode"])))
     (out/"stimulus.json").write_text(json.dumps(dict(reference=str(args.validation.resolve()),argv=cmd,
-          uart_image_sha256=digest,build=str(args.build.resolve()),hardware=args.hardware),indent=2)+"\n")
+          uart_image_sha256=digest,build=str(args.build.resolve()),hardware=args.hardware,scalar_pack=args.scalar_pack),indent=2)+"\n")
     return subprocess.run(cmd).returncode
 
 
