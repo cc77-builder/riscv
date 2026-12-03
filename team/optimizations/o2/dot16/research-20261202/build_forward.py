@@ -51,6 +51,7 @@ def main():
     parser.add_argument("out", type=Path)
     parser.add_argument("--profile", action="store_true")
     parser.add_argument("--study", action="store_true")
+    parser.add_argument("--w2-scale-reuse",action="store_true",help="pack only the six K=768 W2 tables in a common NQ/PQ reuse guest")
     parser.add_argument("--quad", action="store_true", help="also compile the private group-dot opcode")
     parser.add_argument("--capture", action="store_true", help="copy each layer's activation and GS32 outputs")
     parser.add_argument("--segments", action="store_true", help="measure each SwiGLU+Q and classifier interval")
@@ -61,6 +62,9 @@ def main():
     parser.add_argument("--classifier-probe",action="store_true",help="measure panel, tail-only and contiguous classifiers on the upstream position-0 activation")
     parser.add_argument("--reuse-oracle", type=Path, help="longer common-ELF plain study using an upstream oracle result.json")
     args = parser.parse_args()
+    if args.w2_scale_reuse and (not args.study or any((args.quad,args.capture,args.segments,args.layer_fixture,
+                                                        args.pack_only,args.schedule_probe,args.classifier_probe))):
+        parser.error("--w2-scale-reuse requires a plain --study reuse guest")
     seed, am, out = (p.resolve() for p in (args.seed, args.am, args.out))
     if digest(seed / "first-forward-w2np.elf") != "62a73b9d16cea43ad03eec3ec09b27edfab7da90ce895d33baa72bf9d84723c4":
         raise ValueError("Unexpected seed ELF")
@@ -89,7 +93,7 @@ def main():
         parser.error("choose one of --study --capture and --study --segments")
     if args.study:
         from study_forward import prepare
-        prepare(source, args.quad)
+        prepare(source, args.quad, args.w2_scale_reuse)
         from token_sequence import prepare as prepare_tokens
         prepare_tokens(source, args.reuse_oracle)
         if args.reuse_oracle:
@@ -160,6 +164,10 @@ def main():
         result.update(reuse_tokens=count, oracle_sha256=digest(out/"reuse-oracle.json"), final_state_sha256=digest(final))
     if args.classifier_probe:
         result.update(classifier_probe=True, classifier_fixture=digest(out/"classifier-fixture.json"))
+    if args.w2_scale_reuse:
+        if "panel_scales" in symbols or "w2_scales" not in symbols:
+            raise ValueError("Expected only the six W2 scale tables in the linked guest")
+        result.update(w2_scale_reuse=True)
     (out / "build-result.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result))
 

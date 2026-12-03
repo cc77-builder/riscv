@@ -9,6 +9,7 @@ import re
 
 from calibrate_cold_clock import check_guest_counter_usage
 from restore_nq import HASHES
+from scale_oracle import W2_METHODS, expected_scale_bytes
 
 
 METHODS = {"nq":0x44313651, "pq":0x50535131, "packed_nq":0x4e575331, "packed_pq":0x50575331}
@@ -70,7 +71,7 @@ def measure(path, calibration):
     stimulus = json.loads((path/"stimulus.json").read_text())
     build = json.loads((Path(stimulus["build"])/"build-result.json").read_text())
     reference = json.loads(Path(stimulus["reference"]).read_text())
-    names = {v:k for k,v in METHODS.items()}
+    names = {v:k for k,v in {**METHODS,**W2_METHODS}.items()}
     count = run["tokens"]
     raw = (path/"run/stdout.log").read_bytes()
     if (run["status"] != "PASS" or run["method"] not in names or count < 2 or
@@ -88,6 +89,9 @@ def measure(path, calibration):
     check_guest_counter_usage(Path(stimulus["build"])/"first-forward-w2np.elf",build["elf"])
     cycles = [run["cycles"],*[x["cycles"] for x in run["warm"]]]
     pack = run["pack"][0]["cycles"] if run["pack"] else 0
+    packed_bytes = run["pack"][0]["bytes"] if run["pack"] else 0
+    if packed_bytes!=expected_scale_bytes(run["method"]) or (run["method"] in W2_METHODS.values() and not build.get("w2_scale_reuse")):
+        raise ValueError("Incompatible scale storage or study build")
     start, finish = first_forward_timestamps(run)
     total, = re.findall(rb"Seed=1 Guest cycle spent: (\d+)",raw)
     timing = guest_epochs(start,finish,int(total),calibration)
@@ -95,7 +99,7 @@ def measure(path, calibration):
     return identity,dict(name=names[run["method"]],cycles=cycles,pack_cycles=pack,cold_first=pack+cycles[0],
                          **timing,first_since_anchor_plus_warm=[first+sum(cycles[1:n]) for n in range(1,count+1)],
                          total_by_token=[pack+sum(cycles[:n]) for n in range(1,count+1)],
-                         added_scale_bytes=run["pack"][0]["bytes"] if run["pack"] else 0)
+                         added_scale_bytes=packed_bytes)
 
 
 def main():

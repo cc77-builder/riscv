@@ -10,6 +10,7 @@ import subprocess
 import time
 
 from restore_nq import HASHES
+from scale_oracle import expected_scale_bytes
 
 
 def main():
@@ -81,8 +82,9 @@ def main():
         record["warm"] = [dict(position=p,cycles=c,instret=i,flags=f) for p,c,i,f in warm]
         packs = [tuple(map(int,match.groups())) for line in lines
                  if (match := re.fullmatch(r"PACK cycles=(\d+) bytes=(\d+)", line))]
-        if args.method in (0x4e575331,0x50575331,0x57434c31):
-            good = good and len(packs)==1 and packs[0][0]>0 and packs[0][1]==1949184
+        pack_bytes=expected_scale_bytes(args.method)
+        if pack_bytes:
+            good = good and len(packs)==1 and packs[0][0]>0 and packs[0][1]==pack_bytes
         else:
             good = good and not packs
         record["pack"] = [dict(cycles=c,bytes=n) for c,n in packs]

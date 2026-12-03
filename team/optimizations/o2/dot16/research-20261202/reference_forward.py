@@ -6,6 +6,7 @@ from pathlib import Path
 import struct
 import subprocess
 import tempfile
+from scale_oracle import TABLE_BYTES, expected_scale_bytes
 
 
 def symbols(elf):
@@ -81,7 +82,11 @@ def main():
     if extended and args.tokens > 1:
         lines.append(f"warm.bin {names['research_warm']:x} {24*(args.tokens-1)}")
     if args.audit_scales:
-        for symbol,size in (("panel_scales",172*288*9*4),("w2_scales",6*288*24*4)):
+        audit_tables=tuple(TABLE_BYTES)
+        if json.loads((build/"build-result.json").read_text()).get("w2_scale_reuse"):
+            audit_tables=("w2_scales",)
+        for symbol in audit_tables:
+            size=TABLE_BYTES[symbol]
             lines.append(f"{symbol}.bin {names[symbol]:x} {size}")
     plan.write_text("\n".join(lines)+"\n")
     with tempfile.NamedTemporaryFile(dir=out) as image:
@@ -97,9 +102,8 @@ def main():
     guard = struct.pack("<QQ", *([0xb5e9c13f6a0742d8]*2))
     checks = dict(guard=observed[:16] == observed[-16:] == guard, method=report[2]==args.method)
     quad = args.method in (0x51443431, 0x51443432)
-    packed = args.method in (0x4e575331, 0x50575331, 0x57434c31) or quad
     if "research_tokens" in names:
-        checks["pack_extent"] = report[23] == (1949184 if packed else 0)
+        checks["pack_extent"] = report[23] == expected_scale_bytes(args.method)
         if extended and args.tokens > 1:
             warm = list(struct.iter_unpack("<QQQ", (out/"warm.bin").read_bytes()))
             checks["warm_flags"] = len(warm)==args.tokens-1 and all(c and i and f==1 for c,i,f in warm)
@@ -124,7 +128,7 @@ def main():
     scale_bytes = {}
     if args.audit_scales:
         from scale_oracle import compare
-        scale_bytes = compare(out,args.audit_scales)
+        scale_bytes = compare(out,args.audit_scales,audit_tables)
         checks["all_scale_bytes"] = all(table["match"] for table in scale_bytes.values())
     result = dict(status="PASS" if all(checks.values()) else "FAIL", checks=checks,scale_buffers=scale_bytes,
                   image=hashlib.sha256(data).hexdigest(), reference_retired=run["retired"],

@@ -79,6 +79,10 @@ python3 -B "$HERE/study_emu.py" "$RUN/inputs" "$RUN/study" "$RUN/ref-packed/vali
 
 ### 打包时间与首 token 成本
 
+**只打包 K=768 的短序列对照。** 在固定面板测量中，原 NQ 与 packed-NQ 的 K=768 均值分别为 125,509.5、108,648.5 周期。若完整模型的六次 W2 调用保持这个差值，每个 token 可少用 101,166 周期，一次 227,315 周期的准备成本约需 2.25 个 token 才能覆盖。这是待整核验证的预测。
+
+`build_forward.py --study --w2-scale-reuse` 生成四条路径共用的 ELF。NQ、PQ 均保留原有 172 次 K=288 面板调用，另两条只替换六次 W2；退休 PC 已验证每条路径。链接映像仅预留 165,888 字节 W2 尺度，较全打包少 1,783,296 字节。四种方法在位置 0、1、2 共 12 次完整状态比对通过，第 31,999 个 logit 的负控被拒绝。两种 W2 打包路径在第三个位置还逐字节核对了全部尺度。四个 f149 三 token 目标位于 `w2-scale-target-01-{nq,pq,w2_packed_nq,w2_packed_pq}`，结束后用 `summarize_reuse.py "$RUN" --pair 候选目录 基线目录` 计算逐 token 回本。[四路证据及运行编号](receipts/w2-scale-reuse01.json) · [退休轨迹和参考原始记录](receipts/w2-scale-reuse01.zip)。
+
 两种打包器均在同一 f149 和 ELF 通过 DiffTest、243,648 个 64 位字比较和成功陷阱。下表为只含转换的客机周期。模型绑定另计，标量和 RVV 两路分别为 1,439 和 1,427 周期。
 
 | 尺度转换 | 输入面板数 | 标量 | RVV |

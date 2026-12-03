@@ -4,6 +4,16 @@ import hashlib
 import json
 from pathlib import Path
 
+W2_METHODS={"w2_packed_nq":0x4e375731,"w2_packed_pq":0x50375731}
+TABLE_BYTES={"panel_scales":172*288*9*4,"w2_scales":6*288*24*4}
+
+
+def expected_scale_bytes(method):
+    if method in W2_METHODS.values():
+        return TABLE_BYTES["w2_scales"]
+    if method in (0x4e575331,0x50575331,0x57434c31,0x51443431,0x51443432):
+        return sum(TABLE_BYTES.values())
+    return 0
 
 def buffers(fixture):
     weights=(fixture/"weights.bin").read_bytes()
@@ -46,9 +56,10 @@ def buffers(fixture):
     return {"panel_scales":result.tobytes(),"w2_scales":result2.tobytes()}
 
 
-def compare(out,fixture):
+def compare(out,fixture,tables=TABLE_BYTES):
     audit={}
     for name,expected in buffers(fixture).items():
+        if name not in tables: continue
         observed=(out/(name+".bin")).read_bytes()
         audit[name]={"bytes":len(expected),"match":expected==observed,"sha256":hashlib.sha256(observed).hexdigest()}
     return audit

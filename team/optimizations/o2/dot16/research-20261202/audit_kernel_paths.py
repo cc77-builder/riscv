@@ -10,6 +10,7 @@ import sys
 
 from build_forward import replace_once
 from reference_forward import symbols
+from scale_oracle import W2_METHODS
 
 
 METHODS = {"nq": 0x44313651, "pq": 0x50535131, "packed_nq": 0x4e575331, "packed_pq": 0x50575331,
@@ -84,7 +85,7 @@ def check_case(name, rows, addresses, layout):
     def hits(symbol):
         return rows[(addresses[symbol] - BASE)//2]
 
-    rvv = name in ("pq", "packed_pq")
+    rvv = name in ("pq", "packed_pq","w2_packed_pq")
     packed = name.startswith("packed")
     classifier = name in ("class", "packed_class")
     stem = "paired16_rvv" if rvv else "dot16_whole8_narrow"
@@ -93,16 +94,17 @@ def check_case(name, rows, addresses, layout):
                for kind in ("paired16_rvv","dot16_whole8_narrow") for layout in ("","_packed_ws")}
     kernels.update(q288_classifier_contiguous=0, q288_classifier_packed_contiguous=0, matmul=0)
     kernels["q288_"+stem+suffix] = 60 if classifier else 172
-    kernels["q768_"+stem+suffix] = 6
+    w2_suffix="_packed_ws" if name in W2_METHODS else suffix
+    kernels["q768_"+stem+w2_suffix] = 6
     if classifier:
         kernels["q288_classifier_"+("packed_" if packed else "")+"contiguous"] = 1
-    counts = {symbol:hits(symbol) for symbol in kernels}
+    counts = {symbol:hits(symbol) if symbol in addresses else 0 for symbol in kernels}
     if counts != kernels:
         raise ValueError(f"{name} kernel counts {counts} differ from {kernels}")
     guards = {}
     if rvv:
         for k in (288, 768):
-            entry = f"q{k}_{stem}{suffix}"
+            entry = f"q{k}_{stem}{w2_suffix if k==768 else suffix}"
             fast = hits(entry+"_fast_begin")
             fallback = hits(entry+"_fallback_begin")
             if fast+fallback != counts[entry]:
@@ -132,7 +134,8 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     for n in ("adapter", "headers", "build", "reference", "gold", "out"):
         p.add_argument(n, type=Path)
-    p.add_argument("--methods", nargs="+", choices=METHODS, default=list(METHODS))
+    selectors={**METHODS,**W2_METHODS}
+    p.add_argument("--methods", nargs="+", choices=selectors, default=list(METHODS))
     args = p.parse_args()
     out = args.out.resolve()
     out.mkdir(parents=True, exist_ok=False)
@@ -145,7 +148,7 @@ def main():
         dest = out / method
         cmd = [sys.executable, "-B", str(Path(__file__).with_name("reference_forward.py")),
                str(args.build), str(runner), str(args.reference), str(args.gold), str(dest),
-               "--method", hex(METHODS[method])]
+               "--method", hex(selectors[method])]
         subprocess.run(cmd, check=True)
         results = json.loads((dest/"validation.json").read_text())
         if results["status"] != "PASS":

@@ -3,6 +3,7 @@ from pathlib import Path
 import shutil
 
 from build_forward import replace_once
+from scale_oracle import W2_METHODS
 
 HERE = Path(__file__).resolve().parent
 # code, symbol suffix, packed scales, RVV comparator, continuous classifier
@@ -25,13 +26,25 @@ def class_kernel(source, entry, result, groups=4000):
     return ".balign 64\n" + body + "\n"
 
 
-def prepare(source, quad=False):
+def keep_w2_routes(path):
+    text=replace_once(path.read_text(),"static struct q288_packed_ws_scales panel_scales[172];\n","")
+    first=text.index("    for (unsigned i = 0; i < 37; ++i)")
+    text=text[:first]+text[text.index("    for (unsigned layer = 0; layer < 6; ++layer)",first):]
+    first=text.index("    if (n == 288) {")
+    text=text[:first]+text[text.index("    matmul(out, x, w, n, d);",first):]
+    path.write_text(text[:text.index("extern void q288_classifier_contiguous")])
+
+
+def prepare(source, quad=False, w2_only=False):
     packed = HERE.parent / "whole2" / "packed-ws"
     for name in ("pack.c", "packed.S", "packed_ws.h"):
         shutil.copyfile(packed / name, source / name)
     for name in ("packed_routes.inc", "swiglu.inc", "pack_scales.S","swiglu_vector.S"):
         shutil.copyfile(HERE / name, source / name)
     methods = METHODS
+    if w2_only:
+        keep_w2_routes(source/"packed_routes.inc")
+        methods=tuple((code,name,True,name.endswith("_pq"),False) for name,code in W2_METHODS.items())
     if quad:
         shutil.copyfile(HERE/"multi/kernel.S", source/"quad.S")
         shutil.copyfile(HERE/"multi/kernel_grouped.S", source/"quad_grouped.S")
@@ -88,6 +101,9 @@ def prepare(source, quad=False):
             lines = new.splitlines()
             for i, line in enumerate(lines):
                 if "route_dot16(" in line:
+                    if w2_only and "w->w2 + l" not in line:
+                        if rvv: lines[i]=line.replace("route_dot16(", "route_paired16(")
+                        continue
                     assert line.rstrip().endswith(");")
                     lines[i] = line.replace("route_dot16(", "route_packed(").rstrip()[:-2] + f", {int(not rvv)});"
             new = "\n".join(lines) + "\n"
@@ -130,4 +146,6 @@ def prepare(source, quad=False):
         target_report[31]=172u*82944u+6u*221184u;
     }
     errno=12345;""")
+    if w2_only:
+        main=replace_once(main,"172u*288u*9u*4u + 6u*288u*24u*4u","6u*288u*24u*4u")
     mainfile.write_text(main)
