@@ -30,6 +30,21 @@ static inline int session_ready(const struct kv_session *s,const void *model,uns
     return s && s->model==model && s->used==position && position<s->capacity;
 }
 
+/* Copy an explicitly selected causal prefix into an empty session. */
+static inline int session_fork(const struct kv_session *src,struct kv_session *dst) {
+    if (!src || !dst || !src->model || src->model!=dst->model || dst->used ||
+        !src->storage || !dst->storage || !session_kv_bytes(src->capacity) ||
+        !session_kv_bytes(dst->capacity) || src->used>src->capacity || src->used>dst->capacity) return -1;
+    uintptr_t a=(uintptr_t)src->storage,b=(uintptr_t)dst->storage;
+    if ((a<=b && b-a<session_kv_bytes(src->capacity)) ||
+        (a>b && a-b<session_kv_bytes(dst->capacity))) return -1;
+    size_t live=(size_t)src->used*288*sizeof(float);
+    for (unsigned slab=0;slab<12;++slab)
+        memcpy(dst->storage+(size_t)slab*dst->capacity*288,src->storage+(size_t)slab*src->capacity*288,live);
+    dst->used=src->used;
+    return 0;
+}
+
 /* Borrow a larger allocation from the same caller. Private KV consists of 12
  * slabs (six key, six value) with one old or new capacity stride per slab. */
 static inline int session_grow(struct kv_session *s,const void *model,float *dst,size_t bytes,unsigned capacity) {

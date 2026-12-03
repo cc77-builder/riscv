@@ -68,6 +68,7 @@ def main():
     kernel=replace_once(kernel,"  li t2, 36","  ld t2, 48(a0)")
     (out/"dense.S").write_text(".option norvc\n.option norelax\n.text\n"+kernel)
     opts=["-Dresearch_compact_init=shared_fixture_init","-Dresearch_session_step=shared_fixture_step",out/"dense.S",HERE/"shared_rows.S"]
+    if manifest.get("ordered_softmax"):opts.append(b/"objects/attention_softmax.o")
     elf=link_consumer(b,out,HERE.parent/"session_kv/target.c",extra=opts,include_dirs=[HERE])
     names=symbols(elf);base=names["_start"];image=(out/"session.bin").read_bytes()
     ptr=lambda n:names[n]-base

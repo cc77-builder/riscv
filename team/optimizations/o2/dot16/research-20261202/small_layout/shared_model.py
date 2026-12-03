@@ -19,7 +19,7 @@ def pack_weights(q):
     return q.reshape(-1,8,9,32).transpose(0,2,1,3).tobytes()
 
 
-def encode(raw_file):
+def encode(raw_file, *, bounded=False):
     raw=raw_file.read_bytes()
     q,s=unpack_model(raw)
     patterns=Counter(v.tobytes() for v in q)
@@ -32,6 +32,14 @@ def encode(raw_file):
     if not selection:raise ValueError("No repeated integer rows worth storing as a complete tile")
     selected=np.concatenate([idx for _,idx in selection])
     dense=np.flatnonzero(~np.isin(np.arange(ROWS),selected))
+    if bounded:
+        from small_layout.shared_bound_screen import ordered_banks
+        if not np.all((s==0) | ((s>=2**-30) & (s<=2**10))):
+            raise ValueError("Scales outside the certified bound")
+        anchor,largest,banks,radii=ordered_banks(q,s,[dense,*[i for _,i in selection]])
+        dense,*common=banks
+        selection=[(one,idx) for (one,_),idx in zip(selection,common,strict=True)]
+        selected=np.concatenate(common)
     ids=np.concatenate([dense,selected]).astype("<u2")
     inverse=np.empty(ROWS,dtype="<u2");inverse[ids]=np.arange(ROWS,dtype="<u2")
     ends=(len(dense)+np.cumsum([len(i) for _,i in selection])).astype("<u4")
@@ -48,8 +56,14 @@ def encode(raw_file):
     payload=bytearray(HEADER.size);offsets=[]
     for value in sections:
         payload.extend(bytes((-len(payload))%64));offsets.append(len(payload));payload.extend(value)
-    fields=[288,768,6,6,ROWS,32,len(dense),len(selection),*offsets,len(payload)]
-    payload[:HEADER.size]=HEADER.pack(MAGIC,*fields,*([0]*(30-len(fields))))
+    metadata=[]
+    if bounded:
+        payload.extend(bytes((-len(payload))%64))
+        table=np.concatenate(radii).astype("<f4")
+        metadata=[len(payload),len(table),anchor,struct.unpack("<I",struct.pack("<f",largest))[0]]
+        payload.extend(table.tobytes())
+    fields=[288,768,6,6,ROWS,32,len(dense),len(selection),*offsets,len(payload),*metadata]
+    payload[:HEADER.size]=HEADER.pack(b"XSQRB001" if bounded else MAGIC,*fields,*([0]*(30-len(fields))))
     # Reconstruct every original quantized coordinate and scale from the serialized offsets.
     start=offsets[1]+PREFIX_PANELS*82944
     blocks=np.frombuffer(payload,"i1",len(dense_q)+len(templates),start).reshape(-1,9,8,32)

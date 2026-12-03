@@ -7,6 +7,10 @@ extern const float input_scales[],activation_scales[],expected[];
 extern const uint16_t positions[];
 extern void dense_all(void *),dense_only(void *);
 extern void shared_group_scores(const float *,const float *,const float *,float *,unsigned);
+#ifdef PRELOADED
+extern void shared_preloaded_scores(const float *,const float *,const float *,float *,unsigned);
+extern void shared_scatter(const float *,const uint16_t *,float *,unsigned);
+#endif
 static float computed[ROWS] __attribute__((aligned(64)));
 static float output[ROWS] __attribute__((aligned(64)));
 static unsigned char slots[128] __attribute__((aligned(64)));
@@ -27,7 +31,15 @@ int timed(unsigned method) {
             for (unsigned j=0;j<32;++j) dot+=(int)activation[g*32+j]*template_row[g*32+j];
             dots[g]=(float)dot;
         }
-        shared_group_scores(dots,activation_scales,input_scales+DENSE_ROWS*9,computed+DENSE_ROWS,(ROWS-DENSE_ROWS)/8);
+        const float *tail_scales=input_scales+DENSE_ROWS*9;
+#ifdef PRELOADED
+        if (method==3) {
+            shared_preloaded_scores(dots,activation_scales,tail_scales,computed+DENSE_ROWS,(ROWS-DENSE_ROWS)/8);
+            shared_scatter(computed,positions,output,ROWS);
+            return 1;
+        }
+#endif
+        shared_group_scores(dots,activation_scales,tail_scales,computed+DENSE_ROWS,(ROWS-DENSE_ROWS)/8);
     }
     for (unsigned i=0;i<ROWS;++i) output[positions[i]]=computed[i];
     return 1;

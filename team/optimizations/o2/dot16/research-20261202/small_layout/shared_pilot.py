@@ -30,6 +30,7 @@ def main():
     ap.add_argument("--rows",type=int,choices=(96,288),default=96)
     ap.add_argument("--position",type=int,choices=range(8),default=0)
     ap.add_argument("--cpu",type=int,required=True)
+    ap.add_argument("--preloaded",action="store_true",help="compare preloaded factors and indexed vector stores")
     a=ap.parse_args();out=a.out.resolve();out.mkdir();root=a.root.resolve()
     os.sched_setaffinity(0,{a.cpu});resource.setrlimit(resource.RLIMIT_FSIZE,(80<<20,80<<20))
     for key in ("boot.bin","f149","reference.so"):
@@ -70,13 +71,15 @@ def main():
     subprocess.run([prefix+"gcc","-march=rv64gcv","-mabi=lp64d","-mcmodel=medany","-O2","-fno-builtin","-ffreestanding",
                     "-ffp-contract=off","-fno-fast-math","-fno-tree-vectorize","-fno-stack-protector","-nostdlib","-static","-no-pie",
                     "-Wl,--build-id=none,--no-relax,-T,pilot.ld",f"-DROWS={a.rows}",f"-DDENSE_ROWS={len(dense)}",
+                    *(["-DPRELOADED",HERE/"shared_preload.S"] if a.preloaded else []),
                     HERE.parent/"prefix_cache/entry.S",HERE/"shared_rows.c",HERE/"shared_rows.S","kernels.S","model.S","-o","pilot.elf"],
                     cwd=out,check=True)
     subprocess.run([prefix+"objcopy","-O","binary","pilot.elf","pilot.bin"],cwd=out,check=True)
     names=symbols(out/"pilot.elf");image=(out/"pilot.bin").read_bytes()
     modes=(("ordinary",2),("dense_reordered",0),("shared",1))
+    if a.preloaded:modes=(("ordinary",2),("shared",1),("preloaded_scatter",3))
     trials={n:run(root,out/n,image,names,i,b"") for n,i in modes}
-    bad=run(root,out/"corrupt_expected",image,names,1,b"",negative=True)
+    bad=run(root,out/"corrupt_expected",image,names,modes[-1][1],b"",negative=True)
     if len({v["fcsr"] for v in trials.values()})!=1:raise ValueError("FP flags changed")
     record=dict(source_model=CHECKPOINT_SHA,pos=a.position,rows=a.rows,sample_ids=ids.tolist(),same_q=count,
                 same_q_found=frequency,dense_rows=len(dense),independent_scale_vectors=len({s[j].tobytes() for j in ids[common]}),

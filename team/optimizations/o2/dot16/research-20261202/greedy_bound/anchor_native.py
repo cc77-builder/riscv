@@ -23,12 +23,13 @@ def sha(data):return sha256(data).hexdigest()
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     for key in ("root","build","out"):ap.add_argument(key,type=Path)
-    ap.add_argument("--method",choices=("first_dense","first_bound"),required=True)
+    ap.add_argument("--method",choices=("first_dense","first_bound","first_all","first_logits_base"),required=True)
+    ap.add_argument("--hardware",choices=("f149","prefix"),default="f149")
     ap.add_argument("--cpu",type=int,required=True)
     a=ap.parse_args();r=a.root.resolve();b=a.build.resolve();out=a.out.resolve()
     data=json.loads((b/"result.json").read_bytes());ref=data["trials"][a.method]
     inputs=r/"inputs"
-    for p in ("f149","reference.so","boot.bin"):
+    for p in (a.hardware,"reference.so","boot.bin"):
         if sha((inputs/p).read_bytes())!=HASHES[p]:raise ValueError(p)
     elf=b/"session.elf";names=symbols(elf);base=names["_start"]
     path=b/a.method/"native.bin";image=bytearray(path.read_bytes())
@@ -39,14 +40,14 @@ def main():
     struct.pack_into("<I",image,flag,0)
     if sha(image)!=ref["image_sha256"]:raise ValueError("UART change is not isolated")
     del image
-    mode=0 if a.method=="first_dense" else 2
+    mode={"first_dense":0,"first_all":1,"first_bound":2,"first_logits_base":4}[a.method]
     out.mkdir();d=out/"run";d.mkdir()
     os.sched_setaffinity(0,{a.cpu});os.nice(5)
     resource.setrlimit(resource.RLIMIT_CORE,(0,0));resource.setrlimit(resource.RLIMIT_FSIZE,(16<<20,16<<20))
-    cmd=[str(inputs/"f149"),"-i",str(path),f"--flash={inputs/'boot.bin'}","--ram-size=128MB",
+    cmd=[str(inputs/a.hardware),"-i",str(path),f"--flash={inputs/'boot.bin'}","--ram-size=128MB",
          f"--diff={inputs/'reference.so'}","--max-cycles=40000000","--seed=1","--log-end=0"]
     env=dict(os.environ,OMP_NUM_THREADS="1",EMU_THREADS="1");env.pop("XS_NEGATIVE_VECTOR_TARGET",None)
-    info=dict(argv=cmd,cpu=a.cpu,method=a.method,elf=data["elf"],gold=data["gold_sha256"],hardware_sha256=HASHES["f149"],
+    info=dict(argv=cmd,cpu=a.cpu,method=a.method,elf=data["elf"],gold=data["gold_sha256"],hardware_sha256=HASHES[a.hardware],
               reference_sha256=HASHES["reference.so"],flash_sha256=HASHES["boot.bin"],image_sha256=ref["native_uart_image_sha256"],
               reference_image_sha256=ref["image_sha256"],reference_result=str(b/"result.json"),started_unix=time.time())
     with (d/"stdout.log").open("wb") as log,(d/"stderr.log").open("wb") as err:
