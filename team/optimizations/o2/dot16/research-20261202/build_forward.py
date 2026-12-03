@@ -56,6 +56,7 @@ def main():
     parser.add_argument("--prompt-prefill", action="store_true", help="add a last-logits method for known prompt tokens")
     parser.add_argument("--fast-attention", action="store_true", help="include uninstrumented compact decode and last-logits paths with ordered RVV attention")
     parser.add_argument("--prefix-fork", type=Path, help="add uncached, cache-miss and cache-hit three-token requests using the qualified two-branch oracle")
+    parser.add_argument("--greedy",action="store_true",help="include exact dense and bounded argmax consumers for temperature-zero decode")
     parser.add_argument("--attention-state", type=Path, help="replay the final position in an oracle with a saved previous state")
     parser.add_argument("--fusion-combinations", action="store_true",
                         help="include grouped activation on packed and continuous-classifier routes")
@@ -74,6 +75,8 @@ def main():
         parser.error("compact prompt and attention paths require --compact-model")
     if args.prefix_fork and (not args.fast_attention or args.reuse_oracle or args.attention_state):
         parser.error("--prefix-fork requires --fast-attention with the standard compact fixture")
+    if args.greedy and (not args.fast_attention or args.reuse_oracle or args.attention_state or args.prefix_fork):
+        parser.error("--greedy uses the standard compact --fast-attention fixture")
     if args.attention_state and (not args.compact_model or args.prompt_prefill or args.fast_attention or args.reuse_oracle):
         parser.error("--attention-state requires a compact guest for one explicit position")
     direct_layout = args.direct_scales or args.compact_model is not None
@@ -132,6 +135,9 @@ def main():
             if args.prefix_fork:
                 from prefix_cache.guest import prepare as prepare_prefix
                 fork = prepare_prefix(source,seed/"fixture",args.prefix_fork)
+            if args.greedy:
+                from greedy_bound.guest import prepare as prepare_greedy
+                greedy=prepare_greedy(source,seed/"fixture")
             if args.attention_state:
                 from attention.checkpoint import prepare as prepare_attention
                 checkpoint = prepare_attention(source,args.attention_state)
@@ -230,6 +236,11 @@ def main():
                     digest(source/"prefix-kv.bin")!=hashlib.sha256(image[head+24:head+fork["entry_bytes"]]).hexdigest()):
                 raise ValueError("Linked KV entry differs from the qualified two-token prefix")
             result["prefix_fork"] = fork
+        if args.greedy:
+            start=symbols["greedy_tile_norms"]-symbols["_start"]
+            if hashlib.sha256(image[start:start+greedy["norm_bytes"]]).hexdigest()!=greedy["norm_sha256"]:
+                raise ValueError("Linked classifier bounds differ from the immutable model")
+            result["greedy"]=greedy
         if args.attention_state:
             for symbol, key in (("research_previous_state","previous_sha256"),("fixture_gold","final_sha256")):
                 loc = symbols[symbol] - symbols["_start"]

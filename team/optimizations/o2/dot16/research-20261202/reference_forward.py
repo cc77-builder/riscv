@@ -92,6 +92,14 @@ def main():
         expected_hash = gold_hashes[args.tokens-1]
     if hashlib.sha256(expected).hexdigest() != expected_hash:
         raise ValueError("Unexpected gold fixture")
+    greedy=None
+    if "greedy_tile_norms" in names:
+        from greedy_bound.guest import FULL,BOUNDED,public_state
+        if args.method in (FULL,BOUNDED):
+            greedy=json.loads((build/"build-result.json").read_text())["greedy"]
+            expected=public_state(expected)
+            if hashlib.sha256(expected).hexdigest()!=greedy["oracle"][args.tokens-1]["public_sha256"]:
+                raise ValueError("Greedy-only public state mismatch")
     plan = out / "dump-plan.txt"
     lines = [f"report.bin {names['target_report']:x} 512",
              f"guarded-state.bin {names['target_guarded']:x} {len(expected)+32}"]
@@ -133,7 +141,16 @@ def main():
         else:
             checks["warm_flags"] = all(report[26+3*i]==1 for i in range(args.tokens-1))
         checks["weight_repack_extent"] = report[31] == (15593472 if quad else 0)
-    if args.negative:
+    if greedy:
+        picks=[dict(id=report[40+i*3],score_bits=report[41+i*3],skipped=report[42+i*3]) for i in range(args.tokens)]
+        checks["decisions"]=all(
+            p["id"]==g["id"] and (p["score_bits"]^int(args.negative and i+1==args.tokens))==g["score_bits"]
+            and (p["skipped"]==0 if args.method==FULL else p["skipped"]<=4000)
+            for i,(p,g) in enumerate(zip(picks,greedy["oracle"])))
+    if args.negative and greedy:
+        checks.update(expected_rejection=run["reason"]=="bad_trap" and report[3]==97 and report[9]==args.tokens-1,
+                      public_state=observed[16:-16]==expected)
+    elif args.negative:
         changed = bytearray(expected)
         # State layout is frozen by the seed ELF. The injected byte is the low byte
         # of logits[31999], reported by the guest's first-difference scanner.
@@ -165,6 +182,8 @@ def main():
     if fork:
         result["prefix_request"] = dict(prefix=fork["prefix"],suffix=suffix,mode=mode,
                                         cache_bytes=report[43],prefix_positions_computed=report[44])
+    if greedy:
+        result["greedy"]=dict(decisions=picks,upstream_full_state=expected_hash,public_logits="untouched")
     (out / "validation.json").write_text(json.dumps(result, indent=2) + "\n")
     print(json.dumps(result))
     return 0 if all(checks.values()) else 1

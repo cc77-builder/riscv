@@ -26,6 +26,7 @@ def main():
     parser.add_argument("--first-token",type=int,default=1,choices=range(32000),metavar="0..31999")
     parser.add_argument("--tokens", type=int, choices=range(1,257), metavar="1..256", default=1)
     parser.add_argument("--prefix-request",nargs=2,type=int,metavar=("SUFFIX","MODE"),help="verify a complete three-token cache request")
+    parser.add_argument("--greedy-pick",action="append",default=[],metavar="ID/SCOREBITS/SKIPPED",help="expected greedy result for the next position")
     parser.add_argument("--wall-seconds", type=int, help="optional host watchdog, in addition to the guest cycle limit")
     args = parser.parse_args()
     if args.wall_seconds is not None and args.wall_seconds <= 0:
@@ -94,6 +95,18 @@ def main():
         else:
             good = good and not packs
         record["pack"] = [dict(cycles=c,bytes=n) for c,n in packs]
+        if args.greedy_pick:
+            picks=[]
+            for line in lines:
+                if line.startswith("GREEDY "):
+                    match=re.fullmatch(r"GREEDY pos=(\d+) id=(\d+) score=([0-9a-f]{8}) skipped=(\d+)",line)
+                    if not match or int(match[1])!=len(picks):
+                        good=False
+                        break
+                    picks.append(dict(id=int(match[2]),score_bits=int(match[3],16),skipped=int(match[4])))
+            good=good and len(picks)==args.tokens and [
+                f"{v['id']}/{v['score_bits']:08x}/{v['skipped']}" for v in picks]==args.greedy_pick
+            record["greedy_decisions"]=picks
         if args.prefix_request:
             suffix,mode=args.prefix_request
             size=27672 if mode else 0

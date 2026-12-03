@@ -58,6 +58,9 @@ def measure(path):
     request=ref.get("prefix_request")
     if request!=result.get("prefix_request"):
         raise ValueError("Evaluated prefix or work charged to the timed request differs")
+    decisions=ref.get("greedy",{}).get("decisions")
+    if decisions!=result.get("greedy_decisions"):
+        raise ValueError("Native greedy decisions differ from the qualified reference")
     attention=result.get("attention")
     if attention:
         reference_counts=ref["attention_instructions"]
@@ -70,9 +73,12 @@ def measure(path):
                   flash=HASHES["boot.bin"],reference=HASHES["reference.so"],start_position=pos,
                   input_tokens=horizon,final_state=ref["state_sha256"],
                   previous_state=ref.get("checkpoint",{}).get("previous_sha256"))
+    if decisions:
+        identity["greedy_winners"]=[(p["id"],p["score_bits"]) for p in decisions]
+        identity["upstream_full_state"]=ref["greedy"]["upstream_full_state"]
     row=dict(method=hex(result["method"]),image_sha256=selected,cycles=cycles,matched_instret=inst,
              prepare_cycles=prep,forward_cycles=sum(cycles),including_preparation=prep+sum(cycles),
-             attention=attention,prefix_request=request,stdout_sha256=result["stdout_sha256"])
+             attention=attention,prefix_request=request,greedy_decisions=decisions,stdout_sha256=result["stdout_sha256"])
     return identity,row
 
 
