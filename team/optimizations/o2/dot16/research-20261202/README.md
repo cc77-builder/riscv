@@ -8,7 +8,7 @@
 
 | 方向 | 已取得的结果 | 下一项判定 |
 |---|---|---|
-| packed-Ws | 同 ELF 原核打包从标量的 10,004,319 降至 RVV 的 2,873,610 周期。尺度缓存 1,949,184 字节，其中填充行占 50,688 字节。两颗核的 16 个面板窗口逐项相同，四条路径在 NEMU 均通过十二 token 最终状态比对。[计时与空间](receipts/packed-scale-cost02.json) | 同一分段 ELF 首 token 前向省 1,836,651 周期，加上 2,815,885 周期打包后仍多用 979,234 周期。打包路径的整核终态与连续复用的累计回本点待签收。[首 token 窗口](receipts/packed-forward-window01.json) |
+| packed-Ws | 同 ELF 原核打包从标量的 10,004,319 降至 RVV 的 2,873,610 周期。尺度缓存 1,949,184 字节，其中填充行占 50,688 字节。两颗核的 16 个面板窗口逐项相同，四条路径在 NEMU 均通过十二 token 最终状态比对。[计时与空间](receipts/packed-scale-cost02.json) | 同一分段 ELF 首 token 前向省 1,836,651 周期，加上 2,815,885 周期打包后仍多用 979,234 周期。两条路径的整核全状态与成功陷阱均通过。连续 token 的累计回本点仍在测。[首 token 完整结果](receipts/packed-forward-final02.json) |
 | prefix 硬件 | 实际整核生成边界下，FU 面积减少 26.97%，VFEX4 减少 2.13%。4 ns 下父级最差裕量从 0.517061 ns 降至 0.465545 ns，真实异步复位接口已证明 727 位等价。原 dot16 与 prefix 的冻结 NQ 均为 **13,485,355 周期、2,848,037 条指令**。[综合](receipts/integrated-ppa01.json) · [同程序窗口](receipts/nq-prefix-window01.json) | 原核完整状态通过，prefix 正在执行终态比较。 |
 | 分类器 | 原 NQ 首 token 的分类器占前向 **57.52% 周期**，完整状态通过。在独立整核分类器中，仅裁尾块省 50,530 周期，再连续遍历省 38,779 周期。三路全部 32,000 个 logits、浮点标志、护栏与成功陷阱通过。[原核占比](receipts/nq-baselines-signed01.json) · [三路终态](receipts/classifier-terminal02.json) | 测连续分类器嵌入完整前向后的单项贡献，再与 packed-Ws 组合。 |
 | SwiGLU＋量化 | 分组 RVV 在完整首 token 内使六层激活与量化少用 16,789 周期，整个前向少用 **14,226 周期（0.1083%）**。首版标量融合使整个前向多用 54,165 周期。另有六层独立片段及 36 组特殊输入通过原核检查。[成对应用窗口](receipts/fusion-forward-observed01.json) · [逐层对照](分组激活与量化.md) | 四个完整程序均已逐字节核对 3,691,424 字节并通过成功陷阱。保留分组 RVV 进入最佳组合回归。[终态](receipts/fusion-forward-final02.json) |
@@ -36,6 +36,8 @@
 - 在同一份 ELF 上切换 UART 和原负控选择，运行原 NEMU 参考。正常例的全部 3,691,424 字节与原始独立 golden 逐字节匹配，异常标志、护栏和成功陷阱通过。负控翻转最后一个 logit 的字节后命中指定的拒绝码 94。运行摘要在 `receipts/`。
 
 ## 本机续接
+
+全量打包的分段 ELF 在 f149 实测，原 NQ 与打包路径从客机启动到首次 logits 的区间分别为 13,142,997～13,145,273 和 14,122,480～14,124,756 周期。两次使用同一计数起点，两者相差 979,483 周期。独立的 prefix 复验位于 `prefix-packed-target-01/run`，与 `segments-target-01-packed_nq/run` 共用同一个已校验的选路镜像。两路结束后，执行 `summarize_segments.py "$RUN/segments-target-01-packed_nq" "$RUN/prefix-packed-target-01" --candidate-hardware prefix` 可比对完全相同的程序、方法和控制字。[首 token 两个终态及跨核作业](receipts/packed-forward-final02.json) · [打包路径原始记录](receipts/packed-forward-final02.zip)。
 
 已结束的完整融合程序可按原 ELF 恢复选路镜像。例如运行 `python3 -B "$HERE/archive_study_runs.py" "$RUN" "$HERE/receipts/fusion-rvv-final02.zip" segments-target-02-nq segments-target-02-vec --restore`。脚本核对三处选路控制、镜像摘要、归档和原核终态。标量对照已实际恢复并再清理一次。[标量空间记录](receipts/disk-pass20.json) · [分组 RVV 空间记录](receipts/disk-pass22.json)。
 

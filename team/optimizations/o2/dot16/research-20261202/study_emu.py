@@ -1,4 +1,4 @@
-"""Run an unaltered study workload on f149 after matching a checked NEMU stimulus."""
+"""Run a checked study workload on one recovered dot16 core."""
 import argparse
 import hashlib
 import json
@@ -17,6 +17,8 @@ def main():
     parser.add_argument("validation", type=Path)
     parser.add_argument("out", type=Path)
     parser.add_argument("--cpu", type=int, required=True)
+    parser.add_argument("--hardware", choices=("f149", "prefix"), default="f149")
+    parser.add_argument("--reuse-image", type=Path, help="hard-link an existing byte-identical UART image on the same volume")
     parser.add_argument("--scalar-pack", action="store_true")
     args = parser.parse_args()
     out = args.out.resolve()
@@ -33,14 +35,20 @@ def main():
         raise ValueError("Reference image mismatch")
     struct.pack_into("<I",data,names["target_control"]-names["_start"]+8,1)
     image = out / "target.bin"
-    image.write_bytes(data)
+    if args.reuse_image:
+        existing = args.reuse_image.resolve(strict=True)
+        if existing.read_bytes() != data:
+            raise ValueError("Existing image differs from the qualified UART selection")
+        image.hardlink_to(existing)
+    else:
+        image.write_bytes(data)
     digest = hashlib.sha256(data).hexdigest()
     del data
-    cmd = [sys.executable,"-B",str(Path(__file__).with_name("run_nq.py")),str(args.inputs),"f149",str(out/"run"),
+    cmd = [sys.executable,"-B",str(Path(__file__).with_name("run_nq.py")),str(args.inputs),args.hardware,str(out/"run"),
            "--image",str(image),"--image-sha256",digest,"--cpu",str(args.cpu),
            "--method",str(v["method"]),"--tokens",str(v["tokens"])]
     (out/"stimulus.json").write_text(json.dumps(dict(reference=str(args.validation.resolve()),argv=cmd,
-          uart_image_sha256=digest,build=str(args.build.resolve())),indent=2)+"\n")
+          uart_image_sha256=digest,build=str(args.build.resolve()),hardware=args.hardware),indent=2)+"\n")
     return subprocess.run(cmd).returncode
 
 
