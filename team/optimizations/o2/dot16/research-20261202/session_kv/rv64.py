@@ -21,6 +21,33 @@ from small_layout.pilot import LINKER
 def sha(data):return sha256(data).hexdigest()
 
 
+def link_consumer(b,out,target,extra=(),include_dirs=(),libraries=()):
+    """Link the supplied probe.c and fixture.S against the frozen compact consumer build."""
+    prefix="riscv64-linux-gnu-"
+    (out/"probe.ld").write_text(LINKER)
+    commands=json.loads((b/"commands.json").read_bytes())
+    cmd=commands[0].copy()
+    if Path(cmd[-1])!=b/"source/consumer.c" or Path(cmd[-2])!=b/"consumer-core.o":raise ValueError("Unexpected compiler invocation")
+    cmd[-2:]=[str(out/"session-core.o"),str(out/"probe.c")]
+    for inc in (HERE,*include_dirs):cmd.insert(cmd.index("-c"),"-I"+str(inc))
+    with (out/"compile.log").open("wb") as f:subprocess.run(cmd,stdout=f,stderr=subprocess.STDOUT,check=True)
+    deps=list(map(Path,commands[1][6:]))
+    if not deps or any(not p.is_relative_to(b) for p in deps):raise ValueError("Unexpected consumer object list")
+    deps.extend(b/"objects"/n for n in ("attention_scores.o","attention_values.o","decode.o","packed.o"))
+    frozen=json.loads((b/"input-hashes.json").read_bytes())
+    klib,=[Path(p) for p in frozen if p.endswith("/klib-riscv64-xs.a")]
+    math=Path("/usr/riscv64-linux-gnu/lib/libm.a")
+    for p in (math,klib):
+        if sha(p.read_bytes())!=frozen[str(p)]:raise ValueError(p)
+    cmd=[prefix+"gcc","-march=rv64gcv","-mabi=lp64d","-mcmodel=medany","-O2","-ffreestanding","-fno-builtin","-fno-stack-protector",
+         "-ffp-contract=off","-nostdlib","-static","-no-pie","-Wl,--gc-sections,--build-id=none,--no-relax,-T,probe.ld,-Map,probe.map",
+         *extra,HERE/"entry.S",target,out/"session-core.o",*deps,
+         "fixture.S",*libraries,klib,math,"-lgcc","-o","session.elf"]
+    with (out/"link.log").open("wb") as f:subprocess.run(cmd,cwd=out,stdout=f,stderr=subprocess.STDOUT,check=True)
+    elf=out/"session.elf";subprocess.run([prefix+"objcopy","-O","binary",elf,out/"session.bin"],check=True)
+    return elf
+
+
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     for n in ("git_dir","root","checkpoint","build","out"):ap.add_argument(n,type=Path)
@@ -41,27 +68,7 @@ def main():
                   'compact_model:\n.incbin "model.bin"\ncompact_end:\n.balign 64\n.global session_gold,session_gold_end\n'
                   'session_gold:\n.incbin "gold.bin"\nsession_gold_end:\n.section .note.GNU-stack,"",@progbits\n')
     (out/"probe.c").write_text('#include "consumer.c"\n#include "compact_session.inc"\n#include "check_fields.inc"\n')
-    (out/"probe.ld").write_text(LINKER)
-    commands=json.loads((b/"commands.json").read_bytes())
-    cmd=commands[0].copy()
-    if Path(cmd[-1])!=b/"source/consumer.c" or Path(cmd[-2])!=b/"consumer-core.o":raise ValueError("Unexpected compiler invocation")
-    cmd[-2:]=[str(out/"session-core.o"),str(out/"probe.c")]
-    cmd.insert(cmd.index("-c"),"-I"+str(HERE))
-    with (out/"compile.log").open("wb") as f:subprocess.run(cmd,stdout=f,stderr=subprocess.STDOUT,check=True)
-    deps=list(map(Path,commands[1][6:]))
-    if not deps or any(not p.is_relative_to(b) for p in deps):raise ValueError("Unexpected consumer object list")
-    deps.extend(b/"objects"/n for n in ("attention_scores.o","attention_values.o","decode.o","packed.o"))
-    frozen=json.loads((b/"input-hashes.json").read_bytes())
-    klib,=[Path(p) for p in frozen if p.endswith("/klib-riscv64-xs.a")]
-    math=Path("/usr/riscv64-linux-gnu/lib/libm.a")
-    for p in (math,klib):
-        if sha(p.read_bytes())!=frozen[str(p)]:raise ValueError(p)
-    cmd=[prefix+"gcc","-march=rv64gcv","-mabi=lp64d","-mcmodel=medany","-O2","-ffreestanding","-fno-builtin","-fno-stack-protector",
-         "-ffp-contract=off","-nostdlib","-static","-no-pie","-Wl,--gc-sections,--build-id=none,--no-relax,-T,probe.ld,-Map,probe.map",
-         *(["-DSESSION_GROW_TEST"] if a.growth else []),HERE/"entry.S",HERE/"target.c",out/"session-core.o",*deps,
-         "fixture.S",klib,math,"-lgcc","-o","session.elf"]
-    with (out/"link.log").open("wb") as f:subprocess.run(cmd,cwd=out,stdout=f,stderr=subprocess.STDOUT,check=True)
-    elf=out/"session.elf";subprocess.run([prefix+"objcopy","-O","binary",elf,out/"session.bin"],check=True)
+    elf=link_consumer(b,out,HERE/"target.c",extra=["-DSESSION_GROW_TEST"] if a.growth else [])
     names=symbols(elf);image=(out/"session.bin").read_bytes()
     size=subprocess.check_output([prefix+"size","-A",elf],text=True)
     (out/"sections.txt").write_text(size)
