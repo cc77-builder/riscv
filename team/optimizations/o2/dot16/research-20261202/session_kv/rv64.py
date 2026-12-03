@@ -24,6 +24,7 @@ def sha(data):return sha256(data).hexdigest()
 def main():
     ap=argparse.ArgumentParser(description=__doc__)
     for n in ("git_dir","root","checkpoint","build","out"):ap.add_argument(n,type=Path)
+    ap.add_argument("--growth",action="store_true",help="grow two initially one-token sessions during the interleaved trace")
     a=ap.parse_args();r=a.root.resolve();b=a.build.resolve();out=a.out.resolve();out.mkdir()
     manifest=json.loads((b/"build-result.json").read_bytes())
     if not manifest["known_prompt_last_layer_kv"] or sha((b/"first-forward-w2np.elf").read_bytes())!=manifest["elf"]:
@@ -57,7 +58,8 @@ def main():
         if sha(p.read_bytes())!=frozen[str(p)]:raise ValueError(p)
     cmd=[prefix+"gcc","-march=rv64gcv","-mabi=lp64d","-mcmodel=medany","-O2","-ffreestanding","-fno-builtin","-fno-stack-protector",
          "-ffp-contract=off","-nostdlib","-static","-no-pie","-Wl,--gc-sections,--build-id=none,--no-relax,-T,probe.ld,-Map,probe.map",
-         HERE/"entry.S",HERE/"target.c",out/"session-core.o",*deps,"fixture.S",klib,math,"-lgcc","-o","session.elf"]
+         *(["-DSESSION_GROW_TEST"] if a.growth else []),HERE/"entry.S",HERE/"target.c",out/"session-core.o",*deps,
+         "fixture.S",klib,math,"-lgcc","-o","session.elf"]
     with (out/"link.log").open("wb") as f:subprocess.run(cmd,cwd=out,stdout=f,stderr=subprocess.STDOUT,check=True)
     elf=out/"session.elf";subprocess.run([prefix+"objcopy","-O","binary",elf,out/"session.bin"],check=True)
     names=symbols(elf);image=(out/"session.bin").read_bytes()
@@ -86,10 +88,12 @@ def main():
             proc.returncode==0 and run["reason"]=="good_trap" and rep[0]==5 and all(rep[1:6]) and
             rep[6:11]==(1,)*5 and rep[11]==217556 and rep[12]==len(gold))
         if not expected or run["halt_pc"]!=names["session_trap"]:raise ValueError(f"Unexpected session result {run}, {rep}")
+        if a.growth and not negative and not all(rep[13:16]):raise ValueError("Missing three successful growth windows")
         trials[dest.name]=dict(image_sha256=sha(guest),report=rep,trap=run["reason"],exit_reason=run["halt_ret"])
     data=dict(source=SOURCE,fp32_sha256=CHECKPOINT_SHA,gs32_sha256=sha(raw),compact_sha256=sha(model),
               upstream_sources=pins,gold_sha256=sha(gold),compared_bytes=len(gold),elf=sha(elf.read_bytes()),baseline=manifest["elf"],
-              sections=sections,linked_bss_bytes=bss,worker_and_sessions_bytes=217556,fixed_state_bytes=2*3691424,trials=trials)
+              sections=sections,linked_bss_bytes=bss,worker_and_sessions_bytes=217556,fixed_state_bytes=2*3691424,trials=trials,
+              growing=a.growth,peak_extra_old_storage=13824 if a.growth else 0)
     (out/"result.json").write_text(json.dumps(data,indent=2)+"\n");print(json.dumps(dict(bss=bss,compared=len(gold),trials=trials)))
 
 

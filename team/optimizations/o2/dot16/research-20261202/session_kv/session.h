@@ -2,6 +2,7 @@
 #define RESEARCH_KV_SESSION_H
 #include <stddef.h>
 #include <stdint.h>
+#include <string.h>
 
 /* One workspace per active worker. Outputs are valid until that worker's next
  * call. Each session owns its KV storage and tracks its next causal position. */
@@ -27,5 +28,27 @@ static inline int session_init(struct kv_session *s,const void *model,float *sto
 }
 static inline int session_ready(const struct kv_session *s,const void *model,unsigned position) {
     return s && s->model==model && s->used==position && position<s->capacity;
+}
+
+/* Borrow a larger allocation from the same caller. Private KV consists of 12
+ * slabs (six key, six value) with one old or new capacity stride per slab. */
+static inline int session_grow(struct kv_session *s,const void *model,float *dst,size_t bytes,unsigned capacity) {
+    size_t required=session_kv_bytes(capacity);
+    if (!s || !model || s->model!=model || !s->storage || !s->capacity || s->used>s->capacity ||
+        !dst || ((uintptr_t)dst&15) || capacity<=s->capacity || !required || bytes<required) return -1;
+    uintptr_t previous=(uintptr_t)s->storage, next=(uintptr_t)dst;
+    if ((next>previous && next-previous<session_kv_bytes(s->capacity)) ||
+        (next<previous && previous-next<required)) return -1;
+    if (s->used) {
+        size_t live=(size_t)s->used*288*sizeof(float);
+        for (unsigned slab=12;slab--;) {
+            float *dest=dst+(size_t)slab*capacity*288;
+            float *src=s->storage+(size_t)slab*s->capacity*288;
+            if (dest!=src) memmove(dest,src,live);
+        }
+    }
+    s->storage=dst;
+    s->capacity=capacity;
+    return 0;
 }
 #endif
