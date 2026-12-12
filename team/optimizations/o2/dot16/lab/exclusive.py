@@ -51,8 +51,26 @@ def suspended(root,config):
         return False
 
 
+def headroom(free,wsl):
+    max_idle=min(4480,WSL_MAX-MAX-512) if MAX<=3072 else 3072
+    return free>=MAX+7168 and 0<wsl<=max_idle
+
+
+def preflight(root):
+    # Do not even pause the simulations for a build if the Windows user is
+    # actively consuming RAM. Each sample is at least one host feed apart.
+    samples=1 if MAX<1024 else 4 if MAX<=3072 else 7
+    for i in range(samples):
+        if i:
+            time.sleep(4.2)
+        free,wsl=host(root)
+        if not headroom(free,wsl) or (root/"host.stop").exists() or (root/"exclusive").exists():
+            raise RuntimeError(f"Build not admitted at sample {i+1}: {free}/{wsl} MiB")
+
+
 def execute(root,cmd):
     config,cpus=limits(root)
+    preflight(root)
     marker=root/"exclusive"
     unit=f"vdot-{os.getpid()}-{int(time.time())}.service"
     with gate(root),marker.open("x") as f:
@@ -68,8 +86,7 @@ def execute(root,cmd):
         free,wsl=host(root)
         # For small isolated jobs reserve their entire cgroup limit plus
         # another 512 MiB within the WSL ceiling. Large builds start cold.
-        max_idle=min(4480,WSL_MAX-MAX-512) if MAX<=3072 else 3072
-        if free<MAX+7168 or not 0<wsl<=max_idle:
+        if not headroom(free,wsl):
             raise RuntimeError(f"Not enough headroom for a full build: {free}/{wsl} MiB")
         before=disk_writes()
         command=["systemd-run","--user","--collect","--pipe","--wait","--unit",unit,
@@ -137,7 +154,11 @@ def child(root,cmd):
     rc=subprocess.run(cmd,env=dict(os.environ,LAB_ISOLATED=group.name,OMP_NUM_THREADS="1",
                                    OPENBLAS_NUM_THREADS="1",MKL_NUM_THREADS="1")).returncode
     if rc==0:
-        (root/(group.name+".done")).write_text(str(time.time())+"\n")
+        usage={name:int((group/name).read_text()) for name in
+               ("memory.peak","memory.swap.peak","memory.max","memory.swap.max") if (group/name).exists()}
+        facts=dict(finished=time.time(),cpus=cpus,bytes=usage)
+        (root/(group.name+".done")).write_text(json.dumps(facts)+"\n")
+        print("BUILD_CGROUP",json.dumps(facts),flush=True)
     return rc
 
 

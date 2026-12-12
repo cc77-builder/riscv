@@ -8,6 +8,8 @@ import tempfile
 import unittest
 import zipfile
 from audit import check_ref
+from bundle import verify
+from exclusive import MAX, headroom
 from common import HERE
 from budget import decisions, host
 from run import decode
@@ -65,6 +67,10 @@ class Evidence(unittest.TestCase):
         self.assertEqual(result["records"][0]["instret_diff"],1)
 
     def test_host_pressure(self):
+        self.assertFalse(headroom(7168+MAX-1,1650))
+        self.assertFalse(headroom(7168+MAX,0))
+        self.assertFalse(headroom(7168+MAX,4700))
+        self.assertTrue(headroom(7168+MAX,1650))
         self.assertFalse(decisions(5890,4300,True))
         self.assertFalse(decisions(11000,7400,True))
         self.assertFalse(decisions(6500,4500,False))
@@ -73,6 +79,32 @@ class Evidence(unittest.TestCase):
         (self.root/"host.memory").write_text(f"{int(time.time())-60} 12000 2000 1")
         self.assertEqual(host(self.root),(0,0))
         self.assertFalse(decisions(*host(self.root),True))
+
+    def test_stream_identities_and_full_replay(self):
+        data=verify(HERE/"evidence/stream-prefix")
+        cases={t["name"]:t for t in data["trials"].values()}
+        self.assertEqual(set(cases),{"dot8","pair","quad","oct","rvv","rvv4"})
+        self.assertEqual(sum(cases["dot8"]["windows"]),13512)
+        self.assertEqual(sum(cases["oct"]["windows"]),5795)
+        self.assertEqual(cases["rvv4"]["instret"],[356])
+        self.assertEqual(cases["oct"]["instret"],[156])
+        self.assertEqual(len(data["rejected"]),4)
+
+    def test_bundle_tampering(self):
+        src=HERE/"evidence/c8-expanded"
+        data=verify(src)
+        tmp=self.root/"alternate"
+        blob=src.with_suffix(".zip").read_bytes()
+        tmp.with_suffix(".zip").write_bytes(blob)
+        wrong=copy.deepcopy(data)
+        wrong["trials"]["c8c-prefix-offset"]["warm_total"]-=1
+        tmp.with_suffix(".json").write_text(json.dumps(wrong))
+        with self.assertRaisesRegex(ValueError,"Published metrics"):
+            verify(tmp)
+        tmp.with_suffix(".json").write_text(json.dumps(data))
+        tmp.with_suffix(".zip").write_bytes(blob[:-1])
+        with self.assertRaisesRegex(ValueError,"Bundle checksum"):
+            verify(tmp)
 
 
 if __name__=="__main__":

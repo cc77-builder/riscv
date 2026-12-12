@@ -18,11 +18,16 @@ def emit(root,src,out,profile,units):
     classes.mkdir()
     index=src/"out/xiangshan/test/runClasspath.json"
     identity=capture(src,index)
+    installed=profile in ("installed","installed8")
     if profile=="release":
         require(identity["commit"]==RELEASE,"Wrong base")
     else:
-        receipt=json.loads((root/"shared-src/source.json").read_text())
-        require(receipt["source_tree"]==identity["tree"],"Wrong overlay")
+        kind="carry-src" if installed else "shared-src"
+        receipt=json.loads((root/kind/"source.json").read_text())
+        require(receipt["source_tree"]==identity["tree"] and receipt["release"]==RELEASE,"Wrong overlay")
+        if installed:
+            require((src/W/TAP.name).read_text()==tap_source(True) and
+                    digest(src/W/ADDER.name)==digest(ADDER),"Carry implementation")
     save(out/"source.json",identity)
     source=HERE/"rtl/LabUnit.scala"
     def paths(name):
@@ -32,7 +37,7 @@ def emit(root,src,out,profile,units):
     cp=":".join(identity["classpath"])
     env=dict(os.environ,VDOT_O2_ELASTIC="1",VDOT_T14_FUSED_INPUT="1",VDOT_O1_HANDOFF="0",
              VDOT_O1_TRACE="0",VDOT_O2_TRACE="0",VDOT_T12_TRACE="0",VDOT_T13_TRACE="0",
-             VDOT_DOT16=str(int(profile in ("shared","carry"))),NOOP_HOME=str(src),OMP_NUM_THREADS="1")
+             VDOT_DOT16=str(int(profile in ("shared","carry","installed"))),NOOP_HOME=str(src),OMP_NUM_THREADS="1")
     extra=[]
     # Evaluate the replacement carry network without changing the base
     # checkout. Include the two new Scala inputs in the elaboration receipt.
@@ -59,7 +64,7 @@ def emit(root,src,out,profile,units):
         if name!="scalac":
             require((out/name/"ExeUnit.sv").is_file(),"Missing real EXU")
             if name=="VFEX0":
-                require((out/name/"VDotSegmentAdder.sv").exists()==bool(extra),"Adder identity")
+                require((out/name/"VDotSegmentAdder.sv").exists()==bool(extra or installed),"Adder identity")
             rtl[name]={p.name:digest(p) for p in sorted((out/name).iterdir()) if p.is_file()}
             print(name,len(rtl[name]),flush=True)
     require(capture(src,index)==identity,"Different source after elaboration")
@@ -70,7 +75,7 @@ if __name__=="__main__":
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("src",type=Path)
     ap.add_argument("out",type=Path)
-    ap.add_argument("profile",choices=["release","shared8","shared","carry","carry8"])
+    ap.add_argument("profile",choices=["release","shared8","shared","carry","carry8","installed","installed8"])
     ap.add_argument("units",nargs="+",choices=["VFEX0","VFEX4"])
     a=ap.parse_args()
     emit(Path.cwd(),a.src.resolve(),a.out.resolve(),a.profile,a.units)

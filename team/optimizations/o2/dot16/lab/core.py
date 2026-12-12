@@ -54,7 +54,7 @@ def archived_fir(root,src,identity,work,variant):
     return fir
 
 
-def lower(root,fir,rtl):
+def lower(root,fir,rtl,short=False):
     # Debug source positions are already omitted in the release SV. Discard
     # them during FIR parsing, and run MLIR serially to reduce peak RSS.
     path=Path(os.environ["CHISEL_FIRTOOL_PATH"])/"firtool"
@@ -62,7 +62,8 @@ def lower(root,fir,rtl):
             "circt.anno.json","--repl-seq-mem","--repl-seq-mem-file=SimTop.sv.conf","-O=release",
             "--disable-annotation-unknown",
             "--lowering-options=explicitBitcast,disallowLocalVariables,disallowPortDeclSharing,locationInfoStyle=none",
-            "--ignore-info-locators","--mlir-disable-threading","--split-verilog",f"-o={rtl}"]
+            "--prefer-info-locators" if short else "--ignore-info-locators",
+            "--mlir-disable-threading","--split-verilog",f"-o={rtl}"]
 
 
 def restore_fir(root,prior,work,identity,variant,flags):
@@ -86,7 +87,7 @@ def restore_fir(root,prior,work,identity,variant,flags):
     return pin(prior_work/"rtl/SimTop.fir",state["fir"])
 
 
-def build(root,archive,src,out,variant,jobs,reuse_fir=False,emit_only=False,prior=None):
+def build(root,archive,src,out,variant,jobs,reuse_fir=False,emit_only=False,prior=None,probe=None):
     require(jobs in (1,2,3,4) and jobs<=len(os.sched_getaffinity(0))<=4, "CPU budget")
     require((root/"exclusive").is_file(),"Invoke with exclusive.py")
     out.mkdir()
@@ -146,10 +147,30 @@ def build(root,archive,src,out,variant,jobs,reuse_fir=False,emit_only=False,prio
         fir=restore_fir(root,prior,work,identity,variant,flags)
     else:
         fir=archived_fir(root,src,identity,work,variant) if reuse_fir else rtl/"SimTop.fir"
+    short={}
+    if probe is not None:
+        from fir_text import compact
+        require(reuse_fir or prior is not None,"Use a separate, finished FIR stage")
+        ref=json.loads((probe/"result.json").read_text())
+        require(ref["status"]=="SOURCE_LOCATIONS_ONLY" and len(ref["rtl"])>=39 and
+                ref["stats"]["script"]==digest(Path(__file__).with_name("fir_text.py")) and
+                ref["firtool"]==digest(Path(env["CHISEL_FIRTOOL_PATH"])/"firtool"),"Wrong compact probe")
+        for name,h in ref["rtl"].items():
+            pin(probe/"lowered"/name,h)
+        shrunk=out/"SimTop.fir"
+        short=compact(fir,shrunk)
+        short.update(probe=digest(probe/"result.json"),original=str(fir))
+        require(short["raw"]==(json.loads((prior/"build-state.json").read_text())["fir"] if prior else
+                              "1a8e10ec9eaf77401b5d5d2ce9733c31783858bf0d1b85ec7606bea664737bae"),
+                "FIR input changed")
+        pin(shrunk,short["packed"])
+        print(time.ctime(),"compact",short["original_bytes"],"to",short["bytes"],flush=True)
+        fir=shrunk
     stages=[] if reuse_fir or prior is not None else [("generate",java,gen)]
-    stages.extend([("lower",lower(root,fir,rtl),lower_env),("memory",memory,env),
+    stages.extend([("lower",lower(root,fir,rtl,short=bool(short)),lower_env),("memory",memory,env),
                    ("native",native,dict(env,MALLOC_ARENA_MAX="2"))])
     save(out/"plan.json",dict(variant=variant,plan_sha=PLAN,commands=stages,
+          source_locations=short,
           prior=digest(prior/"build-state.json") if prior is not None else None))
     status=dict(status="BUILDING",source_commit=identity["commit"],src_tree=identity["src"],
                 source_root=str(src),profile=variant,flags={k:v for k,v in env.items() if k.startswith("VDOT_")},
@@ -202,10 +223,12 @@ if __name__=="__main__":
     ap.add_argument("out",type=Path)
     ap.add_argument("variant",choices=("cost","observe","shared","carry","carry8"))
     ap.add_argument("--jobs",type=int,default=3)
+    ap.add_argument("--compact-probe",type=Path,help="Location-only reduction verified on a real VFEX0")
     g=ap.add_mutually_exclusive_group()
     g.add_argument("--reuse-fir",action="store_true",help="Use the pinned, already emitted release FIR")
     g.add_argument("--emit-only",action="store_true",help="Stop after successful Chisel elaboration")
     g.add_argument("--from-fir",type=Path,help="Resume a checked LAB_FIR_READY run in a fresh directory")
     a=ap.parse_args()
     build(Path.cwd(),Path.cwd()/"prefix-raw.zip",a.src.resolve(),a.out.resolve(),a.variant,a.jobs,
-          a.reuse_fir,a.emit_only,a.from_fir.resolve() if a.from_fir else None)
+          a.reuse_fir,a.emit_only,a.from_fir.resolve() if a.from_fir else None,
+          a.compact_probe.resolve() if a.compact_probe else None)

@@ -35,6 +35,23 @@
 
 可查阅[比较明细](evidence/micro-history.json)、[f149 记录](evidence/micro-f149.zip)和[prefix 记录](evidence/micro-prefix.zip)。重算使用 [audit_micro.py](audit_micro.py) 与 [compare_micro.py](compare_micro.py)。扩展核另测了[混合指令与异常](共享乘法器.md)，其中保留了旧参考模型的失败。
 
+## 同一输入的流式优化
+
+原题必须在连续的 128 个 16 字节向量中，每两个向量取低八个有符号字节做点积，写出 64 个 16 字节结果。原题固定程序的结果在上表。下面另建同一 ELF，在三组原输入上比较不同循环。旧函数按原汇编逐字引入。每组首次执行和一次预热另记，其余每组四次计入均值。
+
+| 每轮处理 | 退休指令 | 平均周期 | 正式窗口范围 |
+|---|---:|---:|---:|
+| 原始 dot8 | 648 | 1,126.00 | 1,126–1,126 |
+| dot8，一次加载两个寄存器 | 520 | 1,124.08 | 1,124–1,125 |
+| dot8，四对 | 193 | 489.67 | 489–493 |
+| dot8，八对 | 156 | 482.92 | 482–487 |
+| 原始 RVV | 904 | 1,139.25 | 1,139–1,140 |
+| RVV，四对 | 356 | 747.33 | 747–748 |
+
+在 prefix 核上，仅合并输入加载减少 19.75% 的指令，周期仅少 0.17%。实际的大幅变化来自一次装入多对输入，把独立的结果写回已用完的输入寄存器，再整组存入连续的输出槽。四对相对原程序少 56.51% 的周期，八对少 57.11%，加速 2.332 倍。八对相对四对只再减少 1.38%。此对照同时改变访存组织、可并行的点积数和循环次数，不能只归因于其中一项。四对 RVV 也比旧 RVV 快，八对 dot8 相对四对 RVV 少 35.38%。
+
+[汇编生成器](stream.py)从原数据的原始字节独立复算标量答案。额外向量寄存器的保存、恢复和栈空间管理都在计时窗内。每窗检查 1,024 字节输出、哨兵、计数及向量状态，原始 RVV 沿用自身的暂存器约定。每组结束检查输入未被改写。走查 ELF 确认每条自定义路径都执行 64 条 dot8，RVV 路径不含 dot8。六条路径、108 个窗口、四个负控的[摘要](evidence/stream-prefix.json)和[原始程序与日志](evidence/stream-prefix.zip)均已保存。这里原函数的均值与前表有细小差异，因整套调用方和前序执行不同，降幅只在相同 ELF 内计算。
+
 ## 已签收的 C8 对照
 
 在同一颗 prefix 核上用相同的调用程序，输入矩阵仍按行连续存放。每行两半各做一次 dot16，将前半和后半结果分别写入两组向量寄存器，借一次 LMUL=8 加法和一次整组存储生成八个 16 字节槽。无额外输入打包，函数返回时恢复 VL=8、vtype=0、vcsr=7 和 vstart=0。
@@ -46,6 +63,20 @@
 | 新 dot16 | 303 | 22,346 | 116.39 | 553 |
 
 相对原库 dot8，首次调用少 37.91%，稳态少 41.69%。相对等价 RVV，稳态少 48.85%。三路共 39 个窗口的退休计数全匹配。这里先隔离同一硬件上的软件路径差异。[逐项摘要](evidence/c8-prefix.json)和[原始证据](evidence/c8-prefix.zip)可供离线复核。
+
+### 只用原题 dot8 的候选
+
+第二个 [C8 镜像](evidence/c8-expanded.json)加入了两条只用原指令的[行主序路径](c8_dot8.S)。每四行一次加载，低八字节直接使用。再从偏移 8 字节处整组读取，得到各段原来的高八字节。最后一次加载止于整个输入对象的第 263 字节，仍在调用者提供的 288 字节范围内。备选路径用组内滑动得到高八字节。两者均返回八个原尺寸的结果槽，没有额外打包。
+
+| 同一镜像、同一 prefix 核 | 首次周期 | 192 次合计 | 相对原 dot8 的周期变化 |
+|---|---:|---:|---:|
+| 原 dot8 | 488 | 38,327 | 基准 |
+| 原 RVV | 456 | 43,684 | 多 13.98% |
+| 偏移加载 dot8 | 408 | 33,742 | 少 11.96% |
+| 组内滑动 dot8 | 480 | 49,800 | 多 29.94% |
+| 扩展 dot16 | 307 | 22,344 | 少 41.70% |
+
+两个 dot8 候选每窗分别退休 1,081 和 1,097 条，性能差距明显。保留偏移加载，排除组内滑动。这里测量的输入和输出是原 C8 接口，位移读取的末端会接触后面的激活区域，不能将其直接移植到只分配 256 字节的独立权重对象。五条路径均经 13 窗口复核。[镜像和原始日志](evidence/c8-expanded.zip)可供复验。
 
 ## 真实权重与解码
 
@@ -73,12 +104,25 @@ exclusive_build 1536 bash "$LAB/prepare.sh" checkout
 exclusive_build 2048 bash "$LAB/prepare.sh" guests
 exclusive_build 2048 bash "$LAB/prepare.sh" model
 exclusive_build 512 python3 -B "$LAB/c8.py" . c8-02
+exclusive_build 512 python3 -B "$LAB/c8.py" . c8-04 --dot8-designs
+exclusive_build 512 python3 -B "$LAB/stream.py" . stream-01
+exclusive_build 512 python3 -B "$LAB/stream.py" . stream-02 --wide
 exclusive_build 1536 python3 -B "$LAB/forward.py" . "$CK" bos
 exclusive_build 1024 python3 -B "$LAB/gemv.py" . gemv --weights bos/weights.bin
 for m in dot16 dot8 rvv; do
     python3 -B "$LAB/run.py" . c8-02 "$m" prefix "c8b-prefix-$m" || exit 1
 done
 python3 -B "$LAB/audit.py" c8-02 c8-check.json c8b-prefix-{dot16,dot8,rvv}
+for method in dot8 rvv pair quad oct rvv4; do
+    python3 -B "$LAB/run.py" . stream-01 "$method" prefix "pair-prefix-$method" || exit 1
+done
+mkdir -p evidence
+python3 -B "$LAB/bundle.py" evidence/stream-prefix stream-01 pair-prefix-*
+python3 -B "$LAB/bundle.py" evidence/stream-prefix
+for method in dot8 rvv dot16 offset slide; do
+    python3 -B "$LAB/run.py" . c8-04 "$method" prefix "c8c-prefix-$method" || exit 1
+done
+python3 -B "$LAB/bundle.py" evidence/c8-expanded c8-04 c8c-prefix-*
 python3 -B "$LAB/micro.py" . prefix micro-prefix
 python3 -B "$LAB/audit_micro.py" prefix micro-prefix evidence/micro-prefix
 # 其余实验也已结束时再停止两端监控。
@@ -88,4 +132,6 @@ wait "$controller"
 
 开始前把上述路径以及指向上一轮 WSL 原生目录的 `OLD` 导出。Windows 端用 [host-memory.ps1](host-memory.ps1) 的 `-RunDir` 指向同一目录的 WSL UNC 路径，`-MaxMinutes` 设为实验允许的分钟数。重新部署时选用新的空目录，并据主机情况选择至多 4 个逻辑核。控制器只管理这个目录内明确登记的模拟器。
 
-仿真恢复要求 Windows 至少 7.5 GiB 可用、WSL 至多 6.25 GiB。Windows 低于 6 GiB、WSL 超过 7 GiB 或宿主采样失效时暂停。编译另用 [exclusive.py](exclusive.py) 独占，在所有受管仿真确已停止后才进入具有 CPU 亲和性、内存和交换空间上限的临时服务。启动时要求可用量高于任务限额另加 7 GiB。大任务还有 WSL 总占用和虚拟盘写入保护。各项结果由实际输出和退出记录签收，资源中断留下的目录不能充当完成凭证。
+仿真恢复要求 Windows 至少 7.5 GiB 可用、WSL 至多 6.25 GiB。Windows 低于 6 GiB、WSL 超过 7 GiB 或宿主采样失效时暂停。编译另用 [exclusive.py](exclusive.py) 独占，在所有受管仿真确已停止后才进入具有 CPU 亲和性、内存和交换空间上限的临时服务。启动时可用量须覆盖任务限额另加 7 GiB。1 至 3 GiB 任务先检查连续四次采样，超过 3 GiB 的先检查七次采样。大任务还有 WSL 总占用和虚拟盘写入保护。各项结果由实际输出和退出记录签收，资源中断留下的目录不能充当完成凭证。
+
+[bundle.py](bundle.py) 在原生目录重算正式指标并收集回执，离线时再检查每个文件摘要、启动信息、参考模型、UART、退休数与汇总。小程序另附 ELF 和镜像，可离线反汇编和重新构造选择字。大模型权重与大镜像留在原生实验目录，复核二进制身份时需要原始文件。执行 `python3 -B "$LAB/test_lab.py"` 可测试日志破坏、归档破坏、摘要篡改和内存保护等失败情形。
