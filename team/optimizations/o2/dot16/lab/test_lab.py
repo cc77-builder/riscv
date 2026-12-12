@@ -10,6 +10,8 @@ import zipfile
 from audit import check_ref,image_hashes
 from bundle import verify
 import area
+import stock_check
+import model_kit
 from exclusive import MAX, headroom
 from common import HERE,digest,symbols
 from core import java_heap
@@ -205,6 +207,42 @@ class Evidence(unittest.TestCase):
         bad["DFF_X1"]="1.00"
         with self.assertRaises(ValueError):
             area.review(raw.__getitem__,bad)
+
+    def test_0f_model(self):
+        archive=HERE/"evidence"
+        result=stock_check.review(archive)
+        self.assertLess(result["stock8"]["including_setup"],result["ta"]["including_setup"])
+        with zipfile.ZipFile(archive/"stock8-paired.zip") as z:
+            data=json.loads(z.read("bos-05/cases.json"))
+        proof=json.loads((archive/"stock8.json").read_text())
+        oracle=json.loads((archive/"segment-check.json").read_text())
+        for path in [("meta","code","dot16"),("meta","tokens",3),
+                     ("cases","stock8_five","records",4,7),
+                     ("cases","fr_five","records",1,10),
+                     ("cases","ta_five","records",2,5)]:
+            clone=copy.deepcopy(data)
+            node=clone
+            for key in path[:-1]: node=node[key]
+            node[path[-1]]+=1
+            with self.assertRaises(ValueError):
+                stock_check.check_records(clone,proof,oracle)
+        with self.assertRaises(ValueError):
+            stock_check.dot_words(bytes.fromhex("01000b00000e"))
+        self.assertEqual(stock_check.dot_words(bytes.fromhex("01000b000002")),[(2,0x0200000b)])
+
+    def test_linked_kit(self):
+        folder=HERE/"evidence"
+        data=json.loads((folder/"model-kit.json").read_text())
+        model_kit.review(folder,data)
+        for path in (("tests","dot8","report",2),("tests","dot16","compared"),
+                     ("tests","dot16","outputs","kv"),("files","dot8/libvdot.a")):
+            clone=copy.deepcopy(data)
+            node=clone
+            for key in path[:-1]:
+                node=node[key]
+            node[path[-1]]=0
+            with self.assertRaises(ValueError):
+                model_kit.review(folder,clone)
 
     def test_bundle_tampering(self):
         src=HERE/"evidence/c8-expanded"

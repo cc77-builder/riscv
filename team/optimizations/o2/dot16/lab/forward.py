@@ -3,7 +3,7 @@ import argparse
 from pathlib import Path
 import struct
 import numpy as np
-from common import HERE, digest, fixture, link, namespaced, pin, qualify, require, sha
+from common import HERE, GOLD, digest, fixture, link, namespaced, pin, qualify, require, sha
 from greedy_bound.trained_screen import convert
 from small_layout.model_layout import scale_fields
 
@@ -11,7 +11,6 @@ TA = "68ece1e0b8d7fbce6e3ea7167818058b2c74b19691f8e06ef15e917be396e037"
 NQ = "593aea945846a91f8c5e3db895aa8ee6fa1648b4ef0a7b23d8a1054bc77f9823"
 DEC = "9cbea03faabedeba7b7ae9eff71e79d897365825cdb36ef36cb3825395264db3"
 MODEL = "daaa7f9c93d71e90aa58cc62ab1b77ff3e938e3e614de95f7177305be21f4b4b"
-GOLD = "041c8acfc7785b6bcabe8040dfb53a306b22d3ae27f95ef035179d61526c2069"
 
 
 def legacy(raw, out):

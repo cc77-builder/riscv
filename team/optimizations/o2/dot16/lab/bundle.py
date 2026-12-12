@@ -5,7 +5,7 @@ from pathlib import Path
 import tempfile
 import zipfile
 from audit import audit,check_ref,read,summarize
-from common import digest,require,save,sha
+from common import digest,require,save,sha,known_profile,REF_RUNNER
 from run import replay
 
 
@@ -38,14 +38,16 @@ def inputs(root,folder,trials,records):
     return sorted(paths)
 
 
-def store(root,folder,trials,dest):
+def store(root,folder,trials,dest,reference_only=False):
     target=dest.with_suffix(".zip")
     index=dest.with_suffix(".json")
-    require(len(trials)>0 and len(set(trials))==len(trials) and not target.exists() and not index.exists(),
+    require((not trials)==reference_only and len(set(trials))==len(trials) and not target.exists() and not index.exists(),
             "No duplicate trials or overwrites")
     require(all(p.parent==root and p.resolve()==p for p in [folder,*trials]),"Single run directory")
     records=read(folder/"cases.json")
     result=audit(root,folder,trials)
+    if reference_only:
+        result["reference_only"]=True
     paths=inputs(root,folder,trials,records)
     checks={p.relative_to(root).as_posix():digest(p) for p in paths}
     with zipfile.ZipFile(target,"x",zipfile.ZIP_DEFLATED,compresslevel=5) as z:
@@ -71,6 +73,10 @@ def verify(stem):
             return json.loads(z.read(name))
         require(meta["files"][build+"/cases.json"]==summary["index"],"Guest index")
         records=read_json(build+"/cases.json")
+        require(known_profile(records) and records["runner"]==REF_RUNNER,"Reference identity")
+        require((not summary["trials"])==summary.get("reference_only",False) and
+                {Path(k).parts[0] for k in meta["files"]}=={build,*summary["trials"]},
+                "Missing hardware evidence or undeclared trial")
         for key in ("elf","reference","suite","meta"):
             require(records[key]==summary[key],"Summary "+key)
         require(list(records["negatives"])==summary["rejected"] and len(records["cases"])==summary["cases"],
@@ -133,8 +139,9 @@ if __name__=="__main__":
     p.add_argument("stem",type=Path)
     p.add_argument("build",type=Path,nargs="?")
     p.add_argument("trials",nargs="*",type=Path)
+    p.add_argument("--reference-only",action="store_true",help="No EMU or cycle measurements")
     a=p.parse_args()
     if a.build:
-        store(Path.cwd(),a.build.absolute(),[t.absolute() for t in a.trials],a.stem)
+        store(Path.cwd(),a.build.absolute(),[t.absolute() for t in a.trials],a.stem,a.reference_only)
     else:
         verify(a.stem)

@@ -69,9 +69,12 @@ def source(base,out,template_unroll):
     (out/"shared_rows.S").write_text(shared_kernel() if template_unroll else (LAYOUT/"shared_rows.S").read_text())
 
 
-def library(root,out,template_unroll=True):
+def library(root,out,template_unroll=True,stock=False):
     base=root/"base"
     source(base,out,template_unroll)
+    if stock:
+        from stock8 import adapt
+        adapt(base,out)
     commands=json.loads((base/"commands.json").read_text())
     cmd=commands[0].copy()
     require(Path(cmd[-1])==base/"source/consumer.c" and Path(cmd[-2])==base/"consumer-core.o" and
@@ -82,6 +85,8 @@ def library(root,out,template_unroll=True):
     deps=list(map(Path,commands[1][6:]))
     require(deps and all(p.is_relative_to(base) for p in deps),"Unexpected build dependency")
     deps.extend(base/"objects"/n for n in ("attention_scores.o","attention_values.o","attention_softmax.o","decode.o","packed.o"))
+    if stock:
+        deps=[p for p in deps if p.name not in {"dot16.o","w2_np.o","paired16.o","packed.o"}]
     invocations=[cmd]
     for p in ("dense","shared_rows"):
         invocations.append([CC+"gcc","-march=rv64gcv","-mabi=lp64d","-c",out/(p+".S"),"-o",out/(p+".o")])
@@ -109,11 +114,14 @@ if __name__=="__main__":
     for name in ("root","weights","out"):
         ap.add_argument(name,type=Path)
     ap.add_argument("--base-template",action="store_true")
+    ap.add_argument("--stock8",action="store_true",help="Generate only the original competition ISA")
     a=ap.parse_args()
     out=a.out.resolve()
     out.mkdir()
     root=a.root.resolve()
     meta=pack(root,a.weights.resolve(),out)
-    result=library(root,out,not a.base_template)
+    result=library(root,out,not a.base_template,a.stock8)
+    if a.stock8:
+        result["isa"]="dot8"
     save(out/"result.json",dict(**result,packing=meta))
     print(result["files"])

@@ -67,6 +67,9 @@ def unroll(code, copies, chain=False):
 
 
 def transform(code, variant):
+    if variant=="stock8":
+        from stock8 import retarget
+        return retarget(code)
     if variant == "packed":
         return code
     if variant.startswith(("hint","both","load")):

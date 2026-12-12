@@ -5,6 +5,8 @@ import argparse
 import json
 import math
 import statistics
+import stock_check
+import model_kit
 from bundle import verify
 from area import recheck
 from common import HERE,digest,pin,require,save
@@ -12,10 +14,12 @@ from compare_micro import compare,SCENARIOS
 
 KIND={"stream-01":"64 对流式输入","stream-02":"64 对流式输入，等宽对照",
       "stream-03":"64 对流式输入，相同访存",
-      "c8-04":"8 × 32 矩阵调用","gemv-02":"真实权重矩阵","bos-04":"TinyStories 15M 首词"}
+      "c8-04":"8 × 32 矩阵调用","gemv-02":"真实权重矩阵","bos-04":"TinyStories 15M 首词",
+      "gemv-03":"原指令与扩展矩阵对照","bos-05":"TinyStories 15M 原指令首词"}
 SCENARIO={"single":"单次","chain":"256 次依赖","batch":"128 次独立","stream":"64 对流式"}
 ORDER=("base01","f149","prefix","share01")
 LABEL={"dot8":"原 dot8","rvv":"原 RVV","dot16":"dot16","pair":"dot8 合并加载",
+       "stock8":"分块 dot8",
        "offset":"dot8 偏移加载","slide":"dot8 滑动","quad":"dot8 四对","oct":"dot8 八对",
        "rvv4":"RVV 四对","rvv8":"RVV 八对","flat":"dot8 八对展开","rvvflat":"RVV 八对展开",
        "quadflat":"dot8 四对展开","rvvequal":"RVV 八对等访存",
@@ -33,6 +37,8 @@ PAIRS={
     "stream-03":(("rvvflat","rvvequal"),("rvvequal","flat"),("quadflat","flat")),
     "c8-04":(("rvv","offset"),("dot8","offset"),("offset","dot16")),
     "gemv-02":(("fr","ta"),("pq","nq"),("rvv","packed"),("ta","packed"),("nq","packed")),
+    "gemv-03":(("ta","stock8"),("fr","stock8"),("stock8","packed")),
+    "bos-05":(("ta","stock8"),("fr","stock8")),
     "bos-04":(("fr","ta"),("pq","nq"),("ta","logits"),("ta","next_logits"),
               ("nq","next_logits"),("logits","next_logits"),("greedy","next_greedy")),
 }
@@ -64,7 +70,7 @@ def trial(build,index,report,t):
                 "Mismatched matrix shape")
         base.update(key=KIND[build]+" K="+str(k),method=label[:-len(str(k))])
         return [dict(base,value=t["cycles"],retired=t["instret"])]
-    require(suite=="bos" and build=="bos-04","Unknown scope")
+    require(suite=="bos" and build in ("bos-04","bos-05"),"Unknown scope")
     short=label in ("greedy","next_greedy")
     require(t["fields"][:3]==[1,9038,0x414486f4] and t["fields"][-2:]==[28092 if short else 156092,1],
             "Different output contract")
@@ -79,9 +85,9 @@ def baseline(key,methods):
     if "贪心" in key:
         choices=["greedy","next_greedy"]
     elif "完整分数" in key:
-        choices=["logits","nq","ta","fr","pq","next_logits"]
+        choices=["logits","nq","ta","fr","pq","next_logits","stock8"]
     elif "K=" in key:
-        choices=["packed","nq","ta","fr","rvv","pq"]
+        choices=["packed","nq","ta","fr","rvv","pq","stock8"]
     else:
         choices=["dot8","oct","rvvequal","rvv","flat"]
     return next((m for m in choices if m in methods),None)
@@ -248,7 +254,13 @@ def compile_report(root,folder):
             require(math.isclose(total["saved"],chip["comparisons"][variant]["exu_pair"]["reduction"]),"Parent area")
             area[variant]["exu_pair"]=total
     reference=segment(folder,inputs)
+    require(folder/"stock8-paired.json" in inputs,"Missing reference-only bundle")
+    stock=stock_check.review(folder)
+    inputs.append(folder/"stock8.json")
+    model_kit.review(folder)
+    inputs.append(folder/"model-kit.json")
     return dict(release=history["release"],baseline=history["metrics"],reference=reference,
+                stock=stock,
                 inputs={p.name:digest(p) for p in inputs},
                 hardware=seen,official=official,workloads=rows,comparisons=grouped(rows),
                 matched=matched(rows),area=area,lineage=legacy["observations"])
@@ -319,7 +331,19 @@ def make_md(d):
             out.append(f'| {q["key"]} | {fmt("before_id")} | {fmt("after_id")} | {printable(q["before"])} | '
                        f'{printable(q["after"])} | {percent(q["saved"])} | {q["speedup"]:.3f}× |')
         out.append("")
-    out+=["## 真实模型的五次参考执行","",
+    out+=["## 只使用比赛规定的 dot8","",
+          "11 月的 0f NEMU 执行同一 ELF。两会话交错五步，每一步都校验 32,000 个 FP32 分数及有效状态。"
+          "计数包括函数调用，初始化还包含新库的两次会话设置。降幅按同列对比 11 月 TA。"
+          "这里是退休指令数，不能换算成整核周期。","",
+          "| 完整输出 | 首步 | 五步 | 比 TA 少 | 一次初始化和五步 | 比 TA 少 |",
+          "|---|---:|---:|---:|---:|---:|"]
+    ref=d["stock"]["ta"]
+    for name,v in d["stock"].items():
+        a,b=(percent(ratio(ref[k],v[k])["saved"]) for k in ("total","including_setup"))
+        out.append(f'| {LABEL[name]} | {v["first"]:,} | {v["total"]:,} | {a} | {v["including_setup"]:,} | {b} |')
+    out+=["","[同程序回执](evidence/stock8-paired.zip) · [独立客户机码与旧参考模型](evidence/stock8.zip)"
+          " · [分块 dot8 的设计与边界](原题模型.md)","",
+          "## dot16 真实模型的五次参考执行","",
           "下面比较 12 月前缀版软件与两参考词版。NEMU 统计退休指令，整核周期只取前面列出的实测。完整分数和贪心各自逐字节核验输出，贪心还逐次核对获胜编号、分数的 32 位表示和精算行数。"
           "[参考记录](evidence/segment-check.json) · [模型布局](evidence/segment-packing.json)","",
           "| 指标 | 原版 | 两参考词 | 降幅 |","|---|---:|---:|---:|"]

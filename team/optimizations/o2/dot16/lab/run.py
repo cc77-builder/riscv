@@ -11,9 +11,8 @@ import subprocess
 import time
 from budget import admission
 from observer import active,counters,stream_trace
-from common import HASHES, digest, pin, require, save, symbols, known_profile, model_ref
+from common import REF8, HASHES, digest, pin, require, save, symbols, known_profile, model_ref
 RELEASE="c0d0a892a8315d34812810445b8d17e32d6050bf"
-REF8="baecae61091510c03586a9fbc77eaed30559bc3ef3f720f9aee4105d04b4974d"
 
 
 def decode(log, code, err, case, trap):

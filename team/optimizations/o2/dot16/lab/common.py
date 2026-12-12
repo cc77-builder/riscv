@@ -15,9 +15,13 @@ from restore_nq import HASHES
 CC = "riscv64-linux-gnu-"
 REF_RUNNER = "567ab9b91e7596c6bf682b56baeb42b36334e307fb54657dfe730eb2e1d98b9d"
 REFXS = "61061f2dc6209246423314aeca589ae8c87ea5c3318729a8fc69036dc2f79f78"
+REF8 = "baecae61091510c03586a9fbc77eaed30559bc3ef3f720f9aee4105d04b4974d"
+GOLD = "041c8acfc7785b6bcabe8040dfb53a306b22d3ae27f95ef035179d61526c2069"
 
 
 def model_ref(root,identity):
+    if identity==REF8:
+        return pin(root/"ref8/reference/build/riscv64-nemu-interpreter-so",REF8)
     if identity==REFXS:
         return pin(root/"refxs16/reference.so",REFXS)
     require(identity==HASHES["reference.so"],"Unrecognized NEMU profile")
@@ -25,6 +29,8 @@ def model_ref(root,identity):
 
 
 def known_profile(data):
+    if data["reference"]==REF8:
+        return data["suite"]=="bos" and data["meta"].get("dot8_only") is True
     return data["reference"]==HASHES["reference.so"] or (
         data["suite"]=="mixed" and data["reference"]==REFXS)
 
@@ -133,7 +139,7 @@ def run_ref(root, dst, data, nm, rows, expected_bad=None, max_calls=50000000, tr
 
 
 def qualify(root, out, nm, cases, suite, meta, check, mutations=(), traps=0,
-            reference=HASHES["reference.so"]):
+            reference=HASHES["reference.so"],max_calls=50000000):
     image = bytearray((out/"guest.bin").read_bytes())
     sel = nm["selector"] - nm["_start"]
     uart = nm["uart"] - nm["_start"]
@@ -143,7 +149,7 @@ def qualify(root, out, nm, cases, suite, meta, check, mutations=(), traps=0,
                    runner=REF_RUNNER, meta=meta, cases={}, negatives={})
     for name, (method, rows) in cases.items():
         struct.pack_into("<I", image, sel, method)
-        trial = run_ref(root, out/name, image, nm, rows, traps=traps,reference=reference)
+        trial = run_ref(root, out/name, image, nm, rows, traps=traps,reference=reference,max_calls=max_calls)
         check(method, trial["records"])
         image[uart] = 1
         trial.update(native=sha(image), method=method, rows=rows)
