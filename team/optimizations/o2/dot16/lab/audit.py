@@ -95,6 +95,9 @@ def check_ref(build,data):
             "Reference identities")
     elf=pin(build/"guest.elf",data["elf"])
     nm=symbols(elf)
+    if data["suite"]=="gemv" and set(data["meta"]["labels"])&{"segbyte","seg64","shift8"}:
+        from one_read_audit import inspect
+        require(data["meta"]["access"]==inspect((build/"guest.bin").read_bytes(),nm),"GEMV inside loop")
     if data["suite"]=="stream":
         code={name:counters(elf,f"t13_kernel_{case['method']}") for name,case in data["cases"].items()}
         for name,case in data["cases"].items():

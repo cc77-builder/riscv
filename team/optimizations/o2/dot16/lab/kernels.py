@@ -67,6 +67,9 @@ def unroll(code, copies, chain=False):
 
 
 def transform(code, variant):
+    if variant in ("seg64","segbyte","shift8"):
+        from one_read import retarget
+        return retarget(code,variant)
     if variant=="stock8":
         from stock8 import retarget
         return retarget(code)

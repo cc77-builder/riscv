@@ -83,6 +83,9 @@ static const struct trial methods[]={
         require(r[:4]==(m,0,0,0) and r[5]>0 and r[6:]==(ids[m],288,8,7,1,1280),r)
     meta=dict(labels=variants,inputs={p.name:digest(p) for p in inputs},
               arrays={s:digest(p) for s,p in fields.items()})
+    if set(variants)&{"segbyte","seg64","shift8"}:
+        from one_read_audit import inspect
+        meta["access"]=inspect((out/"guest.bin").read_bytes(),nm)
     qualify(root,out,nm,cases,"gemv",meta,check,
             [("corrupt_y","packed288","gold288",1151,3),("corrupt_high","ta768","dots768",127,4)])
 

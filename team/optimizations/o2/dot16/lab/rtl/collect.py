@@ -109,7 +109,8 @@ def test(folder,run,files):
     return trial["coverage"]
 
 
-PARENTS=("unitcarry","unitcarry8","unitpaired","unitpaired8","unitlook","unitlook8")
+PARENTS=("unitcarry","unitcarry8","unitpaired","unitpaired8","unitlook","unitlook8",
+         "unitwide","unitwide8")
 
 
 def archive(root,out,parents=False,arms=()):
@@ -169,7 +170,26 @@ def archive(root,out,parents=False,arms=()):
             add_cost(root/name,"ex4")
         for name in ("unit8",*arms):
             folder=root/name
-            if name.startswith("unitlook"):
+            if name.startswith("unitwide"):
+                from byte_overlay import check_wide
+                from wide_review import review
+                from common import HERE
+                suffix="8" if name.endswith("8") else ""
+                qualified,_=review(HERE/"evidence")
+                checked=check_wide(root,folder,folder/"source.json")
+                require(qualified[suffix or "16"]==checked,"Different FMA proof")
+                old=root/("unitlook"+suffix)/"VFEX0"
+                new=folder/"VFEX0"
+                names=lambda p:sorted((p/"filelist.f").read_text().splitlines())
+                bb="firrtl_black_box_resource_files.f"
+                require(names(new)==sorted(names(old)+["VDotWideSum.sv"]) and
+                        digest(new/bb)==digest(old/bb),"Unexpected RTL module list")
+                results["wide"+suffix]=test(folder,root/("exuwide"+suffix),files)
+                require(results["wide"+suffix]==results["carry"+suffix],"FP edit changed integer signature")
+                files.update(folder/n for n in ["plan.json","result.json","scalac.log","VFEX0.log",
+                                                 "VDotByteAdder.scala","VDotWideSum.scala"])
+                files.update((folder/"VFEX0").glob("*"))
+            elif name.startswith("unitlook"):
                 from byte_overlay import check_look
                 suffix="8" if name.endswith("8") else ""
                 checked=check_look(root,folder,folder/"source.json")

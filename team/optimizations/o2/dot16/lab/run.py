@@ -60,10 +60,10 @@ def prepare(root, hw, reference=HASHES["reference.so"]):
     base=root/hw
     require(base.resolve().parent==root,"Expected a local core directory")
     meta=json.loads((base/"build-state.json").read_text())
-    shared=meta["profile"] in ("shared","carry","carry8","carryT","pairedT","lookT")
-    extended=meta["profile"] in ("shared","carry","carryT","pairedT","lookT")
+    shared=meta["profile"] in ("shared","carry","carry8","carryT","pairedT","lookT","wideT","kitT")
+    extended=meta["profile"] in ("shared","carry","carryT","pairedT","lookT","wideT","kitT")
     observe=meta["profile"]=="observe"
-    traced=meta["profile"] in ("carryT","pairedT","lookT")
+    traced=meta["profile"] in ("carryT","pairedT","lookT","wideT","kitT")
     require(shared or meta["profile"] in ("observe","cost"),"Unknown build type")
     require(meta["flags"]["VDOT_O2_ELASTIC"]==str(int(not traced)) and
             meta["flags"]["VDOT_O2_TRACE"]==str(int(observe)) and
@@ -74,13 +74,17 @@ def prepare(root, hw, reference=HASHES["reference.so"]):
         for name,key in (("plan","plan"),("source","source"),("rtl-index","rtl_index")):
             pin(base/(name+".json"),meta[key])
         require(meta["flags"]["VDOT_DOT16"]==str(int(extended)), "Unexpected ISA extension")
-        if meta["profile"] in ("pairedT","lookT"):
+        if meta["profile"] in ("pairedT","lookT","wideT"):
             from rtl.byte_overlay import classpath
             require(meta["bytecode"]==classpath(root,base/"source.json",meta["profile"]),"Different vector adder")
     else:
         require(meta["status"]=="O2_FULLCORE_BUILD_PASS" and not shared,"Incomplete hardware")
         binary=Path(meta["source_root"])/"build/emu"
-    if shared:
+    if meta["profile"]=="kitT":
+        from production import check_tree
+        check_tree(root,Path(meta["source_root"]),json.loads((base/"source.json").read_text()),True)
+        ref=model_ref(root,reference)
+    elif shared:
         receipt="shared-src" if meta["profile"]=="shared" else "carry-src"
         proof=json.loads((root/receipt/"source.json").read_text())
         source=json.loads((base/"source.json").read_text())

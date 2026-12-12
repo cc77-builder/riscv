@@ -39,6 +39,13 @@
       "speedup": 1.0709432463051836
     }
   },
+  "installation": {
+    "files": 192,
+    "identical": 190,
+    "loggers": 2,
+    "events": 24,
+    "issued": 313433
+  },
   "stock": {
     "ta": {
       "first": 10122261,
@@ -80,7 +87,72 @@
       "including_setup": 19308470
     }
   },
-  "parents": {},
+  "parents": {
+    "unit8": {
+      "total": {
+        "before": 614524.372,
+        "after": 614524.372,
+        "saved": 0.0,
+        "speedup": 1.0
+      },
+      "ex0": 327427.912,
+      "ex4": 287096.46,
+      "ex0_slack": -0.658843,
+      "ex4_slack": 0.458831,
+      "r2r": -0.539673,
+      "i2r": -0.658843,
+      "dff": 32008,
+      "icg": 7
+    },
+    "unitlook": {
+      "total": {
+        "before": 614524.372,
+        "after": 602275.87,
+        "saved": 0.01993167815319774,
+        "speedup": 1.0203370292753053
+      },
+      "ex0": 329480.368,
+      "ex4": 272795.502,
+      "ex0_slack": -0.544637,
+      "ex4_slack": 0.483659,
+      "r2r": -0.544637,
+      "i2r": 0.778301,
+      "dff": 30666,
+      "icg": 6
+    },
+    "unitwide8": {
+      "total": {
+        "before": 614524.372,
+        "after": 600984.44,
+        "saved": 0.022033189596587732,
+        "speedup": 1.0225295882868448
+      },
+      "ex0": 328188.938,
+      "ex4": 272795.502,
+      "ex0_slack": 0.712266,
+      "ex4_slack": 0.483659,
+      "r2r": 0.712266,
+      "i2r": 1.027051,
+      "dff": 30666,
+      "icg": 6
+    },
+    "unitwide": {
+      "total": {
+        "before": 614524.372,
+        "after": 602407.54,
+        "saved": 0.01971741488554002,
+        "speedup": 1.0201140111891693
+      },
+      "ex0": 329612.038,
+      "ex4": 272795.502,
+      "ex0_slack": 0.648508,
+      "ex4_slack": 0.483659,
+      "r2r": 0.648508,
+      "i2r": 0.910541,
+      "dff": 30666,
+      "icg": 6
+    }
+  },
   "int_alu": {
     "mode": 4,
     "area": 1860.936,
@@ -131,11 +203,21 @@
       }
     }
   },
+  "fp_trial": {
+    "clocks": "196621",
+    "requests": "196608",
+    "enabled": "178358",
+    "nonzero": "196123",
+    "flagged": "177350",
+    "flag_mask": "bdef7",
+    "fingerprint": "d74569061b0d0513"
+  },
   "inputs": {
     "micro-f149.json": "900374e04f0213b8257210b9a48b206b993d7c4bba1042374f688cd17b270204",
     "micro-prefix.json": "6089606346affc933a54b4c628f424da862cb214d4462e22dac12dbd97856287",
     "bos-greedy-prefix.json": "4b79d20ffbeab69027de913b04b442562b3621baf89ad97761bec5afe0492e24",
     "c8-expanded.json": "d5419ff2a5e2d1a74e22dcd00a3887de4edf533cee51f9ef3e5e732a10b6169b",
+    "one-read-reference.json": "3b6515c8e9ec06ed67993145d5ad2daf389b69cc1d8c1c30a362b81547cf2ab2",
     "stock8-paired.json": "da32ee9ff73d2ea01076ee8280ef434e18a5d69ee447946a68c73b5cebae13e5",
     "stream-prefix.json": "dbf631ef5401741d471eea859620e63f17b36e16894e33617a9b3920f34093fc",
     "stream-wide-prefix.json": "4769fbc568fc8a0ce79ea9eb6ab972bc5b051f32c395583c334949c2a632757b",
@@ -143,13 +225,17 @@
     "byte-cost.json": "4bc8fe30457c4ee8ea38231964333613f3d23f82652e2a2b3e6d0763818d3550",
     "alu-screen.json": "8729dbd7562d0b944e6491f8f3b38efb94815f3f6f76d58b5bdb4e3e749bd02f",
     "alu-integration.json": "a1838cd652a1de520596578f33fa6616006adabffa23080d49ed9a83aae52749",
-    "units.json": "ce610a4e4188501c332668e3ce331ec41bcb86f8bf0bb8e0a549e630c7800418",
+    "wide-fp.json": "2a7ca49a02bc9edd675e4282edcfd1244cc09de82cdbff4c5f8b2717e4397a9e",
+    "wide-proof.json": "028a16801711eae08ca786690df682507710ac82ea43d766d520522025db7920",
+    "parents.json": "984f39273871864c68f0c57023e1fa0dd57ad3adceaf39a9d640ba6663e7d605",
     "byte-proof.json": "6c1c20feedb82d749a1d581ce5d40891bf2e9fcf76e0b8ff9b1ae3ddde4e79ca",
     "byte-proof8.json": "f8bb15af085aeeaa97e5610b5b5824efcb98b081ec7fd99fd629f13a20c45bc6",
     "segment-packing.json": "3e96d2a084aa74d2b32347b894f10cf4d39e5e11616e37f7f99d3cf9e4d17640",
     "segment-check.json": "b6a5c4ceafe061925f5bad2756371fc45da13ea6b68c6bbfe877be393d7920ad",
     "stock8.json": "b42f1037077c339ca5faaaf92ccfb114c3c4ccd6865e8bdb5dc17a8f282a3119",
-    "model-kit.json": "e3e2600a76e9c9cbb1876d1ed8f0dfa20d21aea66976580dbdbc157ea6cb22f5"
+    "model-kit.json": "e3e2600a76e9c9cbb1876d1ed8f0dfa20d21aea66976580dbdbc157ea6cb22f5",
+    "hardware-kit.json": "092bdfa261a100b550451407ad47efa6da76badec11f65846d9ec0b543b8857a",
+    "kit-check.json": "e2b3b2905dc9ed491f5710b3f6c18a09520352ab812bb31acf02083151b572bd"
   },
   "hardware": {
     "f149": "f14918658fcd2f19c9fb6c1d493025d98f727ac985ea73129edc58270fa6977d",

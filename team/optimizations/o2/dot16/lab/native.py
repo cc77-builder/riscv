@@ -16,10 +16,14 @@ def inputs(root,base):
     for name,key in (("source","source"),("plan","plan"),("rtl-index","rtl_index")):
         pin(base/(name+".json"),state[key])
     src=Path(state["source_root"])
-    require(src.parent==root and not src.is_symlink(),"Wrong source root")
+    if state["profile"]=="kitT":
+        from production import check_tree
+        check_tree(root,src,json.loads((base/"source.json").read_text()),True)
+    else:
+        require(src.parent==root and not src.is_symlink(),"Wrong source root")
     require(capture(src,src/"out/xiangshan/test/runClasspath.json")==
             json.loads((base/"source.json").read_text()),"Source checkout changed")
-    if state["profile"] in ("pairedT","lookT"):
+    if state["profile"] in ("pairedT","lookT","wideT"):
         from rtl.byte_overlay import classpath
         require(state["bytecode"]==classpath(root,base/"source.json",state["profile"]),"Changed ALU overlay")
     files=json.loads((base/"rtl-index.json").read_text())

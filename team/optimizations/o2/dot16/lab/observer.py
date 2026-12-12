@@ -19,7 +19,7 @@ def active(root,hw):
     if hw in ("prefix","f149"):
         return False
     data=json.loads((root/hw/"build-state.json").read_text())
-    if data["profile"] not in ("carryT","pairedT","lookT"):
+    if data["profile"] not in ("carryT","pairedT","lookT","wideT","kitT"):
         require(data["flags"]["VDOT_T13_TRACE"]=="0","Unexpected observer")
         return False
     require(data["status"]=="LAB_FULLCORE_PASS" and

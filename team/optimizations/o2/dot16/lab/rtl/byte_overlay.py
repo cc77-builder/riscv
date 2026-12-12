@@ -80,8 +80,43 @@ def check_look(root,base,source):
     return meta
 
 
+def check_wide(root,base,source):
+    require(base.name in ("unitwide","unitwide8"),"Unexpected FMA variant")
+    suffix="8" if base.name.endswith("8") else ""
+    prior=check_look(root,root/("unitlook"+suffix),source)
+    folder=HERE/"evidence"
+    receipt=json.loads((folder/"wide-proof.json").read_text())
+    fp=json.loads((folder/"wide-fp.json").read_text())
+    meta=receipt["variants"][suffix or "16"]
+    require(receipt["status"]=="WIDE_SUM_EQUIVALENT" and fp["status"]=="VFMA_PAIR_PASS"
+            and receipt["wiring_fault_rejected"] and meta["before"]==prior["unit"]
+            and meta["source"]==digest(source),"Unverified FMA source")
+    import zipfile
+    with zipfile.ZipFile(pin(folder/"wide-fp.zip",fp["sha256"])) as z:
+        require(json.loads(z.read("plan.json"))["proof"]==digest(folder/"wide-proof.json"),
+                "Wrong FP regression")
+    spec=json.loads(pin(base/"result.json",meta["unit"]).read_text())
+    plan=json.loads(pin(base/"plan.json",spec["plan"]).read_text())
+    require(plan["profile"]=="wide"+suffix and plan["flags"]["VDOT_DOT16"]==str(int(not suffix)) and
+            plan["steps"][1][1][plan["steps"][1][1].index("-cp")+1].split(":")[0]
+            ==str(base/"classes"),"Wrong compiler classpath")
+    for k,h in meta["inputs"].items():
+        pin(base/k,h)
+    pin(base/"VDotWideSum.scala",digest(ADDER.with_name("VDotWideSum.scala")))
+    entries={p.relative_to(base/"classes").as_posix():digest(p) for p in
+             sorted((base/"classes").rglob("*")) if p.is_file()}
+    require(entries==meta["classes"],"FMA bytecode changed")
+    for k in ("VDotByteAdder.sv","VIntAdder64b.sv","VDotWideSum.sv","VectorFloatFMA.sv"):
+        pin(base/"VFEX0"/k,meta["rtl"][k])
+    return meta
+
+
 def classpath(root,source,profile="pairedT"):
     """Select only the loader used for the two successful EXU elaborations."""
+    if profile=="wideT":
+        entries={s or "16":check_wide(root,root/("unitwide"+s),source) for s in ("","8")}
+        require(entries["16"]["classes"]==entries["8"]["classes"],"FMA compiler mismatch")
+        return dict(path=str(root/"unitwide/classes"),proof=entries)
     if profile=="lookT":
         entries={s or "16":check_look(root,root/("unitlook"+s),source) for s in ("","8")}
         require(entries["16"]["classes"]==entries["8"]["classes"],"Compiler mismatch")
@@ -118,9 +153,11 @@ def classpath(root,source,profile="pairedT"):
     return dict(path=str(root/"unitpaired/classes"),proof=proof)
 
 
-def fir_modules(fir):
+def fir_modules(fir,wide=False):
     """Check module definitions, independent of annotations and source paths."""
     targets={"VIntAdder64b","VDotByteAdder","VDotSegmentAdder","VDotFold","VDotMacSlice"}
+    if wide:
+        targets.update(("VDotWideSum","VectorFloatFMA"))
     found=set()
     match=re.compile(rb"^  (?:public )?module (\w+)(?:_\d+)?\s*:")
     with fir.open("rb") as f:

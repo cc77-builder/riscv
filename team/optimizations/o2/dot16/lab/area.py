@@ -202,9 +202,11 @@ def byte_proof(folder,suffix):
 
 def recheck(folder,local,chip):
     from alu_review import review as review_alu
+    from wide_review import review as review_wide
     reference=folder/"area-lineage"
     result,table=verify(reference)
     result["int_alu"]=review_alu(folder,table,integrated=True)
+    widths,result["fp_trial"]=review_wide(folder)
     with zipfile.ZipFile(pin(local.with_suffix(".zip"),chip["sha256"])) as z:
         require(len(z.namelist())==len(set(z.namelist())),"Duplicate source")
         for key,row in chip["costs"].items():
@@ -224,6 +226,23 @@ def recheck(folder,local,chip):
                             r=paths["registers"][end]
                             require(r["line"].startswith(r["cell"]+" "+end+" (") and
                                     f'.Q(n{r["q"]})' in r["line"],"Missing Q")
+                if key.startswith("unitwide"):
+                    suffix="8" if "8-" in key else ""
+                    ident=json.loads(z.read(f"map-{key}/identity.json"))
+                    variant=widths[suffix or "16"]
+                    rtl=ident["rtl_sha256"]
+                    top=key.split("-")[0]+"/VFEX0/"
+                    module_list=z.read(top+"filelist.f").decode().splitlines()
+                    require(sorted(s.removeprefix("./") for s in module_list)==sorted(variant["rtl"]) and
+                            z.read(top+"firrtl_black_box_resource_files.f").splitlines()==[b"ClockGate.sv"] and
+                            all(sha(z.read(top+m))==h for m,h in variant["rtl"].items()),
+                            "Mismatch in standalone source list")
+                    require(variant["unit"]==ident["exu"] and
+                            chip["tests"]["wide"+suffix]==chip["tests"]["carry"+suffix] and
+                            {"VDotByteAdder.sv","VDotWideSum.sv","VIntAdder64b.sv","VectorFloatFMA.sv",
+                             "VDotFold.sv","VDotSegmentAdder.sv"}<=set(rtl) and
+                            all(v==variant["rtl"][mod] for mod,v in rtl.items() if mod!="ClockGate.map.v"),
+                            "Wrong FMA mapping or signature")
                 if key.startswith("unitlook"):
                     suffix="8" if "8-" in key else ""
                     ident=json.loads(z.read(f"map-{key}/identity.json"))

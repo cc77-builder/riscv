@@ -112,7 +112,10 @@ def build(root,archive,src,out,variant,jobs,reuse_fir=False,emit_only=False,prio
     classes=src/"out/xiangshan/test/runClasspath.json"
     identity=capture(src,classes)
     save(out/"source.json",identity)
-    if variant in ("shared","carry","carry8","carryT","pairedT","lookT"):
+    if variant=="kitT":
+        from production import check_tree
+        check_tree(root,src,identity,True)
+    elif variant in ("shared","carry","carry8","carryT","pairedT","lookT","wideT"):
         receipt="shared-src" if variant=="shared" else "carry-src"
         overlay=json.loads((root/receipt/"source.json").read_text())
         require(identity["tree"]==overlay["source_tree"] and overlay["release"]==RELEASE,
@@ -128,17 +131,17 @@ def build(root,archive,src,out,variant,jobs,reuse_fir=False,emit_only=False,prio
     path=str(Path.home()/"riscv-tools/verilator-5.052/bin")+":/usr/bin:/bin"
     env.update(NOOP_HOME=str(src),PATH=path,TMPDIR=str(tmp),TMP=str(tmp),TEMP=str(tmp),
                CHISEL_FIRTOOL_PATH=os.environ["CHISEL_FIRTOOL_PATH"],
-               VDOT_DOT16=str(int(variant in ("shared","carry","carryT","pairedT","lookT"))))
+               VDOT_DOT16=str(int(variant in ("shared","carry","carryT","pairedT","lookT","wideT","kitT"))))
     if variant=="observe":
         env.update(VDOT_O2_TRACE="1",VDOT_T13_TRACE="1")
-    if variant in ("carryT","pairedT","lookT"):
+    if variant in ("carryT","pairedT","lookT","wideT","kitT"):
         # No VDotCfg remains in this design. The O2-specific observer relies
         # on the retired elastic slots. Only enable the stock ROB/CSR stream.
         env.update(VDOT_O2_ELASTIC="0",VDOT_O2_TRACE="0",VDOT_T13_TRACE="1")
     gen=dict(env,NOOP_HOME=str(cwd),PATH=path+":"+str(src/"src/main/resources"))
     cp=":".join(identity["classpath"])
     bytecode=None
-    if variant in ("pairedT","lookT"):
+    if variant in ("pairedT","lookT","wideT"):
         from rtl.byte_overlay import classpath,fir_modules
         bytecode=classpath(root,out/"source.json",variant)
         cp=bytecode["path"]+":"+cp
@@ -219,7 +222,10 @@ def build(root,archive,src,out,variant,jobs,reuse_fir=False,emit_only=False,prio
                 require(fir.stat().st_size>100000000,"Incomplete FIR")
                 status["fir"]=digest(fir)
                 if bytecode is not None:
-                    status["adder_modules"]=fir_modules(fir)
+                    status["adder_modules"]=fir_modules(fir,wide=variant=="wideT")
+                if variant=="kitT":
+                    from rtl.byte_overlay import fir_modules
+                    status["adder_modules"]=fir_modules(fir,wide=True)
                 generated=work/"generated-src"
                 status["generated"]={p.name:digest(p) for p in sorted(generated.iterdir()) if p.is_file()}
                 require({"difftest_profile.json","difftest-dpic.cpp","DifftestMacros.v","diffstate.h"}<=
@@ -250,7 +256,7 @@ if __name__=="__main__":
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("src",type=Path)
     ap.add_argument("out",type=Path)
-    ap.add_argument("variant",choices=("cost","observe","shared","carry","carry8","carryT","pairedT","lookT"))
+    ap.add_argument("variant",choices=("cost","observe","shared","carry","carry8","carryT","pairedT","lookT","wideT","kitT"))
     ap.add_argument("--jobs",type=int,default=3)
     ap.add_argument("--compact-probe",type=Path,help="Location-only reduction verified on a real VFEX0")
     g=ap.add_mutually_exclusive_group()

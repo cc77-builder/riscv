@@ -15,11 +15,13 @@ from compare_micro import compare,SCENARIOS
 KIND={"stream-01":"64 对流式输入","stream-02":"64 对流式输入，等宽对照",
       "stream-03":"64 对流式输入，相同访存",
       "c8-04":"8 × 32 矩阵调用","gemv-02":"真实权重矩阵","bos-04":"TinyStories 15M 首词",
-      "gemv-03":"原指令与扩展矩阵对照","bos-05":"TinyStories 15M 原指令首词"}
+      "gemv-03":"原指令与扩展矩阵对照","gemv-04":"权重只读一遍的 dot8",
+      "bos-05":"TinyStories 15M 原指令首词"}
 SCENARIO={"single":"单次","chain":"256 次依赖","batch":"128 次独立","stream":"64 对流式"}
 ORDER=("base01","f149","prefix","share01")
 LABEL={"dot8":"原 dot8","rvv":"原 RVV","dot16":"dot16","pair":"dot8 合并加载",
        "stock8":"分块 dot8",
+       "seg64":"单元素分段载入","segbyte":"按字节交织载入","shift8":"整组滑动",
        "offset":"dot8 偏移加载","slide":"dot8 滑动","quad":"dot8 四对","oct":"dot8 八对",
        "rvv4":"RVV 四对","rvv8":"RVV 八对","flat":"dot8 八对展开","rvvflat":"RVV 八对展开",
        "quadflat":"dot8 四对展开","rvvequal":"RVV 八对等访存",
@@ -38,6 +40,7 @@ PAIRS={
     "c8-04":(("rvv","offset"),("dot8","offset"),("offset","dot16")),
     "gemv-02":(("fr","ta"),("pq","nq"),("rvv","packed"),("ta","packed"),("nq","packed")),
     "gemv-03":(("ta","stock8"),("fr","stock8"),("stock8","packed")),
+    "gemv-04":(("stock8","seg64"),("stock8","segbyte"),("stock8","shift8")),
     "bos-05":(("ta","stock8"),("fr","stock8")),
     "bos-04":(("fr","ta"),("pq","nq"),("ta","logits"),("ta","next_logits"),
               ("nq","next_logits"),("logits","next_logits"),("greedy","next_greedy")),
@@ -86,6 +89,8 @@ def baseline(key,methods):
         choices=["greedy","next_greedy"]
     elif "完整分数" in key:
         choices=["logits","nq","ta","fr","pq","next_logits","stock8"]
+    elif "权重只读一遍" in key:
+        choices=["stock8","seg64","segbyte","shift8"]
     elif "K=" in key:
         choices=["packed","nq","ta","fr","rvv","pq","stock8"]
     else:
@@ -235,7 +240,7 @@ def compile_report(root,folder):
     legacy=recheck(folder,local,chip)
     require(all(seen[name]==h for name,h in legacy["emulators"].items()),"EMU and RTL lineage disagree")
     inputs.append(folder/"area-lineage.json")
-    inputs.extend(folder/(k+".json") for k in ("byte-cost","alu-screen","alu-integration"))
+    inputs.extend(folder/(k+".json") for k in ("byte-cost","alu-screen","alu-integration","wide-fp","wide-proof"))
     inputs.append(local)
     values=chip["costs"]
     area={}
@@ -260,7 +265,8 @@ def compile_report(root,folder):
         require(byte[0]["source"]["new"][name]==byte[1]["source"]["new"][name],"Wrong common adder")
     parents={}
     if "unit8-ex0" in values:
-        for variant in ("unit8","unitcarry8","unitcarry","unitpaired8","unitpaired","unitlook8","unitlook"):
+        for variant in ("unit8","unitcarry8","unitcarry","unitpaired8","unitpaired","unitlook8","unitlook",
+                        "unitwide8","unitwide"):
             if variant+"-ex0" not in values:
                 continue
             x=values[variant+"-ex0"]
@@ -278,8 +284,13 @@ def compile_report(root,folder):
     inputs.append(folder/"stock8.json")
     model_kit.review(folder)
     inputs.append(folder/"model-kit.json")
-    return dict(release=history["release"],baseline=history["metrics"],reference=reference,
-                stock=stock,parents=parents,int_alu=legacy["int_alu"],
+    patches=None
+    if (folder/"kit-check.json").is_file():
+        from kit_review import review as installed
+        patches=installed(folder)
+        inputs.extend([folder/"hardware-kit.json",folder/"kit-check.json"])
+    return dict(release=history["release"],baseline=history["metrics"],reference=reference,installation=patches,
+                stock=stock,parents=parents,int_alu=legacy["int_alu"],fp_trial=legacy["fp_trial"],
                 inputs={p.name:digest(p) for p in inputs},
                 hardware=seen,official=official,workloads=rows,comparisons=grouped(rows),
                 matched=matched(rows),area=area,lineage=legacy["observations"])
@@ -414,11 +425,25 @@ def make_md(d):
               "|---|---:|---:|---:|---:|---:|---:|---:|"]
         names={"unit8":"0f","unitcarry":"共享双模式","unitcarry8":"共享 dot8",
                "unitpaired":"分隔加法，双模式","unitpaired8":"分隔加法，dot8",
-               "unitlook":"并行进位，双模式","unitlook8":"并行进位，dot8"}
+               "unitlook":"并行进位，双模式","unitlook8":"并行进位，dot8",
+               "unitwide":"并行进位与 FMA，双模式","unitwide8":"并行进位与 FMA，dot8"}
         for k,v in d["parents"].items():
             out.append(f'| {names[k]} | {v["ex0"]:,.3f} | {v["ex4"]:,.3f} | {v["ex0"]+v["ex4"]:,.3f} | '
                        f'{percent(v["total"]["saved"])} | {v["dff"]:,} | {v["ex0_slack"]:+.6f} | {v["ex4_slack"]:+.6f} |')
         out+=["","[父层回执](evidence/parents.json) · [原始报告](evidence/parents.zip) · [两处进位改造](双进位路径.md)"]
+        fp=d["fp_trial"]
+        if {"unitwide8","unitwide"}<=set(d["parents"]):
+            a,b=[d["parents"][k] for k in ("unitwide8","unitwide")]
+            diff=b["total"]["after"]-a["total"]["after"]
+            out+=["",f'在已包含两处进位改造和浮点求和的 dot8 版上增开 dot16，两个执行单元增加 {diff:,.3f} μm²，'
+                  f'即 {diff/a["total"]["after"]:.3%}。触发器数量变化为 {b["dff"]-a["dff"]:,}。']
+        out+=["",f'浮点乘加单元另做了 {int(fp["clocks"]):,} 拍新旧对照，其中 {int(fp["enabled"]):,} 拍使能。'
+              '64 位结果与 20 位异常标志均一致。详见[改动范围与验证](FMA归约.md)。']
+        kit=d["installation"]
+        if kit:
+            out+=["",f'[独立重编源码包](evidence/hardware-kit.zip)产生的 {kit["files"]} 份执行单元 RTL 中，'
+                  f'{kit["identical"]} 份逐字节一致。另 {kit["loggers"]} 份仅仿真打印次序或对象编号不同。'
+                  f'两组混合测试共发射 {kit["issued"]:,} 次，见[验收回执](evidence/kit-check.json)与[独立重建](源码包说明.md)。']
     out+=["","[测量方法](README.md) · [乘加与归约证明](共享乘法器.md) · [模型与精确贪心](两参考词解码.md)"
           " · [VLEN 与 SEW 扩展实验](多位宽归约.md)",""]
     return "\n".join(out)

@@ -11,6 +11,8 @@ from audit import check_ref,image_hashes
 from bundle import verify
 import area
 import alu_review
+import wide_review
+import kit_review
 import stock_check
 import model_kit
 from exclusive import MAX, headroom
@@ -254,6 +256,75 @@ class Evidence(unittest.TestCase):
         self.assertNotEqual(alu_review.pick(d["results"],best["area"]-0.01),"m4")
         with self.assertRaises(ValueError):
             alu_review.integration(folder,4,b"module VDotByteAdder(fault)")
+
+    def test_hardware_package(self):
+        folder=HERE/"evidence"
+        if not (folder/"kit-check.json").exists():
+            self.skipTest("Distribution has not been rebuilt")
+        kit,sources=alu_review.open_archive(folder,"hardware-kit")
+        trial,payload=alu_review.open_archive(folder,"kit-check")
+        result=kit_review.validate(folder,kit,sources,trial,payload)
+        self.assertEqual(result["issued"],313433)
+        bad=dict(sources)
+        bad["yunsuan.patch"]+=b"\n"
+        with self.assertRaisesRegex(ValueError,"Source kit"):
+            kit_review.validate(folder,kit,bad,trial,payload)
+        clone=copy.deepcopy(trial)
+        clone["units"][0]["rtl"]["ExeUnit.sv"]="bad"
+        with self.assertRaisesRegex(ValueError,"Unit receipt"):
+            kit_review.validate(folder,kit,sources,clone,payload)
+        bad=dict(payload)
+        bad["exukit/check.log"]=bad["exukit8/check.log"]
+        with self.assertRaisesRegex(ValueError,"Installation test"):
+            kit_review.validate(folder,kit,sources,trial,bad)
+
+    def test_access(self):
+        from one_read_audit import inspect
+        folder=HERE/"evidence"
+        stem=folder/"one-read-reference"
+        summary=verify(stem)
+        with zipfile.ZipFile(stem.with_suffix(".zip")) as z:
+            elf=self.root/"access.elf"
+            elf.write_bytes(z.read("gemv-04/guest.elf"))
+            image=z.read("gemv-04/guest.bin")
+        nm=symbols(elf)
+        access=inspect(image,nm)
+        self.assertEqual(access,summary["meta"]["access"])
+        for name in ("seg64288","segbyte768","shift8288"):
+            entry=access[name]
+            self.assertEqual(entry["requested"],dict(x=32,w=256))
+            clone=bytearray(image)
+            start=entry["offset"]
+            first=next(j for j in range(start,start+4*entry["insns"],4) if clone[j]&127==11)
+            clone[first+2]^=16   # select another activation quarter
+            with self.assertRaisesRegex(ValueError,"Partial sum"):
+                inspect(clone,nm)
+
+    def test_wide_adder(self):
+        folder=HERE/"evidence"
+        variants,stats=wide_review.review(folder)
+        self.assertEqual(variants["8"]["classes"],variants["16"]["classes"])
+        self.assertEqual(int(stats["enabled"]),178358)
+        proof,z=alu_review.open_archive(folder,"wide-proof")
+        run,r=alu_review.open_archive(folder,"wide-fp")
+        for key,old,new,message in [
+                ("new.sv",b".b (_U_CSA3to2_io_out_car)",b".b (_U_CSA3to2_io_out_sum)","FMA wiring"),
+                ("new.sv",b"_wideSum_z[",b"_wideSum_q[","Other FMA edits"),
+                ("bad.log",b"proof did fail",b"pass","Wide SAT result"),
+                ("all.ys",b"-prove different 0",b"-prove different 1","solver script")]:
+            bad=dict(z)
+            bad[key]=bad[key].replace(old,new,1)
+            self.assertNotEqual(z[key],bad[key])
+            with self.assertRaisesRegex(ValueError,message):
+                wide_review.arithmetic(proof,bad)
+        for key,old,new,message in [
+                ("Pair.sv",b"io_fflags(newFlags)",b"io_fflags(oldFlags)","FP comparison wiring"),
+                ("check.log",b"178358",b"178359","FP trace mismatch")]:
+            bad=dict(r)
+            bad[key]=bad[key].replace(old,new,1)
+            self.assertNotEqual(r[key],bad[key])
+            with self.assertRaisesRegex(ValueError,message):
+                wide_review.regression(folder,proof,z,run,bad)
 
     def test_linked_kit(self):
         folder=HERE/"evidence"

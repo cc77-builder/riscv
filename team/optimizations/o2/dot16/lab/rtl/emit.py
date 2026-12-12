@@ -18,10 +18,14 @@ def emit(root,src,out,profile,units):
     classes.mkdir()
     index=src/"out/xiangshan/test/runClasspath.json"
     identity=capture(src,index)
-    byte_adder=profile in ("paired","paired8","look","look8")
+    kit=profile in ("kit","kit8")
+    byte_adder=profile in ("paired","paired8","look","look8","wide","wide8") or kit
     installed=profile in ("installed","installed8") or byte_adder
     if profile=="release":
         require(identity["commit"]==RELEASE,"Wrong base")
+    elif kit:
+        from production import check_tree
+        check_tree(root,src,identity)
     else:
         kind="carry-src" if installed else "shared-src"
         receipt=json.loads((root/kind/"source.json").read_text())
@@ -38,9 +42,13 @@ def emit(root,src,out,profile,units):
     cp=":".join(identity["classpath"])
     env=dict(os.environ,VDOT_O2_ELASTIC="1",VDOT_T14_FUSED_INPUT="1",VDOT_O1_HANDOFF="0",
              VDOT_O1_TRACE="0",VDOT_O2_TRACE="0",VDOT_T12_TRACE="0",VDOT_T13_TRACE="0",
-             VDOT_DOT16=str(int(profile in ("shared","carry","installed","paired","look"))),NOOP_HOME=str(src),OMP_NUM_THREADS="1")
+             VDOT_DOT16=str(int(profile in ("shared","carry","installed","paired","look","wide","kit"))),
+             NOOP_HOME=str(src),OMP_NUM_THREADS="1")
     extra=[]
-    if byte_adder:
+    if profile.startswith("wide"):
+        from wide_overlay import generate
+        extra=generate(src,out)
+    elif byte_adder and not kit:
         from byte_overlay import generate
         extra=generate(src,out,profile.startswith("look"))
     # Evaluate the replacement carry network without changing the base
@@ -70,6 +78,7 @@ def emit(root,src,out,profile,units):
             if name=="VFEX0":
                 require((out/name/"VDotSegmentAdder.sv").exists()==bool(extra or installed),"Adder identity")
                 require((out/name/"VDotByteAdder.sv").exists()==byte_adder,"Byte carry network not selected")
+                require((out/name/"VDotWideSum.sv").exists()==(kit or profile.startswith("wide")),"FMA identity")
             rtl[name]={p.name:digest(p) for p in sorted((out/name).iterdir()) if p.is_file()}
             print(name,len(rtl[name]),flush=True)
     require(capture(src,index)==identity,"Different source after elaboration")
@@ -81,7 +90,7 @@ if __name__=="__main__":
     ap.add_argument("src",type=Path)
     ap.add_argument("out",type=Path)
     ap.add_argument("profile",choices=["release","shared8","shared","carry","carry8","installed","installed8",
-                                      "paired","paired8","look","look8"])
+                                      "paired","paired8","look","look8","wide","wide8","kit","kit8"])
     ap.add_argument("units",nargs="+",choices=["VFEX0","VFEX4"])
     a=ap.parse_args()
     emit(Path.cwd(),a.src.resolve(),a.out.resolve(),a.profile,a.units)
