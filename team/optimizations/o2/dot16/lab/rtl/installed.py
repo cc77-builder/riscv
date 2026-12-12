@@ -1,11 +1,30 @@
 """Verify each complete EXU in the integrated candidate against the tested prototypes."""
 import argparse
 import json
+import re
 from pathlib import Path
 import zipfile
 from check_exu import verify
 from common import digest,pin,require,save
 from rtl.overlay import RELEASE,git
+
+
+def log_events(path):
+    # Only this simulation logger has per-JVM strings. Match complete print
+    # statements, retaining every condition, argument and message. Preserve
+    # the header, synthesis guards, port order, clock edge and footer verbatim.
+    source=path.read_text()
+    start="  `ifndef SYNTHESIS\n    always @(posedge clock) begin\n"
+    end="    end // always @(posedge)\n  `endif // not def SYNTHESIS\n"
+    prefix,body=source.split(start)
+    events,suffix=body.split(end)
+    pattern=(r"      if \(\(`PRINTF_COND_\) & x1_bore(?:_\d+)? & ~reset\)\n"
+             r"        \$fwrite\(32'h80000002,\n"
+             r'                "\[ERROR\]\[time=%d\] xiangshan\.[\w.]+@[0-9a-f]+: [^"\n]*",\n'
+             r"                64'h0(?:, x2_bore(?:_\d+)?)?\);\n")
+    parts=re.findall(pattern,events)
+    require(parts and events=="".join(parts),"Unrecognized simulation code")
+    return prefix,sorted(re.sub(r"@[0-9a-f]+: ","@: ",s,count=1) for s in parts),suffix
 
 
 def compare(root,dest):
@@ -37,19 +56,26 @@ def compare(root,dest):
                 return {p.name:digest(p) for p in (d/unit).iterdir()
                         if p.is_file() and p.suffix in (".v",".sv",".svh",".vh")}
             x,y=hardware(base),hardware(folder)
-            require(x and x==y,("RTL differs",sorted(set(x)^set(y)),
-                                [k for k in sorted(set(x)&set(y)) if x[k]!=y[k]]))
-            results.append(dict(unit=unit,mode=b["profile"],rtl=y,
+            require(x and set(x)==set(y),"Different module list")
+            diff=[k for k in sorted(x) if x[k]!=y[k]]
+            require(not diff or diff==["LogPerfEndpoint.sv"],("RTL differs",diff))
+            log="LogPerfEndpoint.sv"
+            old,new=base/unit/log,folder/unit/log
+            before,after=log_events(old),log_events(new)
+            require(before==after,"Different diagnostic predicates, signals or messages")
+            members.update([old,new])
+            results.append(dict(unit=unit,mode=b["profile"],rtl=y,byte_differences=diff,
+                                print_events=len(before[1]),logger_before=x[log],
                                 baseline=digest(base/"result.json"),installed=digest(folder/"result.json")))
             members.update(folder/n for n in ("result.json","plan.json",unit+".log","scalac.log"))
     zip_path=dest.with_suffix(".zip")
     with zipfile.ZipFile(zip_path,"x",zipfile.ZIP_DEFLATED,compresslevel=4) as z:
         for p in sorted(members):
             z.write(p,p.relative_to(root))
-    save(dest.with_suffix(".json"),dict(status="INSTALLED_RTL_IDENTICAL",receipt=digest(stamped),
+    save(dest.with_suffix(".json"),dict(status="INSTALLED_DESIGN_IDENTICAL",receipt=digest(stamped),
          patch=digest(patch),source=receipt["source_tree"],commit=git(src,"rev-parse","HEAD"),
          units=results,archive=digest(zip_path)))
-    print("INSTALLED_RTL_IDENTICAL",len(results),[len(x["rtl"]) for x in results])
+    print("INSTALLED_DESIGN_IDENTICAL",[(x["unit"],len(x["rtl"]),x["byte_differences"]) for x in results])
 
 
 if __name__=="__main__":

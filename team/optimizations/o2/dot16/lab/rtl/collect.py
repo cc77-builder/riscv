@@ -9,6 +9,7 @@ import zipfile
 from check_exu import verify
 from common import digest,pin,require,save
 from hardware_cost import worst_setup_path
+import pathcheck
 
 ARMS={"unit8":("exu8","release"),"unit8s":("exu8s","shared8"),"unit16":("exu16a","shared"),
       "unitcarry8":("exucarry8","carry8"),"unitcarry":("exucarry","carry")}
@@ -47,13 +48,23 @@ def cost(root,folder,kind,files):
         pin(stem/"rtl"/name,h)
         if name!="ClockGate.map.v":
             pin(folder/unit/name,h)
-    require(not read(stem/"coverage.json")["other_unconstrained"],"Unconstrained endpoint")
+    coverage=read(stem/"coverage.json")
+    require(not coverage["other_unconstrained"],"Unconstrained endpoint")
     area,=re.findall(r"Chip area for module .*?:\s*([0-9.]+)",(stem/"map.log").read_text())
     require(float(area)==trial["area"],"Incorrect area")
     paths=trial["setup_slack_ns"]
     require(set(paths)=={"global","r2r","i2r","r2o","i2o","ready"},"Timing groups")
-    for name,v in paths.items():
-        require(worst_setup_path((stem/(name+".rpt")).read_text())[0]==v,"Timing path")
+    if "pathcheck" in ident:
+        pin(Path(pathcheck.__file__),ident["pathcheck"])
+    if None in paths.values():
+        require("pathcheck" in ident,"Empty path without proof")
+        m=read(stem/"mapped.json")["modules"][ident["top"]]
+        require(pathcheck.check(stem,m)==(paths,coverage["empty_path_groups"]),"Structural path proof")
+        del m
+    else:
+        require(not coverage.get("empty_path_groups"),"Spurious empty path group")
+        for name,v in paths.items():
+            require(worst_setup_path((stem/(name+".rpt")).read_text())[0]==v,"Timing path")
     eq=[p for p in stem.iterdir() if p.suffix in (".rpt",".ys",".tcl",".constr",".py")]
     eq.extend(stem/s for s in ["identity.json","coverage.json","result.json","sta.log","sv2v.log"])
     if (stem/"rtl/ClockGate.map.v").exists():

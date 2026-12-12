@@ -10,7 +10,8 @@ import subprocess
 import sys
 from check_exu import verify
 from common import SRC,digest,pin,require,save
-from hardware_cost import BASE,audit_setup,mapped_scan_ports,worst_setup_path
+from hardware_cost import BASE,audit_setup,mapped_scan_ports
+import pathcheck
 from stage_core_cost import dependencies
 
 LIB="8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1"
@@ -62,7 +63,8 @@ def map_unit(src,boundary,out):
     ids={p.name:digest(p) for p in sorted(rtl.iterdir())}
     tools={s:digest(Path(shutil.which(s)).resolve()) for s in ("yosys","berkeley-abc","sta")}
     save(out/"identity.json",dict(rtl_sha256=ids,liberty_sha256=LIB,sv2v=SV2V,exu=digest(src/"result.json"),
-         profile=hw,top=top,period_ns=4,load_ff=5,tools=tools,boundary=boundary,script=digest(Path(__file__))))
+         profile=hw,top=top,period_ns=4,load_ff=5,tools=tools,boundary=boundary,script=digest(Path(__file__)),
+         pathcheck=digest(Path(pathcheck.__file__))))
     files=[p for p in sorted(rtl.iterdir()) if p.name!="ClockGate.sv"]
     with (out/"design.v").open("xb") as design,(out/"sv2v.log").open("xb") as log:
         subprocess.run([converter,"-DSYNTHESIS",*files],stdout=design,stderr=log,check=True)
@@ -105,8 +107,11 @@ def map_unit(src,boundary,out):
     command(["sta","-exit","timing.tcl"],"sta")
     log=(out/"sta.log").read_text()
     require("TIMING_COMPLETE" in log and not re.search(r"^Error[: ]",log,re.M),"OpenSTA failed")
-    paths={n:worst_setup_path((out/(n+".rpt")).read_text())[0] for n in groups}
-    save(out/"coverage.json",audit_setup(out,m,by_name,scan))
+    require(tuple(groups)==pathcheck.GROUPS,"Path groups changed")
+    paths,empty=pathcheck.check(out,m)
+    coverage=audit_setup(out,m,by_name,scan)
+    coverage["empty_path_groups"]=empty
+    save(out/"coverage.json",coverage)
     nets={n:(p["direction"],len(p["bits"])) for n,p in m["ports"].items()}
     require(verify(src,unit)==plan and ids=={p.name:digest(p) for p in rtl.iterdir()},"Changed inputs")
     save(out/"result.json",dict(status="MAPPED_AND_TIMED",top=top,arm=hw,area=float(area),

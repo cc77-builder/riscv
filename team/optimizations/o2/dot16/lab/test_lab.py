@@ -13,6 +13,8 @@ from exclusive import MAX, headroom
 from common import HERE
 from budget import decisions, host
 from run import decode
+from report import delta,grouped,segment
+from rtl.pathcheck import absent
 
 
 class Evidence(unittest.TestCase):
@@ -89,6 +91,44 @@ class Evidence(unittest.TestCase):
         self.assertEqual(cases["rvv4"]["instret"],[356])
         self.assertEqual(cases["oct"]["instret"],[156])
         self.assertEqual(len(data["rejected"]),4)
+
+    def test_scope_and_denominator(self):
+        base=dict(name="ta288",method="ta",build="gemv-02",key="K=288",core="base01",hw="hw0",
+                  unit="周期",sample=1,index="id0",elf="rom",retired=200,value=250)
+        alt=dict(base,core="share01",hw="hw1",value=210)
+        software=dict(alt,name="packed288",method="packed",retired=120,value=180)
+        pairs=grouped([alt,software,base])
+        self.assertEqual({p["kind"] for p in pairs},{"software","hardware","combined"})
+        self.assertAlmostEqual(delta(base,alt,"hardware")["saved"],.16)
+        for a,b,scope in ((base,alt,"software"),(base,software,"hardware"),
+                          (base,dict(alt,retired=201),"hardware"),(base,dict(alt,key="K=768"),"hardware"),
+                          (alt,dict(software,elf="rebuilt"),"software"),(base,alt,"combined"),
+                          (base,dict(software,index="other"),"combined"),
+                          (base,dict(alt,value=0),"hardware")):
+            with self.assertRaises(ValueError):
+                delta(a,b,scope)
+        with self.assertRaises(ValueError):
+            grouped([base,dict(alt,elf="second")])
+        self.assertEqual(segment(HERE/"evidence",[])["rows"]["after"],38592)
+
+    def test_missing_setup_paths_require_structural_proof(self):
+        def port(b,d="input"):
+            return dict(bits=[b],direction=d)
+        def cell(kind,a,b,c):
+            return dict(type=kind,port_directions={"A":"input","B":"input","Y":"output"},
+                        connections={"A":[a],"B":[b],"Y":[c]})
+        m=dict(ports=dict(clock=port(2),io_out_ready=port(3),io_in_ready=port(4,"output"),data=port(5)),
+               cells=dict(q=cell("DFF_X1",2,3,6),gate=cell("AOI21_X1",6,5,4)))
+        self.assertEqual(absent(m,"ready")["register_boundaries"],1)
+        with self.assertRaises(ValueError):
+            absent(m,"i2o")
+        with self.assertRaises(ValueError):
+            absent(m,"global")
+        for invalid in (cell("OR2_X1",6,3,4),cell("MYSTERY",6,5,4),
+                        cell("AND2_X1",6,4,4),cell("AND2_X1",6,"x",4)):
+            m["cells"]["gate"]=invalid
+            with self.assertRaises(ValueError):
+                absent(m,"ready")
 
     def test_bundle_tampering(self):
         src=HERE/"evidence/c8-expanded"

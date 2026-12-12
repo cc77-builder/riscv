@@ -1,0 +1,704 @@
+{
+  "release": "c0d0a892a8315d34812810445b8d17e32d6050bf",
+  "baseline": "9959e77ab6143a0047378dd589b150430e22722abd34932a052a6442e7c138ec",
+  "reference": {
+    "storage": {
+      "before": 12744196,
+      "after": 12370948,
+      "saved": 0.029287685154873677,
+      "speedup": 1.0301713336762874
+    },
+    "rows": {
+      "before": 55008,
+      "after": 38592,
+      "saved": 0.2984293193717278,
+      "speedup": 1.4253731343283582
+    },
+    "greedy": {
+      "before": 9526363,
+      "after": 8466476,
+      "saved": 0.11125830497956035,
+      "speedup": 1.1251863230935752
+    },
+    "greedy_bound": {
+      "before": 9821679,
+      "after": 8762150,
+      "saved": 0.10787656570735005,
+      "speedup": 1.1209211209577559
+    },
+    "all": {
+      "before": 13473872,
+      "after": 12561392,
+      "saved": 0.0677221811221006,
+      "speedup": 1.0726416308001534
+    },
+    "all_bound": {
+      "before": 13769188,
+      "after": 12857066,
+      "saved": 0.06624370296926729,
+      "speedup": 1.0709432463051836
+    }
+  },
+  "inputs": {
+    "micro-f149.json": "900374e04f0213b8257210b9a48b206b993d7c4bba1042374f688cd17b270204",
+    "micro-prefix.json": "6089606346affc933a54b4c628f424da862cb214d4462e22dac12dbd97856287",
+    "c8-expanded.json": "d5419ff2a5e2d1a74e22dcd00a3887de4edf533cee51f9ef3e5e732a10b6169b",
+    "stream-prefix.json": "dbf631ef5401741d471eea859620e63f17b36e16894e33617a9b3920f34093fc",
+    "units.json": "ce610a4e4188501c332668e3ce331ec41bcb86f8bf0bb8e0a549e630c7800418",
+    "segment-packing.json": "3e96d2a084aa74d2b32347b894f10cf4d39e5e11616e37f7f99d3cf9e4d17640",
+    "segment-check.json": "b6a5c4ceafe061925f5bad2756371fc45da13ea6b68c6bbfe877be393d7920ad"
+  },
+  "hardware": {
+    "f149": "f14918658fcd2f19c9fb6c1d493025d98f727ac985ea73129edc58270fa6977d",
+    "prefix": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887"
+  },
+  "official": [
+    {
+      "key": "single",
+      "core": "f149",
+      "vdot": {
+        "before": 71.0,
+        "after": 71,
+        "saved": 0.0,
+        "speedup": 1.0
+      },
+      "rvv": {
+        "before": 85.25,
+        "after": 85.25,
+        "saved": 0.0,
+        "speedup": 1.0
+      },
+      "vs_rvv": {
+        "before": 85.25,
+        "after": 71,
+        "saved": 0.1671554252199413,
+        "speedup": 1.2007042253521127
+      }
+    },
+    {
+      "key": "chain",
+      "core": "f149",
+      "vdot": {
+        "before": 1857.0,
+        "after": 1857,
+        "saved": 0.0,
+        "speedup": 1.0
+      },
+      "rvv": {
+        "before": 5440.5,
+        "after": 5440.5,
+        "saved": 0.0,
+        "speedup": 1.0
+      },
+      "vs_rvv": {
+        "before": 5440.5,
+        "after": 1857,
+        "saved": 0.6586710780259167,
+        "speedup": 2.9297253634894993
+      }
+    },
+    {
+      "key": "batch",
+      "core": "f149",
+      "vdot": {
+        "before": 221.0,
+        "after": 221,
+        "saved": 0.0,
+        "speedup": 1.0
+      },
+      "rvv": {
+        "before": 678.0,
+        "after": 678,
+        "saved": 0.0,
+        "speedup": 1.0
+      },
+      "vs_rvv": {
+        "before": 678,
+        "after": 221,
+        "saved": 0.6740412979351033,
+        "speedup": 3.067873303167421
+      }
+    },
+    {
+      "key": "stream",
+      "core": "f149",
+      "vdot": {
+        "before": 1127.5,
+        "after": 1127.5,
+        "saved": 0.0,
+        "speedup": 1.0
+      },
+      "rvv": {
+        "before": 1133.0,
+        "after": 1133,
+        "saved": 0.0,
+        "speedup": 1.0
+      },
+      "vs_rvv": {
+        "before": 1133,
+        "after": 1127.5,
+        "saved": 0.004854368932038833,
+        "speedup": 1.0048780487804878
+      }
+    },
+    {
+      "key": "single",
+      "core": "prefix",
+      "vdot": {
+        "before": 71.0,
+        "after": 71,
+        "saved": 0.0,
+        "speedup": 1.0
+      },
+      "rvv": {
+        "before": 85.25,
+        "after": 85.25,
+        "saved": 0.0,
+        "speedup": 1.0
+      },
+      "vs_rvv": {
+        "before": 85.25,
+        "after": 71,
+        "saved": 0.1671554252199413,
+        "speedup": 1.2007042253521127
+      }
+    },
+    {
+      "key": "chain",
+      "core": "prefix",
+      "vdot": {
+        "before": 1857.0,
+        "after": 1857,
+        "saved": 0.0,
+        "speedup": 1.0
+      },
+      "rvv": {
+        "before": 5440.5,
+        "after": 5440.5,
+        "saved": 0.0,
+        "speedup": 1.0
+      },
+      "vs_rvv": {
+        "before": 5440.5,
+        "after": 1857,
+        "saved": 0.6586710780259167,
+        "speedup": 2.9297253634894993
+      }
+    },
+    {
+      "key": "batch",
+      "core": "prefix",
+      "vdot": {
+        "before": 221.0,
+        "after": 221,
+        "saved": 0.0,
+        "speedup": 1.0
+      },
+      "rvv": {
+        "before": 678.0,
+        "after": 678,
+        "saved": 0.0,
+        "speedup": 1.0
+      },
+      "vs_rvv": {
+        "before": 678,
+        "after": 221,
+        "saved": 0.6740412979351033,
+        "speedup": 3.067873303167421
+      }
+    },
+    {
+      "key": "stream",
+      "core": "prefix",
+      "vdot": {
+        "before": 1127.5,
+        "after": 1127.5,
+        "saved": 0.0,
+        "speedup": 1.0
+      },
+      "rvv": {
+        "before": 1133.0,
+        "after": 1133,
+        "saved": 0.0,
+        "speedup": 1.0
+      },
+      "vs_rvv": {
+        "before": 1133,
+        "after": 1127.5,
+        "saved": 0.004854368932038833,
+        "speedup": 1.0048780487804878
+      }
+    }
+  ],
+  "workloads": [
+    {
+      "build": "c8-04",
+      "index": "f43de8a67b67278ec912309eb46d4673a0ce121d0b337b9f5e967c72c03b5e7b",
+      "elf": "910050bfda4aa5385732787514de2196ed20a58221a5201b59ec125d929c859d",
+      "source": "c8-expanded.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "dot16",
+      "method": "dot16",
+      "key": "8 × 32 矩阵调用",
+      "unit": "周期",
+      "sample": 192,
+      "value": 116.375,
+      "first": 307,
+      "retired": 34.5625,
+      "total": 22344
+    },
+    {
+      "build": "c8-04",
+      "index": "f43de8a67b67278ec912309eb46d4673a0ce121d0b337b9f5e967c72c03b5e7b",
+      "elf": "910050bfda4aa5385732787514de2196ed20a58221a5201b59ec125d929c859d",
+      "source": "c8-expanded.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "dot8",
+      "method": "dot8",
+      "key": "8 × 32 矩阵调用",
+      "unit": "周期",
+      "sample": 192,
+      "value": 199.61979166666666,
+      "first": 488,
+      "retired": 169.5625,
+      "total": 38327
+    },
+    {
+      "build": "c8-04",
+      "index": "f43de8a67b67278ec912309eb46d4673a0ce121d0b337b9f5e967c72c03b5e7b",
+      "elf": "910050bfda4aa5385732787514de2196ed20a58221a5201b59ec125d929c859d",
+      "source": "c8-expanded.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "offset",
+      "method": "offset",
+      "key": "8 × 32 矩阵调用",
+      "unit": "周期",
+      "sample": 192,
+      "value": 175.73958333333334,
+      "first": 408,
+      "retired": 67.5625,
+      "total": 33742
+    },
+    {
+      "build": "c8-04",
+      "index": "f43de8a67b67278ec912309eb46d4673a0ce121d0b337b9f5e967c72c03b5e7b",
+      "elf": "910050bfda4aa5385732787514de2196ed20a58221a5201b59ec125d929c859d",
+      "source": "c8-expanded.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "rvv",
+      "method": "rvv",
+      "key": "8 × 32 矩阵调用",
+      "unit": "周期",
+      "sample": 192,
+      "value": 227.52083333333334,
+      "first": 456,
+      "retired": 117.5625,
+      "total": 43684
+    },
+    {
+      "build": "c8-04",
+      "index": "f43de8a67b67278ec912309eb46d4673a0ce121d0b337b9f5e967c72c03b5e7b",
+      "elf": "910050bfda4aa5385732787514de2196ed20a58221a5201b59ec125d929c859d",
+      "source": "c8-expanded.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "slide",
+      "method": "slide",
+      "key": "8 × 32 矩阵调用",
+      "unit": "周期",
+      "sample": 192,
+      "value": 259.375,
+      "first": 480,
+      "retired": 68.5625,
+      "total": 49800
+    },
+    {
+      "build": "stream-01",
+      "index": "1f43f34e991b2a9413d412a82255d0a328c893f4b276756687a7aee320f973a5",
+      "elf": "c4f8e1aa7f664207ec54b672fa8e0d3ff64f44697183feb03dc065dfc452a2a1",
+      "source": "stream-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "dot8",
+      "method": "dot8",
+      "key": "64 对流式输入",
+      "unit": "周期",
+      "sample": 12,
+      "value": 1126,
+      "retired": 648,
+      "first": [
+        2566,
+        2521,
+        2521
+      ],
+      "values": [
+        1126,
+        1126,
+        1126,
+        1126,
+        1126,
+        1126,
+        1126,
+        1126,
+        1126,
+        1126,
+        1126,
+        1126
+      ]
+    },
+    {
+      "build": "stream-01",
+      "index": "1f43f34e991b2a9413d412a82255d0a328c893f4b276756687a7aee320f973a5",
+      "elf": "c4f8e1aa7f664207ec54b672fa8e0d3ff64f44697183feb03dc065dfc452a2a1",
+      "source": "stream-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "oct",
+      "method": "oct",
+      "key": "64 对流式输入",
+      "unit": "周期",
+      "sample": 12,
+      "value": 482.9166666666667,
+      "retired": 156,
+      "first": [
+        1020,
+        951,
+        947
+      ],
+      "values": [
+        482,
+        487,
+        482,
+        482,
+        483,
+        482,
+        482,
+        482,
+        483,
+        482,
+        482,
+        486
+      ]
+    },
+    {
+      "build": "stream-01",
+      "index": "1f43f34e991b2a9413d412a82255d0a328c893f4b276756687a7aee320f973a5",
+      "elf": "c4f8e1aa7f664207ec54b672fa8e0d3ff64f44697183feb03dc065dfc452a2a1",
+      "source": "stream-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "pair",
+      "method": "pair",
+      "key": "64 对流式输入",
+      "unit": "周期",
+      "sample": 12,
+      "value": 1124.0833333333333,
+      "retired": 520,
+      "first": [
+        2564,
+        2521,
+        2520
+      ],
+      "values": [
+        1124,
+        1124,
+        1124,
+        1124,
+        1124,
+        1124,
+        1124,
+        1124,
+        1124,
+        1124,
+        1124,
+        1125
+      ]
+    },
+    {
+      "build": "stream-01",
+      "index": "1f43f34e991b2a9413d412a82255d0a328c893f4b276756687a7aee320f973a5",
+      "elf": "c4f8e1aa7f664207ec54b672fa8e0d3ff64f44697183feb03dc065dfc452a2a1",
+      "source": "stream-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "quad",
+      "method": "quad",
+      "key": "64 对流式输入",
+      "unit": "周期",
+      "sample": 12,
+      "value": 489.6666666666667,
+      "retired": 193,
+      "first": [
+        1193,
+        1157,
+        1162
+      ],
+      "values": [
+        493,
+        493,
+        489,
+        489,
+        489,
+        489,
+        489,
+        489,
+        489,
+        489,
+        489,
+        489
+      ]
+    },
+    {
+      "build": "stream-01",
+      "index": "1f43f34e991b2a9413d412a82255d0a328c893f4b276756687a7aee320f973a5",
+      "elf": "c4f8e1aa7f664207ec54b672fa8e0d3ff64f44697183feb03dc065dfc452a2a1",
+      "source": "stream-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "rvv",
+      "method": "rvv",
+      "key": "64 对流式输入",
+      "unit": "周期",
+      "sample": 12,
+      "value": 1139.25,
+      "retired": 904,
+      "first": [
+        2579,
+        2535,
+        2535
+      ],
+      "values": [
+        1139,
+        1139,
+        1139,
+        1140,
+        1140,
+        1139,
+        1139,
+        1139,
+        1140,
+        1139,
+        1139,
+        1139
+      ]
+    },
+    {
+      "build": "stream-01",
+      "index": "1f43f34e991b2a9413d412a82255d0a328c893f4b276756687a7aee320f973a5",
+      "elf": "c4f8e1aa7f664207ec54b672fa8e0d3ff64f44697183feb03dc065dfc452a2a1",
+      "source": "stream-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "rvv4",
+      "method": "rvv4",
+      "key": "64 对流式输入",
+      "unit": "周期",
+      "sample": 12,
+      "value": 747.3333333333334,
+      "retired": 356,
+      "first": [
+        1399,
+        1341,
+        1329
+      ],
+      "values": [
+        748,
+        748,
+        747,
+        747,
+        747,
+        747,
+        748,
+        747,
+        747,
+        747,
+        748,
+        747
+      ]
+    }
+  ],
+  "comparisons": [
+    {
+      "kind": "software",
+      "key": "64 对流式输入",
+      "before_id": [
+        "prefix",
+        "dot8"
+      ],
+      "after_id": [
+        "prefix",
+        "oct"
+      ],
+      "before": 1126,
+      "after": 482.9166666666667,
+      "saved": 0.5711219656601539,
+      "speedup": 2.331665228645384
+    },
+    {
+      "kind": "software",
+      "key": "64 对流式输入",
+      "before_id": [
+        "prefix",
+        "dot8"
+      ],
+      "after_id": [
+        "prefix",
+        "pair"
+      ],
+      "before": 1126,
+      "after": 1124.0833333333333,
+      "saved": 0.001702190645352375,
+      "speedup": 1.0017050930387723
+    },
+    {
+      "kind": "software",
+      "key": "64 对流式输入",
+      "before_id": [
+        "prefix",
+        "dot8"
+      ],
+      "after_id": [
+        "prefix",
+        "quad"
+      ],
+      "before": 1126,
+      "after": 489.6666666666667,
+      "saved": 0.5651272942569567,
+      "speedup": 2.299523485364193
+    },
+    {
+      "kind": "software",
+      "key": "64 对流式输入",
+      "before_id": [
+        "prefix",
+        "dot8"
+      ],
+      "after_id": [
+        "prefix",
+        "rvv"
+      ],
+      "before": 1126,
+      "after": 1139.25,
+      "saved": -0.011767317939609168,
+      "speedup": 0.988369541364933
+    },
+    {
+      "kind": "software",
+      "key": "64 对流式输入",
+      "before_id": [
+        "prefix",
+        "dot8"
+      ],
+      "after_id": [
+        "prefix",
+        "rvv4"
+      ],
+      "before": 1126,
+      "after": 747.3333333333334,
+      "saved": 0.33629366489046775,
+      "speedup": 1.5066904549509366
+    },
+    {
+      "kind": "software",
+      "key": "8 × 32 矩阵调用",
+      "before_id": [
+        "prefix",
+        "dot8"
+      ],
+      "after_id": [
+        "prefix",
+        "dot16"
+      ],
+      "before": 199.61979166666666,
+      "after": 116.375,
+      "saved": 0.4170167245023091,
+      "speedup": 1.71531507339778
+    },
+    {
+      "kind": "software",
+      "key": "8 × 32 矩阵调用",
+      "before_id": [
+        "prefix",
+        "dot8"
+      ],
+      "after_id": [
+        "prefix",
+        "offset"
+      ],
+      "before": 199.61979166666666,
+      "after": 175.73958333333334,
+      "saved": 0.11962846035431929,
+      "speedup": 1.1358840614071481
+    },
+    {
+      "kind": "software",
+      "key": "8 × 32 矩阵调用",
+      "before_id": [
+        "prefix",
+        "dot8"
+      ],
+      "after_id": [
+        "prefix",
+        "rvv"
+      ],
+      "before": 199.61979166666666,
+      "after": 227.52083333333334,
+      "saved": -0.1397709186735201,
+      "speedup": 0.8773692885266916
+    },
+    {
+      "kind": "software",
+      "key": "8 × 32 矩阵调用",
+      "before_id": [
+        "prefix",
+        "dot8"
+      ],
+      "after_id": [
+        "prefix",
+        "slide"
+      ],
+      "before": 199.61979166666666,
+      "after": 259.375,
+      "saved": -0.29934510919195345,
+      "speedup": 0.7696184738955822
+    }
+  ],
+  "area": {
+    "unitcarry8": {
+      "mac_and_dot": {
+        "before": 95083.296,
+        "after": 81282.418,
+        "saved": 0.1451451367441028,
+        "speedup": 1.1697892156702325
+      },
+      "extra_area": {
+        "before": 14646.492,
+        "after": 845.6140000000014,
+        "saved": 0.9422650829973483,
+        "speedup": 17.320541050644827
+      },
+      "slack": 0.973217,
+      "baseline_slack": -0.601592
+    },
+    "unitcarry": {
+      "mac_and_dot": {
+        "before": 95083.296,
+        "after": 82112.338,
+        "saved": 0.1364167897587395,
+        "speedup": 1.1579660050600435
+      },
+      "extra_area": {
+        "before": 14646.492,
+        "after": 1675.5339999999997,
+        "saved": 0.8856016853728524,
+        "speedup": 8.741387521828864
+      },
+      "slack": 1.05996,
+      "baseline_slack": -0.601592
+    }
+  }
+}

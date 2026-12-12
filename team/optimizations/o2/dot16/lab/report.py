@@ -1,0 +1,297 @@
+"""Build a comparison ledger from rechecked archives, never from prose or instruction estimates."""
+from collections import defaultdict
+from pathlib import Path
+import argparse
+import json
+import math
+import statistics
+from bundle import verify
+from common import HERE,digest,pin,require,save
+from compare_micro import compare,SCENARIOS
+
+KIND={"stream-01":"64 对流式输入","stream-02":"64 对流式输入，等宽对照",
+      "c8-04":"8 × 32 矩阵调用","gemv-02":"真实权重矩阵","bos-04":"TinyStories 15M 首词"}
+SCENARIO={"single":"单次","chain":"256 次依赖","batch":"128 次独立","stream":"64 对流式"}
+ORDER=("base01","f149","prefix","share01")
+LABEL={"dot8":"原 dot8","rvv":"原 RVV","dot16":"dot16","pair":"dot8 合并加载",
+       "offset":"dot8 偏移加载","slide":"dot8 滑动","quad":"dot8 四对","oct":"dot8 八对",
+       "rvv4":"RVV 四对","rvv8":"RVV 八对","flat":"dot8 八对展开","rvvflat":"RVV 八对展开",
+       "ta":"11 月 TA（dot8）","fr":"11 月 FR（RVV）","nq":"首版 NQ（dot16）",
+       "pq":"首版 PQ（RVV）","packed":"12 月打包","unroll3":"三组展开",
+       "addr3":"三组独立寻址","logits":"12 月完整","greedy":"12 月贪心",
+       "next_logits":"两参考词完整","next_greedy":"两参考词贪心"}
+
+
+def trial(build,index,report,t):
+    """Each ID is scoped by the executable, compared bytes and hardware."""
+    suite=report["suite"]
+    require(suite==build.split("-")[0],"Workload type")
+    label=t["name"]
+    base=dict(build=build,index=report["index"],elf=report["elf"],source=index,
+              core=t["core"],hw=t["hardware"],name=label,method=label,
+              key=KIND[build],unit="周期",sample=1)
+    if suite=="stream":
+        require(len(t["windows"])==12 and len(t["instret"])==1,"Stream protocol")
+        require(math.isclose(statistics.mean(t["windows"]),t["cycles"],rel_tol=1e-12),"Stream mean")
+        return [dict(base,value=t["cycles"],sample=12,retired=t["instret"][0],
+                     first=t["first"],values=t["windows"])]
+    if suite=="c8":
+        require(t["calls"]==192 and len(t["instret_per_window"])==1,"C8 protocol")
+        return [dict(base,value=t["warm_total"]/192,sample=192,first=t["cold"],
+                     retired=t["instret_per_window"][0]/16,total=t["warm_total"])]
+    if suite=="gemv":
+        k=t["fields"][0]
+        require(k in (288,768) and t["fields"][1:]==[288,8,7,1,1280] and label.endswith(str(k)),
+                "Mismatched matrix shape")
+        base.update(key=KIND[build]+" K="+str(k),method=label[:-len(str(k))])
+        return [dict(base,value=t["cycles"],retired=t["instret"])]
+    require(suite=="bos" and build=="bos-04","Unknown scope")
+    short=label in ("greedy","next_greedy")
+    require(t["fields"][:3]==[1,9038,0x414486f4] and t["fields"][-2:]==[28092 if short else 156092,1],
+            "Different output contract")
+    require(t["overhead"]>0 and t["total"]==t["cycles"]+t["overhead"],"Missing binding")
+    scope=KIND[build]+("，贪心" if short else "，完整分数")
+    return [dict(base,key=scope+"，前向",value=t["cycles"],retired=t["instret"],
+                 rows=t["fields"][3],bind=t["overhead"]),
+            dict(base,key=scope+"，绑定加前向",value=t["total"],bind=t["overhead"])]
+
+
+def baseline(key,methods):
+    if "贪心" in key:
+        choices=["greedy","next_greedy"]
+    elif "完整分数" in key:
+        choices=["logits","nq","ta","fr","pq","next_logits"]
+    elif "K=" in key:
+        choices=["packed","nq","ta","fr","rvv","pq"]
+    else:
+        choices=["dot8","oct","rvv"]
+    return next((m for m in choices if m in methods),None)
+
+
+def delta(a,b,scope):
+    for key in ("key","unit","sample","index","elf","build"):
+        require(a[key]==b[key],"Different workload "+key)
+    if scope=="software":
+        require(a["hw"]==b["hw"] and a["core"]==b["core"],"Different core")
+    elif scope=="hardware":
+        require(a["name"]==b["name"] and a["hw"]!=b["hw"] and a["retired"]==b["retired"],
+                "Hardware change requires paired code and retirement")
+    else:
+        require(scope=="combined" and a["name"]!=b["name"] and a["hw"]!=b["hw"],"Ambiguous comparison")
+    return ratio(a["value"],b["value"])
+
+
+def ratio(old,new):
+    require(all(math.isfinite(x) and x>0 for x in (old,new)),"Invalid measurement")
+    return dict(before=old,after=new,saved=1-new/old,speedup=old/new)
+
+
+def grouped(rows):
+    groups=defaultdict(dict)
+    identities={}
+    for row in rows:
+        require(row["core"] in ORDER,"Unregistered hardware generation")
+        k=(row["key"],row["core"])
+        mark=row["index"],row["elf"]
+        require(identities.setdefault(row["build"],mark)==mark,"Two images share one build label")
+        require(row["method"] not in groups[k],"Repeated measurement requires a new cohort")
+        groups[k][row["method"]]=row
+    result=[]
+    def include(kind,a,b):
+        result.append(dict(kind=kind,key=a["key"],before_id=[a["core"],a["method"]],
+                           after_id=[b["core"],b["method"]],**delta(a,b,kind)))
+    for (key,core),g in sorted(groups.items()):
+        ref=baseline(key,g)
+        if ref:
+            for name,t in g.items():
+                if name!=ref:
+                    include("software",g[ref],t)
+        for (key2,core2),other in sorted(groups.items()):
+            if key2!=key or ORDER.index(core2)<=ORDER.index(core):
+                continue
+            for method in sorted(g.keys() & other.keys()):
+                if "retired" in g[method]:
+                    include("hardware",g[method],other[method])
+            if "K=" in key or "完整分数" in key:
+                for a,b in (("ta","nq"),("ta","packed"),("ta","logits"),("ta","next_logits"),
+                            ("nq","packed"),("nq","logits"),("nq","next_logits")):
+                    if a in g and b in other:
+                        include("combined",g[a],other[b])
+    return result
+
+
+def check_micro(root,folder):
+    files=sorted(folder.glob("micro-*.json"))
+    runs=[p for p in files if "images" in json.loads(p.read_text())]
+    history=compare(root/"dot8",runs)
+    require({"prefix","f149"}<=history["runs"].keys()<=set(ORDER),"Core coverage")
+    table=[]
+    for name,run in history["runs"].items():
+        for sid in SCENARIOS:
+            stats,=[v for v in run["summary"] if v["scenario"]==sid]
+            d={}
+            for method in ["vdot","rvv"]:
+                entries=[v for v in run["historical"] if v["scenario"]==sid and v["method"]==method]
+                require(len(entries)==3 and stats["windows_per_method"]==12,"Micro measurements missing")
+                measured=statistics.mean(v["replay_mean"] for v in entries)
+                require(math.isclose(measured,stats[method+"_mean"],abs_tol=1e-9),"Summary disagrees with samples")
+                d[method]=ratio(statistics.mean(x["november_mean"] for x in entries),measured)
+            table.append(dict(key=sid,core=name,vdot=d["vdot"],rvv=d["rvv"],
+                              vs_rvv=ratio(d["rvv"]["after"],d["vdot"]["after"])))
+    return history,table,runs
+
+
+def segment(folder,inputs):
+    # These are five NEMU traces. Never mix instructions with DUT clocks.
+    items=[folder/(name+".json") for name in ("segment-packing","segment-check")]
+    inputs.extend(items)
+    pack,t=[json.loads(p.read_text()) for p in items]
+    require(pack["previous"]==t["before"]["model"] and pack["model"]==t["after"]["model"]
+            and t["check"]["proof"]==pack["proof"] and pack["proof"]["certified_rows"]==32000,
+            "Model identity")
+    answer=dict(storage=ratio(pack["bytes"]+pack["saved"],pack["bytes"]))
+    probes=t["check"]["cases"][:5]
+    require([p["label"] for p in probes]==[f"probe{i}" for i in range(5)],"Five ordered inputs")
+    for trial,size in (("greedy",195852),("all",835852)):
+        a,b=[t[side]["trials"][trial] for side in ("before","after")]
+        require(a["trace_sha256"]==b["trace_sha256"],"Output bytes")
+        for side,r in (("before",a),("after",b)):
+            require(r["positive"]=="PASS" and r["flags"]==[1]*5 and r["compared_bytes"]==size and
+                    len(r["per_forward"])==5 and sum(r["per_forward"])==r["total_forward"] and
+                    all(n>0 for n in [*r["per_forward"],r["bind"]]),"Reference counts")
+            if trial=="greedy":
+                for key,field in (("winners","winner"),("score_bits","bits"),("rows",side)):
+                    require(r[key]==[p[field] for p in probes],"Winner, score or evaluated rows")
+            else:
+                require(r["trace_sha256"]==t["gold"],"Full reference output")
+        if trial=="greedy":
+            answer["rows"]=ratio(sum(a["rows"]),sum(b["rows"]))
+        answer[trial]=ratio(a["total_forward"],b["total_forward"])
+        answer[trial+"_bound"]=ratio(a["total_forward"]+a["bind"],b["total_forward"]+b["bind"])
+    return answer
+
+
+def compile_report(root,folder):
+    history,official,inputs=check_micro(root,folder)
+    rows=[]
+    seen={name:v["emu"] for name,v in history["runs"].items()}
+    for p in sorted(folder.glob("*.json")):
+        doc=json.loads(p.read_text())
+        if "bundle" not in doc:
+            continue
+        verify(p.with_suffix(""))
+        inputs.append(p)
+        build=doc["bundle"]["build"]
+        require(build in KIND,"Unexpected experiment "+build)
+        for _,t in sorted(doc["trials"].items()):
+            require(seen.setdefault(t["core"],t["hardware"])==t["hardware"],"Inconsistent core")
+            rows.extend(trial(build,p.name,doc,t))
+    local=folder/("parents.json" if (folder/"parents.json").is_file() else "units.json")
+    chip=json.loads(local.read_text())
+    pin(local.with_suffix(".zip"),chip["sha256"])
+    inputs.append(local)
+    values=chip["costs"]
+    area={}
+    for variant in ("unitcarry8","unitcarry"):
+        before=values["unit8-mac"]["area"]
+        dot=values["unit8-dot"]["area"]
+        after=values[variant+"-mac"]["area"]
+        less=ratio(before+dot,after)
+        extra=ratio(dot,after-before)
+        for metric,check in (("mac_and_dot",less),("extra_area",extra)):
+            require(math.isclose(chip["comparisons"][variant][metric]["reduction"],check["saved"]),"Area")
+        area[variant]=dict(mac_and_dot=less,extra_area=extra,
+                           slack=values[variant+"-mac"]["slack"],baseline_slack=values["unit8-mac"]["slack"])
+        if "unit8-ex0" in values:
+            total=ratio(values["unit8-ex0"]["area"]+values["unit8-ex4"]["area"],
+                        values[variant+"-ex0"]["area"]+values["unit16-ex4"]["area"])
+            require(math.isclose(total["saved"],chip["comparisons"][variant]["exu_pair"]["reduction"]),"Parent area")
+            area[variant]["exu_pair"]=total
+    reference=segment(folder,inputs)
+    return dict(release=history["release"],baseline=history["metrics"],reference=reference,
+                inputs={p.name:digest(p) for p in inputs},
+                hardware=seen,official=official,workloads=rows,comparisons=grouped(rows),area=area)
+
+
+def printable(v):
+    return f"{v:,.2f}".rstrip("0").rstrip(".")
+
+
+def percent(v):
+    return f"{v:+.2%}" if v else "0%"
+
+
+def make_md(d):
+    out=["# 同输入评测结果","",
+         "由 [report.py](report.py) 从原始回执重建。[精确数值和输入摘要](evidence/comparisons.json)保留未舍入的值。降幅为正表示周期或面积减少。固定测试是对给定镜像的重复执行，不能直接外推其它模型和硬件。","",
+         "## 规定程序","",
+         "11 月采用提交版历史 0f 均值。各核跑相同的 16 个镜像，每个正式格子为三组数据各四个窗口的平均周期。相对 RVV 的倍数按同核 RVV 周期除以点积周期计算。此处用 TRACE=0 做功能和周期研究，未做官方 ROB 波形验收。","",
+         "base01 对应提交版核，f149 对应首版 dot16，prefix 对应 12 月前缀归约，share01 对应共享乘法器。只列有实测回执的核。","",
+         "| 核 | 场景 | 11 月 dot8 | 复测 dot8 | 周期降幅 | 同核 RVV | 相对 RVV |",
+         "|---|---|---:|---:|---:|---:|---:|"]
+    for t in d["official"]:
+        z=t["vdot"]
+        out.append(f'| {t["core"]} | {SCENARIO[t["key"]]} | {printable(z["before"])} | {printable(z["after"])} | '
+                   f'{percent(z["saved"])} | {printable(t["rvv"]["after"])} | {t["vs_rvv"]["speedup"]:.3f}× |')
+    out+=["","## 应用程序","",
+          "每段只在同一 ELF、相同输出要求和同一颗核内选一个参考。流式取 12 窗口均值，C8 取 192 次调用的均值，矩阵与真实首词为固定样本。退休数用于核对工作量，绑定加前向不另列退休数。",""]
+    rows=defaultdict(dict)
+    for r in d["workloads"]:
+        rows[(r["key"],r["core"])][r["method"]]=r
+    for (key,core),group in sorted(rows.items()):
+        ref=baseline(key,group)
+        anchor=group[ref] if ref else None
+        out+=[f"### {key} · {core}","",
+              "| 路径 | 周期 | 退休指令 | 相对表内基准的周期降幅 | 记录 |","|---|---:|---:|---:|---|"]
+        for name,r in sorted(group.items(),key=lambda x:(x[0]!=ref,x[1]["value"])):
+            change="基准" if name==ref else (percent(delta(anchor,r,"software")["saved"]) if ref else "待配对")
+            ins=printable(r["retired"]) if "retired" in r else "—"
+            out.append(f'| {LABEL.get(name,name)} | {printable(r["value"])} | {ins} | {change} | '
+                       f'[回执](evidence/{r["source"]}) |')
+        out.append("")
+    for kind,title in (("hardware","只换硬件"),("combined","同时换硬件与软件")):
+        pairs=[x for x in d["comparisons"] if x["kind"]==kind]
+        if not pairs:
+            continue
+        out+=["## "+title,"","| 任务 | 参考 | 候选 | 参考周期 | 候选周期 | 周期降幅 | 倍数 |",
+              "|---|---|---|---:|---:|---:|---:|"]
+        for q in pairs:
+            def fmt(tag):
+                c,m=q[tag]
+                return c+" / "+LABEL.get(m,m)
+            out.append(f'| {q["key"]} | {fmt("before_id")} | {fmt("after_id")} | {printable(q["before"])} | '
+                       f'{printable(q["after"])} | {percent(q["saved"])} | {q["speedup"]:.3f}× |')
+        out.append("")
+    out+=["## 真实模型的五次参考执行","",
+          "下面比较 12 月前缀版软件与两参考词版。NEMU 统计退休指令，整核周期只取前面列出的实测。完整分数和贪心各自逐字节核验输出，贪心还逐次核对获胜编号、分数的 32 位表示和精算行数。"
+          "[参考记录](evidence/segment-check.json) · [模型布局](evidence/segment-packing.json)","",
+          "| 指标 | 原版 | 两参考词 | 降幅 |","|---|---:|---:|---:|"]
+    for metric,label in (("greedy","贪心前向指令"),("greedy_bound","一次绑定与五次贪心前向指令"),
+                         ("all","完整前向指令"),("all_bound","一次绑定与五次完整前向指令"),
+                         ("rows","贪心精算行数"),("storage","打包模型字节")):
+        z=d["reference"][metric]
+        out.append(f'| {label} | {printable(z["before"])} | {printable(z["after"])} | {percent(z["saved"])} |')
+    out+=["","## 实现代价","",
+          "同一 4 ns 约束与 Nangate45 单角。乘加与点积合计取同边界模块面积和，增量以未加入点积的乘加单元为零点。裕量只列乘加单元。父层若已测量，另列 VFEX0 和 VFEX4 的合计。所有面积均是布局前估计。","",
+          "| 模式 | 乘加与点积合计降幅 | 点积增量降幅 | 乘加 setup 裕量 | 两个执行单元合计降幅 |",
+          "|---|---:|---:|---:|---:|"]
+    for k,v in d["area"].items():
+        label="dot8" if k.endswith("8") else "dot8 与 dot16"
+        parent=percent(v["exu_pair"]["saved"]) if "exu_pair" in v else "待测"
+        out.append(f'| {label} | {percent(v["mac_and_dot"]["saved"])} | {percent(v["extra_area"]["saved"])} '
+                   f'| {v["slack"]:+.3f} ns | {parent} |')
+    out+=["","[测量方法](README.md) · [乘加与归约证明](共享乘法器.md) · [模型与精确贪心](两参考词解码.md)",""]
+    return "\n".join(out)
+
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("root",type=Path)
+    p.add_argument("out",type=Path)
+    args=p.parse_args()
+    require(not args.out.exists(),"Fresh output directory required")
+    result=compile_report(args.root.resolve(),HERE/"evidence")
+    args.out.mkdir()
+    save(args.out/"comparisons.json",result)
+    (args.out/"总表.md").write_text(make_md(result))
+    print("REPORT",len(result["official"]),len(result["workloads"]),len(result["comparisons"]))
