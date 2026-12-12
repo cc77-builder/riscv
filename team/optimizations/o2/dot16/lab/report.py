@@ -6,6 +6,7 @@ import json
 import math
 import statistics
 from bundle import verify
+from area import recheck
 from common import HERE,digest,pin,require,save
 from compare_micro import compare,SCENARIOS
 
@@ -225,7 +226,9 @@ def compile_report(root,folder):
             rows.extend(trial(build,p.name,doc,t))
     local=folder/("parents.json" if (folder/"parents.json").is_file() else "units.json")
     chip=json.loads(local.read_text())
-    pin(local.with_suffix(".zip"),chip["sha256"])
+    legacy=recheck(folder,local,chip)
+    require(all(seen[name]==h for name,h in legacy["emulators"].items()),"EMU and RTL lineage disagree")
+    inputs.append(folder/"area-lineage.json")
     inputs.append(local)
     values=chip["costs"]
     area={}
@@ -248,7 +251,7 @@ def compile_report(root,folder):
     return dict(release=history["release"],baseline=history["metrics"],reference=reference,
                 inputs={p.name:digest(p) for p in inputs},
                 hardware=seen,official=official,workloads=rows,comparisons=grouped(rows),
-                matched=matched(rows),area=area)
+                matched=matched(rows),area=area,lineage=legacy["observations"])
 
 
 def printable(v):
@@ -325,7 +328,22 @@ def make_md(d):
                          ("rows","贪心精算行数"),("storage","打包模型字节")):
         z=d["reference"][metric]
         out.append(f'| {label} | {printable(z["before"])} | {printable(z["after"])} | {percent(z["saved"])} |')
-    out+=["","## 实现代价","",
+    out+=["","## 历代独立点积的面积与时序","",
+          "对照 11 月 0f、首版 dot16 和 12 月 prefix。测量边界分别为独立点积和含除法器的 VFEX4。"
+          "同一 Nangate45 典型角，目标 4 ns。列出布局前的标准单元面积与最差 setup 裕量。"
+          "负降幅表示面积增大。VFEX4 包含点积，两个边界不能相加。","",
+          "| 模块 | 版本 | 面积 μm² | 比 0f 少 | 比首版 dot16 少 | 触发器 | 裕量 ns |",
+          "|---|---|---:|---:|---:|---:|---:|"]
+    for region,label in (("fu","点积"),("parent","VFEX4")):
+        family=d["lineage"][region]
+        for name,variant in (("release","0f"),("f149","首版 dot16"),("prefix","prefix")):
+            v=family[name]
+            a,b=(percent(ratio(family[k]["area"],v["area"])["saved"]) for k in ("release","f149"))
+            out.append(f'| {label} | {variant} | {v["area"]:,.3f} | {a} | {b} | {v["dff"]:,} | {v["slack"]:+.6f} |')
+    out+=["","[面积复算](area.py)逐项核对标准单元数量与单元面积、接口、约束、测试使能及各组时序报告。"
+          "两款 dot16 的点积重新映射，父层复用已核对 RTL 的历史映射。"
+          "[同边界记录](evidence/area-lineage.json) · [六份测量和单元表](evidence/area-lineage.zip)","",
+          "## 共享乘法器的实现代价","",
           "同一 4 ns 约束与 Nangate45 单角。乘加与点积合计取同边界模块面积和，增量以未加入点积的乘加单元为零点。裕量只列乘加单元。父层若已测量，另列 VFEX0 和 VFEX4 的合计。所有面积均是布局前估计。","",
           "| 模式 | 乘加与点积合计降幅 | 点积增量降幅 | 乘加 setup 裕量 | 两个执行单元合计降幅 |",
           "|---|---:|---:|---:|---:|"]

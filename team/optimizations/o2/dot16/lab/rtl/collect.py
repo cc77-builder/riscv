@@ -10,6 +10,7 @@ from check_exu import verify
 from common import digest,pin,require,save
 from hardware_cost import worst_setup_path
 import pathcheck
+import logic_cut
 
 ARMS={"unit8":("exu8","release"),"unit8s":("exu8s","shared8"),"unit16":("exu16a","shared"),
       "unitcarry8":("exucarry8","carry8"),"unitcarry":("exucarry","carry")}
@@ -44,6 +45,22 @@ def cost(root,folder,kind,files):
     unit="VFEX4" if kind in ("ex4","dot") else "VFEX0"
     plan=verify(folder,unit)
     require(plan["profile"]==ident["profile"],"RTL variant")
+    if kind=="ex0":
+        info=ident["literal_check"]
+        require(set(info)=={"converted.v","design.v","converted.canonical","design.canonical"} and
+                info["converted.canonical"]==info["design.canonical"],"VFEX0 canonical forms")
+        for name,h in info.items():
+            pin(stem/name,h)
+        text=(stem/"design.v").read_bytes()
+        for x in (b"4'hd",b"4'hb"):
+            before=b"vsew_bytes_reg0 > ("+x+b") ? "
+            require(text.count(before)==1,"Literal guard")
+            text=text.replace(before,b"vsew_bytes_reg0 > "+x+b" ? ")
+        require(text==(stem/"converted.v").read_bytes(),"Other changes to converted RTL")
+        files.update([stem/"converted.v",stem/"design.v"])
+        state=logic_cut.check(stem)
+        require(state["recipe"]==ident["checkpoint"],"Mismatched synthesis and mapping")
+        files.update([stem/"logic.json",stem/"roundtrip.json"])
     for name,h in ident["rtl_sha256"].items():
         pin(stem/"rtl"/name,h)
         if name!="ClockGate.map.v":

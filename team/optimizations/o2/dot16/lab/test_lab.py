@@ -9,12 +9,15 @@ import unittest
 import zipfile
 from audit import check_ref,image_hashes
 from bundle import verify
+import area
 from exclusive import MAX, headroom
 from common import HERE,digest,symbols
+from core import java_heap
 from budget import decisions, host
 from run import decode,materialize
 from report import delta,grouped,matched,segment
 from rtl.pathcheck import absent
+from rtl.logic_cut import normalized
 
 
 class Evidence(unittest.TestCase):
@@ -92,6 +95,14 @@ class Evidence(unittest.TestCase):
         self.assertEqual(result["records"][0]["instret_diff"],1)
 
     def test_host_pressure(self):
+        for n in (4096,4480,5120,5760,6144):
+            flags=java_heap(n)
+            cap,=[int(x[4:-1]) for x in flags if x.startswith("-Xmx")]
+            self.assertLessEqual(cap,n-384)
+            self.assertFalse(any("AllocateHeapAt" in x for x in flags))
+        for n in (2048,6400):
+            with self.assertRaises(ValueError):
+                java_heap(n)
         self.assertFalse(headroom(7168+MAX-1,1650))
         self.assertFalse(headroom(7168+MAX,0))
         self.assertFalse(headroom(7168+MAX,4700))
@@ -160,6 +171,40 @@ class Evidence(unittest.TestCase):
             m["cells"]["gate"]=invalid
             with self.assertRaises(ValueError):
                 absent(m,"ready")
+
+    def test_checkpoint_exact_except_attribute_order(self):
+        target=self.root/"probe.il"
+        a,b="attribute \\src a\n","attribute \\top 1\n"
+        x,y="wire \\a\n","wire \\b\n"
+        def read(text):
+            target.write_text(text)
+            return normalized(target)
+        h=read(a+b+x+y)
+        self.assertEqual(h,read(b+a+x+y))
+        for bad in (a+b+y+x,a+x+b+y,a+b+x,a+b+x+x,b+x+y):
+            self.assertNotEqual(h,read(bad))
+        for bad in (a+a+x+y,a+b+x+y+a):
+            with self.assertRaises(ValueError):
+                read(bad)
+
+    def test_archive_area_reconstruction(self):
+        stem=HERE/"evidence/area-lineage"
+        result,table=area.verify(stem)
+        self.assertEqual(len(table),135)
+        self.assertEqual(result["observations"]["fu"]["prefix"]["dff"],1288)
+        with zipfile.ZipFile(stem.with_suffix(".zip")) as z:
+            raw={k:z.read(k) for k in z.namelist()}
+        for field,old,new in (("parent/prefix/timing.tcl",b"-period 4.0",b"-period 4.1"),
+                              ("fu/f149/global.rpt",b"2.538885",b"2.548885"),
+                              ("fu/release/result.json",b"14646.492",b"14646.493")):
+            changed=raw[field].replace(old,new)
+            self.assertNotEqual(changed,raw[field])
+            with self.assertRaises(ValueError):
+                area.review({**raw,field:changed}.__getitem__,table)
+        bad=dict(table)
+        bad["DFF_X1"]="1.00"
+        with self.assertRaises(ValueError):
+            area.review(raw.__getitem__,bad)
 
     def test_bundle_tampering(self):
         src=HERE/"evidence/c8-expanded"

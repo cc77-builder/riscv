@@ -16,6 +16,18 @@ PLAN="2349b27a4f5ef7ad8cba3dd451e6fb49adcb7c1a5733b43f7b1810a9043829f8"
 PLAN_FILE="core-build-02/plan.json"
 
 
+def java_heap(mebibytes):
+    """Keep the JVM inside the same exclusive service as the other stages.
+    Use a smaller young generation when host RAM limits the available heap.
+    Only anonymous JVM memory is allowed. Keep native/code space outside Xmx.
+    """
+    require(4096<=mebibytes<=6144,"Elaboration budget must be 4 to 6 GiB")
+    if mebibytes==6144:
+        return ["-Xms1024m","-Xmx5728m","-XX:+UseG1GC","-XX:+UseStringDeduplication"]
+    return ["-Xms896m",f"-Xmx{mebibytes-384}m","-XX:+UseSerialGC",
+            "-XX:NewSize=192m","-XX:MaxNewSize=384m","-XX:MinHeapFreeRatio=8","-XX:MaxHeapFreeRatio=20"]
+
+
 def capture(root,classes):
     require(not git(root,"status","--porcelain"),"Dirty hardware checkout")
     subs=git(root,"submodule","status","--recursive").splitlines()
@@ -133,9 +145,9 @@ def build(root,archive,src,out,variant,jobs,reuse_fir=False,emit_only=False,prio
         i=opts.index("--firtool-opt")
         del opts[i:i+2]
     # A normal anonymous heap. Generate and lower in separate processes.
-    java=[str(Path(os.environ["JAVA_HOME"])/"bin/java"),"-Xms1024m","-Xmx5728m",
-          "-Xlog:gc+heap=info","-Xss16m","-XX:ActiveProcessorCount=3",
-          "-XX:+UseG1GC","-XX:+ExitOnOutOfMemoryError","-XX:+UseStringDeduplication",
+    heap=[] if reuse_fir or prior else java_heap(int(os.environ["LAB_BUILD_MIB"]))
+    java=[str(Path(os.environ["JAVA_HOME"])/"bin/java"),*heap,
+          "-Xlog:gc,gc+heap=info","-Xss16m","-XX:ActiveProcessorCount=3","-XX:+ExitOnOutOfMemoryError",
           "-Djava.io.tmpdir="+str(tmp),"-cp",cp,"top.SimTop","--target-dir",str(rtl),*opts]
     memory=["/usr/bin/bash","-e",str(src/"scripts/gen_sep_mem.sh"),str(src/"scripts/vlsi_mem_gen"),
             str(rtl/"SimTop.sv.conf"),str(rtl)]
