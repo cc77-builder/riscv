@@ -201,8 +201,10 @@ def byte_proof(folder,suffix):
 
 
 def recheck(folder,local,chip):
+    from alu_review import review as review_alu
     reference=folder/"area-lineage"
     result,table=verify(reference)
+    result["int_alu"]=review_alu(folder,table,integrated=True)
     with zipfile.ZipFile(pin(local.with_suffix(".zip"),chip["sha256"])) as z:
         require(len(z.namelist())==len(set(z.namelist())),"Duplicate source")
         for key,row in chip["costs"].items():
@@ -222,6 +224,14 @@ def recheck(folder,local,chip):
                             r=paths["registers"][end]
                             require(r["line"].startswith(r["cell"]+" "+end+" (") and
                                     f'.Q(n{r["q"]})' in r["line"],"Missing Q")
+                if key.startswith("unitlook"):
+                    suffix="8" if "8-" in key else ""
+                    ident=json.loads(z.read(f"map-{key}/identity.json"))
+                    tested=json.loads((folder/"alu-integration.json").read_text())["variants"][suffix or "16"]
+                    require(tested["unit"]==ident["exu"] and tested["coverage"]==chip["tests"]["look"+suffix]
+                            ==chip["tests"]["carry"+suffix],"Prefix version mismatch")
+                    for mod in ("VIntAdder64b.sv","VDotByteAdder.sv"):
+                        require(tested["rtl"][mod]==ident["rtl_sha256"][mod],"Changed ALU")
                 if key.startswith("unitpaired"):
                     suffix="8" if "8-" in key else ""
                     proof=byte_proof(folder,suffix)

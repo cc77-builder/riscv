@@ -81,6 +81,56 @@
     }
   },
   "parents": {},
+  "int_alu": {
+    "mode": 4,
+    "area": 1860.936,
+    "reference_area": 1661.436,
+    "delay": 1.4796099999999999,
+    "reference_delay": 4.040666000000001,
+    "reference_slack": -0.290667,
+    "slack": 2.27039,
+    "limit": 2480.00578,
+    "initial": {
+      "area": 1711.976,
+      "paths": {
+        "all": {
+          "start": "io_opcode_op[3]",
+          "end": "io_vd[24]",
+          "slack": 0.044645,
+          "arrival": 3.805355,
+          "delay": 3.705355
+        },
+        "result": {
+          "start": "io_opcode_op[3]",
+          "end": "io_vd[24]",
+          "slack": 0.044645,
+          "arrival": 3.805355,
+          "delay": 3.705355
+        },
+        "cmp": {
+          "start": "io_opcode_op[3]",
+          "end": "io_cmpOut[0]",
+          "slack": 0.227804,
+          "arrival": 3.622196,
+          "delay": 3.522196
+        },
+        "carry": {
+          "start": "io_opcode_op[3]",
+          "end": "io_toFixP_cout_7",
+          "slack": 0.470761,
+          "arrival": 3.379239,
+          "delay": 3.279239
+        },
+        "pre_round": {
+          "start": "io_opcode_op[3]",
+          "end": "io_toFixP_vd_7[7]",
+          "slack": 0.510589,
+          "arrival": 3.339411,
+          "delay": 3.239411
+        }
+      }
+    }
+  },
   "inputs": {
     "micro-f149.json": "900374e04f0213b8257210b9a48b206b993d7c4bba1042374f688cd17b270204",
     "micro-prefix.json": "6089606346affc933a54b4c628f424da862cb214d4462e22dac12dbd97856287",
@@ -90,6 +140,9 @@
     "stream-prefix.json": "dbf631ef5401741d471eea859620e63f17b36e16894e33617a9b3920f34093fc",
     "stream-wide-prefix.json": "4769fbc568fc8a0ce79ea9eb6ab972bc5b051f32c395583c334949c2a632757b",
     "area-lineage.json": "a342878c1afd7048d292d1383da39750f0fe9ba177e9c6cbb04e023a4f2e9be9",
+    "byte-cost.json": "4bc8fe30457c4ee8ea38231964333613f3d23f82652e2a2b3e6d0763818d3550",
+    "alu-screen.json": "8729dbd7562d0b944e6491f8f3b38efb94815f3f6f76d58b5bdb4e3e749bd02f",
+    "alu-integration.json": "a1838cd652a1de520596578f33fa6616006adabffa23080d49ed9a83aae52749",
     "units.json": "ce610a4e4188501c332668e3ce331ec41bcb86f8bf0bb8e0a549e630c7800418",
     "byte-proof.json": "6c1c20feedb82d749a1d581ce5d40891bf2e9fcf76e0b8ff9b1ae3ddde4e79ca",
     "byte-proof8.json": "f8bb15af085aeeaa97e5610b5b5824efcb98b081ec7fd99fd629f13a20c45bc6",

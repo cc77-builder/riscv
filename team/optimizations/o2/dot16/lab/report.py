@@ -235,6 +235,7 @@ def compile_report(root,folder):
     legacy=recheck(folder,local,chip)
     require(all(seen[name]==h for name,h in legacy["emulators"].items()),"EMU and RTL lineage disagree")
     inputs.append(folder/"area-lineage.json")
+    inputs.extend(folder/(k+".json") for k in ("byte-cost","alu-screen","alu-integration"))
     inputs.append(local)
     values=chip["costs"]
     area={}
@@ -259,7 +260,7 @@ def compile_report(root,folder):
         require(byte[0]["source"]["new"][name]==byte[1]["source"]["new"][name],"Wrong common adder")
     parents={}
     if "unit8-ex0" in values:
-        for variant in ("unit8","unitcarry8","unitcarry","unitpaired8","unitpaired"):
+        for variant in ("unit8","unitcarry8","unitcarry","unitpaired8","unitpaired","unitlook8","unitlook"):
             if variant+"-ex0" not in values:
                 continue
             x=values[variant+"-ex0"]
@@ -278,7 +279,7 @@ def compile_report(root,folder):
     model_kit.review(folder)
     inputs.append(folder/"model-kit.json")
     return dict(release=history["release"],baseline=history["metrics"],reference=reference,
-                stock=stock,parents=parents,
+                stock=stock,parents=parents,int_alu=legacy["int_alu"],
                 inputs={p.name:digest(p) for p in inputs},
                 hardware=seen,official=official,workloads=rows,comparisons=grouped(rows),
                 matched=matched(rows),area=area,lineage=legacy["observations"])
@@ -394,6 +395,17 @@ def make_md(d):
         parent=percent(v["exu_pair"]["saved"]) if "exu_pair" in v else "待测"
         out.append(f'| {label} | {percent(v["mac_and_dot"]["saved"])} | {percent(v["extra_area"]["saved"])} '
                    f'| {v["slack"]:+.3f} ns | {parent} |')
+    alu=d["int_alu"]
+    out+=["","## 向量整数加法器","",
+          "同一个 169 位输入、160 位输出的组合模块。延迟为从输入到全部输出最慢的一条路径，扣除外部输入的 0.1 ns。"
+          "面积和时序均需在完整执行单元内另测。","",
+          "| 设计 | 面积 μm² | 延迟 ns | 延迟降幅 | 4 ns 裕量 ns |","|---|---:|---:|---:|---:|"]
+    for label,a,t,s in (("0f",alu["reference_area"],alu["reference_delay"],alu["reference_slack"]),
+                        ("72 位分隔加法",alu["initial"]["area"],alu["initial"]["paths"]["all"]["delay"],
+                         alu["initial"]["paths"]["all"]["slack"]),
+                        (f'并行进位 m{alu["mode"]}',alu["area"],alu["delay"],alu["slack"])):
+        out.append(f'| {label} | {a:,.3f} | {t:.6f} | {percent(ratio(alu["reference_delay"],t)["saved"])} | {s:+.6f} |')
+    out+=["","[设计说明](双进位路径.md) · [起点与第一次改造](evidence/byte-cost.zip) · [20 个候选及等价证明](evidence/alu-screen.zip)"]
     if d["parents"]:
         out+=["","## 两个执行单元合计","",
               "VFEX0 含普通向量整数、置换和乘加。VFEX4 含除法及原版的独立点积。合计面积只加两个父层，时序取各自报告。"
@@ -401,7 +413,8 @@ def make_md(d):
               "| 版本 | VFEX0 面积 | VFEX4 面积 | 合计 μm² | 比 0f 少 | 触发器 | VFEX0 裕量 ns | VFEX4 裕量 ns |",
               "|---|---:|---:|---:|---:|---:|---:|---:|"]
         names={"unit8":"0f","unitcarry":"共享双模式","unitcarry8":"共享 dot8",
-               "unitpaired":"两处进位改造，双模式","unitpaired8":"两处进位改造，dot8"}
+               "unitpaired":"分隔加法，双模式","unitpaired8":"分隔加法，dot8",
+               "unitlook":"并行进位，双模式","unitlook8":"并行进位，dot8"}
         for k,v in d["parents"].items():
             out.append(f'| {names[k]} | {v["ex0"]:,.3f} | {v["ex4"]:,.3f} | {v["ex0"]+v["ex4"]:,.3f} | '
                        f'{percent(v["total"]["saved"])} | {v["dff"]:,} | {v["ex0_slack"]:+.6f} | {v["ex4_slack"]:+.6f} |')

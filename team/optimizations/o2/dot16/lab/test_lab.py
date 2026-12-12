@@ -10,6 +10,7 @@ import zipfile
 from audit import check_ref,image_hashes
 from bundle import verify
 import area
+import alu_review
 import stock_check
 import model_kit
 from exclusive import MAX, headroom
@@ -242,6 +243,17 @@ class Evidence(unittest.TestCase):
             (self.root/"byte-proof.json").write_text(json.dumps(corrupt))
             with self.assertRaisesRegex(ValueError,"Wrong SAT result"):
                 area.byte_proof(self.root,"")
+
+    def test_alu_frontier(self):
+        folder=HERE/"evidence"
+        _,cells=area.verify(folder/"area-lineage")
+        winner=alu_review.review(folder,cells,integrated=True)
+        self.assertEqual(winner["mode"],4)
+        d=json.loads((folder/"alu-screen.json").read_text())
+        best=d["results"]["m4"]
+        self.assertNotEqual(alu_review.pick(d["results"],best["area"]-0.01),"m4")
+        with self.assertRaises(ValueError):
+            alu_review.integration(folder,4,b"module VDotByteAdder(fault)")
 
     def test_linked_kit(self):
         folder=HERE/"evidence"

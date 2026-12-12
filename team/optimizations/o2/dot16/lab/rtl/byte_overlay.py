@@ -2,7 +2,7 @@
 from pathlib import Path
 import json
 import re
-from common import digest,pin,require
+from common import HERE,digest,pin,require
 
 SOURCE=Path("yunsuan/src/main/scala/yunsuan/vector/VectorALU/VIntAdder64b.scala")
 ORIGINAL="e4308e00dd776065b0be0f485a6222fa52ae141890d562f3b66240d461ca79ab"
@@ -36,16 +36,57 @@ def splice(root):
 """+text[stop:]
 
 
-def generate(root,out):
+def selected():
+    study=json.loads((HERE/"evidence/alu-screen.json").read_text())
+    code=study["winner"]
+    require(code in study["results"] and re.fullmatch("m[0-9]+",code),"Selected design")
+    return int(code[1:]),study["results"][code]["rtl"]
+
+
+def chosen_source(root):
+    mode,_=selected()
+    text=splice(root)
+    expression="Module(new VDotByteAdder)"
+    require(text.count(expression)==1,"Byte-adder instance")
+    return text.replace(expression,f"Module(new VDotByteAdder({mode}))")
+
+
+def generate(root,out,look=False):
     files=[out/SOURCE.name,out/ADDER.name]
     require(not any(p.exists() for p in files),"Fresh temporary inputs required")
-    files[0].write_text(splice(root))
-    files[1].write_bytes(ADDER.read_bytes())
+    files[0].write_text(chosen_source(root) if look else splice(root))
+    files[1].write_bytes(((ADDER.parent/"lookahead"/ADDER.name) if look else ADDER).read_bytes())
     return files
 
 
-def classpath(root,source):
+def check_look(root,base,source):
+    suffix="8" if base.name=="unitlook8" else ""
+    evidence=HERE/"evidence"
+    receipt=json.loads((evidence/"alu-integration.json").read_text())
+    require(receipt["status"]=="EXU_PREFIX_PROVED" and receipt["mode"]==selected()[0] and
+            receipt["study"]==digest(evidence/"alu-screen.json"),"Unqualified prefix")
+    meta=receipt["variants"][suffix or "16"]
+    pin(source,meta["source"])
+    pin(base/"result.json",meta["unit"])
+    require((base/SOURCE.name).read_text()==chosen_source(root/"carrytree") and
+            digest(base/ADDER.name)==digest(ADDER.parent/"lookahead"/ADDER.name),"Wrong prefix")
+    for k,h in meta["source_files"].items():
+        pin(base/k,h)
+    folder=base/"classes"
+    entries={p.relative_to(folder).as_posix():digest(p) for p in sorted(folder.rglob("*")) if p.is_file()}
+    require(entries==meta["classes"],"Prefix compiler output changed")
+    for k in ("VDotByteAdder.sv","VIntAdder64b.sv"):
+        pin(base/"VFEX0"/k,meta["rtl"][k])
+    return meta
+
+
+def classpath(root,source,profile="pairedT"):
     """Select only the loader used for the two successful EXU elaborations."""
+    if profile=="lookT":
+        entries={s or "16":check_look(root,root/("unitlook"+s),source) for s in ("","8")}
+        require(entries["16"]["classes"]==entries["8"]["classes"],"Compiler mismatch")
+        return dict(path=str(root/"unitlook/classes"),proof=entries)
+    require(profile=="pairedT","Unknown extra ALU layer")
     classes=None
     proof={}
     for width,suffix in ((16,""),(8,"8")):

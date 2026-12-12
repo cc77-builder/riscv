@@ -60,10 +60,10 @@ def prepare(root, hw, reference=HASHES["reference.so"]):
     base=root/hw
     require(base.resolve().parent==root,"Expected a local core directory")
     meta=json.loads((base/"build-state.json").read_text())
-    shared=meta["profile"] in ("shared","carry","carry8","carryT","pairedT")
-    extended=meta["profile"] in ("shared","carry","carryT","pairedT")
+    shared=meta["profile"] in ("shared","carry","carry8","carryT","pairedT","lookT")
+    extended=meta["profile"] in ("shared","carry","carryT","pairedT","lookT")
     observe=meta["profile"]=="observe"
-    traced=meta["profile"] in ("carryT","pairedT")
+    traced=meta["profile"] in ("carryT","pairedT","lookT")
     require(shared or meta["profile"] in ("observe","cost"),"Unknown build type")
     require(meta["flags"]["VDOT_O2_ELASTIC"]==str(int(not traced)) and
             meta["flags"]["VDOT_O2_TRACE"]==str(int(observe)) and
@@ -74,9 +74,9 @@ def prepare(root, hw, reference=HASHES["reference.so"]):
         for name,key in (("plan","plan"),("source","source"),("rtl-index","rtl_index")):
             pin(base/(name+".json"),meta[key])
         require(meta["flags"]["VDOT_DOT16"]==str(int(extended)), "Unexpected ISA extension")
-        if meta["profile"]=="pairedT":
+        if meta["profile"] in ("pairedT","lookT"):
             from rtl.byte_overlay import classpath
-            require(meta["bytecode"]==classpath(root,base/"source.json"),"Different vector adder")
+            require(meta["bytecode"]==classpath(root,base/"source.json",meta["profile"]),"Different vector adder")
     else:
         require(meta["status"]=="O2_FULLCORE_BUILD_PASS" and not shared,"Incomplete hardware")
         binary=Path(meta["source_root"])/"build/emu"

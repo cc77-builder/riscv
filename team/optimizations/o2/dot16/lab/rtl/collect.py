@@ -109,7 +109,7 @@ def test(folder,run,files):
     return trial["coverage"]
 
 
-PARENTS=("unitcarry","unitcarry8","unitpaired","unitpaired8")
+PARENTS=("unitcarry","unitcarry8","unitpaired","unitpaired8","unitlook","unitlook8")
 
 
 def archive(root,out,parents=False,arms=()):
@@ -169,7 +169,17 @@ def archive(root,out,parents=False,arms=()):
             add_cost(root/name,"ex4")
         for name in ("unit8",*arms):
             folder=root/name
-            if name.startswith("unitpaired"):
+            if name.startswith("unitlook"):
+                from byte_overlay import check_look
+                suffix="8" if name.endswith("8") else ""
+                checked=check_look(root,folder,folder/"source.json")
+                results["look"+suffix]=test(folder,root/("exulook"+suffix),files)
+                require(results["look"+suffix]==results["carry"+suffix]==checked["coverage"],
+                        "Lookahead EXU changed")
+                files.update(folder/n for n in ["plan.json","result.json","scalac.log","VFEX0.log"])
+                files.update(folder.glob("*.scala"))
+                files.update((folder/"VFEX0").glob("*"))
+            elif name.startswith("unitpaired"):
                 suffix="8" if name.endswith("8") else ""
                 old=root/("installed"+suffix)
                 evidence=iso(root,old,folder)
