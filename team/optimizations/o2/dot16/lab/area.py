@@ -166,6 +166,40 @@ def verify(path):
     return result,table
 
 
+def byte_proof(folder,suffix):
+    stem=folder/("byte-proof"+suffix)
+    d=json.loads(stem.with_suffix(".json").read_text())
+    require(d["status"]=="PROVED_BYTE_ADDER" and set(d["checks"])==
+            {"all_links","all_links_bad","whole_alu","whole_alu_bad"},"Byte-adder proof set")
+    for name,key in (("prove_byte.py","checker"),("ByteMiter.sv","miter")):
+        pin(HERE/"rtl"/name,d[key])
+    new=d["source"]["new"]
+    old=d["source"]["old"]
+    require(set(new)==set(old)|{"VDotByteAdder.sv"} and
+            all(new[k]==v for k,v in old.items() if k not in ("VIntAdder64b.sv","LogPerfEndpoint.sv")),
+            "Unexpected changes to the execution unit")
+    with zipfile.ZipFile(pin(stem.with_suffix(".zip"),d["sha256"])) as z:
+        require(z.namelist()==sorted(d["files"]) and
+                all(sha(z.read(k))==v for k,v in d["files"].items()),"Adder evidence changed")
+        require(d["files"]["before.sv"]==old["VIntAdder64b.sv"] and
+                d["files"]["after.sv"]==new["VIntAdder64b.sv"] and
+                d["files"]["VDotByteAdder.sv"]==new["VDotByteAdder.sv"] and
+                d["files"]["result.json"]==d["source"]["candidate"],"Unexpected SAT design")
+        for name,t in d["checks"].items():
+            bad=name.endswith("_bad")
+            a,b=(143,72) if name.startswith("all_links") else (169,160)
+            raw=z.read(name+".log")
+            require(t["inputs"]==a and t["outputs"]==b and t["fault"]==bad and
+                    (t["exit"]!=0)==bad and sha(raw)==t["log"] and
+                    ((b"proof did fail" in raw) if bad else
+                     (b"SAT proof finished - no model found: SUCCESS!" in raw)),"Wrong SAT result")
+            rtl=z.read("VDotByteAdder.sv")
+            if bad:
+                rtl=rtl.replace(b" ^ link};",b"};")
+            require(z.read(name+".sv").startswith(rtl+b"\n"),"Wrong DUT in proof")
+    return d
+
+
 def recheck(folder,local,chip):
     reference=folder/"area-lineage"
     result,table=verify(reference)
@@ -173,6 +207,28 @@ def recheck(folder,local,chip):
         require(len(z.namelist())==len(set(z.namelist())),"Duplicate source")
         for key,row in chip["costs"].items():
             check_one(lambda name:z.read(f"map-{key}/"+name),table,row)
+            if key.endswith("-ex0"):
+                paths=row["paths"]
+                require(paths["cost"]==row["cost"] and set(paths["paths"])=={"global","r2r","i2r","r2o"},
+                        "Unidentified path")
+                for group,record in paths["paths"].items():
+                    data=z.read(f"map-{key}/"+group+".rpt")
+                    require(record["slack"]==row["setup"][group] and record["report"]==sha(data),
+                            "Wrong timing report")
+                    for tag in ("Startpoint","Endpoint"):
+                        end=record[tag]
+                        require((tag+": "+end+" (").encode() in data,"Timing endpoint")
+                        if re.fullmatch(r"c\d+",end):
+                            r=paths["registers"][end]
+                            require(r["line"].startswith(r["cell"]+" "+end+" (") and
+                                    f'.Q(n{r["q"]})' in r["line"],"Missing Q")
+                if key.startswith("unitpaired"):
+                    suffix="8" if "8-" in key else ""
+                    proof=byte_proof(folder,suffix)
+                    ident=json.loads(z.read(f"map-{key}/identity.json"))
+                    require(proof["source"]["candidate"]==ident["exu"] and
+                            chip["tests"]["paired"+suffix]==chip["tests"]["carry"+suffix],
+                            "Different proof and area netlists")
             for level,boundary in REGIONS.items():
                 if boundary==key:
                     require(row["cost"]==result["observations"][level]["release"]["record"],"Different 0f")

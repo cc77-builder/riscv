@@ -8,7 +8,7 @@ import statistics
 import stock_check
 import model_kit
 from bundle import verify
-from area import recheck
+from area import recheck,byte_proof
 from common import HERE,digest,pin,require,save
 from compare_micro import compare,SCENARIOS
 
@@ -248,11 +248,29 @@ def compile_report(root,folder):
             require(math.isclose(chip["comparisons"][variant][metric]["reduction"],check["saved"]),"Area")
         area[variant]=dict(mac_and_dot=less,extra_area=extra,
                            slack=values[variant+"-mac"]["slack"],baseline_slack=values["unit8-mac"]["slack"])
-        if "unit8-ex0" in values:
+        if variant+"-ex0" in values:
             total=ratio(values["unit8-ex0"]["area"]+values["unit8-ex4"]["area"],
                         values[variant+"-ex0"]["area"]+values["unit16-ex4"]["area"])
             require(math.isclose(total["saved"],chip["comparisons"][variant]["exu_pair"]["reduction"]),"Parent area")
             area[variant]["exu_pair"]=total
+    byte=[byte_proof(folder,s) for s in ("","8")]
+    inputs.extend(folder/("byte-proof"+s+".json") for s in ("","8"))
+    for name in ("VDotByteAdder.sv","VIntAdder64b.sv"):
+        require(byte[0]["source"]["new"][name]==byte[1]["source"]["new"][name],"Wrong common adder")
+    parents={}
+    if "unit8-ex0" in values:
+        for variant in ("unit8","unitcarry8","unitcarry","unitpaired8","unitpaired"):
+            if variant+"-ex0" not in values:
+                continue
+            x=values[variant+"-ex0"]
+            y=values["unit8-ex4" if variant=="unit8" else "unit16-ex4"]
+            total=ratio(values["unit8-ex0"]["area"]+values["unit8-ex4"]["area"],x["area"]+y["area"])
+            if variant!="unit8":
+                require(math.isclose(total["saved"],chip["comparisons"][variant]["exu_pair"]["reduction"]),
+                        "Joint cost delta")
+            parents[variant]=dict(total=total,ex0=x["area"],ex4=y["area"],ex0_slack=x["slack"],
+                                  ex4_slack=y["slack"],r2r=x["setup"]["r2r"],i2r=x["setup"]["i2r"],
+                                  dff=x["dff"]+y["dff"],icg=x["icg"]+y["icg"])
     reference=segment(folder,inputs)
     require(folder/"stock8-paired.json" in inputs,"Missing reference-only bundle")
     stock=stock_check.review(folder)
@@ -260,7 +278,7 @@ def compile_report(root,folder):
     model_kit.review(folder)
     inputs.append(folder/"model-kit.json")
     return dict(release=history["release"],baseline=history["metrics"],reference=reference,
-                stock=stock,
+                stock=stock,parents=parents,
                 inputs={p.name:digest(p) for p in inputs},
                 hardware=seen,official=official,workloads=rows,comparisons=grouped(rows),
                 matched=matched(rows),area=area,lineage=legacy["observations"])
@@ -376,6 +394,18 @@ def make_md(d):
         parent=percent(v["exu_pair"]["saved"]) if "exu_pair" in v else "待测"
         out.append(f'| {label} | {percent(v["mac_and_dot"]["saved"])} | {percent(v["extra_area"]["saved"])} '
                    f'| {v["slack"]:+.3f} ns | {parent} |')
+    if d["parents"]:
+        out+=["","## 两个执行单元合计","",
+              "VFEX0 含普通向量整数、置换和乘加。VFEX4 含除法及原版的独立点积。合计面积只加两个父层，时序取各自报告。"
+              "原版与候选都使用同一 4 ns 约束。负裕量表示这一级没有满足约束。","",
+              "| 版本 | VFEX0 面积 | VFEX4 面积 | 合计 μm² | 比 0f 少 | 触发器 | VFEX0 裕量 ns | VFEX4 裕量 ns |",
+              "|---|---:|---:|---:|---:|---:|---:|---:|"]
+        names={"unit8":"0f","unitcarry":"共享双模式","unitcarry8":"共享 dot8",
+               "unitpaired":"两处进位改造，双模式","unitpaired8":"两处进位改造，dot8"}
+        for k,v in d["parents"].items():
+            out.append(f'| {names[k]} | {v["ex0"]:,.3f} | {v["ex4"]:,.3f} | {v["ex0"]+v["ex4"]:,.3f} | '
+                       f'{percent(v["total"]["saved"])} | {v["dff"]:,} | {v["ex0_slack"]:+.6f} | {v["ex4_slack"]:+.6f} |')
+        out+=["","[父层回执](evidence/parents.json) · [原始报告](evidence/parents.zip) · [两处进位改造](双进位路径.md)"]
     out+=["","[测量方法](README.md) · [乘加与归约证明](共享乘法器.md) · [模型与精确贪心](两参考词解码.md)"
           " · [VLEN 与 SEW 扩展实验](多位宽归约.md)",""]
     return "\n".join(out)

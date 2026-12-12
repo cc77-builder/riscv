@@ -26,7 +26,8 @@ def verify(build,unit):
 def test(src,out):
     require((Path.cwd()/"exclusive").is_file() and len(os.sched_getaffinity(0))<=4,"Exclusive build")
     plan=verify(src,"VFEX0")
-    mode={"shared":16,"shared8":8,"carry":16,"carry8":8,"installed":16,"installed8":8,"release":0}[plan["profile"]]
+    mode={"shared":16,"shared8":8,"carry":16,"carry8":8,"installed":16,"installed8":8,
+          "paired":16,"paired8":8,"release":0}[plan["profile"]]
     out.mkdir()
     rtl=src/"VFEX0"
     harness=Path(__file__).with_name("check_exu.cpp").resolve()

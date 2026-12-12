@@ -1,0 +1,1220 @@
+{
+  "status": "CHECKED_INT_ADDER",
+  "proofs": {
+    "16": "bd993ae7caea81921eaabf4824d43617a78222e642efbd5223b90f1da9634a03",
+    "8": "f9893ff3ce791e3a62889b3546dc892abff6a4ac544b373ebd969c3000e5637d"
+  },
+  "costs": {
+    "before": {
+      "ports": {
+        "io_opcode_op": [
+          "input",
+          6
+        ],
+        "io_info_vm": [
+          "input",
+          1
+        ],
+        "io_info_ma": [
+          "input",
+          1
+        ],
+        "io_info_uopIdx": [
+          "input",
+          6
+        ],
+        "io_srcType_1": [
+          "input",
+          4
+        ],
+        "io_vdType": [
+          "input",
+          4
+        ],
+        "io_vs1": [
+          "input",
+          64
+        ],
+        "io_vs2": [
+          "input",
+          64
+        ],
+        "io_vmask": [
+          "input",
+          8
+        ],
+        "io_oldVd": [
+          "input",
+          8
+        ],
+        "io_isSub": [
+          "input",
+          1
+        ],
+        "io_widen": [
+          "input",
+          1
+        ],
+        "io_widen_vs2": [
+          "input",
+          1
+        ],
+        "io_vd": [
+          "output",
+          64
+        ],
+        "io_cmpOut": [
+          "output",
+          8
+        ],
+        "io_toFixP_cout_0": [
+          "output",
+          1
+        ],
+        "io_toFixP_cout_1": [
+          "output",
+          1
+        ],
+        "io_toFixP_cout_2": [
+          "output",
+          1
+        ],
+        "io_toFixP_cout_3": [
+          "output",
+          1
+        ],
+        "io_toFixP_cout_4": [
+          "output",
+          1
+        ],
+        "io_toFixP_cout_5": [
+          "output",
+          1
+        ],
+        "io_toFixP_cout_6": [
+          "output",
+          1
+        ],
+        "io_toFixP_cout_7": [
+          "output",
+          1
+        ],
+        "io_toFixP_vd_0": [
+          "output",
+          8
+        ],
+        "io_toFixP_vd_1": [
+          "output",
+          8
+        ],
+        "io_toFixP_vd_2": [
+          "output",
+          8
+        ],
+        "io_toFixP_vd_3": [
+          "output",
+          8
+        ],
+        "io_toFixP_vd_4": [
+          "output",
+          8
+        ],
+        "io_toFixP_vd_5": [
+          "output",
+          8
+        ],
+        "io_toFixP_vd_6": [
+          "output",
+          8
+        ],
+        "io_toFixP_vd_7": [
+          "output",
+          8
+        ],
+        "io_toFixP_vs2H_0": [
+          "output",
+          1
+        ],
+        "io_toFixP_vs2H_1": [
+          "output",
+          1
+        ],
+        "io_toFixP_vs2H_2": [
+          "output",
+          1
+        ],
+        "io_toFixP_vs2H_3": [
+          "output",
+          1
+        ],
+        "io_toFixP_vs2H_4": [
+          "output",
+          1
+        ],
+        "io_toFixP_vs2H_5": [
+          "output",
+          1
+        ],
+        "io_toFixP_vs2H_6": [
+          "output",
+          1
+        ],
+        "io_toFixP_vs2H_7": [
+          "output",
+          1
+        ],
+        "io_toFixP_vs1H_0": [
+          "output",
+          1
+        ],
+        "io_toFixP_vs1H_1": [
+          "output",
+          1
+        ],
+        "io_toFixP_vs1H_2": [
+          "output",
+          1
+        ],
+        "io_toFixP_vs1H_3": [
+          "output",
+          1
+        ],
+        "io_toFixP_vs1H_4": [
+          "output",
+          1
+        ],
+        "io_toFixP_vs1H_5": [
+          "output",
+          1
+        ],
+        "io_toFixP_vs1H_6": [
+          "output",
+          1
+        ],
+        "io_toFixP_vs1H_7": [
+          "output",
+          1
+        ]
+      },
+      "area": 1661.436,
+      "cells": {
+        "BUF_X1": 57,
+        "NAND2_X1": 142,
+        "MUX2_X1": 202,
+        "NAND3_X1": 28,
+        "INV_X1": 90,
+        "OAI21_X1": 71,
+        "AND3_X1": 16,
+        "AOI21_X1": 131,
+        "XNOR2_X1": 183,
+        "AND2_X1": 46,
+        "XOR2_X1": 80,
+        "NOR2_X1": 136,
+        "NOR3_X1": 18,
+        "OR2_X1": 37,
+        "OAI211_X1": 10,
+        "AOI221_X1": 11,
+        "AOI22_X1": 20,
+        "NOR4_X1": 8,
+        "OR4_X1": 2,
+        "OAI33_X1": 6,
+        "AOI211_X1": 16,
+        "OAI22_X1": 22,
+        "NAND4_X1": 10,
+        "OR3_X1": 11,
+        "CLKBUF_X1": 6,
+        "OAI221_X1": 7
+      },
+      "topology": "2e43213c728123320652e310485ca76516688d4f696f9f930e6f2c99426c373e",
+      "rtl": {
+        "VIntAdder64b.sv": "15e30ab2863eb579099f32ca938c0b50e5d5b0dc2831ca5a1ed4da15013aad95"
+      },
+      "paths": {
+        "all": {
+          "start": "io_opcode_op[1]",
+          "end": "io_vd[24]",
+          "slack": -0.290667,
+          "arrival": 4.140666,
+          "delay": 4.040666000000001
+        },
+        "result": {
+          "start": "io_opcode_op[1]",
+          "end": "io_vd[24]",
+          "slack": -0.290667,
+          "arrival": 4.140666,
+          "delay": 4.040666000000001
+        },
+        "cmp": {
+          "start": "io_opcode_op[1]",
+          "end": "io_cmpOut[0]",
+          "slack": -0.198287,
+          "arrival": 4.048287,
+          "delay": 3.948287
+        },
+        "carry": {
+          "start": "io_opcode_op[1]",
+          "end": "io_toFixP_cout_7",
+          "slack": 0.117574,
+          "arrival": 3.732426,
+          "delay": 3.6324259999999997
+        },
+        "pre_round": {
+          "start": "io_opcode_op[1]",
+          "end": "io_toFixP_vd_7[7]",
+          "slack": 0.112283,
+          "arrival": 3.737717,
+          "delay": 3.637717
+        }
+      }
+    },
+    "after": {
+      "ports": {
+        "io_opcode_op": [
+          "input",
+          6
+        ],
+        "io_info_vm": [
+          "input",
+          1
+        ],
+        "io_info_ma": [
+          "input",
+          1
+        ],
+        "io_info_uopIdx": [
+          "input",
+          6
+        ],
+        "io_srcType_1": [
+          "input",
+          4
+        ],
+        "io_vdType": [
+          "input",
+          4
+        ],
+        "io_vs1": [
+          "input",
+          64
+        ],
+        "io_vs2": [
+          "input",
+          64
+        ],
+        "io_vmask": [
+          "input",
+          8
+        ],
+        "io_oldVd": [
+          "input",
+          8
+        ],
+        "io_isSub": [
+          "input",
+          1
+        ],
+        "io_widen": [
+          "input",
+          1
+        ],
+        "io_widen_vs2": [
+          "input",
+          1
+        ],
+        "io_vd": [
+          "output",
+          64
+        ],
+        "io_cmpOut": [
+          "output",
+          8
+        ],
+        "io_toFixP_cout_0": [
+          "output",
+          1
+        ],
+        "io_toFixP_cout_1": [
+          "output",
+          1
+        ],
+        "io_toFixP_cout_2": [
+          "output",
+          1
+        ],
+        "io_toFixP_cout_3": [
+          "output",
+          1
+        ],
+        "io_toFixP_cout_4": [
+          "output",
+          1
+        ],
+        "io_toFixP_cout_5": [
+          "output",
+          1
+        ],
+        "io_toFixP_cout_6": [
+          "output",
+          1
+        ],
+        "io_toFixP_cout_7": [
+          "output",
+          1
+        ],
+        "io_toFixP_vd_0": [
+          "output",
+          8
+        ],
+        "io_toFixP_vd_1": [
+          "output",
+          8
+        ],
+        "io_toFixP_vd_2": [
+          "output",
+          8
+        ],
+        "io_toFixP_vd_3": [
+          "output",
+          8
+        ],
+        "io_toFixP_vd_4": [
+          "output",
+          8
+        ],
+        "io_toFixP_vd_5": [
+          "output",
+          8
+        ],
+        "io_toFixP_vd_6": [
+          "output",
+          8
+        ],
+        "io_toFixP_vd_7": [
+          "output",
+          8
+        ],
+        "io_toFixP_vs2H_0": [
+          "output",
+          1
+        ],
+        "io_toFixP_vs2H_1": [
+          "output",
+          1
+        ],
+        "io_toFixP_vs2H_2": [
+          "output",
+          1
+        ],
+        "io_toFixP_vs2H_3": [
+          "output",
+          1
+        ],
+        "io_toFixP_vs2H_4": [
+          "output",
+          1
+        ],
+        "io_toFixP_vs2H_5": [
+          "output",
+          1
+        ],
+        "io_toFixP_vs2H_6": [
+          "output",
+          1
+        ],
+        "io_toFixP_vs2H_7": [
+          "output",
+          1
+        ],
+        "io_toFixP_vs1H_0": [
+          "output",
+          1
+        ],
+        "io_toFixP_vs1H_1": [
+          "output",
+          1
+        ],
+        "io_toFixP_vs1H_2": [
+          "output",
+          1
+        ],
+        "io_toFixP_vs1H_3": [
+          "output",
+          1
+        ],
+        "io_toFixP_vs1H_4": [
+          "output",
+          1
+        ],
+        "io_toFixP_vs1H_5": [
+          "output",
+          1
+        ],
+        "io_toFixP_vs1H_6": [
+          "output",
+          1
+        ],
+        "io_toFixP_vs1H_7": [
+          "output",
+          1
+        ]
+      },
+      "area": 1711.976,
+      "cells": {
+        "BUF_X1": 55,
+        "NAND2_X1": 114,
+        "INV_X1": 93,
+        "OAI22_X1": 22,
+        "AOI21_X1": 161,
+        "AND2_X1": 66,
+        "AOI221_X1": 13,
+        "XNOR2_X1": 173,
+        "XOR2_X1": 80,
+        "OR2_X1": 39,
+        "AND3_X1": 18,
+        "AOI22_X1": 18,
+        "NOR4_X1": 9,
+        "OAI21_X1": 69,
+        "OR3_X1": 12,
+        "NOR2_X1": 169,
+        "NAND3_X1": 27,
+        "MUX2_X1": 199,
+        "NOR3_X1": 22,
+        "AOI211_X1": 7,
+        "OAI211_X1": 16,
+        "OAI33_X1": 9,
+        "CLKBUF_X1": 10,
+        "AND4_X1": 3,
+        "OAI221_X1": 9,
+        "OAI222_X1": 2,
+        "NAND4_X1": 4
+      },
+      "topology": "8d64fac9b86616f15c6fae53df0ac393066ed6eaaa6c624980670ae2f40467ce",
+      "rtl": {
+        "VDotByteAdder.sv": "e07e67000bc601638ca3ba6ddd6cdba2d19225935107428c00a76ed4d64d8ebe",
+        "VIntAdder64b.sv": "e819a0bbf63c72a21bf0c3fb7c3c98680451d30cb609e144e5d6ab759b67e54f"
+      },
+      "paths": {
+        "all": {
+          "start": "io_opcode_op[3]",
+          "end": "io_vd[24]",
+          "slack": 0.044645,
+          "arrival": 3.805355,
+          "delay": 3.705355
+        },
+        "result": {
+          "start": "io_opcode_op[3]",
+          "end": "io_vd[24]",
+          "slack": 0.044645,
+          "arrival": 3.805355,
+          "delay": 3.705355
+        },
+        "cmp": {
+          "start": "io_opcode_op[3]",
+          "end": "io_cmpOut[0]",
+          "slack": 0.227804,
+          "arrival": 3.622196,
+          "delay": 3.522196
+        },
+        "carry": {
+          "start": "io_opcode_op[3]",
+          "end": "io_toFixP_cout_7",
+          "slack": 0.470761,
+          "arrival": 3.379239,
+          "delay": 3.279239
+        },
+        "pre_round": {
+          "start": "io_opcode_op[3]",
+          "end": "io_toFixP_vd_7[7]",
+          "slack": 0.510589,
+          "arrival": 3.339411,
+          "delay": 3.239411
+        }
+      }
+    }
+  },
+  "tests": {
+    "16": {
+      "mode": "16",
+      "clocks": "197472",
+      "issued": "189640",
+      "killed": "7681",
+      "wrap_kills": "226",
+      "retired_at_exu": "181959",
+      "mac": "25476",
+      "dot8": "78077",
+      "dot16": "78406",
+      "illegal": "3809",
+      "v0": "25469",
+      "sat": "2520",
+      "fingerprint": "cb59cec419093b16"
+    },
+    "8": {
+      "mode": "8",
+      "clocks": "131810",
+      "issued": "123793",
+      "killed": "7661",
+      "wrap_kills": "282",
+      "retired_at_exu": "116132",
+      "mac": "25224",
+      "dot8": "90908",
+      "dot16": "0",
+      "illegal": "3842",
+      "v0": "16012",
+      "sat": "2498",
+      "fingerprint": "6c1d8e6392a6c4e5"
+    }
+  },
+  "baseline": {
+    "registers": {
+      "c233730": {
+        "cell": "DFF_X1",
+        "q": 31813,
+        "line": "DFF_X1 c233730 (.CK(n251327), .D(n31814), .Q(n31813), .QN(n251454));",
+        "aliases": [
+          [
+            "Vimac.vimacs_0.walOut_r",
+            127
+          ]
+        ]
+      },
+      "c233737": {
+        "cell": "DFF_X1",
+        "q": 27718,
+        "line": "DFF_X1 c233737 (.CK(n251327), .D(n27721), .Q(n27718), .QN(n251460));",
+        "aliases": [
+          [
+            "Vimac.vimacs_0._GEN",
+            0
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            1
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            2
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            3
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            4
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            5
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            6
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            7
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            8
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            9
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            10
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            11
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            12
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            13
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            14
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            15
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            16
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            17
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            18
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            19
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            20
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            21
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            22
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            23
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            24
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            25
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            26
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            27
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            28
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            29
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            30
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            31
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            32
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            33
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            34
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            35
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            36
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            37
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            38
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            39
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            40
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            41
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            42
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            43
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            44
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            45
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            46
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            47
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            48
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            49
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            50
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            51
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            52
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            53
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            54
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            55
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            56
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            57
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            58
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            59
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            60
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            61
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            62
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            63
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            64
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            65
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            66
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            67
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            68
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            69
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            70
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            71
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            72
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            73
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            74
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            75
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            76
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            77
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            78
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            79
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            80
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            81
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            82
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            83
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            84
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            85
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            86
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            87
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            88
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            89
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            90
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            91
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            92
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            93
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            94
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            95
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            96
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            97
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            98
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            99
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            100
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            101
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            102
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            103
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            104
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            105
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            106
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            107
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            108
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            109
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            110
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            111
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            112
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            113
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            114
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            115
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            116
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            117
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            118
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            119
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            120
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            121
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            122
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            123
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            124
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            125
+          ],
+          [
+            "Vimac.vimacs_0._GEN",
+            126
+          ],
+          [
+            "Vimac.vimacs_0.sewS1_oneHot",
+            3
+          ]
+        ]
+      },
+      "c240145": {
+        "cell": "DFF_X1",
+        "q": 153768,
+        "line": "DFF_X1 c240145 (.CK(n256359), .D(n153769), .Q(n153768), .QN(n256512));",
+        "aliases": [
+          [
+            "VialuFix.vIntFixpAlus_0.vFixPoint64b.io_opcode_op",
+            1
+          ],
+          [
+            "VialuFix.vIntFixpAlus_0.vFixPoint64b_io_opcode_r_op",
+            1
+          ]
+        ]
+      },
+      "c240648": {
+        "cell": "DFF_X1",
+        "q": 155947,
+        "line": "DFF_X1 c240648 (.CK(n256359), .D(n155949), .Q(n155947), .QN(n256989));",
+        "aliases": [
+          [
+            "VialuFix.vIntFixpAlus_1.vdAdderS1",
+            39
+          ]
+        ]
+      }
+    },
+    "paths": {
+      "global": {
+        "Startpoint": "io_in_bits_vpu_vsew[0]",
+        "Endpoint": "c240648",
+        "slack": -0.658843,
+        "report": "d04d11994aeb71689bcb5859ea4d1a386a0d9799b23a9eb21f9be422413b9fd9"
+      },
+      "r2r": {
+        "Startpoint": "c233737",
+        "Endpoint": "c233730",
+        "slack": -0.539673,
+        "report": "4f10c44f7f3b3bc95e816e6c218ea92cdae25b536030834c16cb7cac0d2fd188"
+      },
+      "i2r": {
+        "Startpoint": "io_in_bits_vpu_vsew[0]",
+        "Endpoint": "c240648",
+        "slack": -0.658843,
+        "report": "d04d11994aeb71689bcb5859ea4d1a386a0d9799b23a9eb21f9be422413b9fd9"
+      },
+      "r2o": {
+        "Startpoint": "c240145",
+        "Endpoint": "io_out_bits_data_0[22]",
+        "slack": 1.210947,
+        "report": "fd28de6ecb0fc2a9c908c87751b640ca828b0dbaa8f427fb0cf8aa589babfab6"
+      }
+    },
+    "cost": "907c818df95bf670b21c0278203ac434f73f0c43d207cf779a36f5250cdd3ec6"
+  },
+  "liberty": "8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1",
+  "converter": "b80a8ac6212aa72a196d9d6129cda35f16dbfa799ec61848c46321f845b6b635",
+  "checker": "3e52a8051749ce2eda547376df3a80cf514a1e7f049caab96f314862afc44e48",
+  "tools": {
+    "yosys": "dab84e88b53146fe22d675a142de32b1e545ee9b7fe1054238f6220245b24c8d",
+    "berkeley-abc": "9f8539df83c751324a16ee98878b0e7e200a7ed4916d5270da3d9b2390c5ffc7",
+    "sta": "9630070fdbcfd2a92a9d0dc6b6e5480f7be8e216b720f1fb32f447fb4cedc2ff"
+  },
+  "files": {
+    "canonical.py": "afdcb91be728520ffae6b468f46db87cd3d680694f9bfe6935bc9566d10ab688",
+    "compact.py": "07a4f3a2b49af280e33f6c145ea7462f4184d1d27e2f890857a365543a90b572",
+    "before/pre_round.rpt": "fd988d8fe16a98911f36e73782f769d8422fdc4bfe57a20906a6ab7e859a1762",
+    "before/cmp.rpt": "6c71184061b3078ddd67b1ac07dccb2184fe3bf330494992b38043494971201c",
+    "before/timing.tcl": "c64b6408bc0839692258abfdd26d6a830084bf0612997d168982bdeecf96bf4d",
+    "before/setup.rpt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "before/map.ys": "69f874a0908c71ece711ba90d32e8fb7a086fca95a276c2e5a5815c6a3614461",
+    "before/result.rpt": "dd2556f79892412287aca24b3f27b52fbedfa7bcba2fa0e9ce9b236ae17f7777",
+    "before/readback.log": "7405f6bfbd7bef19f38f2474aa56255ed27429d96976322847a06a2574f9ceda",
+    "before/map.log": "b849c996f8a870cd27839bc374aa0b3140b9bd2022564d730c967c07d59cd0c0",
+    "before/sta.v": "730701c4c4aa94e3c74d24c0caa722db9509945ab20fc4836a5f41409851ad60",
+    "before/abc.constr": "6710077f5f66e43fcb9993d501d605c2a9a99549566ad74fa987bc839a803c89",
+    "before/sta.log": "162c465f996b1302703f919750ac89b688551597696af3e7a783a2b3f29c7c41",
+    "before/readback.ys": "4df285c699093cd674f5aeefca6e818ccf7ffc57fffb1daa61242705864eefb7",
+    "before/design.v": "051891c9c66295de156c25c2b757630f2057e9cf2ac2aebb146dfcf9abaa5d87",
+    "before/all.rpt": "dd2556f79892412287aca24b3f27b52fbedfa7bcba2fa0e9ce9b236ae17f7777",
+    "before/carry.rpt": "becf5d9ffd7635cc68444544dd98802dad4ec5065fda6643dfc4328a24759bd1",
+    "after/pre_round.rpt": "ecfedc951a4eec2dcb50a88eaaeaac1615d9a7c69a307f7a555b6dcb17958390",
+    "after/cmp.rpt": "00f3f2ee33c3841f43d8623624e69a3d9d0dd5b82f187a29e3451a28f4325f13",
+    "after/timing.tcl": "c64b6408bc0839692258abfdd26d6a830084bf0612997d168982bdeecf96bf4d",
+    "after/setup.rpt": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "after/map.ys": "69f874a0908c71ece711ba90d32e8fb7a086fca95a276c2e5a5815c6a3614461",
+    "after/result.rpt": "f5b630f87c2e8370fd2958feffc14f0d6338af83705e0aa80f8921d7f6bdd40c",
+    "after/readback.log": "7405f6bfbd7bef19f38f2474aa56255ed27429d96976322847a06a2574f9ceda",
+    "after/map.log": "dad0f2640a931e4aee8790bda33039b5cd36bca47a4b853b276827b79c66c727",
+    "after/sta.v": "b5d1acfd33c3e49ca36e5e9262d56176c4fa0f125f6193dc2cb9b21daafba8a5",
+    "after/abc.constr": "6710077f5f66e43fcb9993d501d605c2a9a99549566ad74fa987bc839a803c89",
+    "after/sta.log": "162c465f996b1302703f919750ac89b688551597696af3e7a783a2b3f29c7c41",
+    "after/readback.ys": "4df285c699093cd674f5aeefca6e818ccf7ffc57fffb1daa61242705864eefb7",
+    "after/design.v": "19f4387bebd7d2e18ed03fbe6068fdb448cdf4d373a0ab0a308e5e1a1ddf96a2",
+    "after/all.rpt": "f5b630f87c2e8370fd2958feffc14f0d6338af83705e0aa80f8921d7f6bdd40c",
+    "after/carry.rpt": "f01ce46889a2fcf10233c279cb71f09d6126a2a876901f4f7ac997bc7e7557e5",
+    "exupaired/compile.log": "c7159d95992e58dfa02291075ef154e25207360877dcede96febc98d524061a2",
+    "exucarry8/result.json": "c4a3357a44460f3029529727ec3f31248659a6d3555550c223591e35c04dcd75",
+    "map-unit8-ex0/r2o.rpt": "fd28de6ecb0fc2a9c908c87751b640ca828b0dbaa8f427fb0cf8aa589babfab6",
+    "map-unit8-ex0/identity.json": "0e5a8b13dd02259e54f37fe5672dab681182ac99afcc294dbec5203b1a663604",
+    "exupaired8/plan.json": "aadd8a5964c03e7f6d96c793b52ff07bed8aa6651183f06b3d4371fca4dc731b",
+    "exucarry/plan.json": "500ccbe3bf06d1ab8843553c9e7be5e5af3be93908549f0356b9d71c0907b2af",
+    "exupaired8/result.json": "7431563e6783e95e6c3593a2b3ec7a5c1a3df2f23e32422ecf9bbe67b6e34bdb",
+    "exucarry8/check.log": "db4d92a9f4751adb2418e80445103de531ee93ce70855ee7478dcc98a48055b1",
+    "exupaired/plan.json": "1491fe71cae24b4c947d7d5072105a37cbf29c8e59e0c3d5ece550f16d99103f",
+    "map-unit8-ex0/i2r.rpt": "d04d11994aeb71689bcb5859ea4d1a386a0d9799b23a9eb21f9be422413b9fd9",
+    "exucarry/result.json": "36759f2da41418339c174d1230eb753f6c3d0936fa88e0f4b3615114f51d1aea",
+    "exucarry8/compile.log": "8cbb9c2fd7fecd4d5782474e598cc36da854cb7d7a7b28d250f592d1c6fa74b6",
+    "exupaired/result.json": "7385fbc74b6e805af32286ca4873b3c64b403ab2d246f07482bae9852c8c284b",
+    "exupaired8/check.log": "db4d92a9f4751adb2418e80445103de531ee93ce70855ee7478dcc98a48055b1",
+    "map-unit8-ex0/result.json": "907c818df95bf670b21c0278203ac434f73f0c43d207cf779a36f5250cdd3ec6",
+    "unit8-ex0-paths.json": "300dd851be6e6f9efc4b033cb7976ac78c85ce4f5fcbdc2d01e10163589730f4",
+    "exucarry/check.log": "ebc7e9e3d1949c19bfc97f8ef09a89d195c665e0448219e4e7a11a09412611d2",
+    "exupaired8/compile.log": "b58101d1f91b6c8d02f882e7618448788a197613e66adcb74ce94058e22b3aa7",
+    "map-unit8-ex0/global.rpt": "d04d11994aeb71689bcb5859ea4d1a386a0d9799b23a9eb21f9be422413b9fd9",
+    "exucarry/compile.log": "d4c3959fe1684ada10ce9eb3215f782e424afc4ff1a7a422b84005bb30035543",
+    "map-unit8-ex0/r2r.rpt": "4f10c44f7f3b3bc95e816e6c218ea92cdae25b536030834c16cb7cac0d2fd188",
+    "exucarry8/plan.json": "1eb9321d1096df6ce7edf9c91937e8899016509f47b5473eb3c28f505ea5cc9a",
+    "exupaired/check.log": "ebc7e9e3d1949c19bfc97f8ef09a89d195c665e0448219e4e7a11a09412611d2"
+  },
+  "sha256": "d3f62c982c465e7204abeb0ea7f73ceaaad9c05954f9fddde5d2b989bd534bed"
+}

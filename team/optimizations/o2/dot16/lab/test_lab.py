@@ -230,6 +230,19 @@ class Evidence(unittest.TestCase):
             stock_check.dot_words(bytes.fromhex("01000b00000e"))
         self.assertEqual(stock_check.dot_words(bytes.fromhex("01000b000002")),[(2,0x0200000b)])
 
+    def test_all_carries(self):
+        archive=HERE/"evidence"
+        a=area.byte_proof(archive,"")
+        b=area.byte_proof(archive,"8")
+        self.assertEqual(a["source"]["new"]["VDotByteAdder.sv"],b["source"]["new"]["VDotByteAdder.sv"])
+        (self.root/"byte-proof.zip").write_bytes((archive/"byte-proof.zip").read_bytes())
+        for k in ("whole_alu_bad","all_links_bad"):
+            corrupt=copy.deepcopy(a)
+            corrupt["checks"][k]["exit"]=0
+            (self.root/"byte-proof.json").write_text(json.dumps(corrupt))
+            with self.assertRaisesRegex(ValueError,"Wrong SAT result"):
+                area.byte_proof(self.root,"")
+
     def test_linked_kit(self):
         folder=HERE/"evidence"
         data=json.loads((folder/"model-kit.json").read_text())

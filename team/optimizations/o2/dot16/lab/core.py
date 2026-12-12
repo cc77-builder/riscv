@@ -112,7 +112,7 @@ def build(root,archive,src,out,variant,jobs,reuse_fir=False,emit_only=False,prio
     classes=src/"out/xiangshan/test/runClasspath.json"
     identity=capture(src,classes)
     save(out/"source.json",identity)
-    if variant in ("shared","carry","carry8","carryT"):
+    if variant in ("shared","carry","carry8","carryT","pairedT"):
         receipt="shared-src" if variant=="shared" else "carry-src"
         overlay=json.loads((root/receipt/"source.json").read_text())
         require(identity["tree"]==overlay["source_tree"] and overlay["release"]==RELEASE,
@@ -128,15 +128,22 @@ def build(root,archive,src,out,variant,jobs,reuse_fir=False,emit_only=False,prio
     path=str(Path.home()/"riscv-tools/verilator-5.052/bin")+":/usr/bin:/bin"
     env.update(NOOP_HOME=str(src),PATH=path,TMPDIR=str(tmp),TMP=str(tmp),TEMP=str(tmp),
                CHISEL_FIRTOOL_PATH=os.environ["CHISEL_FIRTOOL_PATH"],
-               VDOT_DOT16=str(int(variant in ("shared","carry","carryT"))))
+               VDOT_DOT16=str(int(variant in ("shared","carry","carryT","pairedT"))))
     if variant=="observe":
         env.update(VDOT_O2_TRACE="1",VDOT_T13_TRACE="1")
-    if variant=="carryT":
+    if variant in ("carryT","pairedT"):
         # No VDotCfg remains in this design. The O2-specific observer relies
         # on the retired elastic slots. Only enable the stock ROB/CSR stream.
         env.update(VDOT_O2_ELASTIC="0",VDOT_O2_TRACE="0",VDOT_T13_TRACE="1")
     gen=dict(env,NOOP_HOME=str(cwd),PATH=path+":"+str(src/"src/main/resources"))
     cp=":".join(identity["classpath"])
+    bytecode=None
+    if variant=="pairedT":
+        from rtl.byte_overlay import classpath,fir_modules
+        bytecode=classpath(root,out/"source.json")
+        cp=bytecode["path"]+":"+cp
+        if prior:
+            require(json.loads((prior/"build-state.json").read_text())["bytecode"]==bytecode,"FIR bytecode")
     opts=saved["java"][14:].copy()
     require(opts[opts.index("--target")+1]=="systemverilog" and "--dump-fir" in opts,"Generation plan")
     opts[opts.index("--target")+1]="chirrtl"
@@ -193,6 +200,8 @@ def build(root,archive,src,out,variant,jobs,reuse_fir=False,emit_only=False,prio
                 plan=digest(out/"plan.json"),source=digest(out/"source.json"),started=time.time(),stages={})
     try:
         for name,cmd,context in (stages[:1] if emit_only else stages[:-1]):
+            if bytecode is not None:
+                status["bytecode"]=bytecode
             if name=="lower":
                 status["fir"]=digest(fir)
                 status["firtool"]=digest(Path(cmd[0]))
@@ -209,6 +218,8 @@ def build(root,archive,src,out,variant,jobs,reuse_fir=False,emit_only=False,prio
             if name=="generate":
                 require(fir.stat().st_size>100000000,"Incomplete FIR")
                 status["fir"]=digest(fir)
+                if bytecode is not None:
+                    status["adder_modules"]=fir_modules(fir)
                 generated=work/"generated-src"
                 status["generated"]={p.name:digest(p) for p in sorted(generated.iterdir()) if p.is_file()}
                 require({"difftest_profile.json","difftest-dpic.cpp","DifftestMacros.v","diffstate.h"}<=
@@ -224,6 +235,8 @@ def build(root,archive,src,out,variant,jobs,reuse_fir=False,emit_only=False,prio
             for rel,h in files.items():
                 pin(work/rel,h)
         require(capture(src,classes)==identity,"Source changed during build")
+        if bytecode is not None:
+            require(bytecode==classpath(root,out/"source.json"),"Changed bytecode")
         status.update(status="LAB_FIR_READY" if emit_only else "LAB_RTL_READY",finished=time.time())
     except BaseException as exc:
         status.update(status="FAILED",error=repr(exc),finished=time.time())
@@ -237,7 +250,7 @@ if __name__=="__main__":
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("src",type=Path)
     ap.add_argument("out",type=Path)
-    ap.add_argument("variant",choices=("cost","observe","shared","carry","carry8","carryT"))
+    ap.add_argument("variant",choices=("cost","observe","shared","carry","carry8","carryT","pairedT"))
     ap.add_argument("--jobs",type=int,default=3)
     ap.add_argument("--compact-probe",type=Path,help="Location-only reduction verified on a real VFEX0")
     g=ap.add_mutually_exclusive_group()

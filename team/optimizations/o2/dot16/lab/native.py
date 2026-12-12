@@ -19,6 +19,9 @@ def inputs(root,base):
     require(src.parent==root and not src.is_symlink(),"Wrong source root")
     require(capture(src,src/"out/xiangshan/test/runClasspath.json")==
             json.loads((base/"source.json").read_text()),"Source checkout changed")
+    if state["profile"]=="pairedT":
+        from rtl.byte_overlay import classpath
+        require(state["bytecode"]==classpath(root,base/"source.json"),"Changed ALU overlay")
     files=json.loads((base/"rtl-index.json").read_text())
     for rel,h in files.items():
         pin(base/"cwd/build"/rel,h)

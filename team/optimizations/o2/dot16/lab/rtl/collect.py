@@ -109,7 +109,10 @@ def test(folder,run,files):
     return trial["coverage"]
 
 
-def archive(root,out,parents=False):
+PARENTS=("unitcarry","unitcarry8","unitpaired","unitpaired8")
+
+
+def archive(root,out,parents=False,arms=()):
     files={root/"shared-src"/n for n in ("shared.patch","source.json")}
     results={}
     costs={}
@@ -156,11 +159,31 @@ def archive(root,out,parents=False):
                 all(c["remainder"]==0 for c in receipt["checks"]),"Fold certificate")
         files.update(fold.glob("*"))
     dot=add_cost(root/"unit8","dot")
+    require(not arms or parents,"Set --parents with --arms")
     if parents:
+        from register_paths import trace
+        from prove_byte import iso
+        arms=arms or ("unitcarry8","unitcarry")
+        require(set(arms)<=set(PARENTS) and len(set(arms))==len(arms),"Unknown or duplicate parent")
         for name in ("unit8","unit16"):
             add_cost(root/name,"ex4")
-        for name in ("unit8","unitcarry8","unitcarry"):
-            add_cost(root/name,"ex0")
+        for name in ("unit8",*arms):
+            folder=root/name
+            if name.startswith("unitpaired"):
+                suffix="8" if name.endswith("8") else ""
+                old=root/("installed"+suffix)
+                evidence=iso(root,old,folder)
+                proof=root/"evidence"/("byte-proof-"+("02" if suffix else "01")+".json")
+                require(evidence==read(proof)["source"],"Wrong proof source")
+                files.add(proof)
+                results["paired"+suffix]=test(folder,root/("exupaired"+suffix),files)
+                require(results["paired"+suffix]==results["carry"+suffix],"New EXU test mismatch")
+                files.update(folder/n for n in ["plan.json","result.json","scalac.log","VFEX0.log"])
+                files.update(folder.glob("*.scala"))
+                files.update((folder/"VFEX0").glob("*"))
+            result=add_cost(folder,"ex0")
+            result["paths"]=trace(root/("map-"+name+"-ex0"))
+            require(result["cost"]==result["paths"]["cost"],"Inconsistent timing netlist")
     corner=dot["corner"]
     require(all(row.pop("corner")==corner for row in costs.values()),"Cost assumptions")
     def compare(a,b):
@@ -171,10 +194,11 @@ def archive(root,out,parents=False):
         new=costs[label+"-mac"]["area"]
         diff[label]=dict(mac_and_dot=compare(mac+dot["area"],new),
                          extra_area=compare(dot["area"],new-mac))
-        if parents:
+    if parents:
+        for label in arms:
             a=costs["unit8-ex0"]["area"]+costs["unit8-ex4"]["area"]
             b=costs[label+"-ex0"]["area"]+costs["unit16-ex4"]["area"]
-            diff[label]["exu_pair"]=compare(a,b)
+            diff.setdefault(label,{})["exu_pair"]=compare(a,b)
     dest=out.with_suffix(".zip")
     require(not out.with_suffix(".json").exists(),"No overwrites")
     with zipfile.ZipFile(dest,"x",zipfile.ZIP_DEFLATED,compresslevel=4) as z:
@@ -190,5 +214,6 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("out",type=Path)
     p.add_argument("--parents",action="store_true")
+    p.add_argument("--arms",nargs="+",choices=PARENTS)
     a=p.parse_args()
-    archive(Path.cwd(),a.out.resolve(),a.parents)
+    archive(Path.cwd(),a.out.resolve(),a.parents,a.arms or ())
