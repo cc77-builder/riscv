@@ -6,7 +6,7 @@ import tempfile
 import zipfile
 from audit import audit,check_ref,read,summarize
 from common import digest,require,save,sha
-from run import decode
+from run import replay
 
 
 def inputs(root,folder,trials,records):
@@ -110,8 +110,10 @@ def verify(stem):
                     info["hardware"]==row["hardware"] and info["reference"]==row["reference"],"Receipt "+label)
             if label+"/image.bin" in meta["files"]:
                 require(meta["files"][label+"/image.bin"]==info["image"],"Guest image")
-            result=decode(z.read(label+"/stdout.log").decode(),info["exit_code"],
-                          len(z.read(label+"/stderr.log")),case,records["trap"])
+            observed=info.get("t13",False)
+            require(observed is launch.get("t13",False) and ("observer" in info)==observed,"T13 identity")
+            result=replay(z.read(label+"/stdout.log").decode(),info["exit_code"],
+                          z.read(label+"/stderr.log"),case,records["trap"],observed)
             require(result["status"]=="PASS" and all(info[k]==v for k,v in result.items()),"Rerun "+label)
             metrics=summarize(info["suite"],case,result["records"])
             require(all(row[k]==v for k,v in metrics.items()),"Published metrics")

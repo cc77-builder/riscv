@@ -9,6 +9,7 @@ import struct
 import subprocess
 import time
 from budget import admission
+from observer import active,counters
 from common import HASHES, digest, pin, require, save, sha, symbols, known_profile, model_ref
 RELEASE="c0d0a892a8315d34812810445b8d17e32d6050bf"
 REF8="baecae61091510c03586a9fbc77eaed30559bc3ef3f720f9aee4105d04b4974d"
@@ -38,18 +39,31 @@ def decode(log, code, err, case, trap):
                 status="PASS" if exact else "COUNTER_MISMATCH", records=records)
 
 
+def replay(log,code,stderr,case,trap,observed):
+    require(type(observed) is bool,"Observer identity")
+    if not observed:
+        return decode(log,code,len(stderr),case,trap)
+    # The trace is an additional, mandatory check on this build. Strictly
+    # reject any line outside the three observer grammars.
+    result=decode(log,code,0,case,trap)
+    result["observer"]=counters(stderr.decode("ascii"),result["records"])
+    return result
+
+
 def prepare(root, hw, reference=HASHES["reference.so"]):
     if hw in ("prefix", "f149"):
         return pin(root/"inputs"/hw,HASHES[hw]), model_ref(root,reference)
     base=root/hw
     require(base.resolve().parent==root,"Expected a local core directory")
     meta=json.loads((base/"build-state.json").read_text())
-    shared=meta["profile"] in ("shared","carry","carry8")
-    extended=meta["profile"] in ("shared","carry")
+    shared=meta["profile"] in ("shared","carry","carry8","carryT")
+    extended=meta["profile"] in ("shared","carry","carryT")
     observe=meta["profile"]=="observe"
+    traced=meta["profile"]=="carryT"
     require(shared or meta["profile"] in ("observe","cost"),"Unknown build type")
-    require(meta["flags"]["VDOT_O2_ELASTIC"]=="1" and
-            all(meta["flags"][k]==str(int(observe)) for k in ("VDOT_T13_TRACE","VDOT_O2_TRACE")),
+    require(meta["flags"]["VDOT_O2_ELASTIC"]==str(int(not traced)) and
+            meta["flags"]["VDOT_O2_TRACE"]==str(int(observe)) and
+            meta["flags"]["VDOT_T13_TRACE"]==str(int(observe or traced)),
             "Unidentified observation mode")
     if meta["status"]=="LAB_FULLCORE_PASS":
         binary=base/"cwd/build/emu"
@@ -109,6 +123,8 @@ def run(root, build, name, hw, out, cpu=None):
     info = dict(suite=data["suite"], case=name, hw=hw, hardware=digest(emu), reference=digest(ref),
                 index=digest(index), elf=data["elf"], image=digest(image), flash=digest(flash),
                 started=time.time(), argv=cmd, cpu=cpu, supervisor=os.getpid())
+    if active(root,hw):
+        info["t13"]=True
     try:
         with (out/"stdout.log").open("wb") as log,(out/"stderr.log").open("wb") as err:
             with admission(root,emu):
@@ -120,8 +136,8 @@ def run(root, build, name, hw, out, cpu=None):
         info.update(exit_code=code,finished=time.time(),stdout=digest(out/"stdout.log"),stderr=digest(out/"stderr.log"))
         for p,key in ((image,"image"),(emu,"hardware"),(ref,"reference"),(index,"index"),(elf,"elf"),(flash,"flash")):
             pin(p,info[key])
-        info.update(decode((out/"stdout.log").read_text(errors="replace"),code,(out/"stderr.log").stat().st_size,
-                           case,nm["session_trap"]))
+        info.update(replay((out/"stdout.log").read_text(encoding="utf8"),code,(out/"stderr.log").read_bytes(),
+                           case,nm["session_trap"],info.get("t13",False)))
     except BaseException as exc:
         info.update(status="FAIL",error=str(exc),finished=time.time())
         save(out/"result.json",info)

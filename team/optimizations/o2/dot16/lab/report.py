@@ -136,7 +136,10 @@ def check_micro(root,folder):
                 measured=statistics.mean(v["replay_mean"] for v in entries)
                 require(math.isclose(measured,stats[method+"_mean"],abs_tol=1e-9),"Summary disagrees with samples")
                 d[method]=ratio(statistics.mean(x["november_mean"] for x in entries),measured)
-            table.append(dict(key=sid,core=name,vdot=d["vdot"],rvv=d["rvv"],
+                if method=="vdot":
+                    d["sp1"]=ratio(statistics.mean(x["sp1_mean"] for x in entries),measured)
+            table.append(dict(key=sid,core=name,trace_qualified=run["trace_qualified"],vdot=d["vdot"],rvv=d["rvv"],
+                              sp1=d["sp1"],
                               vs_rvv=ratio(d["rvv"]["after"],d["vdot"]["after"])))
     return history,table,runs
 
@@ -225,14 +228,17 @@ def make_md(d):
     out=["# 同输入评测结果","",
          "由 [report.py](report.py) 从原始回执重建。[精确数值和输入摘要](evidence/comparisons.json)保留未舍入的值。降幅为正表示周期或面积减少。固定测试是对给定镜像的重复执行，不能直接外推其它模型和硬件。","",
          "## 规定程序","",
-         "11 月采用提交版历史 0f 均值。各核跑相同的 16 个镜像，每个正式格子为三组数据各四个窗口的平均周期。相对 RVV 的倍数按同核 RVV 周期除以点积周期计算。此处用 TRACE=0 做功能和周期研究，未做官方 ROB 波形验收。","",
+         "11 月采用提交版历史 0f 均值。各核跑相同的 16 个镜像，每个正式格子为三组数据各四个窗口的平均周期。相对 RVV 的倍数按同核 RVV 周期除以点积周期计算。所有行检查 UART 和 DiffTest。只有注明 T13 的行额外核对了窗口内的 ROB 退休与 CSR 采样，均未经过赛事方验收。","",
          "base01 对应提交版核，f149 对应首版 dot16，prefix 对应 12 月前缀归约，share01 对应共享乘法器。只列有实测回执的核。","",
-         "| 核 | 场景 | 11 月 dot8 | 复测 dot8 | 周期降幅 | 同核 RVV | 相对 RVV |",
-         "|---|---|---:|---:|---:|---:|---:|"]
+         "除稳定版 0f，另列 11 月同一历史档案中的实验候选 SP1。这样可以区分超越提交版和超越已有候选两件事。负数表示比相应基准慢。","",
+         "| 核 | 场景 | 稳定 0f | 候选 SP1 | 本次 dot8 | 比 0f 少 | 比 SP1 少 | 同核 RVV | 相对 RVV |",
+         "|---|---|---:|---:|---:|---:|---:|---:|---:|"]
     for t in d["official"]:
         z=t["vdot"]
-        out.append(f'| {t["core"]} | {SCENARIO[t["key"]]} | {printable(z["before"])} | {printable(z["after"])} | '
-                   f'{percent(z["saved"])} | {printable(t["rvv"]["after"])} | {t["vs_rvv"]["speedup"]:.3f}× |')
+        tag=t["core"]+("（T13）" if t["trace_qualified"] else "")
+        out.append(f'| {tag} | {SCENARIO[t["key"]]} | {printable(z["before"])} | {printable(t["sp1"]["before"])} | '
+                   f'{printable(z["after"])} | {percent(z["saved"])} | {percent(t["sp1"]["saved"])} | '
+                   f'{printable(t["rvv"]["after"])} | {t["vs_rvv"]["speedup"]:.3f}× |')
     out+=["","## 应用程序","",
           "每段只在同一 ELF、相同输出要求和同一颗核内选一个参考。流式取 12 窗口均值，C8 取 192 次调用的均值，矩阵与真实首词为固定样本。退休数用于核对工作量，绑定加前向不另列退休数。",""]
     rows=defaultdict(dict)

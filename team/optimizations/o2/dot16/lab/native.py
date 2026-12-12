@@ -64,7 +64,10 @@ def translate(root,base,out,optimization,jobs):
     save(out/"build-state.json",state)
     stage(out,state,"translate",vcmd,gen)
     require(mk.is_file() and (mk.parent/"VSimTop.cpp").is_file(),"Missing C++ output")
+    require(all(p.is_file() and not p.is_symlink() for p in mk.parent.iterdir()),
+            "Inspect unexpected translation output")
     generated={str(p.relative_to(work)):digest(p) for p in sorted(mk.parent.iterdir()) if p.is_file()}
+    require(not any(p.endswith((".o",".a",".gch",".pch")) for p in generated),"Unexpected object at translation")
     save(out/"cpp-index.json",generated)
     state.update(status="LAB_CPP_READY",cpp_index=digest(out/"cpp-index.json"),finished=time.time())
     save(out/"build-state.json",state)
@@ -90,11 +93,18 @@ def compile_cpp(root,out):
     require(state["status"]=="LAB_CPP_READY","Missing complete translation")
     work=out/"cwd/build"
     cindex=json.loads(pin(out/"cpp-index.json",state["cpp_index"]).read_text())
+    require(not (work/"emu").exists() and not (out/"native.log").exists() and
+            {str(p.relative_to(work)) for p in (work/"emu-compile").iterdir()}==set(cindex),
+            "Unexpected build products, use a fresh translation")
     for rel,h in cindex.items():
+        require(Path(rel).parent==Path("emu-compile") and not (work/rel).is_symlink(),"Translation path")
         pin(work/rel,h)
     name,cmd,env=json.loads((out/"plan.json").read_text())["commands"][-1]
     require(name=="native" and f"BUILD_DIR={work}" in cmd and cmd[3]=="emu","Other workspace")
     state.update(status="COMPILING")
+    # SIGTERM from the memory watchdog may stop the whole cgroup before we
+    # can run any cleanup. Never treat partial objects as reusable C++ input.
+    save(out/"build-state.json",state)
     stage(out,state,"native",cmd,env)
     inputs(root,out)
     for rel,h in cindex.items():

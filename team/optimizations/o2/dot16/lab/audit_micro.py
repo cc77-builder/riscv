@@ -7,6 +7,7 @@ import zipfile
 from common import digest,pin,require,save
 from micro import parse
 from run import RELEASE,prepare
+from observer import active,micro_trace
 
 
 def read(p):
@@ -33,6 +34,7 @@ def audit(root,hw,trial,out):
     data=retest.load_images(guest)
     require(data["mode"]=="full" and data["source"]==RELEASE and len(data["images"])==16,"Workload")
     emu,ref=prepare(root,hw)
+    traced=active(root,hw)
     flash=pin(guest/"boot-flash.bin",data["flash_sha256"])
     ids=dict(hardware=digest(emu),reference=digest(ref),flash=digest(flash))
     rows=[]
@@ -54,20 +56,25 @@ def audit(root,hw,trial,out):
             [str(emu),"-i",str(binary),f"--flash={flash}","--ram-size=128MB",f"--diff={ref}",
              "--max-cycles=2000000","--seed=1","--no-snapshot","--log-end=0"],"Boot or engine")
         log=pin(dst/"stdout.log",done["stdout"])
-        require(pin(dst/"stderr.log",done["stderr"]).stat().st_size==0,"Nonempty stderr")
+        stderr=pin(dst/"stderr.log",done["stderr"])
+        require(traced or not stderr.stat().st_size,"Nonempty stderr")
         samples=parse(check,manifest,log.read_text())
         require(samples==done["samples"],"UART rows changed")
+        if traced:
+            require(micro_trace(check,manifest,elf,samples,stderr.read_text())==done["observer"],"T13 replay")
         kernels=check.elf_kernels(elf)
         inst=[static_window(check,kernels[e["index"]],manifest,s)
               for e,s in zip(manifest["plan"],samples,strict=True)]
         records[name]=dict(binary=digest(binary),elf=digest(elf),log=digest(log),instret=inst,
                            evidence=digest(dst/"result.json"))
+        if traced:
+            records[name].update(observer=digest(stderr),events=done["observer"]["counts"])
         files.extend([binary,elf,folder/"build.json",*sorted((folder/"source").glob("*")),
                       *sorted((folder/"data").glob("*")),*sorted(dst.glob("*"))])
         rows.extend(samples)
     result=read(trial/"result.json")
     summary=retest.summarize(rows)
-    require(result==dict(hardware=hw,summary=summary,trace_qualified=False,source=data["source"],
+    require(result==dict(hardware=hw,summary=summary,trace_qualified=traced,source=data["source"],
                          samples=rows,status="UART_PASS"),"Combined data mismatch")
     require(sum(2*r["windows_per_method"] for r in summary)==96,"Performance pairing")
     out.parent.mkdir(exist_ok=True)
@@ -77,7 +84,8 @@ def audit(root,hw,trial,out):
             if p.is_file():
                 z.write(p,p.relative_to(root))
     report=dict(**ids,core=hw,release=RELEASE,methods=["vdot","rvv"],datasets=3,measured=96,
-                checks="UART + DiffTest + ELF walk",trace_qualified=False,total_windows=len(rows),
+                checks="UART + DiffTest + ELF walk"+(" + T13 ROB/CSR" if traced else ""),
+                trace_qualified=traced,total_windows=len(rows),
                 checker={p.name:digest(p) for p in (tools/"check.py",tools/"retest.py",Path(__file__))},
                 images=records,summary=summary,evidence=digest(out.with_suffix(".zip")))
     save(out.with_suffix(".json"),report)

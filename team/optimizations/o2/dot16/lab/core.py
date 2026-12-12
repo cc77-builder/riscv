@@ -100,7 +100,7 @@ def build(root,archive,src,out,variant,jobs,reuse_fir=False,emit_only=False,prio
     classes=src/"out/xiangshan/test/runClasspath.json"
     identity=capture(src,classes)
     save(out/"source.json",identity)
-    if variant in ("shared","carry","carry8"):
+    if variant in ("shared","carry","carry8","carryT"):
         receipt="shared-src" if variant=="shared" else "carry-src"
         overlay=json.loads((root/receipt/"source.json").read_text())
         require(identity["tree"]==overlay["source_tree"] and overlay["release"]==RELEASE,
@@ -116,9 +116,13 @@ def build(root,archive,src,out,variant,jobs,reuse_fir=False,emit_only=False,prio
     path=str(Path.home()/"riscv-tools/verilator-5.052/bin")+":/usr/bin:/bin"
     env.update(NOOP_HOME=str(src),PATH=path,TMPDIR=str(tmp),TMP=str(tmp),TEMP=str(tmp),
                CHISEL_FIRTOOL_PATH=os.environ["CHISEL_FIRTOOL_PATH"],
-               VDOT_DOT16=str(int(variant in ("shared","carry"))))
+               VDOT_DOT16=str(int(variant in ("shared","carry","carryT"))))
     if variant=="observe":
         env.update(VDOT_O2_TRACE="1",VDOT_T13_TRACE="1")
+    if variant=="carryT":
+        # No VDotCfg remains in this design. The O2-specific observer relies
+        # on the retired elastic slots. Only enable the stock ROB/CSR stream.
+        env.update(VDOT_O2_ELASTIC="0",VDOT_O2_TRACE="0",VDOT_T13_TRACE="1")
     gen=dict(env,NOOP_HOME=str(cwd),PATH=path+":"+str(src/"src/main/resources"))
     cp=":".join(identity["classpath"])
     opts=saved["java"][14:].copy()
@@ -221,7 +225,7 @@ if __name__=="__main__":
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("src",type=Path)
     ap.add_argument("out",type=Path)
-    ap.add_argument("variant",choices=("cost","observe","shared","carry","carry8"))
+    ap.add_argument("variant",choices=("cost","observe","shared","carry","carry8","carryT"))
     ap.add_argument("--jobs",type=int,default=3)
     ap.add_argument("--compact-probe",type=Path,help="Location-only reduction verified on a real VFEX0")
     g=ap.add_mutually_exclusive_group()

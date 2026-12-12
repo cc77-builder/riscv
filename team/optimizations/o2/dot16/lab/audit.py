@@ -7,7 +7,8 @@ import statistics
 import struct
 import subprocess
 from common import CC, HASHES, REF_RUNNER, digest, pin, require, save, sha, symbols, known_profile
-from run import decode, prepare
+from run import replay, prepare
+from observer import active
 
 
 def read(p):
@@ -127,7 +128,9 @@ def audit(root,build,runs):
         pin(trial/"image.bin",detail["image"])
         out=pin(trial/"stdout.log",detail["stdout"])
         err=pin(trial/"stderr.log",detail["stderr"])
-        checked=decode(out.read_text(errors="strict"),detail["exit_code"],err.stat().st_size,case,data["trap"])
+        observed=active(root,detail["hw"])
+        require(observed is start.get("t13",False) is detail.get("t13",False),"T13 flags")
+        checked=replay(out.read_text(errors="strict"),detail["exit_code"],err.read_bytes(),case,data["trap"],observed)
         require(checked["status"]=="PASS" and all(detail[k]==v for k,v in checked.items()),
                 f"Unsigned or partial result {trial.name}")
         trials[trial.name]=dict(core=detail["hw"],name=name,hardware=detail["hardware"],reference=detail["reference"],

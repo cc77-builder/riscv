@@ -1,4 +1,4 @@
-"""Replay the untouched submission images on TRACE0 cores. UART evidence only."""
+"""Replay untouched submission images. Enable original T13 checks on observed hardware."""
 import argparse
 import json
 import os
@@ -11,9 +11,13 @@ import time
 from common import digest, pin, require, save
 from run import prepare
 from budget import admission
+from observer import active,micro_trace
 
 
 def parse(check, manifest, text):
+    # The serial output can contain CRLF. A zip member is read as bytes
+    # while Path.read_text applies universal newline conversion.
+    text=text.replace("\r\n","\n")
     text = re.sub(r"\x1b\[[\d;]*m", "", text)
     require("Difftest enabled" in text and text.count("HIT GOOD TRAP") == 1, "No DiffTest or good trap")
     events = re.findall(r"^T13_P seq=(\d+) c=(\d+) i=(\d+)$", text, re.M)
@@ -38,6 +42,7 @@ def main(root, hw, out):
     data = retest.load_images(images)
     require(data["mode"]=="full" and data["source"]=="c0d0a892a8315d34812810445b8d17e32d6050bf", "Release")
     emu,ref = prepare(root, hw)
+    traced=active(root,hw)
     require(len(os.sched_getaffinity(0))<=4,"Limit to at most four CPUs")
     flash = pin(images/"boot-flash.bin", data["flash_sha256"])
     out.mkdir()
@@ -68,8 +73,10 @@ def main(root, hw, out):
                     p.wait()
             info.update(exit_code=p.returncode, finished=time.time(), stdout=digest(dst/"stdout.log"),
                         stderr=digest(dst/"stderr.log"))
-            require(p.returncode==0 and not (dst/"stderr.log").stat().st_size, (name,p.returncode))
-            rows = parse(check, manifest, (dst/"stdout.log").read_text(errors="replace"))
+            require(p.returncode==0 and (traced or not (dst/"stderr.log").stat().st_size), (name,p.returncode))
+            rows = parse(check, manifest, (dst/"stdout.log").read_text())
+            if traced:
+                info["observer"]=micro_trace(check,manifest,build/"vdot-perf.elf",rows,(dst/"stderr.log").read_text())
             samples.extend(rows)
             info.update(status="UART_PASS", samples=rows)
         except BaseException as e:
@@ -81,7 +88,7 @@ def main(root, hw, out):
     for p,h in frozen.items():
         pin(p,h)
     summary = retest.summarize(samples)
-    save(out/"result.json", dict(hardware=hw, summary=summary, trace_qualified=False, source=data["source"],
+    save(out/"result.json", dict(hardware=hw, summary=summary, trace_qualified=traced, source=data["source"],
                                 samples=samples, status="UART_PASS"))
     print(summary)
 
@@ -89,7 +96,7 @@ def main(root, hw, out):
 if __name__=="__main__":
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("root",type=Path)
-    ap.add_argument("hw",help="prefix, f149 or a TRACE0 build below root")
+    ap.add_argument("hw",help="prefix, f149 or a qualified build below root")
     ap.add_argument("out",type=Path)
     a=ap.parse_args()
     main(a.root.resolve(),a.hw,a.out.resolve())
