@@ -98,6 +98,10 @@ def check_ref(build,data):
     if data["suite"]=="gemv" and set(data["meta"]["labels"])&{"segbyte","seg64","shift8"}:
         from one_read_audit import inspect
         require(data["meta"]["access"]==inspect((build/"guest.bin").read_bytes(),nm),"GEMV inside loop")
+    if data["suite"]=="ports":
+        from ports import check_image
+        for key,value in check_image(build/"guest.bin",nm).items():
+            require(data["meta"][key]==value,"Port experiment "+key)
     if data["suite"]=="stream":
         code={name:counters(elf,f"t13_kernel_{case['method']}") for name,case in data["cases"].items()}
         for name,case in data["cases"].items():
@@ -137,6 +141,9 @@ def check_ref(build,data):
 
 
 def summarize(suite,case,rows):
+    if suite=="ports":
+        from ports import summarize as summarize_ports
+        return summarize_ports(rows)
     if suite=="stream":
         require(len(rows)==18 and all(r["fields"][1]==j and
                 r["fields"][6:]==[j//6,j%6,64,8,7,1024] for j,r in enumerate(rows)),"Stream protocol")

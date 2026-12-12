@@ -16,8 +16,13 @@ KIND={"stream-01":"64 对流式输入","stream-02":"64 对流式输入，等宽�
       "stream-03":"64 对流式输入，相同访存",
       "c8-04":"8 × 32 矩阵调用","gemv-02":"真实权重矩阵","bos-04":"TinyStories 15M 首词",
       "gemv-03":"原指令与扩展矩阵对照","gemv-04":"权重只读一遍的 dot8",
-      "bos-05":"TinyStories 15M 原指令首词"}
+      "bos-05":"TinyStories 15M 原指令首词","ports-01":"向量执行端口混跑"}
 SCENARIO={"single":"单次","chain":"256 次依赖","batch":"128 次独立","stream":"64 对流式"}
+PORT_NAMES={"empty":"空调用","dot":"dot8","mul":"VMUL","add":"VADD",
+            "dm25":"dot8 与 VMUL 1∶3","dm75":"dot8 与 VMUL 3∶1",
+            "dm":"dot8 与 VMUL 交替","dm_split":"dot8 与 VMUL 分段",
+            "da":"dot8 与 VADD 交替","da_split":"dot8 与 VADD 分段",
+            "ma":"VMUL 与 VADD 交替","ma_split":"VMUL 与 VADD 分段"}
 ORDER=("base01","f149","prefix","share01")
 LABEL={"dot8":"原 dot8","rvv":"原 RVV","dot16":"dot16","pair":"dot8 合并加载",
        "stock8":"分块 dot8",
@@ -42,6 +47,7 @@ PAIRS={
     "gemv-03":(("ta","stock8"),("fr","stock8"),("stock8","packed")),
     "gemv-04":(("stock8","seg64"),("stock8","segbyte"),("stock8","shift8")),
     "bos-05":(("ta","stock8"),("fr","stock8")),
+    "ports-01":(),
     "bos-04":(("fr","ta"),("pq","nq"),("ta","logits"),("ta","next_logits"),
               ("nq","next_logits"),("logits","next_logits"),("greedy","next_greedy")),
 }
@@ -58,6 +64,15 @@ def trial(build,index,report,t):
     if "observer" in t:
         base["trace"]="T13 全窗口" if "retire" in t["observer"] else "T13 计数器"
         require((suite=="stream")==("retire" in t["observer"]),"Unexpected T13 scope")
+    if suite=="ports":
+        require(label=="issue" and set(t["mixes"])==set(PORT_NAMES),"Missing issue streams")
+        result=[]
+        for k in PORT_NAMES:
+            r=t["mixes"][k]
+            require(len(r["windows"])==8 and statistics.mean(r["windows"])==r["cycles"],"Port mean")
+            result.append(dict(base,name=label+"."+k,method="port_"+k,value=r["cycles"],sample=8,
+                               retired=r["retired"],first=r["first"],values=r["windows"]))
+        return result
     if suite=="stream":
         require(len(t["windows"])==12 and len(t["instret"])==1,"Stream protocol")
         require(math.isclose(statistics.mean(t["windows"]),t["cycles"],rel_tol=1e-12),"Stream mean")
@@ -319,6 +334,22 @@ def make_md(d):
         out.append(f'| {tag} | {SCENARIO[t["key"]]} | {printable(z["before"])} | {printable(t["sp1"]["before"])} | '
                    f'{printable(z["after"])} | {percent(z["saved"])} | {percent(t["sp1"]["saved"])} | '
                    f'{printable(t["rvv"]["after"])} | {t["vs_rvv"]["speedup"]:.3f}× |')
+    ports=[r for r in d["workloads"] if r["build"]=="ports-01"]
+    if ports:
+        out+=["","## 向量执行端口混跑","",
+              "空调用单列。其余每窗均有 512 条算术指令，结果取两组数据各四次稳态均值，未扣空调用。"
+              "分段和交替保持每个目的寄存器上的操作序列相同。降幅按分段切换为交替计算。"
+              "不同运算组合不对比速度。见[机码、输入及判读](端口争用.md)。","",
+              "| 核 | 组合 | 均值周期 | 最短 | 最长 | 退休指令 | 交替比同组分段少 | 记录 |",
+              "|---|---|---:|---:|---:|---:|---:|---|"]
+        lookup={(r["core"],r["method"]):r for r in ports}
+        for r in ports:
+            method=r["method"]
+            other=lookup.get((r["core"],method+"_split"))
+            savings=percent(delta(other,r,"software")["saved"]) if other else "—"
+            out.append(f'| {r["core"]} | {PORT_NAMES[method[5:]]} | {printable(r["value"])} | '
+                       f'{min(r["values"])} | {max(r["values"])} | {r["retired"]} | {savings} | '
+                       f'[回执](evidence/{r["source"]}) |')
     out+=["","## 同核直接对照","",
           "每行的参考和候选共用相同的核、可执行文件、输入及输出要求。倍数为参考周期除以候选周期。八对展开的 RVV 和 dot8 每组都加载两次、存结果一次。普通展开的 RVV 多保存和恢复八个向量寄存器，等访存版消除这项差异。所有保护开销都在窗口内。TA、FR 在新核上运行时，反映 11 月软件在该核上的表现。dot16 需要额外的指令支持。","",
           "| 任务与核 | 参考 | 候选 | 参考周期 | 候选周期 | 周期降幅 | 倍数 |",
@@ -332,6 +363,8 @@ def make_md(d):
           "每段只在同一 ELF、相同输出要求和同一颗核内选一个参考。流式取 12 窗口均值，C8 取 192 次调用的均值，矩阵与真实首词为固定样本。退休数用于核对工作量，绑定加前向不另列退休数。",""]
     rows=defaultdict(dict)
     for r in d["workloads"]:
+        if r["build"]=="ports-01":
+            continue
         rows[(r["key"],r["core"])][r["method"]]=r
     for (key,core),group in sorted(rows.items()):
         ref=baseline(key,group)
@@ -357,7 +390,7 @@ def make_md(d):
         for q in pairs:
             def fmt(tag):
                 c,m=q[tag]
-                return c+" / "+LABEL.get(m,m)
+                return c+" / "+(PORT_NAMES[m[5:]] if m.startswith("port_") else LABEL.get(m,m))
             out.append(f'| {q["key"]} | {fmt("before_id")} | {fmt("after_id")} | {printable(q["before"])} | '
                        f'{printable(q["after"])} | {percent(q["saved"])} | {q["speedup"]:.3f}× |')
         out.append("")

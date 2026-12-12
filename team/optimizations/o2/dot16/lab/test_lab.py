@@ -292,6 +292,46 @@ class Evidence(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,"Installation test"):
             kit_review.validate(folder,kit,sources,trial,bad)
 
+    def test_ports(self):
+        from ports import check_image,summarize
+        from report import trial
+        stem=HERE/"evidence"/"ports-reference"
+        verify(stem)
+        with zipfile.ZipFile(stem.with_suffix(".zip")) as z:
+            elf=self.root/"issue.elf"
+            elf.write_bytes(z.read("ports-01/guest.elf"))
+            image=self.root/"issue.bin"
+            clean=z.read("ports-01/guest.bin")
+            doc=json.loads(z.read("ports-01/cases.json"))
+        nm=symbols(elf)
+        image.write_bytes(clean)
+        self.assertEqual(check_image(image,nm)["arithmetic"],5632)
+        for label,offset in (("ports_dm",0),("ports_dm_split",4),("ports_ma",6),
+                             ("port_functions",8),("expected",6143)):
+            data=bytearray(clean)
+            data[nm[label]-nm["_start"]+offset]^=1
+            image.write_bytes(data)
+            with self.assertRaises(ValueError):
+                check_image(image,nm)
+        src=doc["cases"]["issue"]["records"]
+        rows=[dict(fields=r,cycles=r[4],instret=r[5]) for r in src]
+        metrics=summarize(rows)
+        self.assertEqual(len(metrics["mixes"]),12)
+        doc.update(index="sample")
+        t=dict(name="issue",core="prefix",hardware="unused",**metrics)
+        expanded=trial("ports-01","ports-reference.json",doc,t)
+        self.assertEqual(len(expanded),12)
+        self.assertEqual(matched(expanded),[])
+        self.assertEqual(grouped(expanded),[])
+        for attr in ("instret","fields"):
+            bad=copy.deepcopy(rows)
+            if attr=="instret":
+                bad[-1][attr]+=1
+            else:
+                bad[31][attr][7]=7
+            with self.assertRaises(ValueError):
+                summarize(bad)
+
     def test_access(self):
         from one_read_audit import inspect
         folder=HERE/"evidence"
