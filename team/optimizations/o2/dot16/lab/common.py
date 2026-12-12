@@ -4,6 +4,7 @@ import json
 from pathlib import Path
 import struct
 import subprocess
+import tempfile
 import sys
 
 HERE = Path(__file__).resolve().parent
@@ -81,6 +82,9 @@ def link(root, out, inputs, flags=()):
            "-lm", "-lgcc", "-o", out/"guest.elf"]
     save(out/"command.json", list(map(str, cmd)))
     subprocess.run(cmd, check=True, cwd=out)
+    # GCC chooses randomized names for intermediate assembly objects. Remove
+    # STT_FILE entries while retaining symbol addresses for the guest audit.
+    subprocess.run([CC+"objcopy","--strip-debug",out/"guest.elf"],check=True)
     subprocess.run([CC+"objcopy", "-O", "binary", out/"guest.elf", out/"guest.bin"], check=True)
     nm = symbols(out/"guest.elf")
     require(nm["_start"] == 0x80000000 and nm["report"] < 0x87ffd000, "Guest outside RAM")
@@ -93,17 +97,18 @@ def run_ref(root, dst, data, nm, rows, expected_bad=None, max_calls=50000000):
     dst.mkdir()
     plan = dst/"plan"
     plan.write_text(f"report.bin {nm['report']:x} {96*rows}\n")
-    image = dst/"input.bin"
-    image.write_bytes(data)
-    with (dst/"reference.log").open("wb") as log:
-        p = subprocess.run([runner, ref, image, dst, "builtin", str(max_calls), "240", plan, "1"],
+    # One temporary copy per selector. Keep these replayable images out of
+    # the WSL virtual disk, especially the common ~100 MiB forward image.
+    with tempfile.NamedTemporaryFile(dir="/dev/shm") as image, (dst/"reference.log").open("wb") as log:
+        image.write(data)
+        image.flush()
+        p = subprocess.run([runner, ref, image.name, dst, "builtin", str(max_calls), "240", plan, "1"],
                            stdout=log, stderr=subprocess.STDOUT, timeout=250)
     result = json.loads((dst/"reference-result.json").read_text())
     reason, rc, code = ("good_trap", 0, 0) if expected_bad is None else ("bad_trap", 2, expected_bad)
     require(p.returncode == rc and result["reason"] == reason and result["halt_ret"] == code
             and result["halt_pc"] == nm["session_trap"], (dst, result))
     img_sha = sha(data)
-    image.unlink()  # derived from guest.bin, selector and the recorded mutation
     return dict(image=img_sha, reason=reason, code=code, retired=result["retired"],
                 records=list(struct.iter_unpack("<12Q", (dst/"report.bin").read_bytes())))
 

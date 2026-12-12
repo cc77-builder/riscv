@@ -32,6 +32,10 @@
 
 相对原库 dot8，首次调用少 37.91%，稳态少 41.69%。相对等价 RVV，稳态少 48.85%。三路共 39 个窗口的退休计数全匹配。这里先隔离同一硬件上的软件路径差异。[逐项摘要](evidence/c8-prefix.json)和[原始证据](evidence/c8-prefix.zip)可供离线复核。
 
+## 真实权重与解码
+
+[两参考词解码](两参考词解码.md)给出数学上界、全词表与贪心的区别以及复核命令。五次交错解码中，在前次发布库基础上，精算行合计减少 29.84%，贪心前向退休指令合计减少 11.13%，模型去掉 373,248 字节填充。独立 NEMU 和上游结果逐位一致。整核测量使用 [BOS 统一镜像的 8 个选择和 6 个负控](evidence/bos-04.json)。
+
 ## 复现
 
 在原先的 WSL Ubuntu 22.04 环境中，使用 Ubuntu 原生空目录，先激活比赛工具链。令 `LAB` 指向此目录，`GITDB` 指向持有上述提交的主仓库的 Git 对象库根目录，`CK` 指向训练好的 stories15M.bin，`NEMU_SRC` 指向已配置 SHARE ABI 的 dot16 参考代码。依赖版本及旧发布库复现见[上一轮说明](../research-20261202/release/复现.md)。只复核 C8 证据可直接运行 `python3 -B "$LAB/test_lab.py"`，不需重建整核。
@@ -40,6 +44,7 @@
 # 在最多四核的同一个 taskset 环境下依次运行。以下为示例逻辑核编号。
 taskset -pc 12-15 $$
 export RUN=$PWD OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+export SRC="$(cd "$LAB/../research-20261202" && pwd)"
 bash "$LAB/prepare.sh" checkout
 bash "$LAB/prepare.sh" guests
 bash "$LAB/prepare.sh" model

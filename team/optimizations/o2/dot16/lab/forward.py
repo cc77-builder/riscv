@@ -89,6 +89,10 @@ def build(root, ckpt, out, candidate=None):
     tests = [("wrong_last_logit", "logits", "gold", 14244+128000-1, 11),
              ("wrong_kv", "greedy", "gold", 156091, 11),
              ("wrong_state", "ta", "gold", 0, 11)]
+    if candidate:
+        tests.extend([("wrong_candidate_anchor","next_greedy","next_model",8+21*4+3,1),
+                      ("wrong_candidate_logit","next_logits","gold",14244+128000-1,11),
+                      ("wrong_candidate_kv","next_greedy","gold",156091,11)])
     qualify(root, out, nm, {s:(i,1) for i,s in enumerate(methods)}, "bos", meta, check, tests)
 
 
