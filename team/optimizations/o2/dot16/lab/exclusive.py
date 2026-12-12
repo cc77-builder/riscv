@@ -9,7 +9,9 @@ import time
 from budget import gate, host, workers
 
 MAX=int(os.getenv("LAB_BUILD_MIB","3456"))
-if not 512<=MAX<=6144:
+# Small combinational certificates run in a 128 MiB no-swap cgroup.
+# Never lower the host reserve when assigning a smaller build limit.
+if not 128<=MAX<=6144:
     raise ValueError("Invalid build budget")
 HIGH=MAX
 SWAP=0 if MAX<1024 else 768
