@@ -1,0 +1,166 @@
+"""Bundle auditable block-level evidence without the temporary build caches."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import zipfile
+from check_exu import verify
+from common import digest,pin,require,save
+from hardware_cost import worst_setup_path
+
+ARMS={"unit8":("exu8","release"),"unit8s":("exu8s","shared8"),"unit16":("exu16a","shared"),
+      "unitcarry8":("exucarry8","carry8"),"unitcarry":("exucarry","carry")}
+
+
+def read(p):
+    return json.loads(p.read_text())
+
+
+def net_digest(path):
+    # Stream large, closed netlists. Release these private, read-only pages
+    # once hashed so that the archive step has bounded cache pressure.
+    h=hashlib.sha256()
+    with path.open("rb") as f:
+        while True:
+            pos=f.tell()
+            b=f.read(2<<20)
+            if not b:
+                break
+            h.update(b)
+            os.posix_fadvise(f.fileno(),pos,len(b),os.POSIX_FADV_DONTNEED)
+    return h.hexdigest()
+
+
+def cost(root,folder,kind,files):
+    stem=root/("map-"+folder.name+"-"+kind)
+    trial=read(stem/"result.json")
+    ident=read(pin(stem/"identity.json",trial["identity"]))
+    pin(folder/"result.json",ident["exu"])
+    require(ident["boundary"]==kind and ident["profile"]==trial["arm"] and
+            trial["status"]=="MAPPED_AND_TIMED","Incorrect profile")
+    unit="VFEX4" if kind in ("ex4","dot") else "VFEX0"
+    plan=verify(folder,unit)
+    require(plan["profile"]==ident["profile"],"RTL variant")
+    for name,h in ident["rtl_sha256"].items():
+        pin(stem/"rtl"/name,h)
+        if name!="ClockGate.map.v":
+            pin(folder/unit/name,h)
+    require(not read(stem/"coverage.json")["other_unconstrained"],"Unconstrained endpoint")
+    area,=re.findall(r"Chip area for module .*?:\s*([0-9.]+)",(stem/"map.log").read_text())
+    require(float(area)==trial["area"],"Incorrect area")
+    paths=trial["setup_slack_ns"]
+    require(set(paths)=={"global","r2r","i2r","r2o","i2o","ready"},"Timing groups")
+    for name,v in paths.items():
+        require(worst_setup_path((stem/(name+".rpt")).read_text())[0]==v,"Timing path")
+    eq=[p for p in stem.iterdir() if p.suffix in (".rpt",".ys",".tcl",".constr",".py")]
+    eq.extend(stem/s for s in ["identity.json","coverage.json","result.json","sta.log","sv2v.log"])
+    if (stem/"rtl/ClockGate.map.v").exists():
+        eq.append(stem/"rtl/ClockGate.map.v")
+    files.update(eq)
+    cells=trial["cell_counts"]
+    return dict(cost=digest(stem/"result.json"),mapped=net_digest(stem/"mapped.json"),
+                readback=net_digest(stem/"readback.json"),canonical=net_digest(stem/"sta.v"),
+                map_log=digest(stem/"map.log"),area=trial["area"],slack=paths["global"],
+                dff=sum(v for k,v in cells.items() if "DFF" in k),icg=cells.get("CLKGATETST_X1",0),
+                setup=paths,corner=[ident[k] for k in ("liberty_sha256","period_ns","load_ff","sv2v","tools")])
+
+
+def test(folder,run,files):
+    trial=read(run/"result.json")
+    plan=read(pin(run/"plan.json",trial["plan"]))
+    pin(folder/"result.json",plan["rtl"])
+    pin(Path(__file__).with_name("check_exu.cpp"),plan["harness"])
+    pin(run/"obj/VLabUnit",trial["binary"])
+    log=pin(run/"check.log",trial["check"]).read_text().strip()
+    pin(run/"compile.log",trial["compile"])
+    require(trial["status"]=="EXU_COMPONENT_PASS" and log.startswith("PASS ") and
+            dict(x.split("=") for x in log.split()[1:])==trial["coverage"],"EXU output")
+    files.update(run/n for n in ("result.json","plan.json","check.log","compile.log"))
+    return trial["coverage"]
+
+
+def archive(root,out,parents=False):
+    files={root/"shared-src"/n for n in ("shared.patch","source.json")}
+    results={}
+    costs={}
+    def add_cost(folder,kind):
+        row=cost(root,folder,kind,files)
+        costs[folder.name+"-"+kind]=row
+        return row
+    for label,(check,name) in ARMS.items():
+        folder=root/label
+        plan=verify(folder,"VFEX0")
+        require(plan["profile"]==name,"Variant mismatch")
+        results[name]=test(folder,root/check,files)
+        add_cost(folder,"mac")
+        files.update(folder/n for n in ["plan.json","result.json","scalac.log","VFEX0.log"])
+        files.update(folder.glob("*.scala"))
+        for unit in ("VFEX0","VFEX4"):
+            if (folder/unit).exists():
+                verify(folder,unit)
+                files.update((folder/unit).glob("*"))
+                files.add(folder/(unit+".log"))
+    for x,y in (("shared","carry"),("shared8","carry8")):
+        require(results[x]==results[y],"The replacement changed EXU results")
+    proof=root/"proofcarry"
+    carry=read(proof/"result.json")
+    require(carry["status"]=="PROVED_SEGMENT_ADDER" and carry["free_bits"]==259,"Adder certificate")
+    for k,v in carry["checks"].items():
+        for key,ext in (("source","v"),("script","ys"),("log","log")):
+            pin(proof/(k+"."+ext),v[key])
+    pin(proof/"CarryMiter.sv",carry["miter"])
+    require("no model found: SUCCESS!" in (proof/"all.log").read_text() and
+            "proof did fail" in (proof/"wrong.log").read_text(),"SAT transcript")
+    files.update(proof.glob("*"))
+    for suffix in ("8",""):
+        unit=root/("unitcarry"+suffix)/"VFEX0"
+        pin(unit/"VDotSegmentAdder.sv",carry["rtl"])
+        fold=root/("prooffold"+(suffix or "16"))
+        receipt=read(fold/"result.json")
+        pin(unit/"VDotFold.sv",receipt["rtl"])
+        pin(root/("unit8s" if suffix else "unit16")/"VFEX0/VDotFold.sv",receipt["rtl"])
+        pin(fold/"fold.json",receipt["json"])
+        pin(Path(__file__).with_name("prove_fold.py"),receipt["checker"])
+        require(receipt["status"]=="PROVED_FOLD" and
+                [c["active"] for c in receipt["checks"]]==([8] if suffix else [8,16]) and
+                all(c["remainder"]==0 for c in receipt["checks"]),"Fold certificate")
+        files.update(fold.glob("*"))
+    dot=add_cost(root/"unit8","dot")
+    if parents:
+        for name in ("unit8","unit16"):
+            add_cost(root/name,"ex4")
+        for name in ("unit8","unitcarry8","unitcarry"):
+            add_cost(root/name,"ex0")
+    corner=dot["corner"]
+    require(all(row.pop("corner")==corner for row in costs.values()),"Cost assumptions")
+    def compare(a,b):
+        return dict(baseline=a,candidate=b,reduction=1-b/a)
+    diff={}
+    mac=costs["unit8-mac"]["area"]
+    for label in ("unitcarry8","unitcarry"):
+        new=costs[label+"-mac"]["area"]
+        diff[label]=dict(mac_and_dot=compare(mac+dot["area"],new),
+                         extra_area=compare(dot["area"],new-mac))
+        if parents:
+            a=costs["unit8-ex0"]["area"]+costs["unit8-ex4"]["area"]
+            b=costs[label+"-ex0"]["area"]+costs["unit16-ex4"]["area"]
+            diff[label]["exu_pair"]=compare(a,b)
+    dest=out.with_suffix(".zip")
+    require(not out.with_suffix(".json").exists(),"No overwrites")
+    with zipfile.ZipFile(dest,"x",zipfile.ZIP_DEFLATED,compresslevel=4) as z:
+        for p in sorted(files):
+            if p.is_file():
+                z.write(p,p.relative_to(root))
+    save(out.with_suffix(".json"),dict(scope="isolated synchronous RTL, Nangate45 prelayout",
+         corner=corner,tests=results,costs=costs,comparisons=diff,sha256=digest(dest)))
+    print(json.dumps(diff,indent=2))
+
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("out",type=Path)
+    p.add_argument("--parents",action="store_true")
+    a=p.parse_args()
+    archive(Path.cwd(),a.out.resolve(),a.parents)

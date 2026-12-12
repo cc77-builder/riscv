@@ -6,7 +6,7 @@ import re
 import statistics
 import struct
 import subprocess
-from common import CC, HASHES, REF_RUNNER, digest, pin, require, save, sha, symbols
+from common import CC, HASHES, REF_RUNNER, digest, pin, require, save, sha, symbols, known_profile
 from run import decode, prepare
 
 
@@ -14,8 +14,8 @@ def read(p):
     return json.loads(p.read_text())
 
 
-def counters(elf):
-    code=subprocess.check_output([CC+"objdump","-d","--disassemble=session_main",elf],text=True)
+def counters(elf,symbol="session_main"):
+    code=subprocess.check_output([CC+"objdump","-d","--disassemble="+symbol,elf],text=True)
     rows=re.findall(r"^\s*([0-9a-f]+):\s+([0-9a-f]+)\s+(\w+)",code,re.M)
     names=[r[2] for r in rows]
     pcs=[]
@@ -34,11 +34,19 @@ def counters(elf):
 
 
 def check_ref(build,data):
-    require(data["reference"]==HASHES["reference.so"] and data["runner"]==REF_RUNNER,
+    require(known_profile(data) and data["runner"]==REF_RUNNER,
             "Reference identities")
     elf=pin(build/"guest.elf",data["elf"])
     nm=symbols(elf)
-    code=counters(elf)
+    if data["suite"]=="stream":
+        code={name:counters(elf,f"t13_kernel_{case['method']}") for name,case in data["cases"].items()}
+        for name,case in data["cases"].items():
+            k=data["meta"]["kernels"][name]
+            require(k["pc"]==nm[f"t13_kernel_{case['method']}"] and len(code[name])==4 and
+                    k["custom"]==(0 if name.startswith("rvv") else 64) and
+                    all(row[5]==k["instret"] for row in case["records"]),"Stream ELF path")
+    else:
+        code=counters(elf)
     base=bytearray(pin(build/"guest.bin",data["base"]).read_bytes())
     origin=nm["_start"]
     require(origin==0x80000000 and nm["session_trap"]==data["trap"],"Entry/trap")
@@ -68,6 +76,9 @@ def check_ref(build,data):
         report=(build/name/"report.bin").read_bytes()
         require([list(r) for r in struct.iter_unpack("<12Q",report)]==case["records"],name)
         if not negative:
+            if data["suite"]=="mixed":
+                require(result["api_calls"]-result["retired"]==9 and result["mcause"]==2,
+                        "Missing or extra illegal instruction")
             require(case["rows"]==len(case["records"])>0,"Reference row count")
             for row in case["records"]:
                 require(row[0]==case["method"] and row[5]-row[4]==4 and
@@ -76,6 +87,13 @@ def check_ref(build,data):
 
 
 def summarize(suite,case,rows):
+    if suite=="stream":
+        require(len(rows)==18 and all(r["fields"][1]==j and
+                r["fields"][6:]==[j//6,j%6,64,8,7,1024] for j,r in enumerate(rows)),"Stream protocol")
+        measured=[r["cycles"] for i,r in enumerate(rows) if i%6>=2]
+        return dict(first=[r["cycles"] for r in rows[::6]],cycles=statistics.mean(measured),
+                    windows=measured,cycles_per_pair=statistics.mean(measured)/64,
+                    instret=sorted(set(r["instret"] for r in rows)))
     if suite=="c8":
         require(len(rows)==13 and [x["fields"][1] for x in rows]==list(range(13))
                 and [x["fields"][7] for x in rows]==[1]+[16]*12,"C8 protocol")
@@ -102,7 +120,7 @@ def audit(root,build,runs):
             require(detail[k]==start[k],"Launch identity "+k)
         name=detail["case"]
         case=data["cases"][name]
-        emu,ref=prepare(root,detail["hw"])
+        emu,ref=prepare(root,detail["hw"],data["reference"])
         require(detail["index"]==identity and detail["elf"]==data["elf"] and detail["suite"]==data["suite"]
                 and detail["image"]==case["native"] and detail["flash"]==HASHES["boot.bin"]
                 and detail["hardware"]==digest(emu) and detail["reference"]==digest(ref),"Wrong binary")
@@ -116,6 +134,7 @@ def audit(root,build,runs):
                                 native=detail["image"],log=detail["stdout"],receipt=digest(trial/"result.json"),
                                 **summarize(data["suite"],case,checked["records"]))
     return dict(suite=data["suite"],elf=data["elf"],index=identity,counter_pcs=sites,meta=data["meta"],
+                reference=data["reference"],
                 cases=len(data["cases"]),rejected=list(data["negatives"]),trials=trials)
 
 

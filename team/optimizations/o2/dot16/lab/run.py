@@ -8,7 +8,8 @@ import resource
 import struct
 import subprocess
 import time
-from common import HASHES, digest, pin, require, save, sha, symbols
+from budget import admission
+from common import HASHES, digest, pin, require, save, sha, symbols, known_profile, model_ref
 RELEASE="c0d0a892a8315d34812810445b8d17e32d6050bf"
 REF8="baecae61091510c03586a9fbc77eaed30559bc3ef3f720f9aee4105d04b4974d"
 
@@ -37,15 +38,16 @@ def decode(log, code, err, case, trap):
                 status="PASS" if exact else "COUNTER_MISMATCH", records=records)
 
 
-def prepare(root, hw):
+def prepare(root, hw, reference=HASHES["reference.so"]):
     if hw in ("prefix", "f149"):
-        return pin(root/"inputs"/hw,HASHES[hw]), pin(root/"inputs/reference.so",HASHES["reference.so"])
+        return pin(root/"inputs"/hw,HASHES[hw]), model_ref(root,reference)
     base=root/hw
     require(base.resolve().parent==root,"Expected a local core directory")
     meta=json.loads((base/"build-state.json").read_text())
-    shared=meta["profile"]=="shared"
+    shared=meta["profile"] in ("shared","carry","carry8")
+    extended=meta["profile"] in ("shared","carry")
     observe=meta["profile"]=="observe"
-    require(meta["profile"] in ("shared","observe","cost"),"Unknown build type")
+    require(shared or meta["profile"] in ("observe","cost"),"Unknown build type")
     require(meta["flags"]["VDOT_O2_ELASTIC"]=="1" and
             all(meta["flags"][k]==str(int(observe)) for k in ("VDOT_T13_TRACE","VDOT_O2_TRACE")),
             "Unidentified observation mode")
@@ -53,15 +55,17 @@ def prepare(root, hw):
         binary=base/"cwd/build/emu"
         for name,key in (("plan","plan"),("source","source"),("rtl-index","rtl_index")):
             pin(base/(name+".json"),meta[key])
-        require(meta["flags"]["VDOT_DOT16"]==str(int(shared)), "Unexpected ISA extension")
+        require(meta["flags"]["VDOT_DOT16"]==str(int(extended)), "Unexpected ISA extension")
     else:
         require(meta["status"]=="O2_FULLCORE_BUILD_PASS" and not shared,"Incomplete hardware")
         binary=Path(meta["source_root"])/"build/emu"
     if shared:
-        proof=json.loads((root/"shared-src/source.json").read_text())
+        receipt="shared-src" if meta["profile"]=="shared" else "carry-src"
+        proof=json.loads((root/receipt/"source.json").read_text())
         source=json.loads((base/"source.json").read_text())
         require(proof["release"]==RELEASE and source["tree"]==proof["source_tree"],"Overlay mismatch")
-        ref=pin(root/"inputs/reference.so",HASHES["reference.so"])
+        ref=(model_ref(root,reference) if extended else
+             pin(root/"ref8/reference/build/riscv64-nemu-interpreter-so",REF8))
     else:
         require(meta["source_commit"]==RELEASE,"Unidentified submission core")
         ref=pin(root/"ref8/reference/build/riscv64-nemu-interpreter-so",REF8)
@@ -72,7 +76,7 @@ def run(root, build, name, hw, out, cpu=None):
     index = build/"cases.json"
     data = json.loads(index.read_text())
     case = data["cases"][name]
-    require(data["reference"] == HASHES["reference.so"] and case["reason"]=="good_trap"
+    require(known_profile(data) and case["reason"]=="good_trap"
             and case["code"]==0, "Reference qualification missing")
     elf = pin(build/"guest.elf",data["elf"])
     nm = symbols(elf)
@@ -85,10 +89,9 @@ def run(root, build, name, hw, out, cpu=None):
             require(sha(raw)==case["image"], "NEMU image")
         struct.pack_into("<I",raw,offset,value)
     require(sha(raw)==case["native"], "Target image")
-    emu,ref = prepare(root,hw)
+    emu,ref = prepare(root,hw,data["reference"])
     flash = pin(root/"inputs/boot.bin",HASHES["boot.bin"])
-    require(len(os.sched_getaffinity(0))<=4 and not (root/"exclusive").exists(),
-            "Limit to at most four CPUs and wait for the exclusive build")
+    require(len(os.sched_getaffinity(0))<=4,"Limit to at most four CPUs")
     if cpu is not None:
         require(cpu in os.sched_getaffinity(0),"CPU outside job mask")
         os.sched_setaffinity(0,{cpu})
@@ -108,8 +111,10 @@ def run(root, build, name, hw, out, cpu=None):
                 started=time.time(), argv=cmd, cpu=cpu, supervisor=os.getpid())
     try:
         with (out/"stdout.log").open("wb") as log,(out/"stderr.log").open("wb") as err:
-            with subprocess.Popen(cmd,stdout=log,stderr=err,cwd=out,env=env) as proc:
-                info.update(status="RUNNING",pid=proc.pid)
+            with admission(root,emu):
+                child=subprocess.Popen(cmd,stdout=log,stderr=err,cwd=out,env=env)
+            with child as proc:
+                info.update(status="RUNNING",pid=proc.pid,started=time.time())
                 save(out/"launch.json",info)
                 code=proc.wait()
         info.update(exit_code=code,finished=time.time(),stdout=digest(out/"stdout.log"),stderr=digest(out/"stderr.log"))

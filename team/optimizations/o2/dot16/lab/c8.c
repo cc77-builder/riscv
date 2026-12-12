@@ -6,12 +6,19 @@ extern void lab_c8_dot16(const int8_t *, void *);
 extern const int8_t input[3][288], copy_input[3][288];
 extern const int32_t expected[3][8][4];
 typedef void (*kernel)(const int8_t *, void *);
+#ifdef DOT8_SWEEP
+extern void lab_c8_offset(const int8_t *,void *);
+extern void lab_c8_slide(const int8_t *,void *);
+static kernel const impl[]={xs_c8_gemv_8x32,xs_c8_gemv_8x32_rvv,lab_c8_dot16,
+                            lab_c8_offset,lab_c8_slide};
+#else
 static kernel const impl[]={xs_c8_gemv_8x32,xs_c8_gemv_8x32_rvv,lab_c8_dot16};
+#endif
 static struct { uint64_t l[2]; int32_t y[8][4]; uint64_t r[2]; } sink __attribute__((aligned(64)));
 
 int session_main(void) {
     unsigned m=selector;
-    if (m>=3) return 1;
+    if (m>=sizeof(impl)/sizeof(*impl)) return 1;
     kernel k=impl[m];
     for (unsigned i=0;i<=12;i++) {
         unsigned d=i?(i-1)/4:0;

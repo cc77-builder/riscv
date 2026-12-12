@@ -1,5 +1,6 @@
 """Bound previously launched and new EMU jobs in a single WSL experiment root."""
 import argparse
+from contextlib import contextmanager
 import fcntl
 import json
 import os
@@ -9,12 +10,17 @@ import time
 
 
 def host(root):
-    try:
-        stamp, free, wsl, _ = map(int, (root/"host.memory").read_text().split())
-        if -3 <= time.time() - stamp < 16:
-            return free,wsl
-    except (ValueError,OSError):
-        pass
+    # A WSL UNC writer may have opened the file but not yet supplied all fields.
+    # Retry a torn read briefly. Never fall back to a stale healthy value.
+    for attempt in range(5):
+        try:
+            stamp, free, wsl, _ = map(int, (root/"host.memory").read_text().split())
+            if -3 <= time.time() - stamp < 16 and free>0 and wsl>0:
+                return free,wsl
+        except (ValueError,OSError):
+            pass
+        if attempt<4:
+            time.sleep(0.08)
     return 0,0
 
 
@@ -43,6 +49,40 @@ def workers(root, config):
             yield job, int(p.name), state
         except (PermissionError,FileNotFoundError,ProcessLookupError):
             pass
+
+
+@contextmanager
+def gate(root):
+    with (root/"startup.lock").open("a+") as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        yield
+
+
+@contextmanager
+def admission(root,engine):
+    """Take the same lock as the builder just until Popen has executed.
+
+    Only launch into a live controller's available slots. Waiting Python
+    drivers never consume an EMU's guest RAM or fail on a build boundary.
+    """
+    while True:
+        with gate(root):
+            if (root/"host.stop").exists():
+                raise RuntimeError("Resource monitor stopped")
+            config=json.loads((root/"budget.json").read_text())
+            state=json.loads((root/"budget.state").read_text())
+            if (not os.sched_getaffinity(0) <= set(config["cpus"]) or
+                not 1<=len(config["cpus"])<=4 or os.getenv("RUN")!=str(root) or
+                engine.resolve() not in {(root/name).resolve() for name in config["engines"]}):
+                raise RuntimeError("Unmanaged engine or CPU mask")
+            if abs(time.time()-state["time"])>20:
+                raise RuntimeError("Resource controller stale")
+            if (not (root/"exclusive").exists() and not state["exclusive"] and
+                state["allowed"] and decisions(*host(root),False) and
+                len(list(workers(root,config))) < min(len(config["cpus"]),config["slots"])):
+                yield
+                return
+        time.sleep(3)
 
 
 def regulate(root, config, run):
@@ -104,7 +144,24 @@ def main(root):
                 regulate(root,config,False)
 
 
+def init(root,slots,engines):
+    cpus=sorted(os.sched_getaffinity(0))
+    if not 1<=slots<=len(cpus)<=4:
+        raise ValueError("Choose one to four logical CPUs first")
+    if not engines or not all((root/e).resolve().is_relative_to(root) for e in engines):
+        raise ValueError("All simulation paths must be inside this lab")
+    (root/"jobs").mkdir(exist_ok=True)
+    with (root/"budget.json").open("x") as f:
+        json.dump(dict(cpus=cpus,slots=slots,priority=[],engines=engines),f)
+
+
 if __name__=="__main__":
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("root",type=Path)
-    main(ap.parse_args().root.resolve())
+    ap.add_argument("--init",type=int,metavar="SLOTS",help="Create configuration for a fresh lab and exit")
+    ap.add_argument("--engine",action="append",default=[])
+    config=ap.parse_args()
+    if config.init is not None:
+        init(config.root.resolve(),config.init,["inputs/prefix","inputs/f149",*config.engine])
+    else:
+        main(config.root.resolve())

@@ -1,0 +1,276 @@
+{
+  "failure": {
+    "status": "REPRODUCED_MTVAL_MISMATCH",
+    "hardware": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+    "image": "c6e8982ebc045ee59781544a2b1c28ee92c09a21bba8074920d1ea8969fa619e",
+    "old": "cc768488944941d59442727a96e0a19206e24872dcefed0052cf6cb3694a3fae",
+    "xs": "61061f2dc6209246423314aeca589ae8c87ea5c3318729a8fc69036dc2f79f78",
+    "cause": 2,
+    "fault_pc": "0x800007c4",
+    "instruction": "0x0e52040b",
+    "vl": 0,
+    "expected_by_old": "0x0e52040b",
+    "dut": "0x0",
+    "log": "fff86b797ac0046dcf48631ff1c7b111c9c5a2d675587525a222a730f2fadfc4"
+  },
+  "results": [
+    {
+      "suite": "mixed",
+      "elf": "dbff58a499239c5dde1eb516c7c36365362aac4ce48a493d0b2943bbd2a67242",
+      "index": "34e3a632bd4093822b9c9463fb4a606cf356d61ea15091d0eed94ac11ebbc8ce",
+      "counter_pcs": [
+        [
+          "80000076",
+          "rdinstret"
+        ],
+        [
+          "8000007e",
+          "rdcycle"
+        ],
+        [
+          "8000009e",
+          "rdcycle"
+        ],
+        [
+          "800000a6",
+          "rdinstret"
+        ]
+      ],
+      "meta": {
+        "pairs": 16,
+        "bytes_per_pair": 240,
+        "digests": {
+          "mixed.c": "3973ed40394b76646f5f6d3eb3ece86d2df246130e592d5eff810e030bcbb197",
+          "mixed.S": "ffb4daed1f9f1276d1040487509e44d6e56da3090109b8460ea428f490fc433e",
+          "fixture.S": "ef0a595bad9ef272fa9a7951327b8f13ac075122a25ae41c7485b69da18c4035",
+          "pairs.bin": "a1a4ae437ecc3785dde796141e929dfcc1af58087a7f45b114648386079c6c1d",
+          "answers8.bin": "7229766f5e138a57341e56451f8bf991c6c3c2ab0bfabf4ef9ba9c3f3e879163",
+          "answers16.bin": "99b175bd5289b44d4141d0e1969a2e481106f34ddb471af4fbbccde66e958e94"
+        }
+      },
+      "reference": "cc768488944941d59442727a96e0a19206e24872dcefed0052cf6cb3694a3fae",
+      "cases": 2,
+      "rejected": [
+        "wrong_tail",
+        "wrong_standard"
+      ],
+      "trials": {
+        "mix-prefix-mix8": {
+          "core": "prefix",
+          "name": "mix8",
+          "hardware": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+          "reference": "cc768488944941d59442727a96e0a19206e24872dcefed0052cf6cb3694a3fae",
+          "native": "b718ad3b044519ea903db117f5af89de6e0b77f38aaee8f0767c975f7fccc962",
+          "log": "2becef47f735d7d399f209075e1bc55afcde5168af110096c9955ac12cb275c5",
+          "receipt": "45640500fbc3ba296cb26d834ed7d577bc23cb6c3865137dbb2fa6133f3299a8",
+          "cycles": 2209,
+          "instret": 512,
+          "overhead": 0,
+          "total": 2209,
+          "fields": [
+            8,
+            16,
+            112,
+            112,
+            8,
+            3840
+          ]
+        }
+      }
+    },
+    {
+      "suite": "mixed",
+      "elf": "dbff58a499239c5dde1eb516c7c36365362aac4ce48a493d0b2943bbd2a67242",
+      "index": "f2726e40d86b0f0c185a14d1be13f5f097cc4ced8778b5d3fd74c8b63db54dbf",
+      "counter_pcs": [
+        [
+          "80000076",
+          "rdinstret"
+        ],
+        [
+          "8000007e",
+          "rdcycle"
+        ],
+        [
+          "8000009e",
+          "rdcycle"
+        ],
+        [
+          "800000a6",
+          "rdinstret"
+        ]
+      ],
+      "meta": {
+        "pairs": 16,
+        "bytes_per_pair": 240,
+        "digests": {
+          "mixed.c": "3973ed40394b76646f5f6d3eb3ece86d2df246130e592d5eff810e030bcbb197",
+          "mixed.S": "53e8330a7c9812b9a2d954752146f56aedf234b43285361d085ce6ba895f6532",
+          "fixture.S": "971a52ceef792e8fd49b5c125430adc32b3cffedafd4fd47e71c9c7f8da1fdc2",
+          "pairs.bin": "a1a4ae437ecc3785dde796141e929dfcc1af58087a7f45b114648386079c6c1d",
+          "answers8.bin": "7229766f5e138a57341e56451f8bf991c6c3c2ab0bfabf4ef9ba9c3f3e879163",
+          "answers16.bin": "99b175bd5289b44d4141d0e1969a2e481106f34ddb471af4fbbccde66e958e94"
+        },
+        "explicit_tval": false
+      },
+      "reference": "61061f2dc6209246423314aeca589ae8c87ea5c3318729a8fc69036dc2f79f78",
+      "cases": 2,
+      "rejected": [
+        "wrong_tail",
+        "wrong_standard"
+      ],
+      "trials": {
+        "mx-prefix-mix16": {
+          "core": "prefix",
+          "name": "mix16",
+          "hardware": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+          "reference": "61061f2dc6209246423314aeca589ae8c87ea5c3318729a8fc69036dc2f79f78",
+          "native": "c6e8982ebc045ee59781544a2b1c28ee92c09a21bba8074920d1ea8969fa619e",
+          "log": "eaa0abfef3668334576e485c3e28d3ae88316a8048680446d89c1a8e5e445552",
+          "receipt": "2841b27566dcc99a779b5686c1118a99f744e3220bd910ba044678a5bbb73aa8",
+          "cycles": 2210,
+          "instret": 512,
+          "overhead": 0,
+          "total": 2210,
+          "fields": [
+            16,
+            16,
+            112,
+            112,
+            8,
+            3840
+          ]
+        }
+      }
+    },
+    {
+      "suite": "mixed",
+      "elf": "e86e30a9514e26fe0263d966ff67f16fc8a86ed7fa4cdfff0d6298130536af25",
+      "index": "99a19839c5d3ceb5b9f215e6121e0a7e98289c3cff14e630d9933851362c33c8",
+      "counter_pcs": [
+        [
+          "80000076",
+          "rdinstret"
+        ],
+        [
+          "8000007e",
+          "rdcycle"
+        ],
+        [
+          "8000009e",
+          "rdcycle"
+        ],
+        [
+          "800000a6",
+          "rdinstret"
+        ]
+      ],
+      "meta": {
+        "pairs": 16,
+        "bytes_per_pair": 240,
+        "digests": {
+          "mixed.c": "3973ed40394b76646f5f6d3eb3ece86d2df246130e592d5eff810e030bcbb197",
+          "mixed.S": "53e8330a7c9812b9a2d954752146f56aedf234b43285361d085ce6ba895f6532",
+          "fixture.S": "5d7c4ab6c400485f3f681e5ccb2582c7f69bad808d1e2d1b5cf7014eb8a24e5c",
+          "pairs.bin": "a1a4ae437ecc3785dde796141e929dfcc1af58087a7f45b114648386079c6c1d",
+          "answers8.bin": "7229766f5e138a57341e56451f8bf991c6c3c2ab0bfabf4ef9ba9c3f3e879163",
+          "answers16.bin": "99b175bd5289b44d4141d0e1969a2e481106f34ddb471af4fbbccde66e958e94"
+        },
+        "explicit_tval": true
+      },
+      "reference": "61061f2dc6209246423314aeca589ae8c87ea5c3318729a8fc69036dc2f79f78",
+      "cases": 2,
+      "rejected": [
+        "wrong_tail",
+        "wrong_standard"
+      ],
+      "trials": {
+        "mt-prefix-mix8": {
+          "core": "prefix",
+          "name": "mix8",
+          "hardware": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+          "reference": "61061f2dc6209246423314aeca589ae8c87ea5c3318729a8fc69036dc2f79f78",
+          "native": "c2d5bfa33ac6d1805c82e379cf7840f6afaf10ed51bf1326d3d826d1b43fd943",
+          "log": "cb8015aefaa2906aa912a8002eda73747593f4a449a24081740f3ba4605afa0c",
+          "receipt": "98272ef69aede29081b222cca3870068eb65dad48ae3e64c102cd4c03a29e237",
+          "cycles": 2209,
+          "instret": 512,
+          "overhead": 0,
+          "total": 2209,
+          "fields": [
+            8,
+            16,
+            112,
+            112,
+            8,
+            3840
+          ]
+        },
+        "mt-prefix-mix16": {
+          "core": "prefix",
+          "name": "mix16",
+          "hardware": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+          "reference": "61061f2dc6209246423314aeca589ae8c87ea5c3318729a8fc69036dc2f79f78",
+          "native": "63040fb4bc732c7178799bf23d5e14f28905b16dddf1cfebdafe96fc85f350cc",
+          "log": "6f0c58dd48d6fd3e8687161e96bbd0a755fa4c13a6a3f0cb8d327a9e04bc2d18",
+          "receipt": "d2312882389a85f56e5ba8e292264926c2bb10de4b44133bcf260d6c7e82b1c3",
+          "cycles": 2210,
+          "instret": 512,
+          "overhead": 0,
+          "total": 2210,
+          "fields": [
+            16,
+            16,
+            112,
+            112,
+            8,
+            3840
+          ]
+        },
+        "mt-f149b-mix8": {
+          "core": "f149",
+          "name": "mix8",
+          "hardware": "f14918658fcd2f19c9fb6c1d493025d98f727ac985ea73129edc58270fa6977d",
+          "reference": "61061f2dc6209246423314aeca589ae8c87ea5c3318729a8fc69036dc2f79f78",
+          "native": "c2d5bfa33ac6d1805c82e379cf7840f6afaf10ed51bf1326d3d826d1b43fd943",
+          "log": "345e0b971c1926a419478332c4aa8f0d1aeff2f85f9a83cfb829597b63006199",
+          "receipt": "8db38a497569cd3cc18997434944d0b6f9f4b56b053a75ebdc2b91a7ec8b55e5",
+          "cycles": 2209,
+          "instret": 512,
+          "overhead": 0,
+          "total": 2209,
+          "fields": [
+            8,
+            16,
+            112,
+            112,
+            8,
+            3840
+          ]
+        },
+        "mt-f149-mix16": {
+          "core": "f149",
+          "name": "mix16",
+          "hardware": "f14918658fcd2f19c9fb6c1d493025d98f727ac985ea73129edc58270fa6977d",
+          "reference": "61061f2dc6209246423314aeca589ae8c87ea5c3318729a8fc69036dc2f79f78",
+          "native": "63040fb4bc732c7178799bf23d5e14f28905b16dddf1cfebdafe96fc85f350cc",
+          "log": "1175628b094e832174d0a7f9132c1718edb8218bb58f80956ba036204c913d28",
+          "receipt": "870ecb6298a0fa5b02d9677909ff5fcfdcfd3c2da102bc596b3c339705c696aa",
+          "cycles": 2210,
+          "instret": 512,
+          "overhead": 0,
+          "total": 2210,
+          "fields": [
+            16,
+            16,
+            112,
+            112,
+            8,
+            3840
+          ]
+        }
+      }
+    }
+  ],
+  "evidence": "b23dd2f5667dc40225a01567df034877062f74f00abbaa1b3e03da3a0ec38a6d"
+}

@@ -10,6 +10,7 @@ import sys
 import time
 from common import digest, pin, require, save
 from run import prepare
+from budget import admission
 
 
 def parse(check, manifest, text):
@@ -37,8 +38,7 @@ def main(root, hw, out):
     data = retest.load_images(images)
     require(data["mode"]=="full" and data["source"]=="c0d0a892a8315d34812810445b8d17e32d6050bf", "Release")
     emu,ref = prepare(root, hw)
-    require(len(os.sched_getaffinity(0))<=4 and not (root/"exclusive").exists(),
-            "Limit to at most four CPUs and wait for the exclusive build")
+    require(len(os.sched_getaffinity(0))<=4,"Limit to at most four CPUs")
     flash = pin(images/"boot-flash.bin", data["flash_sha256"])
     out.mkdir()
     resource.setrlimit(resource.RLIMIT_CORE,(0,0))
@@ -58,10 +58,14 @@ def main(root, hw, out):
                             "--max-cycles=2000000","--seed=1","--no-snapshot","--log-end=0"]))
         info = dict(started=time.time(), image=digest(image), hardware=frozen[emu], reference=frozen[ref],
                     flash=frozen[flash], name=name, argv=cmd, status="RUNNING")
-        save(dst/"launch.json", info)
         try:
             with (dst/"stdout.log").open("wb") as log, (dst/"stderr.log").open("wb") as err:
-                p = subprocess.run(cmd, cwd=dst, stdout=log, stderr=err)
+                with admission(root,emu):
+                    info.update(started=time.time())
+                    save(dst/"launch.json", info)
+                    p = subprocess.Popen(cmd, cwd=dst, stdout=log, stderr=err)
+                with p:
+                    p.wait()
             info.update(exit_code=p.returncode, finished=time.time(), stdout=digest(dst/"stdout.log"),
                         stderr=digest(dst/"stderr.log"))
             require(p.returncode==0 and not (dst/"stderr.log").stat().st_size, (name,p.returncode))

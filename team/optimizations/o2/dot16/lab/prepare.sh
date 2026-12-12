@@ -5,7 +5,9 @@ lab=$(cd "$(dirname "$0")" && pwd)
 src=$lab/../research-20261202
 root=$PWD
 test "$(nproc)" -le 4 || { echo "Select at most 4 logical CPUs with taskset first" >&2; exit 2; }
-test ! -e "$root/exclusive"
+test -n "${LAB_ISOLATED:-}" && test "$LAB_ISOLATED" = "$(cat "$root/exclusive")" || {
+    echo "Prepare inside the exclusive resource guard" >&2; exit 2;
+}
 export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1 MKL_NUM_THREADS=1
 release=c0d0a892a8315d34812810445b8d17e32d6050bf
 base=102402089ca063fd2e4b59d374505236e78dca08

@@ -14,6 +14,19 @@ from restore_nq import HASHES
 
 CC = "riscv64-linux-gnu-"
 REF_RUNNER = "567ab9b91e7596c6bf682b56baeb42b36334e307fb54657dfe730eb2e1d98b9d"
+REFXS = "61061f2dc6209246423314aeca589ae8c87ea5c3318729a8fc69036dc2f79f78"
+
+
+def model_ref(root,identity):
+    if identity==REFXS:
+        return pin(root/"refxs16/reference.so",REFXS)
+    require(identity==HASHES["reference.so"],"Unrecognized NEMU profile")
+    return pin(root/"inputs/reference.so",identity)
+
+
+def known_profile(data):
+    return data["reference"]==HASHES["reference.so"] or (
+        data["suite"]=="mixed" and data["reference"]==REFXS)
 
 
 def symbols(path):
@@ -91,9 +104,10 @@ def link(root, out, inputs, flags=()):
     return nm
 
 
-def run_ref(root, dst, data, nm, rows, expected_bad=None, max_calls=50000000):
+def run_ref(root, dst, data, nm, rows, expected_bad=None, max_calls=50000000, traps=0,
+            reference=HASHES["reference.so"]):
     runner = pin(root/"reference-tools/reference-runner", REF_RUNNER)
-    ref = pin(root/"inputs/reference.so", HASHES["reference.so"])
+    ref = model_ref(root,reference)
     dst.mkdir()
     plan = dst/"plan"
     plan.write_text(f"report.bin {nm['report']:x} {96*rows}\n")
@@ -102,28 +116,34 @@ def run_ref(root, dst, data, nm, rows, expected_bad=None, max_calls=50000000):
     with tempfile.NamedTemporaryFile(dir="/dev/shm") as image, (dst/"reference.log").open("wb") as log:
         image.write(data)
         image.flush()
-        p = subprocess.run([runner, ref, image.name, dst, "builtin", str(max_calls), "240", plan, "1"],
+        # Intentional exception entry takes one step without a retirement.
+        p = subprocess.run([runner, ref, image.name, dst, "builtin", str(max_calls), "240", plan,
+                            "2" if traps else "1"],
                            stdout=log, stderr=subprocess.STDOUT, timeout=250)
     result = json.loads((dst/"reference-result.json").read_text())
     reason, rc, code = ("good_trap", 0, 0) if expected_bad is None else ("bad_trap", 2, expected_bad)
     require(p.returncode == rc and result["reason"] == reason and result["halt_ret"] == code
             and result["halt_pc"] == nm["session_trap"], (dst, result))
+    if traps:
+        require(result["api_calls"]-result["retired"]==traps+1 and result["mcause"]==2,
+                (dst,"Unexpected reference exception count",result))
     img_sha = sha(data)
     return dict(image=img_sha, reason=reason, code=code, retired=result["retired"],
                 records=list(struct.iter_unpack("<12Q", (dst/"report.bin").read_bytes())))
 
 
-def qualify(root, out, nm, cases, suite, meta, check, mutations=()):
+def qualify(root, out, nm, cases, suite, meta, check, mutations=(), traps=0,
+            reference=HASHES["reference.so"]):
     image = bytearray((out/"guest.bin").read_bytes())
     sel = nm["selector"] - nm["_start"]
     uart = nm["uart"] - nm["_start"]
     require(sel != uart and image[uart:uart+4] == bytes(4), "UART must be off initially")
     receipt = dict(schema=1, suite=suite, elf=digest(out/"guest.elf"), base=sha(image),
-                   trap=nm["session_trap"], selector=sel, uart=uart, reference=HASHES["reference.so"],
+                   trap=nm["session_trap"], selector=sel, uart=uart, reference=reference,
                    runner=REF_RUNNER, meta=meta, cases={}, negatives={})
     for name, (method, rows) in cases.items():
         struct.pack_into("<I", image, sel, method)
-        trial = run_ref(root, out/name, image, nm, rows)
+        trial = run_ref(root, out/name, image, nm, rows, traps=traps,reference=reference)
         check(method, trial["records"])
         image[uart] = 1
         trial.update(native=sha(image), method=method, rows=rows)
@@ -135,7 +155,7 @@ def qualify(root, out, nm, cases, suite, meta, check, mutations=()):
         struct.pack_into("<I", image, sel, method)
         index = nm[symbol] - nm["_start"] + offset
         image[index] ^= 1
-        result = run_ref(root, out/label, image, nm, rows, code)
+        result = run_ref(root, out/label, image, nm, rows, code,reference=reference)
         image[index] ^= 1
         result.update(case=name, symbol=symbol, offset=offset)
         receipt["negatives"][label] = result

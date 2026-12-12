@@ -20,6 +20,21 @@
 - [audit.py](audit.py) 由反汇编回查计数点，重构各选择字、负控及 UART 开关后的镜像摘要，检查独立 NEMU 输出、原始日志、退出码、DiffTest、唯一预期陷阱和全部窗口。任何计数差异均保留为 `COUNTER_MISMATCH`，严格报告会拒绝该组。
 - 降幅统一为 `(旧值 − 新值) / 旧值`，加速倍数为 `旧周期 / 新周期`。同核换内核、同软件换核和跨代整体变化分别标注。综合面积、时序和整核目标周期分开，不由面积推算功耗、主频或比赛得分。
 
+## 11 月规定负载复测
+
+基线取提交版 `submission/reports/evidence/sp1-4ns-comparison-20261108/performance-reference/METRICS.json` 的 `baseline`，即 0f 历史均值。表内没有用 SP1 实验值替换当时默认版本。两颗扩展核均执行相同的 dot8 程序。
+
+| 窗口 | 11 月 0f | 最初 dot16 核 f149 | 12 月 prefix | 三者的 RVV | 两次复测相对 0f 的变化 |
+|---|---:|---:|---:|---:|---:|
+| 单次 | 71 | 71 | 71 | 85.25 | 0% |
+| 256 次依赖链 | 1857 | 1857 | 1857 | 5440.5 | 0% |
+| 128 次独立点积 | 221 | 221 | 221 | 678 | 0% |
+| 64 对输入的加载、点积、存储 | 1127.5 | 1127.5 | 1127.5 | 1133 | 0% |
+
+单位为周期。每颗扩展核跑 16 个程序，含功能、校准、预热等共 215 个窗口。主表用每种方法 3 组输入各 4 个正式窗口，共 96 个。两颗核的全部 215 条记录相同。对照 11 月公布的 24 个分组均值也没有差异。各个窗口的指令数另由 ELF 循环路径复算。没有新建 0f 观察核的退休事件，不能把历史均值称作本轮新跑的结果。
+
+可查阅[比较明细](evidence/micro-history.json)、[f149 记录](evidence/micro-f149.zip)和[prefix 记录](evidence/micro-prefix.zip)。重算使用 [audit_micro.py](audit_micro.py) 与 [compare_micro.py](compare_micro.py)。扩展核另测了[混合指令与异常](共享乘法器.md)，其中保留了旧参考模型的失败。
+
 ## 已签收的 C8 对照
 
 在同一颗 prefix 核上用相同的调用程序，输入矩阵仍按行连续存放。每行两半各做一次 dot16，将前半和后半结果分别写入两组向量寄存器，借一次 LMUL=8 加法和一次整组存储生成八个 16 字节槽。无额外输入打包，函数返回时恢复 VL=8、vtype=0、vcsr=7 和 vstart=0。
@@ -45,17 +60,32 @@
 taskset -pc 12-15 $$
 export RUN=$PWD OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
 export SRC="$(cd "$LAB/../research-20261202" && pwd)"
-bash "$LAB/prepare.sh" checkout
-bash "$LAB/prepare.sh" guests
-bash "$LAB/prepare.sh" model
-python3 -B "$LAB/c8.py" . c8-02
-python3 -B "$LAB/forward.py" . "$CK" bos
-python3 -B "$LAB/gemv.py" . gemv --weights bos/weights.bin
+python3 -B "$LAB/budget.py" . --init 4 --engine cost8/cwd/build/emu --engine share01/cwd/build/emu
+# 按下文启动 Windows 端内存采样后，再启动这里的控制器。
+python3 -B "$LAB/budget.py" . >jobs/controller.log 2>&1 &
+controller=$!
+exclusive_build() {
+    local mib=$1
+    shift
+    LAB_BUILD_MIB=$mib python3 -B "$LAB/exclusive.py" "$@"
+}
+exclusive_build 1536 bash "$LAB/prepare.sh" checkout
+exclusive_build 2048 bash "$LAB/prepare.sh" guests
+exclusive_build 2048 bash "$LAB/prepare.sh" model
+exclusive_build 512 python3 -B "$LAB/c8.py" . c8-02
+exclusive_build 1536 python3 -B "$LAB/forward.py" . "$CK" bos
+exclusive_build 1024 python3 -B "$LAB/gemv.py" . gemv --weights bos/weights.bin
 for m in dot16 dot8 rvv; do
     python3 -B "$LAB/run.py" . c8-02 "$m" prefix "c8b-prefix-$m" || exit 1
 done
 python3 -B "$LAB/audit.py" c8-02 c8-check.json c8b-prefix-{dot16,dot8,rvv}
 python3 -B "$LAB/micro.py" . prefix micro-prefix
+python3 -B "$LAB/audit_micro.py" prefix micro-prefix evidence/micro-prefix
+# 其余实验也已结束时再停止两端监控。
+touch host.stop
+wait "$controller"
 ```
 
-以上命令使用新目录，一次运行一个目标。多任务共用一组 CPU，整核编译必须独占。实际本机以 Windows 的可用内存和 WSL 工作集做双重检查。资源不足时暂停仿真，拒绝启动或中断大编译。不要以外层 shell 的成功退出替代每项实际回执。
+开始前把上述路径以及指向上一轮 WSL 原生目录的 `OLD` 导出。Windows 端用 [host-memory.ps1](host-memory.ps1) 的 `-RunDir` 指向同一目录的 WSL UNC 路径，`-MaxMinutes` 设为实验允许的分钟数。重新部署时选用新的空目录，并据主机情况选择至多 4 个逻辑核。控制器只管理这个目录内明确登记的模拟器。
+
+仿真恢复要求 Windows 至少 7.5 GiB 可用、WSL 至多 6.25 GiB。Windows 低于 6 GiB、WSL 超过 7 GiB 或宿主采样失效时暂停。编译另用 [exclusive.py](exclusive.py) 独占，在所有受管仿真确已停止后才进入具有 CPU 亲和性、内存和交换空间上限的临时服务。启动时要求可用量高于任务限额另加 7 GiB。大任务还有 WSL 总占用和虚拟盘写入保护。各项结果由实际输出和退出记录签收，资源中断留下的目录不能充当完成凭证。
