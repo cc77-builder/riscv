@@ -1,4 +1,4 @@
-"""Consume one 8x32 GS32 tile once with the exact 11 November dot8 contract."""
+"""Consume one 8x32 GS32 tile once with the November 8 dot8 contract."""
 from common import require
 from stock8 import word
 

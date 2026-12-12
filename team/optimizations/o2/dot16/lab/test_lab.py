@@ -13,6 +13,7 @@ import area
 import alu_review
 import wide_review
 import kit_review
+import decode_review
 import stock_check
 import model_kit
 from exclusive import MAX, headroom
@@ -257,10 +258,23 @@ class Evidence(unittest.TestCase):
         with self.assertRaises(ValueError):
             alu_review.integration(folder,4,b"module VDotByteAdder(fault)")
 
+    def test_decode(self):
+        folder=HERE/"evidence"
+        proof,files=alu_review.open_archive(folder,"decode")
+        result=decode_review.validate(folder,proof,files)
+        self.assertEqual(result["8"]["rejected_wide"],131072)
+        self.assertEqual(result["16"]["legal_tuples"],262144)
+        corrupt=dict(files)
+        corrupt["8/DecodeUnit.sv"]=files["16/DecodeUnit.sv"]
+        with self.assertRaisesRegex(ValueError,"Decoder files"):
+            decode_review.validate(folder,proof,corrupt)
+        corrupt=copy.deepcopy(proof)
+        corrupt["tests"]["8"]["rejected_wide"]="0"
+        with self.assertRaisesRegex(ValueError,"Decoder summary"):
+            decode_review.validate(folder,corrupt,files)
+
     def test_hardware_package(self):
         folder=HERE/"evidence"
-        if not (folder/"kit-check.json").exists():
-            self.skipTest("Distribution has not been rebuilt")
         kit,sources=alu_review.open_archive(folder,"hardware-kit")
         trial,payload=alu_review.open_archive(folder,"kit-check")
         result=kit_review.validate(folder,kit,sources,trial,payload)

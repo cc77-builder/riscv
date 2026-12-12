@@ -284,11 +284,11 @@ def compile_report(root,folder):
     inputs.append(folder/"stock8.json")
     model_kit.review(folder)
     inputs.append(folder/"model-kit.json")
-    patches=None
-    if (folder/"kit-check.json").is_file():
-        from kit_review import review as installed
-        patches=installed(folder)
-        inputs.extend([folder/"hardware-kit.json",folder/"kit-check.json"])
+    from kit_review import review as installed
+    from decode_review import review as decode
+    patches=installed(folder)
+    patches["decode"]=decode(folder)
+    inputs.extend([folder/"hardware-kit.json",folder/"kit-check.json",folder/"decode.json"])
     return dict(release=history["release"],baseline=history["metrics"],reference=reference,installation=patches,
                 stock=stock,parents=parents,int_alu=legacy["int_alu"],fp_trial=legacy["fp_trial"],
                 inputs={p.name:digest(p) for p in inputs},
@@ -444,6 +444,10 @@ def make_md(d):
             out+=["",f'[独立重编源码包](evidence/hardware-kit.zip)产生的 {kit["files"]} 份执行单元 RTL 中，'
                   f'{kit["identical"]} 份逐字节一致。另 {kit["loggers"]} 份仅仿真打印次序或对象编号不同。'
                   f'两组混合测试共发射 {kit["issued"]:,} 次，见[验收回执](evidence/kit-check.json)与[独立重建](源码包说明.md)。']
+            dec=kit["decode"]
+            out+=["",f'实际译码和拆分模块对原题模式拒绝了 {dec["8"]["rejected_wide"]:,} 个 dot16 输入组合，'
+                  f'双模式通过 {dec["16"]["legal_tuples"]:,} 个合法寄存器与策略组合。'
+                  '见[控制路径试验](译码与异常.md)和[原始回归](evidence/decode.zip)。']
     out+=["","[测量方法](README.md) · [乘加与归约证明](共享乘法器.md) · [模型与精确贪心](两参考词解码.md)"
           " · [VLEN 与 SEW 扩展实验](多位宽归约.md)",""]
     return "\n".join(out)
