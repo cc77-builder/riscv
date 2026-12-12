@@ -9,7 +9,7 @@ import struct
 import subprocess
 import time
 from budget import admission
-from observer import active,counters
+from observer import active,counters,stream_trace
 from common import HASHES, digest, pin, require, save, sha, symbols, known_profile, model_ref
 RELEASE="c0d0a892a8315d34812810445b8d17e32d6050bf"
 REF8="baecae61091510c03586a9fbc77eaed30559bc3ef3f720f9aee4105d04b4974d"
@@ -39,14 +39,18 @@ def decode(log, code, err, case, trap):
                 status="PASS" if exact else "COUNTER_MISMATCH", records=records)
 
 
-def replay(log,code,stderr,case,trap,observed):
+def replay(log,code,stderr,case,trap,observed,stream=None):
     require(type(observed) is bool,"Observer identity")
     if not observed:
         return decode(log,code,len(stderr),case,trap)
     # The trace is an additional, mandatory check on this build. Strictly
     # reject any line outside the three observer grammars.
     result=decode(log,code,0,case,trap)
-    result["observer"]=counters(stderr.decode("ascii"),result["records"])
+    text=stderr.decode("ascii")
+    if stream is not None:
+        result["observer"]=stream_trace(text,result["records"],case["method"],*stream)
+    else:
+        result["observer"]=counters(text,result["records"])
     return result
 
 
@@ -137,7 +141,8 @@ def run(root, build, name, hw, out, cpu=None):
         for p,key in ((image,"image"),(emu,"hardware"),(ref,"reference"),(index,"index"),(elf,"elf"),(flash,"flash")):
             pin(p,info[key])
         info.update(replay((out/"stdout.log").read_text(encoding="utf8"),code,(out/"stderr.log").read_bytes(),
-                           case,nm["session_trap"],info.get("t13",False)))
+                           case,nm["session_trap"],info.get("t13",False),
+                           (name,elf,data["elf"]) if data["suite"]=="stream" else None))
     except BaseException as exc:
         info.update(status="FAIL",error=str(exc),finished=time.time())
         save(out/"result.json",info)

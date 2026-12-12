@@ -1,8 +1,11 @@
 """Read the original T13 observer. A non-observed execution requires an empty stderr."""
 import hashlib
+import importlib.util
 import json
+import os
 from pathlib import Path
 import re
+import tempfile
 from common import pin,require
 
 CHECK_SHA="084bebc22e2f4665e5c7a7797e5cd2a6c73220719b4cf228ce3075ae2446bc66"
@@ -51,6 +54,52 @@ def micro_trace(check,manifest,elf,uart,stderr):
     for new,old in zip(samples,uart,strict=True):
         require(all(new[k]==v for k,v in old.items() if k!="stage"),"UART and T13 disagree")
     return dict(counts={k:len(v) for k,v in events.items()},windows=samples)
+
+
+def stock_checker():
+    """Use a pinned release file only. Never import a checker from a log bundle."""
+    root=Path(os.environ.get("RUN","."))
+    path=Path("workloads/unified-vdot/check.py")
+    choices=[root/"dot8/team"/path,Path(__file__).resolve().parents[4]/path]
+    checked=next((p for p in choices if p.is_file()),None)
+    require(checked is not None,"Need release check.py in RUN/dot8/team/workloads/unified-vdot/")
+    spec=importlib.util.spec_from_file_location("_frozen_vdot_micro",pin(checked,CHECK_SHA))
+    check=importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(check)
+    require(check.FIELDS==FIELDS,"T13 grammar")
+    return check
+
+
+def stream_trace(stderr,rows,method,name,elf,identity):
+    """A stream kernel inherits both T13 markers from the release assembly.
+    Verify the entire dynamic region, including loop branches and fences.
+    Other applications have counter reads only and must use counters().
+    """
+    check=stock_checker()
+    lines(stderr)
+    events=check.parse_events(stderr)
+    require(len(rows)==18 and all(r["fields"][:2]==[method,i] and r["fields"][6:]==
+            [i//6,i%6,64,8,7,1024] for i,r in enumerate(rows)),"Stream order")
+    require(name in ("rvv","rvv4","rvv8","rvvflat","dot8","pair","quad","oct","flat"),"Stream method")
+    mode="rvv" if name.startswith("rvv") else "vdot"
+    row=dict(id=name,scenario="stream",method=mode,n=64,dots=64)
+    plan=[dict(index=method,phase=("cold" if i%6==0 else "warm" if i%6==1 else "measured"),
+               repeat=i%6) for i in range(18)]
+    manifest=dict(plan=plan,rows={method:row},dataset="three",custom_mask=0xfe00707f,custom_match=0x0200000b)
+    with tempfile.TemporaryDirectory() as tmp:
+        if isinstance(elf,bytes):
+            p=Path(tmp)/"guest.elf"
+            p.write_bytes(elf)
+        else:
+            p=Path(elf)
+        kernels=check.elf_kernels(pin(p,identity))
+    require(set(kernels)==set(range(6)) and method in kernels,"Stream symbols")
+    samples=check.trace_windows(events,manifest,kernels)
+    for s,t in zip(samples,rows,strict=True):
+        require((s["cycles"],s["instructions"])==(t["cycles"],t["instret"]),"Stream UART and T13 disagree")
+    return dict(windows=len(samples),reads=len(events["CSR_SAMPLE"]),events=sum(map(len,events.values())),
+                sha256=hashlib.sha256(stderr.encode()).hexdigest(),retire=len(events["RETIRE"]),
+                checker=CHECK_SHA,elf=identity)
 
 
 def counters(stderr,rows):

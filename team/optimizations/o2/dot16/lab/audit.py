@@ -130,7 +130,9 @@ def audit(root,build,runs):
         err=pin(trial/"stderr.log",detail["stderr"])
         observed=active(root,detail["hw"])
         require(observed is start.get("t13",False) is detail.get("t13",False),"T13 flags")
-        checked=replay(out.read_text(errors="strict"),detail["exit_code"],err.read_bytes(),case,data["trap"],observed)
+        stream=(name,build/"guest.elf",data["elf"]) if data["suite"]=="stream" else None
+        checked=replay(out.read_text(errors="strict"),detail["exit_code"],err.read_bytes(),case,data["trap"],
+                       observed,stream)
         require(checked["status"]=="PASS" and all(detail[k]==v for k,v in checked.items()),
                 f"Unsigned or partial result {trial.name}")
         trials[trial.name]=dict(core=detail["hw"],name=name,hardware=detail["hardware"],reference=detail["reference"],

@@ -112,8 +112,12 @@ def verify(stem):
                 require(meta["files"][label+"/image.bin"]==info["image"],"Guest image")
             observed=info.get("t13",False)
             require(observed is launch.get("t13",False) and ("observer" in info)==observed,"T13 identity")
+            stream=None
+            if observed and records["suite"]=="stream":
+                require(full,"Observed stream needs the full executable")
+                stream=(row["name"],z.read(build+"/guest.elf"),records["elf"])
             result=replay(z.read(label+"/stdout.log").decode(),info["exit_code"],
-                          z.read(label+"/stderr.log"),case,records["trap"],observed)
+                          z.read(label+"/stderr.log"),case,records["trap"],observed,stream)
             require(result["status"]=="PASS" and all(info[k]==v for k,v in result.items()),"Rerun "+label)
             metrics=summarize(info["suite"],case,result["records"])
             require(all(row[k]==v for k,v in metrics.items()),"Published metrics")
