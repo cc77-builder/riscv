@@ -12,6 +12,7 @@ DATA=["33452ee85b89a231bce18c83993fb0a9e1bf899ed564e5d1473ae2922cc3ebfa",
       "067fa199b1dea01907d418169e5f352e9a8b463833243acab05ff267e8de2540"]
 LABELS=("dot8","rvv","pair","quad","oct","rvv4")
 WIDE=("dot8","rvv","oct","rvv8","flat","rvvflat")
+EQUAL=("dot8","rvv","quadflat","rvvequal","flat","rvvflat")
 
 
 def custom(dst,left,right):
@@ -85,7 +86,92 @@ def wide_body(rvv,unrolled):
     return save+loop+["vmv1r.v v10,v15","vmv2r.v v8,v22"]+restore
 
 
-def assembly(stock,wide=False):
+def flat_four():
+    # Reuse exactly the four-pair save/restore sequence. Separate offsets
+    # remove loop-carried pointer recurrences without changing the data.
+    original=body(4)
+    out=original[:original.index("li t6,16")]
+    for j in range(16):
+        out.extend([f"addi t2,a2,{128*j}",f"addi t4,a3,{64*j}","vl8re8.v v8,(t2)"])
+        out.extend(custom(8+i,8+2*i,9+2*i) for i in range(4))
+        out.extend(["vs4r.v v8,(t4)","addi t5,t5,4"])
+    return out+original[original.index("vmv1r.v v10,v11"):]
+
+
+def equal_rvv():
+    """Exactly the same stack, vector-register footprint and memory traffic as flat.
+
+    Widening from fractional LMUL cannot overwrite its own sources. Use
+    v16 before the second input load. Once the first pair is dead, move
+    its result into v8. Every later product fits in an already-dead input.
+    At the very end, clear only four destinations at a time to save the
+    last input pair in v8..9, without extra scratch space or a reload.
+    """
+    custom_code=wide_body(False,True)
+    out=custom_code[:custom_code.index("addi t2,a2,0")]
+    def reduce_group(start,n):
+        return [f"vwredsum.vs v{16+i},v{8+i},v{16+i}" for i in range(start,start+n)]
+    for j in range(8):
+        out.extend([f"addi t2,a2,{256*j}",f"addi t3,a2,{256*j+128}",f"addi t4,a3,{128*j}",
+                    "vl8re8.v v8,(t2)","vsetivli zero,8,e8,mf2,ta,mu","vwmul.vv v16,v8,v9"])
+        for i in range(1,8):
+            if i==4:
+                out.extend(["vmv1r.v v8,v16","vl8re8.v v16,(t3)"])
+            out.append(f"vwmul.vv v{8+i},v{8+2*i},v{9+2*i}")
+        if j!=7:
+            out.extend(["vsetvli t3,zero,e32,m8,tu,mu","vmv.v.i v16,0","vsetivli zero,8,e16,m1,tu,mu",
+                        *reduce_group(0,8)])
+        else:
+            for k in (0,4):
+                if k:
+                    out.append("vmv2r.v v8,v22")
+                out.extend(["vsetivli zero,16,e32,m4,tu,mu",f"vmv.v.i v{16+k},0",
+                            "vsetivli zero,8,e16,m1,tu,mu",*reduce_group(k,4)])
+        out.extend(["vs8r.v v16,(t4)","addi t5,t5,8"])
+    return out+["vmv1r.v v10,v23","vsetivli zero,8,e8,m1,tu,mu"]+custom_code[custom_code.index("vl8re8.v v16,(t1)"):]
+
+
+def memory_schedule(path):
+    """Track pointers in each unrolled body using only the encoded instructions.
+    Check operations, base+offset, bytes and order including prologue/epilogue.
+    This describes architectural accesses, not cache or bus transactions.
+    """
+    require(path.count(0xc0002873)==path.count(0xc00028f3)==1,"Cycle markers")
+    b=path.index(0xc0002873)
+    c=path.index(0xc00028f3)
+    require(path[b+1]==path[c-1]==0x0330000f,"Unfenced")
+    regs={2:("sp",0),12:("pairs",0),13:("dst",0)}
+    actual=[]
+    for w in path[b+2:c-1]:
+        op,rd,f3,src=w&127,w>>7&31,w>>12&7,w>>15&31
+        if op in (7,39):
+            n=(w>>29)+1
+            require(w&0x1ff07000==0x02800000 and n in (1,2,4,8) and rd%n==0 and src in regs,
+                    "Expected whole-register memory op")
+            actual.append(["load" if op==7 else "store",*regs[src],16*n])
+        elif op==19 and f3==0:
+            # addi, including stack movement. The iteration count t5 has no address.
+            if src in regs:
+                base,offset=regs[src]
+                regs[rd]=base,offset+((w>>20)^2048)-2048
+            else:
+                regs.pop(rd,None)
+        elif op==87 and f3==7:
+            regs.pop(rd,None)  # vsetvli writes the scalar VL to rd
+        else:
+            require((op==87 and (w>>26,f3) in {(23,3),(39,3),(49,0),(59,2)}) or
+                    w&0xfe00707f==0x0200000b,"Unsupported op in matched body")
+    stack=[["store","sp",-208,16],["store","sp",-192,64],["store","sp",-128,128]]
+    expected=stack.copy()
+    for i in range(8):
+        expected.extend([["load","pairs",256*i,128],["load","pairs",256*i+128,128],
+                         ["store","dst",128*i,128]])
+    expected.extend([["load",*stack[k][1:]] for k in (2,0,1)])
+    require(regs.get(2)==("sp",0) and actual==expected,"Address, direction, bytes or order mismatch")
+    return actual
+
+
+def assembly(stock,wide=False,equal=False):
     begin=stock.index(".balign 4096")
     end=stock.index(".balign 4096",begin+1)
     kernel=stock[begin:end]
@@ -94,6 +180,8 @@ def assembly(stock,wide=False):
     extra=[]
     methods=([wide_body(r,u) for u in (False,True) for r in (False,True)] if wide else
              [body(1),body(4),body(8),body(4,True)])
+    if equal:
+        methods=[flat_four(),equal_rvv(),wide_body(False,True),wide_body(True,True)]
     for n,ins in enumerate(methods,2):
         code=pre+"".join("  "+s.replace(".Lloop",f".Lloop_{n}")+"\n" for s in ins)+post
         extra.append(code.replace("t13_kernel_0",f"t13_kernel_{n}"))
@@ -116,8 +204,8 @@ def independent(row):
                 pairs=b"".join(inputs),copy_pairs=b"".join(inputs))
 
 
-def build(root,out,wide=False):
-    labels=WIDE if wide else LABELS
+def build(root,out,wide=False,equal=False):
+    labels=EQUAL if equal else WIDE if wide else LABELS
     sys.path.insert(0,str(root/"dot8/team/workloads/unified-vdot"))
     import check
     out.mkdir()
@@ -136,16 +224,19 @@ def build(root,out,wide=False):
         paths[name].write_bytes(raw)
     fixture(out,paths)
     source=out/"kernels.S"
-    source.write_text(assembly(stock,wide))
+    source.write_text(assembly(stock,wide,equal))
     nm=link(root,out,[HERE/"stream.c",source,out/"fixture.S"])
     kernels=check.elf_kernels(out/"guest.elf")
     sites={}
+    memory={}
     for m,label in enumerate(labels):
         path=[word for _,word in check.walk(kernels[m])]
         a,b,c,d=pos=[path.index(w) for w in check.COUNTERS]
         require(all(path[i-1]==path[i+1]==0x0330000f for i in pos),"Counter fences")
         custom_count=sum(w&0xfe00707f==0x0200000b for w in path[b+2:c-1])
         require(custom_count==(0 if label.startswith("rvv") else 64),"Wrong dot count")
+        if equal and label in ("flat","rvvequal"):
+            memory[label]=memory_schedule(path)
         sites[label]=dict(instret=d-a,custom=custom_count,pc=nm[f"t13_kernel_{m}"])
     def validate(m,rows):
         for i,row in enumerate(rows):
@@ -153,6 +244,9 @@ def build(root,out,wide=False):
                     ("Stream path",row,sites[labels[m]]))
     cases={s:(m,18) for m,s in enumerate(labels)}
     meta=dict(stock=ASM,data=DATA,kernels=sites,source=digest(source),caller=digest(HERE/"stream.c"))
+    if equal:
+        require(memory["rvvequal"]==memory["flat"] and len(memory["flat"])==30,"Memory instruction disparity")
+        meta["matched_memory"]=memory["flat"]
     qualify(root,out,nm,cases,"stream",meta,validate,
             [("wrong_output",labels[3],"expected",1023,3),("clobber",labels[4],"after",16*11,4),
              ("old_output",labels[5],"expected",1024,3),("lost_input",labels[2],"copy_pairs",63,6)])
@@ -162,6 +256,8 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("root",type=Path)
     p.add_argument("out",type=Path)
-    p.add_argument("--wide",action="store_true")
+    group=p.add_mutually_exclusive_group()
+    group.add_argument("--wide",action="store_true")
+    group.add_argument("--equal",action="store_true")
     a=p.parse_args()
-    build(a.root.resolve(),a.out.resolve(),a.wide)
+    build(a.root.resolve(),a.out.resolve(),a.wide,a.equal)

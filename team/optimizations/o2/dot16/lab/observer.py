@@ -80,7 +80,8 @@ def stream_trace(stderr,rows,method,name,elf,identity):
     events=check.parse_events(stderr)
     require(len(rows)==18 and all(r["fields"][:2]==[method,i] and r["fields"][6:]==
             [i//6,i%6,64,8,7,1024] for i,r in enumerate(rows)),"Stream order")
-    require(name in ("rvv","rvv4","rvv8","rvvflat","dot8","pair","quad","oct","flat"),"Stream method")
+    require(name in ("rvv","rvv4","rvv8","rvvflat","rvvequal",
+                     "dot8","pair","quad","quadflat","oct","flat"),"Stream method")
     mode="rvv" if name.startswith("rvv") else "vdot"
     row=dict(id=name,scenario="stream",method=mode,n=64,dots=64)
     plan=[dict(index=method,phase=("cold" if i%6==0 else "warm" if i%6==1 else "measured"),

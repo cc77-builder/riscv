@@ -723,6 +723,63 @@
       "speedup": 0.7696184738955822
     }
   ],
+  "matched": [
+    {
+      "build": "c8-04",
+      "key": "8 × 32 矩阵调用",
+      "core": "prefix",
+      "reference": "rvv",
+      "candidate": "offset",
+      "before": 227.52083333333334,
+      "after": 175.73958333333334,
+      "saved": 0.2275890486219211,
+      "speedup": 1.2946476201766344
+    },
+    {
+      "build": "c8-04",
+      "key": "8 × 32 矩阵调用",
+      "core": "prefix",
+      "reference": "dot8",
+      "candidate": "offset",
+      "before": 199.61979166666666,
+      "after": 175.73958333333334,
+      "saved": 0.11962846035431929,
+      "speedup": 1.1358840614071481
+    },
+    {
+      "build": "c8-04",
+      "key": "8 × 32 矩阵调用",
+      "core": "prefix",
+      "reference": "offset",
+      "candidate": "dot16",
+      "before": 175.73958333333334,
+      "after": 116.375,
+      "saved": 0.3377985892952404,
+      "speedup": 1.5101145721446474
+    },
+    {
+      "build": "stream-01",
+      "key": "64 对流式输入",
+      "core": "prefix",
+      "reference": "rvv",
+      "candidate": "dot8",
+      "before": 1139.25,
+      "after": 1126,
+      "saved": 0.011630458635066954,
+      "speedup": 1.0117673179396092
+    },
+    {
+      "build": "stream-01",
+      "key": "64 对流式输入",
+      "core": "prefix",
+      "reference": "rvv4",
+      "candidate": "quad",
+      "before": 747.3333333333334,
+      "after": 489.6666666666667,
+      "saved": 0.34478144513826936,
+      "speedup": 1.5262083049693669
+    }
+  ],
   "area": {
     "unitcarry8": {
       "mac_and_dot": {

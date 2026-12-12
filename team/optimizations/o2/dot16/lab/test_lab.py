@@ -7,13 +7,13 @@ import time
 import tempfile
 import unittest
 import zipfile
-from audit import check_ref
+from audit import check_ref,image_hashes
 from bundle import verify
 from exclusive import MAX, headroom
-from common import HERE
+from common import HERE,digest,symbols
 from budget import decisions, host
-from run import decode
-from report import delta,grouped,segment
+from run import decode,materialize
+from report import delta,grouped,matched,segment
 from rtl.pathcheck import absent
 
 
@@ -60,6 +60,29 @@ class Evidence(unittest.TestCase):
             with self.assertRaises(ValueError):
                 decode(self.good,code,stderr,self.ref,self.trap)
 
+    def test_bounded_images(self):
+        nm=symbols(self.build/"guest.elf")
+        source=self.build/"guest.bin"
+        image_hashes(source,self.data,nm)
+        for name,case in self.data["cases"].items():
+            target=self.root/("measured-"+name+".bin")
+            materialize(source,target,self.data,case,nm)
+            self.assertEqual(digest(target),case["native"])
+            with self.assertRaises(FileExistsError):
+                materialize(source,target,self.data,case,nm)
+        self.assertEqual(digest(source),self.data["base"])
+        negative=next(iter(self.data["negatives"]))
+        for change in (dict(offset=-1<<32),dict(symbol="uart",offset=2),
+                       dict(symbol="selector",offset=0),dict(image="f"*64)):
+            d=copy.deepcopy(self.data)
+            d["negatives"][negative].update(change)
+            with self.assertRaises(ValueError):
+                image_hashes(source,d,nm)
+        with self.assertRaises(ValueError):
+            materialize(source,self.root/"overlap.bin",self.data,self.ref,dict(nm,uart=nm["selector"]+1))
+        with self.assertRaises(ValueError):
+            materialize(source,self.root/"bad.bin",self.data,dict(self.ref,image="f"*64),nm)
+
     def test_retirement_mismatch_is_distinct(self):
         r=self.row.split()
         r[6]=f"{int(r[6],16)+1:x}"
@@ -100,6 +123,14 @@ class Evidence(unittest.TestCase):
         pairs=grouped([alt,software,base])
         self.assertEqual({p["kind"] for p in pairs},{"software","hardware","combined"})
         self.assertAlmostEqual(delta(base,alt,"hardware")["saved"],.16)
+        pair,=matched([alt,software,base])
+        self.assertEqual((pair["core"],pair["reference"],pair["candidate"]),("share01","ta","packed"))
+        self.assertAlmostEqual(pair["speedup"],210/180)
+        self.assertEqual(matched([base,software]),[])
+        with self.assertRaises(ValueError):
+            matched([alt,dict(software,index="changed")])
+        with self.assertRaises(ValueError):
+            matched([alt,software,software])
         for a,b,scope in ((base,alt,"software"),(base,software,"hardware"),
                           (base,dict(alt,retired=201),"hardware"),(base,dict(alt,key="K=768"),"hardware"),
                           (alt,dict(software,elf="rebuilt"),"software"),(base,alt,"combined"),

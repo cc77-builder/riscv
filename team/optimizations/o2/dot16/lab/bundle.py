@@ -119,6 +119,8 @@ def verify(stem):
             result=replay(z.read(label+"/stdout.log").decode(),info["exit_code"],
                           z.read(label+"/stderr.log"),case,records["trap"],observed,stream)
             require(result["status"]=="PASS" and all(info[k]==v for k,v in result.items()),"Rerun "+label)
+            require(("observer" in row)==observed and row.get("observer")==result.get("observer"),
+                    "Published observer coverage "+label)
             metrics=summarize(info["suite"],case,result["records"])
             require(all(row[k]==v for k,v in metrics.items()),"Published metrics")
     print(stem.name,"verified",len(summary["trials"]),"trials",len(meta["files"]),"files",

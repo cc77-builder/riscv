@@ -5,12 +5,13 @@ import os
 from pathlib import Path
 import re
 import resource
+import shutil
 import struct
 import subprocess
 import time
 from budget import admission
 from observer import active,counters,stream_trace
-from common import HASHES, digest, pin, require, save, sha, symbols, known_profile, model_ref
+from common import HASHES, digest, pin, require, save, symbols, known_profile, model_ref
 RELEASE="c0d0a892a8315d34812810445b8d17e32d6050bf"
 REF8="baecae61091510c03586a9fbc77eaed30559bc3ef3f720f9aee4105d04b4974d"
 
@@ -90,6 +91,28 @@ def prepare(root, hw, reference=HASHES["reference.so"]):
     return pin(binary,meta["emu_sha256"]),ref
 
 
+def materialize(source,image,data,case,nm):
+    """Limit private memory while producing exactly the image NEMU qualified."""
+    sel=nm["selector"]-nm["_start"]
+    uart=nm["uart"]-nm["_start"]
+    size=source.stat().st_size
+    require((sel,uart)==(data["selector"],data["uart"]) and abs(sel-uart)>=4 and
+            0<=min(sel,uart) and max(sel,uart)+4<=size<128<<20,"Invalid control")
+    with source.open("rb") as f,image.open("xb") as g:
+        shutil.copyfileobj(f,g,length=256*1024)
+    pin(image,data["base"])
+    with image.open("r+b") as g:
+        g.seek(uart)
+        require(g.read(4)==bytes(4),"UART preset")
+        g.seek(sel)
+        g.write(struct.pack("<I",case["method"]))
+    pin(image,case["image"])
+    with image.open("r+b") as g:
+        g.seek(uart)
+        g.write(struct.pack("<I",1))
+    pin(image,case["native"])
+
+
 def run(root, build, name, hw, out, cpu=None):
     index = build/"cases.json"
     data = json.loads(index.read_text())
@@ -99,14 +122,6 @@ def run(root, build, name, hw, out, cpu=None):
     elf = pin(build/"guest.elf",data["elf"])
     nm = symbols(elf)
     require(nm["session_trap"]==data["trap"] and nm["_start"]==0x80000000, "Entry or exit")
-    raw = bytearray(pin(build/"guest.bin",data["base"]).read_bytes())
-    for key,value in (("selector",case["method"]), ("uart",1)):
-        offset = nm[key] - nm["_start"]
-        require(offset==data[key] and 0<=offset<=len(raw)-4, "Invalid control")
-        if key=="uart":
-            require(sha(raw)==case["image"], "NEMU image")
-        struct.pack_into("<I",raw,offset,value)
-    require(sha(raw)==case["native"], "Target image")
     emu,ref = prepare(root,hw,data["reference"])
     flash = pin(root/"inputs/boot.bin",HASHES["boot.bin"])
     require(len(os.sched_getaffinity(0))<=4,"Limit to at most four CPUs")
@@ -118,20 +133,19 @@ def run(root, build, name, hw, out, cpu=None):
     resource.setrlimit(resource.RLIMIT_CORE,(0,0))
     resource.setrlimit(resource.RLIMIT_FSIZE,(512<<20,512<<20))
     image = out/"image.bin"
-    image.write_bytes(raw)
-    del raw
     cmd = list(map(str,[emu,"-i",image,f"--flash={flash}","--ram-size=128MB",f"--diff={ref}",
                         "--max-cycles=80000000","--seed=1","--log-end=0"]))
     env = dict(os.environ,OMP_NUM_THREADS="1",EMU_THREADS="1")
     env.pop("XS_NEGATIVE_VECTOR_TARGET",None)
     info = dict(suite=data["suite"], case=name, hw=hw, hardware=digest(emu), reference=digest(ref),
-                index=digest(index), elf=data["elf"], image=digest(image), flash=digest(flash),
+                index=digest(index), elf=data["elf"], image=case["native"], flash=digest(flash),
                 started=time.time(), argv=cmd, cpu=cpu, supervisor=os.getpid())
     if active(root,hw):
         info["t13"]=True
     try:
         with (out/"stdout.log").open("wb") as log,(out/"stderr.log").open("wb") as err:
             with admission(root,emu):
+                materialize(build/"guest.bin",image,data,case,nm)
                 child=subprocess.Popen(cmd,stdout=log,stderr=err,cwd=out,env=env)
             with child as proc:
                 info.update(status="RUNNING",pid=proc.pid,started=time.time())

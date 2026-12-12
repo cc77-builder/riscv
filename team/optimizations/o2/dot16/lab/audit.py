@@ -1,12 +1,13 @@
 """Re-read the actual counter sites, reference results, images and EMU logs."""
 from pathlib import Path
 import argparse
+import hashlib
 import json
 import re
 import statistics
 import struct
 import subprocess
-from common import CC, HASHES, REF_RUNNER, digest, pin, require, save, sha, symbols, known_profile
+from common import CC, HASHES, REF_RUNNER, digest, pin, require, save, symbols, known_profile
 from run import replay, prepare
 from observer import active
 
@@ -34,6 +35,61 @@ def counters(elf,symbol="session_main"):
     return pcs
 
 
+def image_hashes(source,data,nm):
+    """Hash all selectors, UART forms and one-bit negative controls in one read.
+    Fork SHA-256 state only at bytes that actually differ between the images.
+    """
+    size=source.stat().st_size
+    origin=nm["_start"]
+    sel,uart=nm["selector"]-origin,nm["uart"]-origin
+    require((sel,uart)==(data["selector"],data["uart"]) and abs(sel-uart)>=4 and
+            0<=min(sel,uart) and max(sel,uart)+4<=size<128<<20,"Image bounds")
+    require(len(data["negatives"])>=2 and not data["negatives"].keys() & data["cases"].keys(),
+            "Missing or ambiguous negative control")
+    # None means flip one bit of the source. Every patch has disjoint byte ranges.
+    forms=[("base",data["base"],{})]
+    for name,case in data["cases"].items():
+        word=struct.pack("<I",case["method"])
+        forms.append(("NEMU "+name,case["image"],{sel:word}))
+        forms.append(("Native "+name,case["native"],{sel:word,uart:struct.pack("<I",1)}))
+    for name,case in data["negatives"].items():
+        off=nm[case["symbol"]]-origin+case["offset"]
+        require(0<=off<size and not any(x<=off<x+4 for x in (sel,uart)),"Mutation outside fixture")
+        word=struct.pack("<I",data["cases"][case["case"]]["method"])
+        forms.append(("NEMU "+name,case["image"],{off:None,sel:word}))
+    groups=[(hashlib.sha256(),forms)]
+    with source.open("rb") as f:
+        for pos in sorted({size} | {k for _,_,patch in forms for k in patch}):
+            while f.tell()<pos:
+                block=f.read(min(256*1024,pos-f.tell()))
+                require(block,"Truncated guest")
+                for h,_ in groups:
+                    h.update(block)
+            if pos==size:
+                require(not f.read(1),"Guest grew")
+                break
+            length=4 if pos in (sel,uart) else 1
+            original=f.read(length)
+            require(len(original)==length and (pos!=uart or original==bytes(4)),"Control field")
+            children=[]
+            for h,group in groups:
+                by_value={}
+                for form in group:
+                    v=form[2].get(pos,original)
+                    if v is None:
+                        v=bytes([original[0]^1])
+                    by_value.setdefault(v,[]).append(form)
+                for value,items in by_value.items():
+                    copy=h.copy()
+                    copy.update(value)
+                    children.append((copy,items))
+            groups=children
+    require(sum(len(g) for _,g in groups)==len(forms),"Missing image")
+    for h,group in groups:
+        for label,expected,_ in group:
+            require(h.hexdigest()==expected,"Image mismatch "+label)
+
+
 def check_ref(build,data):
     require(known_profile(data) and data["runner"]==REF_RUNNER,
             "Reference identities")
@@ -46,30 +102,20 @@ def check_ref(build,data):
             require(k["pc"]==nm[f"t13_kernel_{case['method']}"] and len(code[name])==4 and
                     k["custom"]==(0 if name.startswith("rvv") else 64) and
                     all(row[5]==k["instret"] for row in case["records"]),"Stream ELF path")
+        if "rvvequal" in data["cases"]:
+            from stream import memory_schedule
+            for name in ("rvvequal","flat"):
+                sym=f't13_kernel_{data["cases"][name]["method"]}'
+                text=subprocess.check_output([CC+"objdump","-d","--disassemble="+sym,elf],text=True)
+                words=[int(w,16) for w in re.findall(r"^\s*[0-9a-f]+:\s+([0-9a-f]+)\s+",text,re.M)]
+                require(memory_schedule(words)==data["meta"]["matched_memory"],"ELF memory trace")
     else:
         code=counters(elf)
-    base=bytearray(pin(build/"guest.bin",data["base"]).read_bytes())
     origin=nm["_start"]
     require(origin==0x80000000 and nm["session_trap"]==data["trap"],"Entry/trap")
-    sel,uart=nm["selector"]-origin,nm["uart"]-origin
-    require(sel==data["selector"] and uart==data["uart"] and sel!=uart,"Selector or UART offset")
-    require(base[uart:uart+4]==bytes(4) and len(base)<128<<20,"Image bounds")
-    require(len(data["negatives"])>=2,"Missing negative control")
+    image_hashes(build/"guest.bin",data,nm)
     for name,case in {**data["cases"],**data["negatives"]}.items():
         negative=name in data["negatives"]
-        original=data["cases"][case["case"]] if negative else case
-        struct.pack_into("<I",base,sel,original["method"])
-        if negative:
-            off=nm[case["symbol"]]-origin+case["offset"]
-            require(0<=off<len(base),"Mutation outside fixture")
-            base[off]^=1
-        require(sha(base)==case["image"],f"NEMU input {name}")
-        if negative:
-            base[off]^=1
-        else:
-            struct.pack_into("<I",base,uart,1)
-            require(sha(base)==case["native"],f"Native input {name}")
-            struct.pack_into("<I",base,uart,0)
         result=read(build/name/"reference-result.json")
         require(result["reason"]==case["reason"]==("bad_trap" if negative else "good_trap") and
                 result["halt_pc"]==nm["session_trap"] and result["halt_ret"]==case["code"]
@@ -138,6 +184,8 @@ def audit(root,build,runs):
         trials[trial.name]=dict(core=detail["hw"],name=name,hardware=detail["hardware"],reference=detail["reference"],
                                 native=detail["image"],log=detail["stdout"],receipt=digest(trial/"result.json"),
                                 **summarize(data["suite"],case,checked["records"]))
+        if observed:
+            trials[trial.name]["observer"]=checked["observer"]
     return dict(suite=data["suite"],elf=data["elf"],index=identity,counter_pcs=sites,meta=data["meta"],
                 reference=data["reference"],
                 cases=len(data["cases"]),rejected=list(data["negatives"]),trials=trials)

@@ -10,16 +10,31 @@ from common import HERE,digest,pin,require,save
 from compare_micro import compare,SCENARIOS
 
 KIND={"stream-01":"64 对流式输入","stream-02":"64 对流式输入，等宽对照",
+      "stream-03":"64 对流式输入，相同访存",
       "c8-04":"8 × 32 矩阵调用","gemv-02":"真实权重矩阵","bos-04":"TinyStories 15M 首词"}
 SCENARIO={"single":"单次","chain":"256 次依赖","batch":"128 次独立","stream":"64 对流式"}
 ORDER=("base01","f149","prefix","share01")
 LABEL={"dot8":"原 dot8","rvv":"原 RVV","dot16":"dot16","pair":"dot8 合并加载",
        "offset":"dot8 偏移加载","slide":"dot8 滑动","quad":"dot8 四对","oct":"dot8 八对",
        "rvv4":"RVV 四对","rvv8":"RVV 八对","flat":"dot8 八对展开","rvvflat":"RVV 八对展开",
+       "quadflat":"dot8 四对展开","rvvequal":"RVV 八对等访存",
        "ta":"11 月 TA（dot8）","fr":"11 月 FR（RVV）","nq":"首版 NQ（dot16）",
        "pq":"首版 PQ（RVV）","packed":"12 月打包","unroll3":"三组展开",
        "addr3":"三组独立寻址","logits":"12 月完整","greedy":"12 月贪心",
-       "next_logits":"两参考词完整","next_greedy":"两参考词贪心"}
+       "next_logits":"两参考词完整","next_greedy":"两参考词贪心",
+       "hint1":"提前 1 组预取","hint2":"提前 2 组预取","hint4":"提前 4 组预取",
+       "hint7":"提前 7 组预取","both4":"权重与比例提前 4 组预取","load4":"提前 4 组读入"}
+# Define the questions *before* ranking. The full tables retain every result,
+# including cases where the candidate loses. All pairs need the very same ELF.
+PAIRS={
+    "stream-01":(("rvv","dot8"),("rvv4","quad")),
+    "stream-02":(("rvv8","oct"),("rvvflat","flat"),("dot8","flat")),
+    "stream-03":(("rvvflat","rvvequal"),("rvvequal","flat"),("quadflat","flat")),
+    "c8-04":(("rvv","offset"),("dot8","offset"),("offset","dot16")),
+    "gemv-02":(("fr","ta"),("pq","nq"),("rvv","packed"),("ta","packed"),("nq","packed")),
+    "bos-04":(("fr","ta"),("pq","nq"),("ta","logits"),("ta","next_logits"),
+              ("nq","next_logits"),("logits","next_logits"),("greedy","next_greedy")),
+}
 
 
 def trial(build,index,report,t):
@@ -30,6 +45,9 @@ def trial(build,index,report,t):
     base=dict(build=build,index=report["index"],elf=report["elf"],source=index,
               core=t["core"],hw=t["hardware"],name=label,method=label,
               key=KIND[build],unit="周期",sample=1)
+    if "observer" in t:
+        base["trace"]="T13 全窗口" if "retire" in t["observer"] else "T13 计数器"
+        require((suite=="stream")==("retire" in t["observer"]),"Unexpected T13 scope")
     if suite=="stream":
         require(len(t["windows"])==12 and len(t["instret"])==1,"Stream protocol")
         require(math.isclose(statistics.mean(t["windows"]),t["cycles"],rel_tol=1e-12),"Stream mean")
@@ -64,7 +82,7 @@ def baseline(key,methods):
     elif "K=" in key:
         choices=["packed","nq","ta","fr","rvv","pq"]
     else:
-        choices=["dot8","oct","rvv"]
+        choices=["dot8","oct","rvvequal","rvv","flat"]
     return next((m for m in choices if m in methods),None)
 
 
@@ -118,6 +136,22 @@ def grouped(rows):
                     if a in g and b in other:
                         include("combined",g[a],other[b])
     return result
+
+
+def matched(rows):
+    groups=defaultdict(dict)
+    for row in rows:
+        g=groups[(row["build"],row["key"],row["core"])]
+        require(row["method"] not in g,"Duplicate matched measurement")
+        g[row["method"]]=row
+    pairs=[]
+    for (build,key,core),g in sorted(groups.items()):
+        for a,b in PAIRS[build]:
+            if a not in g or b not in g:
+                continue
+            pairs.append(dict(build=build,key=key,core=core,reference=a,candidate=b,
+                              **delta(g[a],g[b],"software")))
+    return pairs
 
 
 def check_micro(root,folder):
@@ -213,7 +247,8 @@ def compile_report(root,folder):
     reference=segment(folder,inputs)
     return dict(release=history["release"],baseline=history["metrics"],reference=reference,
                 inputs={p.name:digest(p) for p in inputs},
-                hardware=seen,official=official,workloads=rows,comparisons=grouped(rows),area=area)
+                hardware=seen,official=official,workloads=rows,comparisons=grouped(rows),
+                matched=matched(rows),area=area)
 
 
 def printable(v):
@@ -239,6 +274,15 @@ def make_md(d):
         out.append(f'| {tag} | {SCENARIO[t["key"]]} | {printable(z["before"])} | {printable(t["sp1"]["before"])} | '
                    f'{printable(z["after"])} | {percent(z["saved"])} | {percent(t["sp1"]["saved"])} | '
                    f'{printable(t["rvv"]["after"])} | {t["vs_rvv"]["speedup"]:.3f}× |')
+    out+=["","## 同核直接对照","",
+          "每行的参考和候选共用相同的核、可执行文件、输入及输出要求。倍数为参考周期除以候选周期。八对展开的 RVV 和 dot8 每组都加载两次、存结果一次。普通展开的 RVV 多保存和恢复八个向量寄存器，等访存版消除这项差异。所有保护开销都在窗口内。TA、FR 在新核上运行时，反映 11 月软件在该核上的表现。dot16 需要额外的指令支持。","",
+          "| 任务与核 | 参考 | 候选 | 参考周期 | 候选周期 | 周期降幅 | 倍数 |",
+          "|---|---|---|---:|---:|---:|---:|"]
+    for z in d["matched"]:
+        a,b=z["reference"],z["candidate"]
+        out.append(f'| {z["key"]} · {z["core"]} | {LABEL[a]} | {LABEL[b]} | '
+                   f'{printable(z["before"])} | {printable(z["after"])} | {percent(z["saved"])} | '
+                   f'{z["speedup"]:.3f}× |')
     out+=["","## 应用程序","",
           "每段只在同一 ELF、相同输出要求和同一颗核内选一个参考。流式取 12 窗口均值，C8 取 192 次调用的均值，矩阵与真实首词为固定样本。退休数用于核对工作量，绑定加前向不另列退休数。",""]
     rows=defaultdict(dict)
@@ -247,7 +291,11 @@ def make_md(d):
     for (key,core),group in sorted(rows.items()):
         ref=baseline(key,group)
         anchor=group[ref] if ref else None
-        out+=[f"### {key} · {core}","",
+        traces={row.get("trace","") for row in group.values()}
+        require(len(traces)==1,"Mixed observation modes within core")
+        trace=traces.pop()
+        tag=f"（{trace}）" if trace else ""
+        out+=[f"### {key} · {core}{tag}","",
               "| 路径 | 周期 | 退休指令 | 相对表内基准的周期降幅 | 记录 |","|---|---:|---:|---:|---|"]
         for name,r in sorted(group.items(),key=lambda x:(x[0]!=ref,x[1]["value"])):
             change="基准" if name==ref else (percent(delta(anchor,r,"software")["saved"]) if ref else "待配对")
@@ -286,7 +334,8 @@ def make_md(d):
         parent=percent(v["exu_pair"]["saved"]) if "exu_pair" in v else "待测"
         out.append(f'| {label} | {percent(v["mac_and_dot"]["saved"])} | {percent(v["extra_area"]["saved"])} '
                    f'| {v["slack"]:+.3f} ns | {parent} |')
-    out+=["","[测量方法](README.md) · [乘加与归约证明](共享乘法器.md) · [模型与精确贪心](两参考词解码.md)",""]
+    out+=["","[测量方法](README.md) · [乘加与归约证明](共享乘法器.md) · [模型与精确贪心](两参考词解码.md)"
+          " · [VLEN 与 SEW 扩展实验](多位宽归约.md)",""]
     return "\n".join(out)
 
 

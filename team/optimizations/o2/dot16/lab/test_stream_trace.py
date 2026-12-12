@@ -4,6 +4,7 @@ from pathlib import Path
 import unittest
 from common import pin
 from observer import counters,stock_checker,stream_trace
+from stream import memory_schedule
 
 
 def artificial(path,method,check):
@@ -30,9 +31,31 @@ def artificial(path,method,check):
 
 
 class StreamObserver(unittest.TestCase):
+    def test_addresses(self):
+        check=stock_checker()
+        root=Path.cwd()/"stream-03"
+        d=json.loads((root/"cases.json").read_text())
+        kernels=check.elf_kernels(pin(root/"guest.elf",d["elf"]))
+        for name in ("flat","rvvequal"):
+            method=d["cases"][name]["method"]
+            path=[w for _,w in check.walk(kernels[method])]
+            schedule=memory_schedule(path)
+            self.assertEqual(schedule,d["meta"]["matched_memory"])
+            self.assertEqual((len(schedule),sum(s[3] for s in schedule)),(30,3488))
+            flipped=0
+            for i in range(path.index(0xc0002873)+2,path.index(0xc00028f3)-1):
+                if path[i]&127 in (7,39):
+                    with self.assertRaises(ValueError):
+                        memory_schedule(path[:i]+[path[i]^32]+path[i+1:])
+                    flipped+=1
+                if path[i]&127==19 and (path[i]>>7)&31 in (2,5,6,7,28,29):
+                    with self.assertRaises(ValueError):
+                        memory_schedule(path[:i]+[path[i]^(1<<20)]+path[i+1:])
+            self.assertEqual(flipped,30)
+
     def test_markers(self):
         check=stock_checker()
-        for version in ("stream-01","stream-02"):
+        for version in ("stream-01","stream-02","stream-03"):
             root=Path.cwd()/version
             build=json.loads((root/"cases.json").read_text())
             guest=pin(root/"guest.elf",build["elf"])
@@ -45,7 +68,7 @@ class StreamObserver(unittest.TestCase):
                 result=stream_trace(text,rows,*args)
                 self.assertEqual((result["retire"],result["reads"]),(18*len(path),72))
                 self.assertEqual(rows[0]["instret"],case["records"][0][5])
-                if name not in ("quad","rvvflat"):
+                if name not in ("quad","rvvflat","rvvequal"):
                     continue
                 self.assertEqual(result,stream_trace(text,rows,method,name,guest.read_bytes(),build["elf"]))
                 with self.assertRaises(ValueError):
