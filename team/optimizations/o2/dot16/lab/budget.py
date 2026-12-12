@@ -1,0 +1,110 @@
+"""Bound previously launched and new EMU jobs in a single WSL experiment root."""
+import argparse
+import fcntl
+import json
+import os
+from pathlib import Path
+import signal
+import time
+
+
+def host(root):
+    try:
+        stamp, free, wsl, _ = map(int, (root/"host.memory").read_text().split())
+        if -3 <= time.time() - stamp < 16:
+            return free,wsl
+    except (ValueError,OSError):
+        pass
+    return 0,0
+
+
+def decisions(free, wsl, running):
+    # MiB, with hysteresis. A stale or unavailable host feed always pauses.
+    if not free or not wsl or free < 6144 or wsl > 7168:
+        return False
+    return running or (free >= 7680 and wsl <= 6400)
+
+
+def workers(root, config):
+    engines = {(root/s).resolve() for s in config["engines"]}
+    if not all(p.is_relative_to(root) for p in engines):
+        raise ValueError("Engine path outside lab")
+    for p in Path("/proc").glob("[0-9]*"):
+        try:
+            if (p/"exe").readlink() not in engines:
+                continue
+            folder = (p/"cwd").readlink()
+            if not folder.is_relative_to(root) or folder==root:
+                continue
+            if b"RUN="+os.fsencode(root) not in (p/"environ").read_bytes().split(b"\0"):
+                continue
+            job = folder.relative_to(root).parts[0]
+            state = (p/"stat").read_text().rsplit(")",1)[1].split()[0]
+            yield job, int(p.name), state
+        except (PermissionError,FileNotFoundError,ProcessLookupError):
+            pass
+
+
+def regulate(root, config, run):
+    cpus = set(config["cpus"])
+    if not 1 <= len(cpus) <= 4 or not cpus <= os.sched_getaffinity(0):
+        raise ValueError("Run controller inside the selected CPU mask")
+    order = config["priority"]
+    procs=sorted(workers(root, config), key=lambda x: (order.index(x[0]) if x[0] in order else len(order), x[1]))
+    slots=min(len(cpus),max(0,int(config["slots"]))) if run else 0
+    enabled=[]
+    for n,(job,pid,state) in enumerate(procs):
+        try:
+            # Include worker threads created before a lighter budget was chosen.
+            for t in Path(f"/proc/{pid}/task").iterdir():
+                tid=int(t.name)
+                if not os.sched_getaffinity(tid) <= cpus:
+                    os.sched_setaffinity(tid,cpus)
+            active=n<slots and job not in config.get("hold",[])
+            if active:
+                enabled.append(f"{job}/{pid}")
+            if active and state=="T":
+                os.kill(pid,signal.SIGCONT)
+            elif not active and state not in ("T","t","Z"):
+                os.kill(pid,signal.SIGSTOP)
+        except (FileNotFoundError,ProcessLookupError):
+            pass
+    return dict(active=enabled,workers=len(procs))
+
+
+def main(root):
+    with (root/"budget.lock").open("a+") as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        lock.seek(0)
+        lock.truncate()
+        lock.write(str(os.getpid()))
+        lock.flush()
+        signal.signal(signal.SIGTERM,lambda *_: exit(0))
+        allowed=False
+        last=None
+        config=None
+        try:
+            while not (root/"host.stop").exists():
+                config=json.loads((root/"budget.json").read_text())
+                free,wsl=host(root)
+                allowed=decisions(free,wsl,allowed)
+                exclusive=(root/"exclusive").exists()
+                s=regulate(root,config,allowed and not exclusive)
+                key=(s["active"],s["workers"],allowed,exclusive)
+                state=dict(**s,allowed=allowed,exclusive=exclusive,free=free,wsl=wsl,time=int(time.time()))
+                if key!=last:
+                    print(json.dumps(state),flush=True)
+                    last=key
+                tmp=root/"budget.tmp"
+                tmp.write_text(json.dumps(state)+"\n")
+                tmp.replace(root/"budget.state")
+                time.sleep(3)
+        finally:
+            if config:
+                regulate(root,config,False)
+
+
+if __name__=="__main__":
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("root",type=Path)
+    main(ap.parse_args().root.resolve())

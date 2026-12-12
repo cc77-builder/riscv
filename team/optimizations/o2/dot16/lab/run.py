@@ -1,0 +1,138 @@
+"""Run a NEMU-qualified binary on an identified XiangShan core and retain the raw logs."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import resource
+import struct
+import subprocess
+import time
+from common import HASHES, digest, pin, require, save, sha, symbols
+RELEASE="c0d0a892a8315d34812810445b8d17e32d6050bf"
+REF8="baecae61091510c03586a9fbc77eaed30559bc3ef3f720f9aee4105d04b4974d"
+
+
+def decode(log, code, err, case, trap):
+    lines = re.sub(r"\x1b\[[\d;]*m", "", log).splitlines()
+    traps=[r.strip() for r in lines if "HIT " in r and "TRAP" in r]
+    require(code == 0 and not err and sum("Difftest enabled." in r for r in lines)==1
+            and traps==[f"Core 0: HIT GOOD TRAP at pc = 0x{trap:x}"]
+            and not any("ABORT" in r or "Difftest disabled" in r for r in lines), "Exit, DiffTest or trap")
+    events = [s for s in lines if s.lstrip().startswith("LAB")]
+    require(len(events) == case["rows"] == len(case["records"]), "Lost or duplicated UART rows")
+    records = []
+    for event, ref in zip(events,case["records"], strict=True):
+        require(re.fullmatch(r"LAB( [a-f0-9]{1,16}){12}",event), "UART format")
+        row = [int(s,16) for s in event.split()[1:]]
+        require(row[:2] == list(ref[:2]) and row[6:] == list(ref[6:]), (row,ref))
+        require(0 < row[4] < 80000000 and 0 < row[5] < 80000000 and
+                (0 < row[2] < 80000000 if ref[3] else row[2] == 0) and
+                (0 < row[3] < 80000000 if ref[3] else row[3] == 0), "Impossible counter window")
+        records.append(dict(fields=row, cycles=row[4], instret=row[5], overhead_cycles=row[2],
+                            overhead_instret=row[3], instret_diff=row[5]-ref[5],
+                            overhead_diff=row[3]-ref[3]))
+    exact = all(r["instret_diff"] == r["overhead_diff"] == 0 for r in records)
+    return dict(functional="PASS", cycles="PASS", instret="PASS" if exact else "DIFFERENT",
+                status="PASS" if exact else "COUNTER_MISMATCH", records=records)
+
+
+def prepare(root, hw):
+    if hw in ("prefix", "f149"):
+        return pin(root/"inputs"/hw,HASHES[hw]), pin(root/"inputs/reference.so",HASHES["reference.so"])
+    base=root/hw
+    require(base.resolve().parent==root,"Expected a local core directory")
+    meta=json.loads((base/"build-state.json").read_text())
+    shared=meta["profile"]=="shared"
+    observe=meta["profile"]=="observe"
+    require(meta["profile"] in ("shared","observe","cost"),"Unknown build type")
+    require(meta["flags"]["VDOT_O2_ELASTIC"]=="1" and
+            all(meta["flags"][k]==str(int(observe)) for k in ("VDOT_T13_TRACE","VDOT_O2_TRACE")),
+            "Unidentified observation mode")
+    if meta["status"]=="LAB_FULLCORE_PASS":
+        binary=base/"cwd/build/emu"
+        for name,key in (("plan","plan"),("source","source"),("rtl-index","rtl_index")):
+            pin(base/(name+".json"),meta[key])
+        require(meta["flags"]["VDOT_DOT16"]==str(int(shared)), "Unexpected ISA extension")
+    else:
+        require(meta["status"]=="O2_FULLCORE_BUILD_PASS" and not shared,"Incomplete hardware")
+        binary=Path(meta["source_root"])/"build/emu"
+    if shared:
+        proof=json.loads((root/"shared-src/source.json").read_text())
+        source=json.loads((base/"source.json").read_text())
+        require(proof["release"]==RELEASE and source["tree"]==proof["source_tree"],"Overlay mismatch")
+        ref=pin(root/"inputs/reference.so",HASHES["reference.so"])
+    else:
+        require(meta["source_commit"]==RELEASE,"Unidentified submission core")
+        ref=pin(root/"ref8/reference/build/riscv64-nemu-interpreter-so",REF8)
+    return pin(binary,meta["emu_sha256"]),ref
+
+
+def run(root, build, name, hw, out, cpu=None):
+    index = build/"cases.json"
+    data = json.loads(index.read_text())
+    case = data["cases"][name]
+    require(data["reference"] == HASHES["reference.so"] and case["reason"]=="good_trap"
+            and case["code"]==0, "Reference qualification missing")
+    elf = pin(build/"guest.elf",data["elf"])
+    nm = symbols(elf)
+    require(nm["session_trap"]==data["trap"] and nm["_start"]==0x80000000, "Entry or exit")
+    raw = bytearray(pin(build/"guest.bin",data["base"]).read_bytes())
+    for key,value in (("selector",case["method"]), ("uart",1)):
+        offset = nm[key] - nm["_start"]
+        require(offset==data[key] and 0<=offset<=len(raw)-4, "Invalid control")
+        if key=="uart":
+            require(sha(raw)==case["image"], "NEMU image")
+        struct.pack_into("<I",raw,offset,value)
+    require(sha(raw)==case["native"], "Target image")
+    emu,ref = prepare(root,hw)
+    flash = pin(root/"inputs/boot.bin",HASHES["boot.bin"])
+    require(len(os.sched_getaffinity(0))<=4 and not (root/"exclusive").exists(),
+            "Limit to at most four CPUs and wait for the exclusive build")
+    if cpu is not None:
+        require(cpu in os.sched_getaffinity(0),"CPU outside job mask")
+        os.sched_setaffinity(0,{cpu})
+    out.mkdir()
+    os.nice(6)
+    resource.setrlimit(resource.RLIMIT_CORE,(0,0))
+    resource.setrlimit(resource.RLIMIT_FSIZE,(512<<20,512<<20))
+    image = out/"image.bin"
+    image.write_bytes(raw)
+    del raw
+    cmd = list(map(str,[emu,"-i",image,f"--flash={flash}","--ram-size=128MB",f"--diff={ref}",
+                        "--max-cycles=80000000","--seed=1","--log-end=0"]))
+    env = dict(os.environ,OMP_NUM_THREADS="1",EMU_THREADS="1")
+    env.pop("XS_NEGATIVE_VECTOR_TARGET",None)
+    info = dict(suite=data["suite"], case=name, hw=hw, hardware=digest(emu), reference=digest(ref),
+                index=digest(index), elf=data["elf"], image=digest(image), flash=digest(flash),
+                started=time.time(), argv=cmd, cpu=cpu, supervisor=os.getpid())
+    try:
+        with (out/"stdout.log").open("wb") as log,(out/"stderr.log").open("wb") as err:
+            with subprocess.Popen(cmd,stdout=log,stderr=err,cwd=out,env=env) as proc:
+                info.update(status="RUNNING",pid=proc.pid)
+                save(out/"launch.json",info)
+                code=proc.wait()
+        info.update(exit_code=code,finished=time.time(),stdout=digest(out/"stdout.log"),stderr=digest(out/"stderr.log"))
+        for p,key in ((image,"image"),(emu,"hardware"),(ref,"reference"),(index,"index"),(elf,"elf"),(flash,"flash")):
+            pin(p,info[key])
+        info.update(decode((out/"stdout.log").read_text(errors="replace"),code,(out/"stderr.log").stat().st_size,
+                           case,nm["session_trap"]))
+    except BaseException as exc:
+        info.update(status="FAIL",error=str(exc),finished=time.time())
+        save(out/"result.json",info)
+        raise
+    save(out/"result.json",info)
+    print(name,hw,info["status"],[r["cycles"] for r in info["records"]])
+    return 0 if info["status"]=="PASS" else 2
+
+
+if __name__=="__main__":
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("root",type=Path)
+    ap.add_argument("build",type=Path)
+    ap.add_argument("case")
+    ap.add_argument("hw",help="prefix, f149 or a validated full-core build directory below root")
+    ap.add_argument("out",type=Path)
+    ap.add_argument("--cpu",type=int)
+    a=ap.parse_args()
+    raise SystemExit(run(a.root.resolve(),a.build.resolve(),a.case,a.hw,a.out.resolve(),a.cpu))

@@ -1,0 +1,133 @@
+"""Re-read the actual counter sites, reference results, images and EMU logs."""
+from pathlib import Path
+import argparse
+import json
+import re
+import statistics
+import struct
+import subprocess
+from common import CC, HASHES, REF_RUNNER, digest, pin, require, save, sha, symbols
+from run import decode, prepare
+
+
+def read(p):
+    return json.loads(p.read_text())
+
+
+def counters(elf):
+    code=subprocess.check_output([CC+"objdump","-d","--disassemble=session_main",elf],text=True)
+    rows=re.findall(r"^\s*([0-9a-f]+):\s+([0-9a-f]+)\s+(\w+)",code,re.M)
+    names=[r[2] for r in rows]
+    pcs=[]
+    for i,(pc,word,op) in enumerate(rows):
+        if op not in ("rdcycle","rdinstret"):
+            continue
+        require(0<i<len(rows)-1 and rows[i-1][1]==rows[i+1][1]=="0330000f",f"Missing adjacent fence at {pc}")
+        start=i if (i+2<len(rows) and names[i+2] in ("rdcycle","rdinstret")) else i-2
+        require(start>0 and names[start-1:start+4] in (
+            ["fence","rdinstret","fence","rdcycle","fence"],
+            ["fence","rdcycle","fence","rdinstret","fence"]),"Unexpected counter pair")
+        require(int(pc,16)==int(rows[i-1][0],16)+4==int(rows[i+1][0],16)-4,"Non-contiguous counter site")
+        pcs.append([pc,op])
+    require(len(pcs)>=4 and len(pcs)%2==0,"Missing windows")
+    return pcs
+
+
+def check_ref(build,data):
+    require(data["reference"]==HASHES["reference.so"] and data["runner"]==REF_RUNNER,
+            "Reference identities")
+    elf=pin(build/"guest.elf",data["elf"])
+    nm=symbols(elf)
+    code=counters(elf)
+    base=bytearray(pin(build/"guest.bin",data["base"]).read_bytes())
+    origin=nm["_start"]
+    require(origin==0x80000000 and nm["session_trap"]==data["trap"],"Entry/trap")
+    sel,uart=nm["selector"]-origin,nm["uart"]-origin
+    require(sel==data["selector"] and uart==data["uart"] and sel!=uart,"Selector or UART offset")
+    require(base[uart:uart+4]==bytes(4) and len(base)<128<<20,"Image bounds")
+    require(len(data["negatives"])>=2,"Missing negative control")
+    for name,case in {**data["cases"],**data["negatives"]}.items():
+        negative=name in data["negatives"]
+        original=data["cases"][case["case"]] if negative else case
+        struct.pack_into("<I",base,sel,original["method"])
+        if negative:
+            off=nm[case["symbol"]]-origin+case["offset"]
+            require(0<=off<len(base),"Mutation outside fixture")
+            base[off]^=1
+        require(sha(base)==case["image"],f"NEMU input {name}")
+        if negative:
+            base[off]^=1
+        else:
+            struct.pack_into("<I",base,uart,1)
+            require(sha(base)==case["native"],f"Native input {name}")
+            struct.pack_into("<I",base,uart,0)
+        result=read(build/name/"reference-result.json")
+        require(result["reason"]==case["reason"]==("bad_trap" if negative else "good_trap") and
+                result["halt_pc"]==nm["session_trap"] and result["halt_ret"]==case["code"]
+                and (case["code"]!=0)==negative and result["retired"]==case["retired"],name)
+        report=(build/name/"report.bin").read_bytes()
+        require([list(r) for r in struct.iter_unpack("<12Q",report)]==case["records"],name)
+        if not negative:
+            require(case["rows"]==len(case["records"])>0,"Reference row count")
+            for row in case["records"]:
+                require(row[0]==case["method"] and row[5]-row[4]==4 and
+                        ((row[2]==row[3]==0) or row[3]-row[2]==4),"NEMU counter order")
+    return code
+
+
+def summarize(suite,case,rows):
+    if suite=="c8":
+        require(len(rows)==13 and [x["fields"][1] for x in rows]==list(range(13))
+                and [x["fields"][7] for x in rows]==[1]+[16]*12,"C8 protocol")
+        warm=[x["cycles"] for x in rows[1:]]
+        return dict(cold=rows[0]["cycles"],warm_total=sum(warm),calls=192,
+                    cycles_per_call=sum(warm)/192,median_per_call=statistics.median(warm)/16,
+                    range_per_call=[min(warm)/16,max(warm)/16],
+                    instret_per_window=sorted(set(x["instret"] for x in rows[1:])))
+    row,=rows
+    return dict(cycles=row["cycles"],instret=row["instret"],overhead=row["overhead_cycles"],
+                total=row["cycles"]+row["overhead_cycles"],fields=row["fields"][6:])
+
+
+def audit(root,build,runs):
+    path=build/"cases.json"
+    data=read(path)
+    identity=digest(path)
+    sites=check_ref(build,data)
+    trials={}
+    for trial in runs:
+        detail=read(trial/"result.json")
+        start=read(trial/"launch.json")
+        for k in ("suite","case","hw","hardware","reference","image","index","elf","flash","argv","pid"):
+            require(detail[k]==start[k],"Launch identity "+k)
+        name=detail["case"]
+        case=data["cases"][name]
+        emu,ref=prepare(root,detail["hw"])
+        require(detail["index"]==identity and detail["elf"]==data["elf"] and detail["suite"]==data["suite"]
+                and detail["image"]==case["native"] and detail["flash"]==HASHES["boot.bin"]
+                and detail["hardware"]==digest(emu) and detail["reference"]==digest(ref),"Wrong binary")
+        pin(trial/"image.bin",detail["image"])
+        out=pin(trial/"stdout.log",detail["stdout"])
+        err=pin(trial/"stderr.log",detail["stderr"])
+        checked=decode(out.read_text(errors="strict"),detail["exit_code"],err.stat().st_size,case,data["trap"])
+        require(checked["status"]=="PASS" and all(detail[k]==v for k,v in checked.items()),
+                f"Unsigned or partial result {trial.name}")
+        trials[trial.name]=dict(core=detail["hw"],name=name,hardware=detail["hardware"],reference=detail["reference"],
+                                native=detail["image"],log=detail["stdout"],receipt=digest(trial/"result.json"),
+                                **summarize(data["suite"],case,checked["records"]))
+    return dict(suite=data["suite"],elf=data["elf"],index=identity,counter_pcs=sites,meta=data["meta"],
+                cases=len(data["cases"]),rejected=list(data["negatives"]),trials=trials)
+
+
+if __name__=="__main__":
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("build",type=Path)
+    ap.add_argument("out",type=Path)
+    ap.add_argument("trials",type=Path,nargs="*")
+    a=ap.parse_args()
+    require(not a.out.exists(),"Preserve earlier reports")
+    result=audit(Path.cwd(),a.build,a.trials)
+    save(a.out,result)
+    print(result["suite"],result["cases"],result["rejected"])
+    for label,r in result["trials"].items():
+        print(label,r.get("cycles",r.get("cycles_per_call")))
