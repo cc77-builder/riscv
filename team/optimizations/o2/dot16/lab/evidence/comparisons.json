@@ -245,6 +245,8 @@
   "inputs": {
     "micro-f149.json": "900374e04f0213b8257210b9a48b206b993d7c4bba1042374f688cd17b270204",
     "micro-prefix.json": "6089606346affc933a54b4c628f424da862cb214d4462e22dac12dbd97856287",
+    "bos-full-first.json": "14cd98f325a5b63afbd58f6747e3e25048bb086869a6a15c817b451491ad8d0c",
+    "bos-full-next.json": "e588f957eaa5e2ee3d788efe8e5f2cc3ba03c62394c0f52f2a74c796bbf1b1e4",
     "bos-greedy-prefix.json": "4b79d20ffbeab69027de913b04b442562b3621baf89ad97761bec5afe0492e24",
     "c8-expanded.json": "d5419ff2a5e2d1a74e22dcd00a3887de4edf533cee51f9ef3e5e732a10b6169b",
     "one-read-reference.json": "3b6515c8e9ec06ed67993145d5ad2daf389b69cc1d8c1c30a362b81547cf2ab2",
@@ -508,6 +510,70 @@
     }
   ],
   "workloads": [
+    {
+      "build": "bos-04",
+      "index": "95caaba62f57ea13d5a592a7e27be084df369b7f3efd56775d57381007541186",
+      "elf": "2b298e3c0a429eb664dd6d8f0c9c80626a00a9bfe2deecc2ecd39b6cda961a40",
+      "source": "bos-full-first.json",
+      "core": "f149",
+      "hw": "f14918658fcd2f19c9fb6c1d493025d98f727ac985ea73129edc58270fa6977d",
+      "name": "nq",
+      "method": "nq",
+      "key": "TinyStories 15M 首词，完整分数，前向",
+      "unit": "周期",
+      "sample": 1,
+      "value": 13483701,
+      "retired": 2848057,
+      "rows": 32000,
+      "bind": 1437
+    },
+    {
+      "build": "bos-04",
+      "index": "95caaba62f57ea13d5a592a7e27be084df369b7f3efd56775d57381007541186",
+      "elf": "2b298e3c0a429eb664dd6d8f0c9c80626a00a9bfe2deecc2ecd39b6cda961a40",
+      "source": "bos-full-first.json",
+      "core": "f149",
+      "hw": "f14918658fcd2f19c9fb6c1d493025d98f727ac985ea73129edc58270fa6977d",
+      "name": "nq",
+      "method": "nq",
+      "key": "TinyStories 15M 首词，完整分数，绑定加前向",
+      "unit": "周期",
+      "sample": 1,
+      "value": 13485138,
+      "bind": 1437
+    },
+    {
+      "build": "bos-04",
+      "index": "95caaba62f57ea13d5a592a7e27be084df369b7f3efd56775d57381007541186",
+      "elf": "2b298e3c0a429eb664dd6d8f0c9c80626a00a9bfe2deecc2ecd39b6cda961a40",
+      "source": "bos-full-next.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "next_logits",
+      "method": "next_logits",
+      "key": "TinyStories 15M 首词，完整分数，前向",
+      "unit": "周期",
+      "sample": 1,
+      "value": 8729871,
+      "retired": 2508712,
+      "rows": 32000,
+      "bind": 302288
+    },
+    {
+      "build": "bos-04",
+      "index": "95caaba62f57ea13d5a592a7e27be084df369b7f3efd56775d57381007541186",
+      "elf": "2b298e3c0a429eb664dd6d8f0c9c80626a00a9bfe2deecc2ecd39b6cda961a40",
+      "source": "bos-full-next.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "next_logits",
+      "method": "next_logits",
+      "key": "TinyStories 15M 首词，完整分数，绑定加前向",
+      "unit": "周期",
+      "sample": 1,
+      "value": 9032159,
+      "bind": 302288
+    },
     {
       "build": "bos-04",
       "index": "95caaba62f57ea13d5a592a7e27be084df369b7f3efd56775d57381007541186",
@@ -1290,6 +1356,38 @@
       "after": 259.375,
       "saved": -0.29934510919195345,
       "speedup": 0.7696184738955822
+    },
+    {
+      "kind": "combined",
+      "key": "TinyStories 15M 首词，完整分数，前向",
+      "before_id": [
+        "f149",
+        "nq"
+      ],
+      "after_id": [
+        "prefix",
+        "next_logits"
+      ],
+      "before": 13483701,
+      "after": 8729871,
+      "saved": 0.35256121446181576,
+      "speedup": 1.5445475654794898
+    },
+    {
+      "kind": "combined",
+      "key": "TinyStories 15M 首词，完整分数，绑定加前向",
+      "before_id": [
+        "f149",
+        "nq"
+      ],
+      "after_id": [
+        "prefix",
+        "next_logits"
+      ],
+      "before": 13485138,
+      "after": 9032159,
+      "saved": 0.3302138250272263,
+      "speedup": 1.4930137965906047
     },
     {
       "kind": "software",
