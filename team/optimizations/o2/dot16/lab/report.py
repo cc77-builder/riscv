@@ -32,8 +32,8 @@ LABEL={"dot8":"原 dot8","rvv":"原 RVV","dot16":"dot16","pair":"dot8 合并加�
        "quadflat":"dot8 四对展开","rvvequal":"RVV 八对等访存",
        "ta":"11 月 TA（dot8）","fr":"11 月 FR（RVV）","nq":"首版 NQ（dot16）",
        "pq":"首版 PQ（RVV）","packed":"12 月打包","unroll3":"三组展开",
-       "addr3":"三组独立寻址","logits":"12 月完整","greedy":"12 月贪心",
-       "next_logits":"两参考词完整","next_greedy":"两参考词贪心",
+       "addr3":"三组独立寻址","logits":"12 月 4 日全词表（dot16）","greedy":"12 月 4 日贪心（dot16）",
+       "next_logits":"本轮全词表（dot16）","next_greedy":"两参考词贪心（dot16）",
        "hint1":"提前 1 组预取","hint2":"提前 2 组预取","hint4":"提前 4 组预取",
        "hint7":"提前 7 组预取","both4":"权重与比例提前 4 组预取","load4":"提前 4 组读入"}
 # Define the questions *before* ranking. The full tables retain every result,
@@ -89,14 +89,22 @@ def trial(build,index,report,t):
         base.update(key=KIND[build]+" K="+str(k),method=label[:-len(str(k))])
         return [dict(base,value=t["cycles"],retired=t["instret"])]
     require(suite=="bos" and build in ("bos-04","bos-05"),"Unknown scope")
+    # Only forward.c puts session_init outside the first counter window.
+    setup=build=="bos-05"
+    methods=("ta","fr","stock8") if setup else ("ta","fr","nq","pq","logits","next_logits","greedy","next_greedy")
+    require(label in methods,"Unexpected first-token method")
     short=label in ("greedy","next_greedy")
-    require(t["fields"][:3]==[1,9038,0x414486f4] and t["fields"][-2:]==[28092 if short else 156092,1],
+    require(len(t["fields"])==6 and t["fields"][:3]==[1,9038,0x414486f4] and
+            t["fields"][-2:]==[28092 if short else 156092,1] and
+            (0<=t["fields"][3]<=32000 if short else t["fields"][3]==32000),
             "Different output contract")
-    require(t["overhead"]>0 and t["total"]==t["cycles"]+t["overhead"],"Missing binding")
+    require(t["overhead"]>0 and t["total"]==t["cycles"]+t["overhead"],"Invalid first counter window")
     scope=KIND[build]+("，贪心" if short else "，完整分数")
+    base["setup" if setup else "bind"]=t["overhead"]
+    total_label="，初始化加前向" if setup else "，绑定加前向"
     return [dict(base,key=scope+"，前向",value=t["cycles"],retired=t["instret"],
-                 rows=t["fields"][3],bind=t["overhead"]),
-            dict(base,key=scope+"，绑定加前向",value=t["total"],bind=t["overhead"])]
+                 rows=t["fields"][3]),
+            dict(base,key=scope+total_label,value=t["total"])]
 
 
 def baseline(key,methods):
@@ -352,6 +360,10 @@ def make_md(d):
                        f'[回执](evidence/{r["source"]}) |')
     out+=["","## 同核直接对照","",
           "每行的参考和候选共用相同的核、可执行文件、输入及输出要求。倍数为参考周期除以候选周期。八对展开的 RVV 和 dot8 每组都加载两次、存结果一次。普通展开的 RVV 多保存和恢复八个向量寄存器，等访存版消除这项差异。所有保护开销都在窗口内。TA、FR 在新核上运行时，反映 11 月软件在该核上的表现。dot16 需要额外的指令支持。","",
+          "首词有两份镜像。标注“原指令”的 bos-05 只使用原题 dot8 和 RVV。bos-04 另含 dot16。"
+          "两份镜像的 TA 与 FR 周期略有差异，分别在各自镜像内比较。全词表输出全部 32,000 个分数，只有贪心模式使用上界剪枝。"
+          "两窗之和均排除输出检查及打印。[bos-04](forward.c) 计入绑定，会话初始化在窗外。"
+          "[bos-05](pair_stock.c) 计入初始化，其中分块 dot8 包含绑定和两个会话的设置。","",
           "| 任务与核 | 参考 | 候选 | 参考周期 | 候选周期 | 周期降幅 | 倍数 |",
           "|---|---|---|---:|---:|---:|---:|"]
     for z in d["matched"]:
@@ -360,7 +372,7 @@ def make_md(d):
                    f'{printable(z["before"])} | {printable(z["after"])} | {percent(z["saved"])} | '
                    f'{z["speedup"]:.3f}× |')
     out+=["","## 应用程序","",
-          "每段只在同一 ELF、相同输出要求和同一颗核内选一个参考。流式取 12 窗口均值，C8 取 192 次调用的均值，矩阵与真实首词为固定样本。退休数用于核对工作量，绑定加前向不另列退休数。",""]
+          "每段只在同一 ELF、相同输出要求和同一颗核内选一个参考。流式取 12 窗口均值，C8 取 192 次调用的均值，矩阵与真实首词为固定样本。退休数用于核对工作量，两窗之和不另列退休数。",""]
     rows=defaultdict(dict)
     for r in d["workloads"]:
         if r["build"]=="ports-01":
@@ -394,7 +406,7 @@ def make_md(d):
             out.append(f'| {q["key"]} | {fmt("before_id")} | {fmt("after_id")} | {printable(q["before"])} | '
                        f'{printable(q["after"])} | {percent(q["saved"])} | {q["speedup"]:.3f}× |')
         out.append("")
-    out+=["## 只使用比赛规定的 dot8","",
+    out+=["## 原题 dot8 真实模型的五次参考执行","",
           "11 月的 0f NEMU 执行同一 ELF。两会话交错五步，每一步都校验 32,000 个 FP32 分数及有效状态。"
           "计数包括函数调用，初始化还包含新库的两次会话设置。降幅按同列对比 11 月 TA。"
           "这里是退休指令数，不能换算成整核周期。","",
@@ -486,6 +498,83 @@ def make_md(d):
     return "\n".join(out)
 
 
+def overview(d):
+    """A self-contained, printable comparison of the measured counter windows."""
+    def line(title,before,after):
+        saved=1-after/before
+        change=f"{abs(saved):.2%}" if saved else "0%"
+        change=("少 " if saved>0 else "多 " if saved<0 else "")+change
+        return (f'<div class="line"><span>{title}</span><span>{printable(before)} → {printable(after)}</span>'
+                f'<span class="track"><i style="width:{min(100,abs(saved)*100):.3f}%"></i></span>'
+                f'<strong>{change}</strong></div>')
+
+    def models(total):
+        rows=[]
+        for build,core,ref,candidate,title in [
+            ("bos-05","prefix","ta","stock8","原题 dot8 · 对 11 月 TA"),
+            ("bos-05","prefix","fr","stock8","原题 dot8 · 对 11 月 RVV"),
+            ("bos-04","prefix","ta","next_logits","扩展 dot16 · 对 11 月 TA"),
+            ("bos-04","f149","nq","next_logits","扩展 dot16 · 对初代 NQ"),
+            ("bos-04","prefix","logits","next_logits","扩展 dot16 · 对 12 月 4 日库"),
+            ("bos-04","prefix","greedy","next_greedy","仅取最大值 · 对 12 月 4 日贪心")]:
+            hits=[r for r in d["matched"] if r["build"]==build and r["core"]==core
+                  and r["reference"]==ref and r["candidate"]==candidate
+                  and r["key"].endswith("加前向" if total else "，前向")]
+            if hits:
+                item,=hits
+                rows.append(line(title,item["before"],item["after"]))
+        return "\n".join(rows)
+
+    original="\n".join(line(SCENARIO[r["key"]],r["vdot"]["before"],r["vdot"]["after"])
+                       for r in d["official"] if r["core"]=="prefix")
+    kernels=[]
+    for build,ref,candidate,title in [
+        ("stream-02","dot8","flat","流式八对展开 · 对原 dot8"),
+        ("stream-03","rvvequal","flat","流式八对展开 · 对等访存 RVV"),
+        ("c8-04","dot8","offset","C8 偏移加载 · 对原 dot8")]:
+        for q in d["matched"]:
+            if (q["build"],q["core"],q["reference"],q["candidate"])==(build,"prefix",ref,candidate):
+                kernels.append(line(title,q["before"],q["after"]))
+    return """<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>香山向量点积 · 周期对照</title>
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#172929,#e4eeee);--muted:light-dark(#4a6262,#afc5c4);
+--accent:light-dark(#006b62,#65d6c4);--line:light-dark(#d6e2df,#384745);--paper:light-dark(#fcfdfb,#131d1d)}
+body{margin:0 auto;max-width:920px;padding:clamp(14px,4vw,48px);color:var(--ink);background:var(--paper);
+font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2{line-height:1.35;margin:.25em 0}h1{font-size:clamp(24px,4vw,36px)}h2{font-size:1.2em}
+p,footer{color:var(--muted);font-size:.91em;margin:.4em 0}a,strong,header small{color:var(--accent)}
+a{text-underline-offset:4px}section,footer{margin-top:1.6em;padding-top:1em;border-top:1px solid var(--line)}
+.line{display:grid;grid-template-columns:1.35fr 1.15fr 1fr 6em;align-items:center;gap:1em;padding:.42em 0}
+.line span:nth-child(2),strong{text-align:right;white-space:nowrap}.track{background:var(--line)}
+i{display:block;height:9px;background:var(--accent)}label{display:inline-block;padding:.6em 0}input{accent-color:var(--accent)}
+#sum:not(:checked)~.both,#sum:checked~.single{display:none}
+@media(max-width:830px){.line{grid-template-columns:1fr auto;gap:.2em .8em}
+.line span:first-child{grid-column:1/-1}.line span:nth-child(2){text-align:left}.track{grid-column:1/-1;grid-row:3}}
+@media print{:root{color-scheme:light}body{font-size:11pt;padding:0}section,.line{break-inside:avoid}
+#sum,label,footer{display:none}#sum~.both,#sum~.single{display:block!important}section{margin-top:.8em}}
+</style>
+<header><small>昆明湖 V2　/　2026 年 12 月 13 日</small><h1>香山向量点积周期对照</h1>
+<p>每行从参考周期到本轮周期。右侧为降幅，横条满宽代表 100%。各行按自身参考值计算。</p></header>
+<section><h2>真实模型首词</h2>
+<p>TinyStories 15M，词号 1，位置 0。前五行输出全部 32,000 个分数，最后一行仅比较精确贪心。</p>
+<input type="checkbox" id="sum"> <label for="sum">计入初始化或绑定成本</label>
+<div class="single"><p>仅前向周期</p>
+"""+models(False)+"""
+</div><div class="both"><p>两窗合计。原题版计入初始化，分块库含两个会话设置。扩展版计入绑定，会话设置在窗外。</p>
+"""+models(True)+"""
+</div><p>每行共用同一程序和同一核。原题版为 bos-05，扩展版为 bos-04。初代 NQ 对照使用 f149，其余为 prefix。</p></section>
+<section><h2>11 月 8 日稳定版与 prefix 核</h2><p>规定程序保持原镜像。参考值采用 0f 历史均值。</p>
+"""+original+"""
+</section><section><h2>保留 dot8，重新组织访存和计算</h2>
+<p>另建程序，在 prefix 核内比较。流式取 12 窗口均值，C8 取 192 次调用均值。</p>
+"""+"\n".join(kernels)+"""
+</section><footer><a href="本轮优化报告.md">优化报告</a>　<a href="总表.md">同输入总表</a>　<a href="evidence/comparisons.json">机读明细</a>
+<p>本地固定样本。共享乘法器候选尚无整核周期，未计入此页。</p></footer></html>
+"""
+
+
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("root",type=Path)
@@ -496,4 +585,5 @@ if __name__=="__main__":
     args.out.mkdir()
     save(args.out/"comparisons.json",result)
     (args.out/"总表.md").write_text(make_md(result))
+    (args.out/"对照速览.html").write_text(overview(result))
     print("REPORT",len(result["official"]),len(result["workloads"]),len(result["comparisons"]))

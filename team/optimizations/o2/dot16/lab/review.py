@@ -83,7 +83,8 @@ def review(folder,dest=None,tests=False,external=None):
         ref=generated/"comparisons.json"
         ledger=json.loads(ref.read_text())
         require(len(ledger["official"])>=8 and len(ledger["workloads"])>=21,"Incomplete result")
-        sources=[(ref,evidence/"comparisons.json"),(generated/"总表.md",HERE/"总表.md")]
+        sources=[(ref,evidence/"comparisons.json"),(generated/"总表.md",HERE/"总表.md"),
+                 (generated/"对照速览.html",HERE/"对照速览.html")]
         if dest:
             dest.mkdir()
             for p,_ in sources:
@@ -92,7 +93,7 @@ def review(folder,dest=None,tests=False,external=None):
         else:
             for p,expected in sources:
                 require(p.read_bytes()==expected.read_bytes(),"Published document differs: "+p.name)
-            print("VERIFIED",len(ledger["inputs"]),"source indexes, exact JSON and Markdown")
+            print("VERIFIED",len(ledger["inputs"]),"source indexes, exact JSON, Markdown and HTML")
         if external is not None:
             model_inputs(evidence,external,root)
     return ledger
@@ -102,7 +103,7 @@ if __name__=="__main__":
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--git-dir",type=Path,default=os.getenv("GITDB"),
                     help="Local Git object repository if WSL cannot resolve the Windows checkout")
-    ap.add_argument("--out",type=Path,help="Write the rebuilt pair to a fresh folder instead of comparing")
+    ap.add_argument("--out",type=Path,help="Write the rebuilt reports to a fresh folder instead of comparing")
     ap.add_argument("--models",type=Path,help="Optional local directory with two guest ELFs, model and witness")
     ap.add_argument("--tests",action="store_true",help="Also run offline checks, including corruption tests")
     args=ap.parse_args()

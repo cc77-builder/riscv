@@ -21,7 +21,7 @@ from common import HERE,digest,symbols
 from core import java_heap
 from budget import decisions, host
 from run import decode,materialize
-from report import delta,grouped,matched,segment
+from report import delta,grouped,matched,segment,trial
 from rtl.pathcheck import absent
 from rtl.logic_cut import normalized
 
@@ -217,6 +217,31 @@ class Evidence(unittest.TestCase):
         bad["DFF_X1"]="1.00"
         with self.assertRaises(ValueError):
             area.review(raw.__getitem__,bad)
+
+    def test_model_windows(self):
+        totals=[]
+        for source,field,caption in (("bos-full-next","bind","绑定加前向"),
+                                     ("bos-stock8-new","setup","初始化加前向"),
+                                     ("bos-stock8-old","setup","初始化加前向")):
+            p=HERE/"evidence"/(source+".json")
+            doc=json.loads(p.read_text())
+            build=doc["bundle"]["build"]
+            for t in doc["trials"].values():
+                single,both=trial(build,p.name,doc,t)
+                self.assertTrue(both["key"].endswith("，"+caption))
+                self.assertEqual(single["value"]+t["overhead"],both["value"])
+                for row in (single,both):
+                    self.assertEqual({"bind","setup"} & row.keys(),{field})
+                    self.assertEqual(row[field],t["overhead"])
+                totals.append(both)
+                bad=copy.deepcopy(t)
+                bad["fields"][3]-=1
+                with self.assertRaises(ValueError):
+                    trial(build,p.name,doc,bad)
+                with self.assertRaises(ValueError):
+                    trial(build,p.name,doc,dict(t,total=t["total"]+1))
+        with self.assertRaises(ValueError):
+            delta(totals[0],totals[1],"software")
 
     def test_0f_model(self):
         archive=HERE/"evidence"
