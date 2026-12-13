@@ -245,6 +245,7 @@
   "inputs": {
     "micro-f149.json": "900374e04f0213b8257210b9a48b206b993d7c4bba1042374f688cd17b270204",
     "micro-prefix.json": "6089606346affc933a54b4c628f424da862cb214d4462e22dac12dbd97856287",
+    "bos-four-rvv.json": "31bf09a9b39329042ff5948fa778ab7ea2e4026c50934baad0b98710cd638017",
     "bos-full-first-rvv.json": "a60199218a20c7f04ae12332b2987e63f5026404f81c2c8a59ab780c8e17a5be",
     "bos-full-first.json": "14cd98f325a5b63afbd58f6747e3e25048bb086869a6a15c817b451491ad8d0c",
     "bos-full-next.json": "e588f957eaa5e2ee3d788efe8e5f2cc3ba03c62394c0f52f2a74c796bbf1b1e4",
@@ -255,6 +256,7 @@
     "g2-original.json": "c511da6ed1aa1d2fa226937e327811dc50e9bcd1c95afcb53f5b070972f13c7c",
     "g2-prefix.json": "c8c196bf453191701cb66e557531f7c289fe6363c65749c6eb88f5b8934cdd5b",
     "g3-prefix.json": "9d58e4138e8a1f9fcea118ad32c3104e7458db4b93777d5b5c8ad6bc420a04d5",
+    "g4-prefix.json": "a1632be455ebea38f720d8f6bace067db637bddbd5d9ba75bd7fe4c6e9c75704",
     "one-read-reference.json": "3b6515c8e9ec06ed67993145d5ad2daf389b69cc1d8c1c30a362b81547cf2ab2",
     "ports-prefix.json": "9d09fd5499d52b9b4783cf4fa88ad829e87d1b87d4dc3713bf0eb55b2361f3b1",
     "ports-reference.json": "c5e7d0e00822b4e69287e6a62c7a53116383d21abcfd64fed7c16c48dc95c4ea",
@@ -517,6 +519,38 @@
     }
   ],
   "workloads": [
+    {
+      "build": "bos-04",
+      "index": "95caaba62f57ea13d5a592a7e27be084df369b7f3efd56775d57381007541186",
+      "elf": "2b298e3c0a429eb664dd6d8f0c9c80626a00a9bfe2deecc2ecd39b6cda961a40",
+      "source": "bos-four-rvv.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "fr",
+      "method": "fr",
+      "key": "TinyStories 15M 首词，完整分数，前向",
+      "unit": "周期",
+      "sample": 1,
+      "value": 22260618,
+      "retired": 7503020,
+      "rows": 32000,
+      "bind": 1451
+    },
+    {
+      "build": "bos-04",
+      "index": "95caaba62f57ea13d5a592a7e27be084df369b7f3efd56775d57381007541186",
+      "elf": "2b298e3c0a429eb664dd6d8f0c9c80626a00a9bfe2deecc2ecd39b6cda961a40",
+      "source": "bos-four-rvv.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "fr",
+      "method": "fr",
+      "key": "TinyStories 15M 首词，完整分数，绑定加前向",
+      "unit": "周期",
+      "sample": 1,
+      "value": 22262069,
+      "bind": 1451
+    },
     {
       "build": "bos-04",
       "index": "95caaba62f57ea13d5a592a7e27be084df369b7f3efd56775d57381007541186",
@@ -1317,6 +1351,126 @@
       "sample": 1,
       "value": 233534,
       "retired": 131691
+    },
+    {
+      "build": "gemv-04",
+      "index": "987825995f918ad71118c1f8cb89181e44ff2cf2a4b1c172f66a21d8191a9d33",
+      "elf": "9d1829f1ba723ea0bbe5a9169ac17cefa489cd3f47bbbe9d794d1842d682369b",
+      "source": "g4-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "seg64288",
+      "method": "seg64",
+      "key": "权重只读一遍的 dot8 K=288",
+      "unit": "周期",
+      "sample": 1,
+      "value": 252680,
+      "retired": 22071
+    },
+    {
+      "build": "gemv-04",
+      "index": "987825995f918ad71118c1f8cb89181e44ff2cf2a4b1c172f66a21d8191a9d33",
+      "elf": "9d1829f1ba723ea0bbe5a9169ac17cefa489cd3f47bbbe9d794d1842d682369b",
+      "source": "g4-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "seg64768",
+      "method": "seg64",
+      "key": "权重只读一遍的 dot8 K=768",
+      "unit": "周期",
+      "sample": 1,
+      "value": 703201,
+      "retired": 58251
+    },
+    {
+      "build": "gemv-04",
+      "index": "987825995f918ad71118c1f8cb89181e44ff2cf2a4b1c172f66a21d8191a9d33",
+      "elf": "9d1829f1ba723ea0bbe5a9169ac17cefa489cd3f47bbbe9d794d1842d682369b",
+      "source": "g4-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "segbyte288",
+      "method": "segbyte",
+      "key": "权重只读一遍的 dot8 K=288",
+      "unit": "周期",
+      "sample": 1,
+      "value": 934996,
+      "retired": 24015
+    },
+    {
+      "build": "gemv-04",
+      "index": "987825995f918ad71118c1f8cb89181e44ff2cf2a4b1c172f66a21d8191a9d33",
+      "elf": "9d1829f1ba723ea0bbe5a9169ac17cefa489cd3f47bbbe9d794d1842d682369b",
+      "source": "g4-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "segbyte768",
+      "method": "segbyte",
+      "key": "权重只读一遍的 dot8 K=768",
+      "unit": "周期",
+      "sample": 1,
+      "value": 2522724,
+      "retired": 63435
+    },
+    {
+      "build": "gemv-04",
+      "index": "987825995f918ad71118c1f8cb89181e44ff2cf2a4b1c172f66a21d8191a9d33",
+      "elf": "9d1829f1ba723ea0bbe5a9169ac17cefa489cd3f47bbbe9d794d1842d682369b",
+      "source": "g4-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "shift8288",
+      "method": "shift8",
+      "key": "权重只读一遍的 dot8 K=288",
+      "unit": "周期",
+      "sample": 1,
+      "value": 96998,
+      "retired": 22071
+    },
+    {
+      "build": "gemv-04",
+      "index": "987825995f918ad71118c1f8cb89181e44ff2cf2a4b1c172f66a21d8191a9d33",
+      "elf": "9d1829f1ba723ea0bbe5a9169ac17cefa489cd3f47bbbe9d794d1842d682369b",
+      "source": "g4-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "shift8768",
+      "method": "shift8",
+      "key": "权重只读一遍的 dot8 K=768",
+      "unit": "周期",
+      "sample": 1,
+      "value": 285082,
+      "retired": 58251
+    },
+    {
+      "build": "gemv-04",
+      "index": "987825995f918ad71118c1f8cb89181e44ff2cf2a4b1c172f66a21d8191a9d33",
+      "elf": "9d1829f1ba723ea0bbe5a9169ac17cefa489cd3f47bbbe9d794d1842d682369b",
+      "source": "g4-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "stock8288",
+      "method": "stock8",
+      "key": "权重只读一遍的 dot8 K=288",
+      "unit": "周期",
+      "sample": 1,
+      "value": 71735,
+      "retired": 23367
+    },
+    {
+      "build": "gemv-04",
+      "index": "987825995f918ad71118c1f8cb89181e44ff2cf2a4b1c172f66a21d8191a9d33",
+      "elf": "9d1829f1ba723ea0bbe5a9169ac17cefa489cd3f47bbbe9d794d1842d682369b",
+      "source": "g4-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "stock8768",
+      "method": "stock8",
+      "key": "权重只读一遍的 dot8 K=768",
+      "unit": "周期",
+      "sample": 1,
+      "value": 212015,
+      "retired": 61707
     },
     {
       "build": "ports-01",
@@ -2382,6 +2536,22 @@
     },
     {
       "kind": "software",
+      "key": "TinyStories 15M 首词，完整分数，前向",
+      "before_id": [
+        "prefix",
+        "fr"
+      ],
+      "after_id": [
+        "prefix",
+        "next_logits"
+      ],
+      "before": 22260618,
+      "after": 8729871,
+      "saved": 0.6078333943828513,
+      "speedup": 2.549936648548415
+    },
+    {
+      "kind": "software",
       "key": "TinyStories 15M 首词，完整分数，绑定加前向",
       "before_id": [
         "f149",
@@ -2411,6 +2581,22 @@
       "after": 9032159,
       "saved": 0.3302138250272263,
       "speedup": 1.4930137965906047
+    },
+    {
+      "kind": "software",
+      "key": "TinyStories 15M 首词，完整分数，绑定加前向",
+      "before_id": [
+        "prefix",
+        "fr"
+      ],
+      "after_id": [
+        "prefix",
+        "next_logits"
+      ],
+      "before": 22262069,
+      "after": 9032159,
+      "saved": 0.5942803429456625,
+      "speedup": 2.46475610094995
     },
     {
       "kind": "software",
@@ -2539,6 +2725,102 @@
       "after": 233534,
       "saved": -0.8767096867516353,
       "speedup": 0.5328474654654141
+    },
+    {
+      "kind": "software",
+      "key": "权重只读一遍的 dot8 K=288",
+      "before_id": [
+        "prefix",
+        "stock8"
+      ],
+      "after_id": [
+        "prefix",
+        "seg64"
+      ],
+      "before": 71735,
+      "after": 252680,
+      "saved": -2.52240886596501,
+      "speedup": 0.283896628146272
+    },
+    {
+      "kind": "software",
+      "key": "权重只读一遍的 dot8 K=288",
+      "before_id": [
+        "prefix",
+        "stock8"
+      ],
+      "after_id": [
+        "prefix",
+        "segbyte"
+      ],
+      "before": 71735,
+      "after": 934996,
+      "saved": -12.034028019795079,
+      "speedup": 0.07672225335723361
+    },
+    {
+      "kind": "software",
+      "key": "权重只读一遍的 dot8 K=288",
+      "before_id": [
+        "prefix",
+        "stock8"
+      ],
+      "after_id": [
+        "prefix",
+        "shift8"
+      ],
+      "before": 71735,
+      "after": 96998,
+      "saved": -0.3521711856137171,
+      "speedup": 0.7395513309552775
+    },
+    {
+      "kind": "software",
+      "key": "权重只读一遍的 dot8 K=768",
+      "before_id": [
+        "prefix",
+        "stock8"
+      ],
+      "after_id": [
+        "prefix",
+        "seg64"
+      ],
+      "before": 212015,
+      "after": 703201,
+      "saved": -2.3167511732660424,
+      "speedup": 0.301499855660046
+    },
+    {
+      "kind": "software",
+      "key": "权重只读一遍的 dot8 K=768",
+      "before_id": [
+        "prefix",
+        "stock8"
+      ],
+      "after_id": [
+        "prefix",
+        "segbyte"
+      ],
+      "before": 212015,
+      "after": 2522724,
+      "saved": -10.898799613234912,
+      "speedup": 0.0840420910095595
+    },
+    {
+      "kind": "software",
+      "key": "权重只读一遍的 dot8 K=768",
+      "before_id": [
+        "prefix",
+        "stock8"
+      ],
+      "after_id": [
+        "prefix",
+        "shift8"
+      ],
+      "before": 212015,
+      "after": 285082,
+      "saved": -0.34463127608895605,
+      "speedup": 0.743698304347521
     },
     {
       "kind": "software",
@@ -2907,6 +3189,17 @@
     },
     {
       "build": "bos-04",
+      "key": "TinyStories 15M 首词，完整分数，前向",
+      "core": "prefix",
+      "reference": "fr",
+      "candidate": "next_logits",
+      "before": 22260618,
+      "after": 8729871,
+      "saved": 0.6078333943828513,
+      "speedup": 2.549936648548415
+    },
+    {
+      "build": "bos-04",
       "key": "TinyStories 15M 首词，完整分数，绑定加前向",
       "core": "f149",
       "reference": "pq",
@@ -2915,6 +3208,17 @@
       "after": 13485138,
       "saved": 0.16422757072539473,
       "speedup": 1.1964979520417218
+    },
+    {
+      "build": "bos-04",
+      "key": "TinyStories 15M 首词，完整分数，绑定加前向",
+      "core": "prefix",
+      "reference": "fr",
+      "candidate": "next_logits",
+      "before": 22262069,
+      "after": 9032159,
+      "saved": 0.5942803429456625,
+      "speedup": 2.46475610094995
     },
     {
       "build": "bos-04",
@@ -3168,6 +3472,72 @@
       "after": 124438,
       "saved": 0.4148004627495979,
       "speedup": 1.7088188495475658
+    },
+    {
+      "build": "gemv-04",
+      "key": "权重只读一遍的 dot8 K=288",
+      "core": "prefix",
+      "reference": "stock8",
+      "candidate": "seg64",
+      "before": 71735,
+      "after": 252680,
+      "saved": -2.52240886596501,
+      "speedup": 0.283896628146272
+    },
+    {
+      "build": "gemv-04",
+      "key": "权重只读一遍的 dot8 K=288",
+      "core": "prefix",
+      "reference": "stock8",
+      "candidate": "segbyte",
+      "before": 71735,
+      "after": 934996,
+      "saved": -12.034028019795079,
+      "speedup": 0.07672225335723361
+    },
+    {
+      "build": "gemv-04",
+      "key": "权重只读一遍的 dot8 K=288",
+      "core": "prefix",
+      "reference": "stock8",
+      "candidate": "shift8",
+      "before": 71735,
+      "after": 96998,
+      "saved": -0.3521711856137171,
+      "speedup": 0.7395513309552775
+    },
+    {
+      "build": "gemv-04",
+      "key": "权重只读一遍的 dot8 K=768",
+      "core": "prefix",
+      "reference": "stock8",
+      "candidate": "seg64",
+      "before": 212015,
+      "after": 703201,
+      "saved": -2.3167511732660424,
+      "speedup": 0.301499855660046
+    },
+    {
+      "build": "gemv-04",
+      "key": "权重只读一遍的 dot8 K=768",
+      "core": "prefix",
+      "reference": "stock8",
+      "candidate": "segbyte",
+      "before": 212015,
+      "after": 2522724,
+      "saved": -10.898799613234912,
+      "speedup": 0.0840420910095595
+    },
+    {
+      "build": "gemv-04",
+      "key": "权重只读一遍的 dot8 K=768",
+      "core": "prefix",
+      "reference": "stock8",
+      "candidate": "shift8",
+      "before": 212015,
+      "after": 285082,
+      "saved": -0.34463127608895605,
+      "speedup": 0.743698304347521
     },
     {
       "build": "stream-01",

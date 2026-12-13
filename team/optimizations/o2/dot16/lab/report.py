@@ -48,7 +48,7 @@ PAIRS={
     "gemv-04":(("stock8","seg64"),("stock8","segbyte"),("stock8","shift8")),
     "bos-05":(("ta","stock8"),("fr","stock8")),
     "ports-01":(),
-    "bos-04":(("fr","ta"),("pq","nq"),("ta","logits"),("ta","next_logits"),
+    "bos-04":(("fr","ta"),("pq","nq"),("fr","next_logits"),("ta","logits"),("ta","next_logits"),
               ("nq","next_logits"),("logits","next_logits"),("greedy","next_greedy")),
 }
 
