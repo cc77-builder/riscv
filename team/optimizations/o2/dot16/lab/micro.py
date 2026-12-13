@@ -10,7 +10,7 @@ import sys
 import time
 from common import digest, pin, require, save
 from run import prepare
-from budget import admission
+from budget import admission, SIM_LIMIT
 from observer import active,micro_trace
 
 
@@ -43,7 +43,7 @@ def main(root, hw, out):
     require(data["mode"]=="full" and data["source"]=="c0d0a892a8315d34812810445b8d17e32d6050bf", "Release")
     emu,ref = prepare(root, hw)
     traced=active(root,hw)
-    require(len(os.sched_getaffinity(0))<=4,"Limit to at most four CPUs")
+    require(len(os.sched_getaffinity(0))<=SIM_LIMIT,"Excess simulation CPUs")
     flash = pin(images/"boot-flash.bin", data["flash_sha256"])
     out.mkdir()
     resource.setrlimit(resource.RLIMIT_CORE,(0,0))

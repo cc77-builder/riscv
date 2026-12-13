@@ -8,6 +8,8 @@ from pathlib import Path
 import signal
 import time
 
+SIM_LIMIT=12
+
 
 def host(root):
     # A WSL UNC writer may have opened the file but not yet supplied all fields.
@@ -29,6 +31,12 @@ def decisions(free, wsl, running):
     if not free or not wsl or free < 6144 or wsl > 7168:
         return False
     return running or (free >= 7680 and wsl <= 6400)
+
+
+def can_launch(free,wsl,workers_now,age):
+    """A newly loaded BOS image can touch over 400 MiB before the next poll."""
+    return (decisions(free,wsl,False) and
+            (workers_now<4 or (free>=8192 and wsl<=5888 and age>=9)))
 
 
 def workers(root, config):
@@ -72,22 +80,28 @@ def admission(root,engine):
             config=json.loads((root/"budget.json").read_text())
             state=json.loads((root/"budget.state").read_text())
             if (not os.sched_getaffinity(0) <= set(config["cpus"]) or
-                not 1<=len(config["cpus"])<=4 or os.getenv("RUN")!=str(root) or
+                not 1<=len(config["cpus"])<=SIM_LIMIT or os.getenv("RUN")!=str(root) or
                 engine.resolve() not in {(root/name).resolve() for name in config["engines"]}):
                 raise RuntimeError("Unmanaged engine or CPU mask")
             if abs(time.time()-state["time"])>20:
                 raise RuntimeError("Resource controller stale")
+            live=len(list(workers(root,config)))
+            last=root/"last-admission"
+            age=time.time()-last.stat().st_mtime if last.exists() else float("inf")
             if (not (root/"exclusive").exists() and not state["exclusive"] and
-                state["allowed"] and decisions(*host(root),False) and
-                len(list(workers(root,config))) < min(len(config["cpus"]),config["slots"])):
-                yield
+                state["allowed"] and can_launch(*host(root),live,age) and
+                live < min(len(config["cpus"]),config["slots"])):
+                try:
+                    yield
+                finally:
+                    last.touch()
                 return
         time.sleep(3)
 
 
 def regulate(root, config, run):
     cpus = set(config["cpus"])
-    if not 1 <= len(cpus) <= 4 or not cpus <= os.sched_getaffinity(0):
+    if not 1 <= len(cpus) <= SIM_LIMIT or not cpus <= os.sched_getaffinity(0):
         raise ValueError("Run controller inside the selected CPU mask")
     order = config["priority"]
     procs=sorted(workers(root, config), key=lambda x: (order.index(x[0]) if x[0] in order else len(order), x[1]))
@@ -146,8 +160,8 @@ def main(root):
 
 def init(root,slots,engines):
     cpus=sorted(os.sched_getaffinity(0))
-    if not 1<=slots<=len(cpus)<=4:
-        raise ValueError("Choose one to four logical CPUs first")
+    if not 1<=slots<=len(cpus)<=SIM_LIMIT:
+        raise ValueError("Choose one to twelve logical CPUs first")
     if not engines or not all((root/e).resolve().is_relative_to(root) for e in engines):
         raise ValueError("All simulation paths must be inside this lab")
     (root/"jobs").mkdir(exist_ok=True)

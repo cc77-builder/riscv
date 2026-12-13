@@ -9,7 +9,7 @@ import shutil
 import struct
 import subprocess
 import time
-from budget import admission
+from budget import admission, SIM_LIMIT
 from observer import active,counters,stream_trace
 from common import REF8, HASHES, digest, pin, require, save, symbols, known_profile, model_ref
 RELEASE="c0d0a892a8315d34812810445b8d17e32d6050bf"
@@ -130,7 +130,7 @@ def run(root, build, name, hw, out, cpu=None):
     require(nm["session_trap"]==data["trap"] and nm["_start"]==0x80000000, "Entry or exit")
     emu,ref = prepare(root,hw,data["reference"])
     flash = pin(root/"inputs/boot.bin",HASHES["boot.bin"])
-    require(len(os.sched_getaffinity(0))<=4,"Limit to at most four CPUs")
+    require(len(os.sched_getaffinity(0))<=SIM_LIMIT,"Excess simulation CPUs")
     if cpu is not None:
         require(cpu in os.sched_getaffinity(0),"CPU outside job mask")
         os.sched_setaffinity(0,{cpu})

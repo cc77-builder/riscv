@@ -38,8 +38,9 @@ def stop(unit):
 
 def limits(root):
     config=json.loads((root/"budget.json").read_text())
-    cpus=sorted(set(config["cpus"]))
-    if not 1 <= len(cpus) <= 4 or not set(cpus) <= os.sched_getaffinity(0):
+    cpus=sorted(set(config.get("build_cpus",config["cpus"][:4])))
+    if (not 1<=len(cpus)<=4 or not set(cpus)<=set(config["cpus"]) or
+            not set(cpus) <= os.sched_getaffinity(0)):
         raise RuntimeError("Need a restricted CPU mask")
     return config,cpus
 

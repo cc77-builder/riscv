@@ -101,6 +101,12 @@ class Evidence(unittest.TestCase):
         self.assertEqual(result["records"][0]["instret_diff"],1)
 
     def test_host_pressure(self):
+        from budget import can_launch
+        self.assertTrue(can_launch(8200,5888,4,9))
+        self.assertFalse(can_launch(8191,5120,4,12))
+        self.assertFalse(can_launch(9500,5800,9,8))
+        self.assertFalse(can_launch(10500,6100,5,14))
+        self.assertTrue(can_launch(7800,6300,2,4))
         for n in (4096,4480,5120,5760,6144):
             flags=java_heap(n)
             cap,=[int(x[4:-1]) for x in flags if x.startswith("-Xmx")]

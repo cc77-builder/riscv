@@ -245,11 +245,18 @@
   "inputs": {
     "micro-f149.json": "900374e04f0213b8257210b9a48b206b993d7c4bba1042374f688cd17b270204",
     "micro-prefix.json": "6089606346affc933a54b4c628f424da862cb214d4462e22dac12dbd97856287",
+    "bos-full-first-rvv.json": "a60199218a20c7f04ae12332b2987e63f5026404f81c2c8a59ab780c8e17a5be",
     "bos-full-first.json": "14cd98f325a5b63afbd58f6747e3e25048bb086869a6a15c817b451491ad8d0c",
     "bos-full-next.json": "e588f957eaa5e2ee3d788efe8e5f2cc3ba03c62394c0f52f2a74c796bbf1b1e4",
     "bos-greedy-prefix.json": "4b79d20ffbeab69027de913b04b442562b3621baf89ad97761bec5afe0492e24",
     "c8-expanded.json": "d5419ff2a5e2d1a74e22dcd00a3887de4edf533cee51f9ef3e5e732a10b6169b",
+    "eq-prefix.json": "6931d019ba8d501afd12783b1617031d2a0ea469b618f4551c9584a8508f7369",
+    "g2-f149.json": "8a5fd30bc3b5e4d7fa8497c8189cd7a6c0a9fb782c0975f28359f1a147fcc6e0",
+    "g2-original.json": "c511da6ed1aa1d2fa226937e327811dc50e9bcd1c95afcb53f5b070972f13c7c",
+    "g2-prefix.json": "c8c196bf453191701cb66e557531f7c289fe6363c65749c6eb88f5b8934cdd5b",
+    "g3-prefix.json": "9d58e4138e8a1f9fcea118ad32c3104e7458db4b93777d5b5c8ad6bc420a04d5",
     "one-read-reference.json": "3b6515c8e9ec06ed67993145d5ad2daf389b69cc1d8c1c30a362b81547cf2ab2",
+    "ports-prefix.json": "9d09fd5499d52b9b4783cf4fa88ad829e87d1b87d4dc3713bf0eb55b2361f3b1",
     "ports-reference.json": "c5e7d0e00822b4e69287e6a62c7a53116383d21abcfd64fed7c16c48dc95c4ea",
     "stock8-paired.json": "da32ee9ff73d2ea01076ee8280ef434e18a5d69ee447946a68c73b5cebae13e5",
     "stream-prefix.json": "dbf631ef5401741d471eea859620e63f17b36e16894e33617a9b3920f34093fc",
@@ -514,6 +521,38 @@
       "build": "bos-04",
       "index": "95caaba62f57ea13d5a592a7e27be084df369b7f3efd56775d57381007541186",
       "elf": "2b298e3c0a429eb664dd6d8f0c9c80626a00a9bfe2deecc2ecd39b6cda961a40",
+      "source": "bos-full-first-rvv.json",
+      "core": "f149",
+      "hw": "f14918658fcd2f19c9fb6c1d493025d98f727ac985ea73129edc58270fa6977d",
+      "name": "pq",
+      "method": "pq",
+      "key": "TinyStories 15M 首词，完整分数，前向",
+      "unit": "周期",
+      "sample": 1,
+      "value": 16133503,
+      "retired": 4567721,
+      "rows": 32000,
+      "bind": 1437
+    },
+    {
+      "build": "bos-04",
+      "index": "95caaba62f57ea13d5a592a7e27be084df369b7f3efd56775d57381007541186",
+      "elf": "2b298e3c0a429eb664dd6d8f0c9c80626a00a9bfe2deecc2ecd39b6cda961a40",
+      "source": "bos-full-first-rvv.json",
+      "core": "f149",
+      "hw": "f14918658fcd2f19c9fb6c1d493025d98f727ac985ea73129edc58270fa6977d",
+      "name": "pq",
+      "method": "pq",
+      "key": "TinyStories 15M 首词，完整分数，绑定加前向",
+      "unit": "周期",
+      "sample": 1,
+      "value": 16134940,
+      "bind": 1437
+    },
+    {
+      "build": "bos-04",
+      "index": "95caaba62f57ea13d5a592a7e27be084df369b7f3efd56775d57381007541186",
+      "elf": "2b298e3c0a429eb664dd6d8f0c9c80626a00a9bfe2deecc2ecd39b6cda961a40",
       "source": "bos-full-first.json",
       "core": "f149",
       "hw": "f14918658fcd2f19c9fb6c1d493025d98f727ac985ea73129edc58270fa6977d",
@@ -722,6 +761,910 @@
       "first": 480,
       "retired": 68.5625,
       "total": 49800
+    },
+    {
+      "build": "stream-03",
+      "index": "5916e7e9c727aa3de9b7373fc2ec0c9f9ec7668420b5ea1e2d1503acc95ac0fa",
+      "elf": "18d3f6f2dfec2c081165731bc05a12686d9e1a7a550f42375b4f4cd5b4744e8f",
+      "source": "eq-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "flat",
+      "method": "flat",
+      "key": "64 对流式输入，相同访存",
+      "unit": "周期",
+      "sample": 12,
+      "value": 483.0833333333333,
+      "retired": 139,
+      "first": [
+        1001,
+        945,
+        946
+      ],
+      "values": [
+        483,
+        483,
+        483,
+        483,
+        484,
+        483,
+        483,
+        483,
+        483,
+        483,
+        483,
+        483
+      ]
+    },
+    {
+      "build": "stream-03",
+      "index": "5916e7e9c727aa3de9b7373fc2ec0c9f9ec7668420b5ea1e2d1503acc95ac0fa",
+      "elf": "18d3f6f2dfec2c081165731bc05a12686d9e1a7a550f42375b4f4cd5b4744e8f",
+      "source": "eq-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "quadflat",
+      "method": "quadflat",
+      "key": "64 对流式输入，相同访存",
+      "unit": "周期",
+      "sample": 12,
+      "value": 490.75,
+      "retired": 160,
+      "first": [
+        1198,
+        1158,
+        1161
+      ],
+      "values": [
+        491,
+        491,
+        490,
+        491,
+        490,
+        491,
+        491,
+        491,
+        491,
+        490,
+        491,
+        491
+      ]
+    },
+    {
+      "build": "stream-03",
+      "index": "5916e7e9c727aa3de9b7373fc2ec0c9f9ec7668420b5ea1e2d1503acc95ac0fa",
+      "elf": "18d3f6f2dfec2c081165731bc05a12686d9e1a7a550f42375b4f4cd5b4744e8f",
+      "source": "eq-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "rvvequal",
+      "method": "rvvequal",
+      "key": "64 对流式输入，相同访存",
+      "unit": "周期",
+      "sample": 12,
+      "value": 610.0833333333334,
+      "retired": 247,
+      "first": [
+        1069,
+        1004,
+        1005
+      ],
+      "values": [
+        610,
+        610,
+        610,
+        610,
+        610,
+        610,
+        610,
+        610,
+        610,
+        611,
+        610,
+        610
+      ]
+    },
+    {
+      "build": "stream-03",
+      "index": "5916e7e9c727aa3de9b7373fc2ec0c9f9ec7668420b5ea1e2d1503acc95ac0fa",
+      "elf": "18d3f6f2dfec2c081165731bc05a12686d9e1a7a550f42375b4f4cd5b4744e8f",
+      "source": "eq-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "rvvflat",
+      "method": "rvvflat",
+      "key": "64 对流式输入，相同访存",
+      "unit": "周期",
+      "sample": 12,
+      "value": 664.4166666666666,
+      "retired": 240,
+      "first": [
+        1126,
+        1060,
+        1057
+      ],
+      "values": [
+        664,
+        665,
+        664,
+        665,
+        664,
+        665,
+        664,
+        665,
+        664,
+        664,
+        664,
+        665
+      ]
+    },
+    {
+      "build": "gemv-02",
+      "index": "7296e8b0f19877adb49c5eab38a2d307dd2bc48f29ec50f39b87f551d98fa701",
+      "elf": "64dcf0fc7d4baa663db213e075d8c9fc0f8dbeb26f1ffe6ae0d26fac8cc9ba1d",
+      "source": "g2-f149.json",
+      "core": "f149",
+      "hw": "f14918658fcd2f19c9fb6c1d493025d98f727ac985ea73129edc58270fa6977d",
+      "name": "nq288",
+      "method": "nq",
+      "key": "真实权重矩阵 K=288",
+      "unit": "周期",
+      "sample": 1,
+      "value": 49452,
+      "retired": 12999
+    },
+    {
+      "build": "gemv-02",
+      "index": "7296e8b0f19877adb49c5eab38a2d307dd2bc48f29ec50f39b87f551d98fa701",
+      "elf": "64dcf0fc7d4baa663db213e075d8c9fc0f8dbeb26f1ffe6ae0d26fac8cc9ba1d",
+      "source": "g2-f149.json",
+      "core": "f149",
+      "hw": "f14918658fcd2f19c9fb6c1d493025d98f727ac985ea73129edc58270fa6977d",
+      "name": "nq768",
+      "method": "nq",
+      "key": "真实权重矩阵 K=768",
+      "unit": "周期",
+      "sample": 1,
+      "value": 150365,
+      "retired": 34059
+    },
+    {
+      "build": "gemv-02",
+      "index": "7296e8b0f19877adb49c5eab38a2d307dd2bc48f29ec50f39b87f551d98fa701",
+      "elf": "64dcf0fc7d4baa663db213e075d8c9fc0f8dbeb26f1ffe6ae0d26fac8cc9ba1d",
+      "source": "g2-f149.json",
+      "core": "f149",
+      "hw": "f14918658fcd2f19c9fb6c1d493025d98f727ac985ea73129edc58270fa6977d",
+      "name": "pq288",
+      "method": "pq",
+      "key": "真实权重矩阵 K=288",
+      "unit": "周期",
+      "sample": 1,
+      "value": 63494,
+      "retired": 22147
+    },
+    {
+      "build": "gemv-02",
+      "index": "7296e8b0f19877adb49c5eab38a2d307dd2bc48f29ec50f39b87f551d98fa701",
+      "elf": "64dcf0fc7d4baa663db213e075d8c9fc0f8dbeb26f1ffe6ae0d26fac8cc9ba1d",
+      "source": "g2-f149.json",
+      "core": "f149",
+      "hw": "f14918658fcd2f19c9fb6c1d493025d98f727ac985ea73129edc58270fa6977d",
+      "name": "pq768",
+      "method": "pq",
+      "key": "真实权重矩阵 K=768",
+      "unit": "周期",
+      "sample": 1,
+      "value": 187674,
+      "retired": 58432
+    },
+    {
+      "build": "gemv-02",
+      "index": "7296e8b0f19877adb49c5eab38a2d307dd2bc48f29ec50f39b87f551d98fa701",
+      "elf": "64dcf0fc7d4baa663db213e075d8c9fc0f8dbeb26f1ffe6ae0d26fac8cc9ba1d",
+      "source": "g2-original.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "fr288",
+      "method": "fr",
+      "key": "真实权重矩阵 K=288",
+      "unit": "周期",
+      "sample": 1,
+      "value": 89770,
+      "retired": 35679
+    },
+    {
+      "build": "gemv-02",
+      "index": "7296e8b0f19877adb49c5eab38a2d307dd2bc48f29ec50f39b87f551d98fa701",
+      "elf": "64dcf0fc7d4baa663db213e075d8c9fc0f8dbeb26f1ffe6ae0d26fac8cc9ba1d",
+      "source": "g2-original.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "fr768",
+      "method": "fr",
+      "key": "真实权重矩阵 K=768",
+      "unit": "周期",
+      "sample": 1,
+      "value": 260135,
+      "retired": 94539
+    },
+    {
+      "build": "gemv-02",
+      "index": "7296e8b0f19877adb49c5eab38a2d307dd2bc48f29ec50f39b87f551d98fa701",
+      "elf": "64dcf0fc7d4baa663db213e075d8c9fc0f8dbeb26f1ffe6ae0d26fac8cc9ba1d",
+      "source": "g2-original.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "nq288",
+      "method": "nq",
+      "key": "真实权重矩阵 K=288",
+      "unit": "周期",
+      "sample": 1,
+      "value": 49452,
+      "retired": 12999
+    },
+    {
+      "build": "gemv-02",
+      "index": "7296e8b0f19877adb49c5eab38a2d307dd2bc48f29ec50f39b87f551d98fa701",
+      "elf": "64dcf0fc7d4baa663db213e075d8c9fc0f8dbeb26f1ffe6ae0d26fac8cc9ba1d",
+      "source": "g2-original.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "nq768",
+      "method": "nq",
+      "key": "真实权重矩阵 K=768",
+      "unit": "周期",
+      "sample": 1,
+      "value": 150365,
+      "retired": 34059
+    },
+    {
+      "build": "gemv-02",
+      "index": "7296e8b0f19877adb49c5eab38a2d307dd2bc48f29ec50f39b87f551d98fa701",
+      "elf": "64dcf0fc7d4baa663db213e075d8c9fc0f8dbeb26f1ffe6ae0d26fac8cc9ba1d",
+      "source": "g2-original.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "pq288",
+      "method": "pq",
+      "key": "真实权重矩阵 K=288",
+      "unit": "周期",
+      "sample": 1,
+      "value": 63494,
+      "retired": 22147
+    },
+    {
+      "build": "gemv-02",
+      "index": "7296e8b0f19877adb49c5eab38a2d307dd2bc48f29ec50f39b87f551d98fa701",
+      "elf": "64dcf0fc7d4baa663db213e075d8c9fc0f8dbeb26f1ffe6ae0d26fac8cc9ba1d",
+      "source": "g2-original.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "pq768",
+      "method": "pq",
+      "key": "真实权重矩阵 K=768",
+      "unit": "周期",
+      "sample": 1,
+      "value": 187674,
+      "retired": 58432
+    },
+    {
+      "build": "gemv-02",
+      "index": "7296e8b0f19877adb49c5eab38a2d307dd2bc48f29ec50f39b87f551d98fa701",
+      "elf": "64dcf0fc7d4baa663db213e075d8c9fc0f8dbeb26f1ffe6ae0d26fac8cc9ba1d",
+      "source": "g2-original.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "ta288",
+      "method": "ta",
+      "key": "真实权重矩阵 K=288",
+      "unit": "周期",
+      "sample": 1,
+      "value": 77995,
+      "retired": 49611
+    },
+    {
+      "build": "gemv-02",
+      "index": "7296e8b0f19877adb49c5eab38a2d307dd2bc48f29ec50f39b87f551d98fa701",
+      "elf": "64dcf0fc7d4baa663db213e075d8c9fc0f8dbeb26f1ffe6ae0d26fac8cc9ba1d",
+      "source": "g2-original.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "ta768",
+      "method": "ta",
+      "key": "真实权重矩阵 K=768",
+      "unit": "周期",
+      "sample": 1,
+      "value": 234109,
+      "retired": 131691
+    },
+    {
+      "build": "gemv-02",
+      "index": "7296e8b0f19877adb49c5eab38a2d307dd2bc48f29ec50f39b87f551d98fa701",
+      "elf": "64dcf0fc7d4baa663db213e075d8c9fc0f8dbeb26f1ffe6ae0d26fac8cc9ba1d",
+      "source": "g2-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "addr3288",
+      "method": "addr3",
+      "key": "真实权重矩阵 K=288",
+      "unit": "周期",
+      "sample": 1,
+      "value": 41029,
+      "retired": 12351
+    },
+    {
+      "build": "gemv-02",
+      "index": "7296e8b0f19877adb49c5eab38a2d307dd2bc48f29ec50f39b87f551d98fa701",
+      "elf": "64dcf0fc7d4baa663db213e075d8c9fc0f8dbeb26f1ffe6ae0d26fac8cc9ba1d",
+      "source": "g2-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "addr3768",
+      "method": "addr3",
+      "key": "真实权重矩阵 K=768",
+      "unit": "周期",
+      "sample": 1,
+      "value": 123506,
+      "retired": 32331
+    },
+    {
+      "build": "gemv-02",
+      "index": "7296e8b0f19877adb49c5eab38a2d307dd2bc48f29ec50f39b87f551d98fa701",
+      "elf": "64dcf0fc7d4baa663db213e075d8c9fc0f8dbeb26f1ffe6ae0d26fac8cc9ba1d",
+      "source": "g2-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "packed288",
+      "method": "packed",
+      "key": "真实权重矩阵 K=288",
+      "unit": "周期",
+      "sample": 1,
+      "value": 41218,
+      "retired": 12999
+    },
+    {
+      "build": "gemv-02",
+      "index": "7296e8b0f19877adb49c5eab38a2d307dd2bc48f29ec50f39b87f551d98fa701",
+      "elf": "64dcf0fc7d4baa663db213e075d8c9fc0f8dbeb26f1ffe6ae0d26fac8cc9ba1d",
+      "source": "g2-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "packed768",
+      "method": "packed",
+      "key": "真实权重矩阵 K=768",
+      "unit": "周期",
+      "sample": 1,
+      "value": 124453,
+      "retired": 34059
+    },
+    {
+      "build": "gemv-02",
+      "index": "7296e8b0f19877adb49c5eab38a2d307dd2bc48f29ec50f39b87f551d98fa701",
+      "elf": "64dcf0fc7d4baa663db213e075d8c9fc0f8dbeb26f1ffe6ae0d26fac8cc9ba1d",
+      "source": "g2-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "rvv288",
+      "method": "rvv",
+      "key": "真实权重矩阵 K=288",
+      "unit": "周期",
+      "sample": 1,
+      "value": 64242,
+      "retired": 22147
+    },
+    {
+      "build": "gemv-02",
+      "index": "7296e8b0f19877adb49c5eab38a2d307dd2bc48f29ec50f39b87f551d98fa701",
+      "elf": "64dcf0fc7d4baa663db213e075d8c9fc0f8dbeb26f1ffe6ae0d26fac8cc9ba1d",
+      "source": "g2-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "rvv768",
+      "method": "rvv",
+      "key": "真实权重矩阵 K=768",
+      "unit": "周期",
+      "sample": 1,
+      "value": 186778,
+      "retired": 58432
+    },
+    {
+      "build": "gemv-02",
+      "index": "7296e8b0f19877adb49c5eab38a2d307dd2bc48f29ec50f39b87f551d98fa701",
+      "elf": "64dcf0fc7d4baa663db213e075d8c9fc0f8dbeb26f1ffe6ae0d26fac8cc9ba1d",
+      "source": "g2-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "unroll3288",
+      "method": "unroll3",
+      "key": "真实权重矩阵 K=288",
+      "unit": "周期",
+      "sample": 1,
+      "value": 41046,
+      "retired": 12567
+    },
+    {
+      "build": "gemv-02",
+      "index": "7296e8b0f19877adb49c5eab38a2d307dd2bc48f29ec50f39b87f551d98fa701",
+      "elf": "64dcf0fc7d4baa663db213e075d8c9fc0f8dbeb26f1ffe6ae0d26fac8cc9ba1d",
+      "source": "g2-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "unroll3768",
+      "method": "unroll3",
+      "key": "真实权重矩阵 K=768",
+      "unit": "周期",
+      "sample": 1,
+      "value": 123650,
+      "retired": 32907
+    },
+    {
+      "build": "gemv-03",
+      "index": "6f5bde0d3b0cd52dacf15e7de385285d030e5ce6b23c81232ea4b4903f1d9d8d",
+      "elf": "428ff1c9237fff2517412420d1265892043a5ede1e074e36d4005fd5c3f5f1c1",
+      "source": "g3-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "fr288",
+      "method": "fr",
+      "key": "原指令与扩展矩阵对照 K=288",
+      "unit": "周期",
+      "sample": 1,
+      "value": 89770,
+      "retired": 35679
+    },
+    {
+      "build": "gemv-03",
+      "index": "6f5bde0d3b0cd52dacf15e7de385285d030e5ce6b23c81232ea4b4903f1d9d8d",
+      "elf": "428ff1c9237fff2517412420d1265892043a5ede1e074e36d4005fd5c3f5f1c1",
+      "source": "g3-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "fr768",
+      "method": "fr",
+      "key": "原指令与扩展矩阵对照 K=768",
+      "unit": "周期",
+      "sample": 1,
+      "value": 260273,
+      "retired": 94539
+    },
+    {
+      "build": "gemv-03",
+      "index": "6f5bde0d3b0cd52dacf15e7de385285d030e5ce6b23c81232ea4b4903f1d9d8d",
+      "elf": "428ff1c9237fff2517412420d1265892043a5ede1e074e36d4005fd5c3f5f1c1",
+      "source": "g3-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "packed288",
+      "method": "packed",
+      "key": "原指令与扩展矩阵对照 K=288",
+      "unit": "周期",
+      "sample": 1,
+      "value": 41218,
+      "retired": 12999
+    },
+    {
+      "build": "gemv-03",
+      "index": "6f5bde0d3b0cd52dacf15e7de385285d030e5ce6b23c81232ea4b4903f1d9d8d",
+      "elf": "428ff1c9237fff2517412420d1265892043a5ede1e074e36d4005fd5c3f5f1c1",
+      "source": "g3-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "packed768",
+      "method": "packed",
+      "key": "原指令与扩展矩阵对照 K=768",
+      "unit": "周期",
+      "sample": 1,
+      "value": 124438,
+      "retired": 34059
+    },
+    {
+      "build": "gemv-03",
+      "index": "6f5bde0d3b0cd52dacf15e7de385285d030e5ce6b23c81232ea4b4903f1d9d8d",
+      "elf": "428ff1c9237fff2517412420d1265892043a5ede1e074e36d4005fd5c3f5f1c1",
+      "source": "g3-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "stock8288",
+      "method": "stock8",
+      "key": "原指令与扩展矩阵对照 K=288",
+      "unit": "周期",
+      "sample": 1,
+      "value": 71735,
+      "retired": 23367
+    },
+    {
+      "build": "gemv-03",
+      "index": "6f5bde0d3b0cd52dacf15e7de385285d030e5ce6b23c81232ea4b4903f1d9d8d",
+      "elf": "428ff1c9237fff2517412420d1265892043a5ede1e074e36d4005fd5c3f5f1c1",
+      "source": "g3-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "stock8768",
+      "method": "stock8",
+      "key": "原指令与扩展矩阵对照 K=768",
+      "unit": "周期",
+      "sample": 1,
+      "value": 212642,
+      "retired": 61707
+    },
+    {
+      "build": "gemv-03",
+      "index": "6f5bde0d3b0cd52dacf15e7de385285d030e5ce6b23c81232ea4b4903f1d9d8d",
+      "elf": "428ff1c9237fff2517412420d1265892043a5ede1e074e36d4005fd5c3f5f1c1",
+      "source": "g3-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "ta288",
+      "method": "ta",
+      "key": "原指令与扩展矩阵对照 K=288",
+      "unit": "周期",
+      "sample": 1,
+      "value": 78024,
+      "retired": 49611
+    },
+    {
+      "build": "gemv-03",
+      "index": "6f5bde0d3b0cd52dacf15e7de385285d030e5ce6b23c81232ea4b4903f1d9d8d",
+      "elf": "428ff1c9237fff2517412420d1265892043a5ede1e074e36d4005fd5c3f5f1c1",
+      "source": "g3-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "ta768",
+      "method": "ta",
+      "key": "原指令与扩展矩阵对照 K=768",
+      "unit": "周期",
+      "sample": 1,
+      "value": 233534,
+      "retired": 131691
+    },
+    {
+      "build": "ports-01",
+      "index": "e7af4742944378fc0563c6906b7c1112993fd15fcbfd37da9079319e9307c0d6",
+      "elf": "3c2318e560ef0b46c33595afc61598730ef932405b4d8ed807633e5cfcbaf23c",
+      "source": "ports-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "issue.empty",
+      "method": "port_empty",
+      "key": "向量执行端口混跑",
+      "unit": "周期",
+      "sample": 8,
+      "value": 75,
+      "retired": 10,
+      "first": [
+        95,
+        96
+      ],
+      "values": [
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75,
+        75
+      ]
+    },
+    {
+      "build": "ports-01",
+      "index": "e7af4742944378fc0563c6906b7c1112993fd15fcbfd37da9079319e9307c0d6",
+      "elf": "3c2318e560ef0b46c33595afc61598730ef932405b4d8ed807633e5cfcbaf23c",
+      "source": "ports-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "issue.dot",
+      "method": "port_dot",
+      "key": "向量执行端口混跑",
+      "unit": "周期",
+      "sample": 8,
+      "value": 583,
+      "retired": 522,
+      "first": [
+        741,
+        621
+      ],
+      "values": [
+        583,
+        583,
+        583,
+        583,
+        583,
+        583,
+        583,
+        583
+      ]
+    },
+    {
+      "build": "ports-01",
+      "index": "e7af4742944378fc0563c6906b7c1112993fd15fcbfd37da9079319e9307c0d6",
+      "elf": "3c2318e560ef0b46c33595afc61598730ef932405b4d8ed807633e5cfcbaf23c",
+      "source": "ports-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "issue.mul",
+      "method": "port_mul",
+      "key": "向量执行端口混跑",
+      "unit": "周期",
+      "sample": 8,
+      "value": 583,
+      "retired": 522,
+      "first": [
+        730,
+        621
+      ],
+      "values": [
+        583,
+        583,
+        583,
+        583,
+        583,
+        583,
+        583,
+        583
+      ]
+    },
+    {
+      "build": "ports-01",
+      "index": "e7af4742944378fc0563c6906b7c1112993fd15fcbfd37da9079319e9307c0d6",
+      "elf": "3c2318e560ef0b46c33595afc61598730ef932405b4d8ed807633e5cfcbaf23c",
+      "source": "ports-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "issue.add",
+      "method": "port_add",
+      "key": "向量执行端口混跑",
+      "unit": "周期",
+      "sample": 8,
+      "value": 582,
+      "retired": 522,
+      "first": [
+        724,
+        623
+      ],
+      "values": [
+        582,
+        582,
+        582,
+        582,
+        582,
+        582,
+        582,
+        582
+      ]
+    },
+    {
+      "build": "ports-01",
+      "index": "e7af4742944378fc0563c6906b7c1112993fd15fcbfd37da9079319e9307c0d6",
+      "elf": "3c2318e560ef0b46c33595afc61598730ef932405b4d8ed807633e5cfcbaf23c",
+      "source": "ports-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "issue.dm25",
+      "method": "port_dm25",
+      "key": "向量执行端口混跑",
+      "unit": "周期",
+      "sample": 8,
+      "value": 583,
+      "retired": 522,
+      "first": [
+        730,
+        623
+      ],
+      "values": [
+        583,
+        583,
+        583,
+        583,
+        583,
+        583,
+        583,
+        583
+      ]
+    },
+    {
+      "build": "ports-01",
+      "index": "e7af4742944378fc0563c6906b7c1112993fd15fcbfd37da9079319e9307c0d6",
+      "elf": "3c2318e560ef0b46c33595afc61598730ef932405b4d8ed807633e5cfcbaf23c",
+      "source": "ports-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "issue.dm75",
+      "method": "port_dm75",
+      "key": "向量执行端口混跑",
+      "unit": "周期",
+      "sample": 8,
+      "value": 583,
+      "retired": 522,
+      "first": [
+        732,
+        609
+      ],
+      "values": [
+        583,
+        583,
+        583,
+        583,
+        583,
+        583,
+        583,
+        583
+      ]
+    },
+    {
+      "build": "ports-01",
+      "index": "e7af4742944378fc0563c6906b7c1112993fd15fcbfd37da9079319e9307c0d6",
+      "elf": "3c2318e560ef0b46c33595afc61598730ef932405b4d8ed807633e5cfcbaf23c",
+      "source": "ports-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "issue.dm",
+      "method": "port_dm",
+      "key": "向量执行端口混跑",
+      "unit": "周期",
+      "sample": 8,
+      "value": 583,
+      "retired": 522,
+      "first": [
+        732,
+        607
+      ],
+      "values": [
+        583,
+        583,
+        583,
+        583,
+        583,
+        583,
+        583,
+        583
+      ]
+    },
+    {
+      "build": "ports-01",
+      "index": "e7af4742944378fc0563c6906b7c1112993fd15fcbfd37da9079319e9307c0d6",
+      "elf": "3c2318e560ef0b46c33595afc61598730ef932405b4d8ed807633e5cfcbaf23c",
+      "source": "ports-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "issue.dm_split",
+      "method": "port_dm_split",
+      "key": "向量执行端口混跑",
+      "unit": "周期",
+      "sample": 8,
+      "value": 583,
+      "retired": 522,
+      "first": [
+        732,
+        607
+      ],
+      "values": [
+        583,
+        583,
+        583,
+        583,
+        583,
+        583,
+        583,
+        583
+      ]
+    },
+    {
+      "build": "ports-01",
+      "index": "e7af4742944378fc0563c6906b7c1112993fd15fcbfd37da9079319e9307c0d6",
+      "elf": "3c2318e560ef0b46c33595afc61598730ef932405b4d8ed807633e5cfcbaf23c",
+      "source": "ports-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "issue.da",
+      "method": "port_da",
+      "key": "向量执行端口混跑",
+      "unit": "周期",
+      "sample": 8,
+      "value": 582.25,
+      "retired": 522,
+      "first": [
+        724,
+        607
+      ],
+      "values": [
+        582,
+        582,
+        583,
+        582,
+        582,
+        582,
+        582,
+        583
+      ]
+    },
+    {
+      "build": "ports-01",
+      "index": "e7af4742944378fc0563c6906b7c1112993fd15fcbfd37da9079319e9307c0d6",
+      "elf": "3c2318e560ef0b46c33595afc61598730ef932405b4d8ed807633e5cfcbaf23c",
+      "source": "ports-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "issue.da_split",
+      "method": "port_da_split",
+      "key": "向量执行端口混跑",
+      "unit": "周期",
+      "sample": 8,
+      "value": 582.125,
+      "retired": 522,
+      "first": [
+        727,
+        607
+      ],
+      "values": [
+        582,
+        582,
+        582,
+        582,
+        583,
+        582,
+        582,
+        582
+      ]
+    },
+    {
+      "build": "ports-01",
+      "index": "e7af4742944378fc0563c6906b7c1112993fd15fcbfd37da9079319e9307c0d6",
+      "elf": "3c2318e560ef0b46c33595afc61598730ef932405b4d8ed807633e5cfcbaf23c",
+      "source": "ports-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "issue.ma",
+      "method": "port_ma",
+      "key": "向量执行端口混跑",
+      "unit": "周期",
+      "sample": 8,
+      "value": 584.125,
+      "retired": 522,
+      "first": [
+        748,
+        607
+      ],
+      "values": [
+        584,
+        584,
+        584,
+        584,
+        584,
+        584,
+        585,
+        584
+      ]
+    },
+    {
+      "build": "ports-01",
+      "index": "e7af4742944378fc0563c6906b7c1112993fd15fcbfd37da9079319e9307c0d6",
+      "elf": "3c2318e560ef0b46c33595afc61598730ef932405b4d8ed807633e5cfcbaf23c",
+      "source": "ports-prefix.json",
+      "core": "prefix",
+      "hw": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887",
+      "name": "issue.ma_split",
+      "method": "port_ma_split",
+      "key": "向量执行端口混跑",
+      "unit": "周期",
+      "sample": 8,
+      "value": 582,
+      "retired": 522,
+      "first": [
+        738,
+        583
+      ],
+      "values": [
+        582,
+        582,
+        582,
+        582,
+        582,
+        582,
+        582,
+        582
+      ]
     },
     {
       "build": "stream-01",
@@ -1215,6 +2158,54 @@
     },
     {
       "kind": "software",
+      "key": "64 对流式输入，相同访存",
+      "before_id": [
+        "prefix",
+        "rvvequal"
+      ],
+      "after_id": [
+        "prefix",
+        "flat"
+      ],
+      "before": 610.0833333333334,
+      "after": 483.0833333333333,
+      "saved": 0.2081682830214452,
+      "speedup": 1.2628946006555115
+    },
+    {
+      "kind": "software",
+      "key": "64 对流式输入，相同访存",
+      "before_id": [
+        "prefix",
+        "rvvequal"
+      ],
+      "after_id": [
+        "prefix",
+        "quadflat"
+      ],
+      "before": 610.0833333333334,
+      "after": 490.75,
+      "saved": 0.19560169375768344,
+      "speedup": 1.2431652232976738
+    },
+    {
+      "kind": "software",
+      "key": "64 对流式输入，相同访存",
+      "before_id": [
+        "prefix",
+        "rvvequal"
+      ],
+      "after_id": [
+        "prefix",
+        "rvvflat"
+      ],
+      "before": 610.0833333333334,
+      "after": 664.4166666666666,
+      "saved": -0.08905887173883342,
+      "speedup": 0.9182240060203187
+    },
+    {
+      "kind": "software",
       "key": "64 对流式输入，等宽对照",
       "before_id": [
         "prefix",
@@ -1358,6 +2349,22 @@
       "speedup": 0.7696184738955822
     },
     {
+      "kind": "software",
+      "key": "TinyStories 15M 首词，完整分数，前向",
+      "before_id": [
+        "f149",
+        "nq"
+      ],
+      "after_id": [
+        "f149",
+        "pq"
+      ],
+      "before": 13483701,
+      "after": 16133503,
+      "saved": -0.19651889344030993,
+      "speedup": 0.8357578016379952
+    },
+    {
       "kind": "combined",
       "key": "TinyStories 15M 首词，完整分数，前向",
       "before_id": [
@@ -1372,6 +2379,22 @@
       "after": 8729871,
       "saved": 0.35256121446181576,
       "speedup": 1.5445475654794898
+    },
+    {
+      "kind": "software",
+      "key": "TinyStories 15M 首词，完整分数，绑定加前向",
+      "before_id": [
+        "f149",
+        "nq"
+      ],
+      "after_id": [
+        "f149",
+        "pq"
+      ],
+      "before": 13485138,
+      "after": 16134940,
+      "saved": -0.19649795204172182,
+      "speedup": 0.8357724292746053
     },
     {
       "kind": "combined",
@@ -1420,9 +2443,479 @@
       "after": 6407292,
       "saved": 0.12092198143689159,
       "speedup": 1.1375554602474804
+    },
+    {
+      "kind": "software",
+      "key": "原指令与扩展矩阵对照 K=288",
+      "before_id": [
+        "prefix",
+        "packed"
+      ],
+      "after_id": [
+        "prefix",
+        "fr"
+      ],
+      "before": 41218,
+      "after": 89770,
+      "saved": -1.1779319714687757,
+      "speedup": 0.45915116408599754
+    },
+    {
+      "kind": "software",
+      "key": "原指令与扩展矩阵对照 K=288",
+      "before_id": [
+        "prefix",
+        "packed"
+      ],
+      "after_id": [
+        "prefix",
+        "stock8"
+      ],
+      "before": 41218,
+      "after": 71735,
+      "saved": -0.7403804163229657,
+      "speedup": 0.5745870216770056
+    },
+    {
+      "kind": "software",
+      "key": "原指令与扩展矩阵对照 K=288",
+      "before_id": [
+        "prefix",
+        "packed"
+      ],
+      "after_id": [
+        "prefix",
+        "ta"
+      ],
+      "before": 41218,
+      "after": 78024,
+      "saved": -0.8929593866757242,
+      "speedup": 0.5282733517891931
+    },
+    {
+      "kind": "software",
+      "key": "原指令与扩展矩阵对照 K=768",
+      "before_id": [
+        "prefix",
+        "packed"
+      ],
+      "after_id": [
+        "prefix",
+        "fr"
+      ],
+      "before": 124438,
+      "after": 260273,
+      "saved": -1.0915877786528232,
+      "speedup": 0.47810568134228293
+    },
+    {
+      "kind": "software",
+      "key": "原指令与扩展矩阵对照 K=768",
+      "before_id": [
+        "prefix",
+        "packed"
+      ],
+      "after_id": [
+        "prefix",
+        "stock8"
+      ],
+      "before": 124438,
+      "after": 212642,
+      "saved": -0.7088188495475658,
+      "speedup": 0.5851995372504021
+    },
+    {
+      "kind": "software",
+      "key": "原指令与扩展矩阵对照 K=768",
+      "before_id": [
+        "prefix",
+        "packed"
+      ],
+      "after_id": [
+        "prefix",
+        "ta"
+      ],
+      "before": 124438,
+      "after": 233534,
+      "saved": -0.8767096867516353,
+      "speedup": 0.5328474654654141
+    },
+    {
+      "kind": "software",
+      "key": "真实权重矩阵 K=288",
+      "before_id": [
+        "f149",
+        "nq"
+      ],
+      "after_id": [
+        "f149",
+        "pq"
+      ],
+      "before": 49452,
+      "after": 63494,
+      "saved": -0.28395211518239916,
+      "speedup": 0.7788452452200207
+    },
+    {
+      "kind": "hardware",
+      "key": "真实权重矩阵 K=288",
+      "before_id": [
+        "f149",
+        "nq"
+      ],
+      "after_id": [
+        "prefix",
+        "nq"
+      ],
+      "before": 49452,
+      "after": 49452,
+      "saved": 0.0,
+      "speedup": 1.0
+    },
+    {
+      "kind": "hardware",
+      "key": "真实权重矩阵 K=288",
+      "before_id": [
+        "f149",
+        "pq"
+      ],
+      "after_id": [
+        "prefix",
+        "pq"
+      ],
+      "before": 63494,
+      "after": 63494,
+      "saved": 0.0,
+      "speedup": 1.0
+    },
+    {
+      "kind": "combined",
+      "key": "真实权重矩阵 K=288",
+      "before_id": [
+        "f149",
+        "nq"
+      ],
+      "after_id": [
+        "prefix",
+        "packed"
+      ],
+      "before": 49452,
+      "after": 41218,
+      "saved": 0.16650489363423115,
+      "speedup": 1.199767092047164
+    },
+    {
+      "kind": "software",
+      "key": "真实权重矩阵 K=288",
+      "before_id": [
+        "prefix",
+        "packed"
+      ],
+      "after_id": [
+        "prefix",
+        "fr"
+      ],
+      "before": 41218,
+      "after": 89770,
+      "saved": -1.1779319714687757,
+      "speedup": 0.45915116408599754
+    },
+    {
+      "kind": "software",
+      "key": "真实权重矩阵 K=288",
+      "before_id": [
+        "prefix",
+        "packed"
+      ],
+      "after_id": [
+        "prefix",
+        "nq"
+      ],
+      "before": 41218,
+      "after": 49452,
+      "saved": -0.19976709204716392,
+      "speedup": 0.8334951063657688
+    },
+    {
+      "kind": "software",
+      "key": "真实权重矩阵 K=288",
+      "before_id": [
+        "prefix",
+        "packed"
+      ],
+      "after_id": [
+        "prefix",
+        "pq"
+      ],
+      "before": 41218,
+      "after": 63494,
+      "saved": -0.5404434955601922,
+      "speedup": 0.6491637005071346
+    },
+    {
+      "kind": "software",
+      "key": "真实权重矩阵 K=288",
+      "before_id": [
+        "prefix",
+        "packed"
+      ],
+      "after_id": [
+        "prefix",
+        "ta"
+      ],
+      "before": 41218,
+      "after": 77995,
+      "saved": -0.8922558105681984,
+      "speedup": 0.5284697737034425
+    },
+    {
+      "kind": "software",
+      "key": "真实权重矩阵 K=288",
+      "before_id": [
+        "prefix",
+        "packed"
+      ],
+      "after_id": [
+        "prefix",
+        "addr3"
+      ],
+      "before": 41218,
+      "after": 41029,
+      "saved": 0.004585375321461527,
+      "speedup": 1.0046064978429892
+    },
+    {
+      "kind": "software",
+      "key": "真实权重矩阵 K=288",
+      "before_id": [
+        "prefix",
+        "packed"
+      ],
+      "after_id": [
+        "prefix",
+        "rvv"
+      ],
+      "before": 41218,
+      "after": 64242,
+      "saved": -0.5585909068853414,
+      "speedup": 0.6416051804115688
+    },
+    {
+      "kind": "software",
+      "key": "真实权重矩阵 K=288",
+      "before_id": [
+        "prefix",
+        "packed"
+      ],
+      "after_id": [
+        "prefix",
+        "unroll3"
+      ],
+      "before": 41218,
+      "after": 41046,
+      "saved": 0.0041729341549808785,
+      "speedup": 1.004190420503825
+    },
+    {
+      "kind": "software",
+      "key": "真实权重矩阵 K=768",
+      "before_id": [
+        "f149",
+        "nq"
+      ],
+      "after_id": [
+        "f149",
+        "pq"
+      ],
+      "before": 150365,
+      "after": 187674,
+      "saved": -0.2481229009410435,
+      "speedup": 0.8012031501433337
+    },
+    {
+      "kind": "hardware",
+      "key": "真实权重矩阵 K=768",
+      "before_id": [
+        "f149",
+        "nq"
+      ],
+      "after_id": [
+        "prefix",
+        "nq"
+      ],
+      "before": 150365,
+      "after": 150365,
+      "saved": 0.0,
+      "speedup": 1.0
+    },
+    {
+      "kind": "hardware",
+      "key": "真实权重矩阵 K=768",
+      "before_id": [
+        "f149",
+        "pq"
+      ],
+      "after_id": [
+        "prefix",
+        "pq"
+      ],
+      "before": 187674,
+      "after": 187674,
+      "saved": 0.0,
+      "speedup": 1.0
+    },
+    {
+      "kind": "combined",
+      "key": "真实权重矩阵 K=768",
+      "before_id": [
+        "f149",
+        "nq"
+      ],
+      "after_id": [
+        "prefix",
+        "packed"
+      ],
+      "before": 150365,
+      "after": 124453,
+      "saved": 0.17232733681375323,
+      "speedup": 1.2082071143323183
+    },
+    {
+      "kind": "software",
+      "key": "真实权重矩阵 K=768",
+      "before_id": [
+        "prefix",
+        "packed"
+      ],
+      "after_id": [
+        "prefix",
+        "fr"
+      ],
+      "before": 124453,
+      "after": 260135,
+      "saved": -1.090226832619543,
+      "speedup": 0.4784169758010264
+    },
+    {
+      "kind": "software",
+      "key": "真实权重矩阵 K=768",
+      "before_id": [
+        "prefix",
+        "packed"
+      ],
+      "after_id": [
+        "prefix",
+        "nq"
+      ],
+      "before": 124453,
+      "after": 150365,
+      "saved": -0.2082071143323183,
+      "speedup": 0.8276726631862468
+    },
+    {
+      "kind": "software",
+      "key": "真实权重矩阵 K=768",
+      "before_id": [
+        "prefix",
+        "packed"
+      ],
+      "after_id": [
+        "prefix",
+        "pq"
+      ],
+      "before": 124453,
+      "after": 187674,
+      "saved": -0.5079909684780599,
+      "speedup": 0.6631339450323434
+    },
+    {
+      "kind": "software",
+      "key": "真实权重矩阵 K=768",
+      "before_id": [
+        "prefix",
+        "packed"
+      ],
+      "after_id": [
+        "prefix",
+        "ta"
+      ],
+      "before": 124453,
+      "after": 234109,
+      "saved": -0.8811037098342347,
+      "speedup": 0.5316028004049396
+    },
+    {
+      "kind": "software",
+      "key": "真实权重矩阵 K=768",
+      "before_id": [
+        "prefix",
+        "packed"
+      ],
+      "after_id": [
+        "prefix",
+        "addr3"
+      ],
+      "before": 124453,
+      "after": 123506,
+      "saved": 0.007609298289314004,
+      "speedup": 1.0076676436772303
+    },
+    {
+      "kind": "software",
+      "key": "真实权重矩阵 K=768",
+      "before_id": [
+        "prefix",
+        "packed"
+      ],
+      "after_id": [
+        "prefix",
+        "rvv"
+      ],
+      "before": 124453,
+      "after": 186778,
+      "saved": -0.5007914634440311,
+      "speedup": 0.6663150906423668
+    },
+    {
+      "kind": "software",
+      "key": "真实权重矩阵 K=768",
+      "before_id": [
+        "prefix",
+        "packed"
+      ],
+      "after_id": [
+        "prefix",
+        "unroll3"
+      ],
+      "before": 124453,
+      "after": 123650,
+      "saved": 0.006452234980273697,
+      "speedup": 1.006494136676102
     }
   ],
   "matched": [
+    {
+      "build": "bos-04",
+      "key": "TinyStories 15M 首词，完整分数，前向",
+      "core": "f149",
+      "reference": "pq",
+      "candidate": "nq",
+      "before": 16133503,
+      "after": 13483701,
+      "saved": 0.16424219836200482,
+      "speedup": 1.19651889344031
+    },
+    {
+      "build": "bos-04",
+      "key": "TinyStories 15M 首词，完整分数，绑定加前向",
+      "core": "f149",
+      "reference": "pq",
+      "candidate": "nq",
+      "before": 16134940,
+      "after": 13485138,
+      "saved": 0.16422757072539473,
+      "speedup": 1.1964979520417218
+    },
     {
       "build": "bos-04",
       "key": "TinyStories 15M 首词，贪心，前向",
@@ -1479,6 +2972,204 @@
       "speedup": 1.5101145721446474
     },
     {
+      "build": "gemv-02",
+      "key": "真实权重矩阵 K=288",
+      "core": "f149",
+      "reference": "pq",
+      "candidate": "nq",
+      "before": 63494,
+      "after": 49452,
+      "saved": 0.22115475477997926,
+      "speedup": 1.2839521151823992
+    },
+    {
+      "build": "gemv-02",
+      "key": "真实权重矩阵 K=288",
+      "core": "prefix",
+      "reference": "fr",
+      "candidate": "ta",
+      "before": 89770,
+      "after": 77995,
+      "saved": 0.13116854182911886,
+      "speedup": 1.1509712161035963
+    },
+    {
+      "build": "gemv-02",
+      "key": "真实权重矩阵 K=288",
+      "core": "prefix",
+      "reference": "pq",
+      "candidate": "nq",
+      "before": 63494,
+      "after": 49452,
+      "saved": 0.22115475477997926,
+      "speedup": 1.2839521151823992
+    },
+    {
+      "build": "gemv-02",
+      "key": "真实权重矩阵 K=288",
+      "core": "prefix",
+      "reference": "rvv",
+      "candidate": "packed",
+      "before": 64242,
+      "after": 41218,
+      "saved": 0.3583948195884312,
+      "speedup": 1.5585909068853414
+    },
+    {
+      "build": "gemv-02",
+      "key": "真实权重矩阵 K=288",
+      "core": "prefix",
+      "reference": "ta",
+      "candidate": "packed",
+      "before": 77995,
+      "after": 41218,
+      "saved": 0.4715302262965575,
+      "speedup": 1.8922558105681984
+    },
+    {
+      "build": "gemv-02",
+      "key": "真实权重矩阵 K=288",
+      "core": "prefix",
+      "reference": "nq",
+      "candidate": "packed",
+      "before": 49452,
+      "after": 41218,
+      "saved": 0.16650489363423115,
+      "speedup": 1.199767092047164
+    },
+    {
+      "build": "gemv-02",
+      "key": "真实权重矩阵 K=768",
+      "core": "f149",
+      "reference": "pq",
+      "candidate": "nq",
+      "before": 187674,
+      "after": 150365,
+      "saved": 0.19879684985666635,
+      "speedup": 1.2481229009410435
+    },
+    {
+      "build": "gemv-02",
+      "key": "真实权重矩阵 K=768",
+      "core": "prefix",
+      "reference": "fr",
+      "candidate": "ta",
+      "before": 260135,
+      "after": 234109,
+      "saved": 0.10004805197301403,
+      "speedup": 1.1111704377020961
+    },
+    {
+      "build": "gemv-02",
+      "key": "真实权重矩阵 K=768",
+      "core": "prefix",
+      "reference": "pq",
+      "candidate": "nq",
+      "before": 187674,
+      "after": 150365,
+      "saved": 0.19879684985666635,
+      "speedup": 1.2481229009410435
+    },
+    {
+      "build": "gemv-02",
+      "key": "真实权重矩阵 K=768",
+      "core": "prefix",
+      "reference": "rvv",
+      "candidate": "packed",
+      "before": 186778,
+      "after": 124453,
+      "saved": 0.3336849093576332,
+      "speedup": 1.5007914634440311
+    },
+    {
+      "build": "gemv-02",
+      "key": "真实权重矩阵 K=768",
+      "core": "prefix",
+      "reference": "ta",
+      "candidate": "packed",
+      "before": 234109,
+      "after": 124453,
+      "saved": 0.46839719959506043,
+      "speedup": 1.8811037098342347
+    },
+    {
+      "build": "gemv-02",
+      "key": "真实权重矩阵 K=768",
+      "core": "prefix",
+      "reference": "nq",
+      "candidate": "packed",
+      "before": 150365,
+      "after": 124453,
+      "saved": 0.17232733681375323,
+      "speedup": 1.2082071143323183
+    },
+    {
+      "build": "gemv-03",
+      "key": "原指令与扩展矩阵对照 K=288",
+      "core": "prefix",
+      "reference": "ta",
+      "candidate": "stock8",
+      "before": 78024,
+      "after": 71735,
+      "saved": 0.0806034040807957,
+      "speedup": 1.0876698961455356
+    },
+    {
+      "build": "gemv-03",
+      "key": "原指令与扩展矩阵对照 K=288",
+      "core": "prefix",
+      "reference": "fr",
+      "candidate": "stock8",
+      "before": 89770,
+      "after": 71735,
+      "saved": 0.2009023058928372,
+      "speedup": 1.2514114449013731
+    },
+    {
+      "build": "gemv-03",
+      "key": "原指令与扩展矩阵对照 K=288",
+      "core": "prefix",
+      "reference": "stock8",
+      "candidate": "packed",
+      "before": 71735,
+      "after": 41218,
+      "saved": 0.4254129783229944,
+      "speedup": 1.7403804163229657
+    },
+    {
+      "build": "gemv-03",
+      "key": "原指令与扩展矩阵对照 K=768",
+      "core": "prefix",
+      "reference": "ta",
+      "candidate": "stock8",
+      "before": 233534,
+      "after": 212642,
+      "saved": 0.08946020707905489,
+      "speedup": 1.098249640240404
+    },
+    {
+      "build": "gemv-03",
+      "key": "原指令与扩展矩阵对照 K=768",
+      "core": "prefix",
+      "reference": "fr",
+      "candidate": "stock8",
+      "before": 260273,
+      "after": 212642,
+      "saved": 0.18300399964652503,
+      "speedup": 1.2239962001862286
+    },
+    {
+      "build": "gemv-03",
+      "key": "原指令与扩展矩阵对照 K=768",
+      "core": "prefix",
+      "reference": "stock8",
+      "candidate": "packed",
+      "before": 212642,
+      "after": 124438,
+      "saved": 0.4148004627495979,
+      "speedup": 1.7088188495475658
+    },
+    {
       "build": "stream-01",
       "key": "64 对流式输入",
       "core": "prefix",
@@ -1532,6 +3223,39 @@
       "after": 483,
       "saved": 0.5710479573712256,
       "speedup": 2.331262939958592
+    },
+    {
+      "build": "stream-03",
+      "key": "64 对流式输入，相同访存",
+      "core": "prefix",
+      "reference": "rvvflat",
+      "candidate": "rvvequal",
+      "before": 664.4166666666666,
+      "after": 610.0833333333334,
+      "saved": 0.08177599397968127,
+      "speedup": 1.0890588717388334
+    },
+    {
+      "build": "stream-03",
+      "key": "64 对流式输入，相同访存",
+      "core": "prefix",
+      "reference": "rvvequal",
+      "candidate": "flat",
+      "before": 610.0833333333334,
+      "after": 483.0833333333333,
+      "saved": 0.2081682830214452,
+      "speedup": 1.2628946006555115
+    },
+    {
+      "build": "stream-03",
+      "key": "64 对流式输入，相同访存",
+      "core": "prefix",
+      "reference": "quadflat",
+      "candidate": "flat",
+      "before": 490.75,
+      "after": 483.0833333333333,
+      "saved": 0.015622346748174643,
+      "speedup": 1.0158702777298603
     }
   ],
   "area": {
