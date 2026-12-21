@@ -1,5 +1,7 @@
 # 香山 vdot 工程开发路线：满足赛题技术要求，持续提高性能
 
+> [12 月两轮研究发布与离线复核](../optimizations/o2/dot16/lab/研究发布.md) · [旧版示例的模型许可](../optimizations/o2/dot16/research-20261202/release/THIRD_PARTY_NOTICES.md)
+
 > 2026-12-13 本轮本地研究已收尾，参见[优化评测](../optimizations/o2/dot16/lab/本轮优化报告.md)和[同输入总表](../optimizations/o2/dot16/lab/总表.md)。保留 11 月提交版与 12 月 4 日默认库。相对 0f 历史均值，四类原题窗口持平。prefix 核的真实模型首词完整前向相对 11 月 TA，分块 dot8 周期少 35.83%，扩展 dot16 少 58.85%，两者分属独立镜像。与 12 月 4 日库比较，dot16 全词表、贪心分别再少 5.05%、12.61%。[共享乘法器候选](../optimizations/o2/dot16/lab/源码包说明.md)的两执行单元合计面积少 2.20%（dot8）或 1.97%（双模式）。[实际译码及拆分](../optimizations/o2/dot16/lab/译码与异常.md)已过，整核构建触发虚拟盘写入保护。以后若重启硬件研究，先在有足够构建资源的独立副本中验证动态 VL、重命名、异常提交与调度，再复测依赖链和端口争用，决定是否换核。
 
 > 2026-11-08 后续结果导航：[K768固定完整调用](../optimizations/o2/dot16/rtl-integration/cost/signed8/prefix/core/k768/RESULT.md)已由同一prefix EMU实际通过，N打包周期少13.4340%；同次较快RVV packedP／较快custom packedN为1.500131×（周期少33.33916%，prepare窗外）。此前K288八样本与旧f149相同，只支持该固定例周期保持，没有新增硬件周期收益。
