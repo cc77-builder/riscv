@@ -1,52 +1,27 @@
-\section{全核波形中的点积事务}
-为观察点积在全核中的输入、响应和提交，2026年11月5日使用受测版本在干净环境复现中生成的RTL，单独构建了可输出FST波形的EMU。该模型运行原有的全核功能测试程序functional-2，加载正常NEMU参考库并启用DiffTest，最终到达GOOD TRAP、退出码0。以下波形将同一笔正数点积从执行输入关联到架构提交。
+\section{整核波形中的点积}\label{sec:3-wave}
+功能测试说明结果正确，波形则能看到点积在处理器内部实际经过的步骤。团队用同一份决赛版源码构建了可输出波形的整核，运行第二阶段的基础测试程序，截取两条指令：图\ref{fig:S3-WAVE-DOT8}是正数用例的dot8，图\ref{fig:S3-WAVE-DOT16}是正数用例的dot16。两次运行都打开了DiffTest并正常结束。波形中一个时间单位等于一个时钟周期，图中的ns只是波形工具的显示单位。
 
-\subsection{源数据、结果与身份}
-两个源寄存器均为\seqsplit{0xa5a5a5a5a5a5a5a50807060504030201}，低八个有符号字节依次为1至8。预期结果为
-\[
-1^2+2^2+\cdots+8^2=204.
-\]
-实际128位响应为\seqsplit{0x000000000000000000000000000000cc}，符合低32位保存结果、高96位清零的布局。源的高64位填入A5作为哨兵，用来确认硬件只取了低8个元素。表\ref{tab:3-wave-identity}列出用于关联这笔事务的ROB、物理目的、提交观察信号、PC和机器字。
+\reportfigure{S3-WAVE-DOT8}{dot8从输入到提交的整核波形}{8.2cm}{上半部分为乘法单元，下半部分为DiffTest提交观察口。}{final-wave变体运行basic/dot8，flow/results/wave/basic-dot8.vcd。}
+
+表\ref{tab:3-wave-events}列出三个关键时刻。两条指令都在接受输入后的第2个周期给出结果，与第二阶段的设计一致。
 
 \begin{table}[!htbp]\centering\small
-\caption{正数点积事务的关联字段}\label{tab:3-wave-identity}
-\begin{tabular}{p{.24\linewidth}p{.68\linewidth}}\toprule
-关联字段 & 观测值\\\midrule
-ROB与物理目的 & ROB编号39（十六进制27，环回标志为0）；物理目的103（十六进制67）\\
-提交观察 & \texttt{io\_valid=1}、\texttt{io\_vecwen=1}；架构目的v10\\
-PC与机器字 & PC=\texttt{0x80001b8c}；机器字\texttt{0x0294050b}\\
-\bottomrule\end{tabular}
+\caption{两条点积指令的关键时刻（周期）}\label{tab:3-wave-events}
+\begin{tabular}{lrrl}
+\toprule
+事件 & dot8 & dot16 & 观察到的信号\\
+\midrule
+乘法单元接受输入 & 14434 & 22124 & \texttt{io\_in\_valid}为1，两个源同时有效\\
+得到乘积与点积结果 & 14436 & 22126 & \texttt{io\_out\_valid}为1，结果为204和1496\\
+提交观察口显示提交 & 14441 & 22133 & \texttt{io\_valid}和\texttt{io\_vecwen}为1\\
+\bottomrule
+\end{tabular}
 \end{table}
 
-\subsection{从有效区间到握手边沿}
-波形中的valid表示一段有效区间，事务接受则发生在valid与ready同时有效的时钟上升沿。表\ref{tab:3-wave-events}把两者分开列出，便于与日志中的周期坐标对照。
+\textbf{乘积。}两行\texttt{fullProducts}依次是低、高两个乘法切片，每行包含8个16位乘积。低切片从右到左为\texttt{0001}、\texttt{0004}、\texttt{0009}直到\texttt{0040}，正是1至8的平方。dot8的源寄存器高半部分填入了\texttt{A5}，高切片也照常算出了乘积\texttt{2059}，但最终结果仍是\texttt{CC}（204），说明归约网络没有计入这8项。dot16的高切片是9至16的平方，全部计入，结果为\texttt{5D8}（1496）。
 
-\begin{table}[!htbp]\centering\small
-\caption{点积事务关键事件的波形坐标}\label{tab:3-wave-events}
-\begin{tabular}{p{.25\linewidth}p{.17\linewidth}p{.48\linewidth}}\toprule
-事件 & 显示坐标（ps） & 观察依据\\\midrule
-输入有效（A） & 678694 & 输入valid、ready均为1，源值及身份有效\\
-输入接受边沿 & 678696 & 边沿前握手有效，边沿后P槽有效\\
-输出有效（B） & 678698 & R槽有效，输出valid、ready均为1，结果204\\
-输出握手边沿 & 678700 & 边沿前输出有效，边沿后R槽清空\\
-DiffTest提交观察（C） & 678710 & 提交有效，PC、编码、ROB与目的相符\\
-\bottomrule\end{tabular}
-\end{table}
+\textbf{对应同一条指令。}dot8提交时的机器字为\texttt{0294050B}，PC为\texttt{8000043A}；提交时的ROB编号（00）、物理目的寄存器（35）与乘法单元输出时一致，架构目的寄存器为0A，即v10。dot16的机器字为\texttt{0E94050B}，ROB编号为22，同样一致。因此图中的输入、结果和提交属于同一条指令。
 
-波形每个全局周期占两个坐标单位，观察器日志则直接按周期计数，两者的起点不同。同一事务在观察器中的接受、响应和内部ROB提交周期分别为339296、339298和339301，对应波形坐标678696、678700和678706，三者换算后都相差固定的52个周期，相对间隔完全一致。接受到响应相隔2个周期，与第二阶段的两槽时序一致；内部提交之后，DiffTest观察口又经过2个周期（坐标678710）才显示这次提交。分析时延时只使用周期差，不比较两套坐标的绝对值。
+\reportfigure{S3-WAVE-DOT16}{dot16从输入到提交的整核波形}{8.2cm}{信号与上图相同。}{final-wave变体运行basic/dot16，flow/results/wave/basic-dot16.vcd。}
 
-后面三幅截图中，上方为全局时钟，下方为点积单元的门控时钟，单元空闲时该时钟可以停止。截图中的ps只是波形工具的显示单位。
-
-图\ref{fig:S3-WAVE-01}至图\ref{fig:S3-WAVE-03}三幅GTKWave截图分别展示输入、响应和提交。截图保留信号值，仅裁去层级栏和外部空白；完整原图、事务采样和运行回执保存在团队仓库的对应实验归档中。
-
-\subsection{输入与接受}
-如图\ref{fig:S3-WAVE-01}所示，游标678694处输入valid和ready均为1，两个源的低八字节为1至8，ROB编号和物理目的按十六进制显示为27和67（即39和103）；678696上升沿接收请求，此后P槽有效。
-\reportfigure{S3-WAVE-01}{正数点积的输入与接受边沿}{10.4cm}{游标678694处输入valid、ready为1；源低八字节为1至8，ROB值27和物理目的67按十六进制显示。678696上升沿接收请求，P槽有效。}{2026年11月5日八项点积全核trace原始截图。}
-
-\subsection{结果与响应}
-图\ref{fig:S3-WAVE-02}中，游标678698处R槽和输出valid、ready有效，结果为204且高96位为零；678700边沿完成握手并释放R槽，此时提交观察口的io\_valid仍为0。
-\reportfigure{S3-WAVE-02}{完整128位结果与响应握手}{10.4cm}{游标678698处R槽及输出valid、ready有效，结果为204且高96位为零；678700边沿完成握手并释放R槽。此时提交观察口io\_valid为0。}{2026年11月5日八项点积全核trace原始截图。}
-
-\subsection{提交与架构目的}
-图\ref{fig:S3-WAVE-03}中，游标678710处提交有效，PC为80001B8C，机器字为0294050B，ROB显示为027（环回标志0、编号27），物理目的为67，架构目的为0A（v10），向量写使能有效，均对应同一事务；观察口相对内部提交的两拍延迟已在前文说明。
-\reportfigure{S3-WAVE-03}{DiffTest提交观察与架构目的}{10.4cm}{游标678710处提交有效，PC80001B8C、机器字0294050B、ROB027、物理目的67、架构目的0A（v10）及向量写使能对应同一事务。观察口的两拍流水延迟已在正文对齐。}{2026年11月5日八项点积全核trace原始截图。}
+完整波形每份超过500\,MB，不放入仓库。图中信号截取成的小文件保存在\seqsplit{flow/results/wave/}，可直接用GTKWave打开；完整波形可用\texttt{flow/vdot wave basic/dot8}重新生成。

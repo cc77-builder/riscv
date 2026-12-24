@@ -1,8 +1,33 @@
-# 香山 vdot 参赛工程
+# 香山 vdot 参赛工程（决赛版）
 
-[赛题要求与评分总览](赛题要求与评分总览.md) · [Agent 开发指南](AGENTS.md) · [当前完整开发路线](team/docs/development-route-current.md) · [开发计分板](开发计分板.md) · [双人协作与 Issue 入口](team/docs/collaboration-current.md)
+2026 CIE 全国 RISC-V 创新应用大赛香山赛道，参赛队伍：啊对对对对。
 
-工程路线围绕满足赛题技术要求和持续提高性能展开；比赛材料由成员另行安排。实现、测试、环境与历史证据见[团队工程导航](team/README.md)。当前基线与验收边界由路线和对应证据说明；本页不复制进度。下方保留香山上游说明。
+本仓库在香山昆明湖 V2（VLEN=128）上实现了自定义向量点积指令：赛题规定的 `vdot.vv`（8 对 INT8，简称 dot8），以及团队自定义的扩展 dot16（16 对 INT8）。决赛版的点积复用处理器原有的向量乘法阵列，不再使用独立的点积单元。
+
+**从这里开始**
+
+| 想做什么 | 看哪里 |
+|---|---|
+| 在自己的电脑上复现 | [flow/README.md](flow/README.md) |
+| 查看全部实测数据 | [flow/results/RESULTS.md](flow/results/RESULTS.md) |
+| 阅读三阶段技术文档 | [team/submission/latex-v1/output/](team/submission/latex-v1/output) |
+| 录屏 | [flow/录屏步骤.md](flow/录屏步骤.md) |
+| 了解开发过程 | [当前开发路线](team/docs/development-route-current.md)、[开发计分板](开发计分板.md)、[历史存档说明](team/docs/历史存档说明.md) |
+
+**主要结果**（整核 RTL 仿真，全部开启 DiffTest）
+
+| 项目 | 决赛版 |
+|---|---|
+| 规定微基准，相对标准 RVV | 独立批量 3.07×，依赖链 2.93×，单次 1.20×，数据流 1.00×，周期与 11 月版相同 |
+| 8×32 矩阵调用，相对标准 RVV | dot8 1.35×，dot16 1.96× |
+| 真实模型权重矩阵，相对实测最快的 RVV | dot8 0.88×，dot16 1.44×～1.46× |
+| 两个相关执行单元，相对 11 月版 | 面积少 1.80%，触发器少 4.19%，VFEX0 在 4 ns 下由不满足时序变为满足 |
+
+标准 RVV 没有统一的“最快写法”，倍数只在同一张表内有意义。面积和时序是 Nangate45 库布局前的估算，不代表芯片频率。
+
+**主要源码**：[VDotMac.scala](src/main/scala/xiangshan/backend/fu/wrapper/VDotMac.scala)（归约网络与接入）、[VDotSegmentAdder.scala](src/main/scala/xiangshan/backend/fu/wrapper/VDotSegmentAdder.scala)（分段加法）、[yunsuan.patch](flow/patches/yunsuan.patch)（整数加法与浮点求和）。请用 `flow/vdot build` 构建，不要直接执行 `make emu`。
+
+团队协作资料：[赛题要求与评分总览](赛题要求与评分总览.md) · [Agent 开发指南](AGENTS.md) · [双人协作与 Issue 入口](team/docs/collaboration-current.md) · [团队工程导航](team/README.md)。下方保留香山上游说明。
 
 ---
 

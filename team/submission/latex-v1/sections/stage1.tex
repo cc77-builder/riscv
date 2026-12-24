@@ -5,6 +5,8 @@
 
 实验分两次进行：10月9日完成环境搭建和首次验证，10月25日复核了英文hello输出、两种仿真模型的差分运行和含时钟的波形。第\ref{sec:1-index}、\ref{sec:1-logs}节集中列出版本信息和日志摘录，供复核使用。自定义vdot点积的设计与测试见第二阶段。
 
+本阶段记录的是10月的实际部署过程，数据保持原样。此后团队把环境安装、构建和测试整理成统一入口\Verb|flow/vdot|，在新电脑上复现决赛版请使用该入口，步骤见\seqsplit{flow/README.md}和第三阶段末尾。
+
 \section{协同验证框架与实验环境}
 
 香山EMU、NEMU参考模型和裸机程序共同构成验证环境。EMU模拟硬件执行，NEMU按指令语义更新参考状态，DiffTest在指令提交时比较两者的架构状态。裸机程序提供可重复的输入和结果检查；共同启动flash负责在复位后跳转到程序入口。hello检查程序启动与串口输出，vadd则覆盖向量配置、加载、按元素加法、存储和提交。
@@ -178,7 +180,7 @@ identity_status=configured; IP address is build-host IPv4
 独立FST模型 & 01:28:57--01:31:24 & DiffTest通过，GOOD TRAP，exit 0\\
 \bottomrule\end{longtable}}
 
-FST波形模型复用已有构建的1807个生成文件单独编译；用发布的源码重新编译得到的程序BIN和flash，与实际运行时的输入逐字节相同。对应的\href{https://github.com/cc77-builder/riscv/blob/2690c7370fb7c94111b4619bbac352e9be4ccc4d/team/evidence/stage1-current-20261025/acceptance.json}{验收记录}、\href{https://github.com/cc77-builder/riscv/blob/2690c7370fb7c94111b4619bbac352e9be4ccc4d/team/evidence/stage1-current-20261025/production-run/run.json}{生产运行回执}和\href{https://github.com/cc77-builder/riscv/blob/2690c7370fb7c94111b4619bbac352e9be4ccc4d/team/evidence/stage1-current-20261025/trace-run/run.json}{FST运行回执}见团队仓库。
+FST波形模型复用已有构建的1807个生成文件单独编译；用发布的源码重新编译得到的程序BIN和flash，与实际运行时的输入逐字节相同。对应的验收记录（\seqsplit{team/evidence/stage1-current-20261025/acceptance.json}）、生产运行回执（\seqsplit{team/evidence/stage1-current-20261025/production-run/run.json}）和FST运行回执（\seqsplit{team/evidence/stage1-current-20261025/trace-run/run.json}）见团队仓库。
 
 \section{向量执行与波形观察}
 
@@ -230,7 +232,7 @@ FST波形模型复用已有构建的1807个生成文件单独编译；用发布�
 边界 & 33193 & 33194 & 33199 & 1 / 25 / 63\\
 \bottomrule\end{longtable}}
 
-三类数值结果与表\ref{tab:s1-vadd-values}一致。表中的timer是周期计数。10月25日的程序换用新标识重新编译，指令地址和执行时刻都与10月9日不同，因此表\ref{tab:s1-t04-events}与表\ref{tab:s1-original-events}的绝对坐标不同；但每个用例从输入到输出相隔1个周期、从输出到提交相隔5个周期，两次完全一致。完整采样定义、信号清单、原始时戳及摘要保存在\href{https://github.com/cc77-builder/riscv/blob/2690c7370fb7c94111b4619bbac352e9be4ccc4d/team/evidence/stage1-current-20261025/wave/wave.json}{wave.json}；只含所选信号的FST可直接用GTKWave查看。接口与观察路径分别对应固定源码的\href{https://github.com/cc77-builder/riscv/blob/34bae6d4acceac939f958199dae53c14bc1f6183/src/main/scala/xiangshan/backend/fu/wrapper/VIAluFix.scala}{VIAluFix包装层}和\href{https://github.com/cc77-builder/riscv/blob/34bae6d4acceac939f958199dae53c14bc1f6183/src/main/scala/xiangshan/backend/rob/Rob.scala}{Rob.scala}。
+三类数值结果与表\ref{tab:s1-vadd-values}一致。表中的timer是周期计数。10月25日的程序换用新标识重新编译，指令地址和执行时刻都与10月9日不同，因此表\ref{tab:s1-t04-events}与表\ref{tab:s1-original-events}的绝对坐标不同；但每个用例从输入到输出相隔1个周期、从输出到提交相隔5个周期，两次完全一致。完整采样定义、信号清单、原始时戳及摘要保存在wave.json（\seqsplit{team/evidence/stage1-current-20261025/wave/wave.json}）；只含所选信号的FST可直接用GTKWave查看。接口与观察路径分别对应固定源码的VIAluFix包装层（\seqsplit{src/main/scala/xiangshan/backend/fu/wrapper/VIAluFix.scala}）和Rob.scala（\seqsplit{src/main/scala/xiangshan/backend/rob/Rob.scala}）。
 
 提取工具本身也做了24项检查，覆盖日志完整性、退出状态、输入文件摘要和关键结果，并用缺少FU事件、缺半个周期、操作数未知和事务标识错误等反例确认工具能发现问题。
 
@@ -322,7 +324,7 @@ FST模型 & \seqsplit{1ff3f457ff582d0c3155a15dafa1fa60b8275d9356e29a0b7806c9d391
 \seqsplit{acceptance.json}、\seqsplit{RESULT.md} & 输入等价、24项工具检查与复现说明\\
 \bottomrule\end{longtable}}
 
-复核时先检查运行回执和通过摘要，再核对程序、参考库与flash的SHA-256，最后用反汇编和事件CSV定位波形。详细操作入口见\href{https://github.com/cc77-builder/riscv/blob/eca41d7cd959f5f3c4f240e382919c492d1ccb96/team/docs/stage1.md}{阶段一记录}、\href{https://github.com/cc77-builder/riscv/blob/347b1ae7eafb0f30c3b2cc1f8da8d9c8cdd3f98e/team/docs/environment.md}{环境部署方法}和\href{https://github.com/cc77-builder/riscv/blob/2690c7370fb7c94111b4619bbac352e9be4ccc4d/team/evidence/stage1-current-20261025/RESULT.md}{10月25日复核的复现说明}。
+复核时先检查运行回执和通过摘要，再核对程序、参考库与flash的SHA-256，最后用反汇编和事件CSV定位波形。详细操作入口见阶段一记录（\seqsplit{team/docs/stage1.md}）、环境部署方法（\seqsplit{team/docs/environment.md}）和10月25日复核的复现说明（\seqsplit{team/evidence/stage1-current-20261025/RESULT.md}）。
 
 \section{操作日志摘录}\label{sec:1-logs}
 
