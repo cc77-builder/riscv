@@ -10,11 +10,11 @@ from common import FLOW, WORK, config, load, need, save, tidy
 
 SCENARIOS = {"single": "单次点积", "chain": "256 次依赖链", "batch": "128 次独立点积", "stream": "64 对流式"}
 CASES = {
-    "c8": {"rvv": "标准 RVV", "dot8": "比赛版 dot8", "offset": "优化后 dot8", "dot16": "dot16 扩展"},
-    "stream": {"rvv": "标准 RVV", "dot8": "比赛版 dot8", "rvvflat": "RVV 八对展开", "rvvequal": "RVV 八对，访存次数相同",
+    "c8": {"rvv": "标准 RVV", "dot8": "选拔赛版 dot8", "offset": "优化后 dot8", "dot16": "dot16 扩展"},
+    "stream": {"rvv": "标准 RVV", "dot8": "选拔赛版 dot8", "rvvflat": "RVV 八对展开", "rvvequal": "RVV 八对，访存次数相同",
                "flat": "dot8 八对展开"},
-    "gemv": {"rvv": "标准 RVV，与 dot16 相同布局", "pq": "标准 RVV，成对分块", "fr": "标准 RVV，逐行（11 月写法）", "ta": "比赛版 dot8", "stock8": "优化后 dot8", "packed": "dot16 扩展"},
-    "llm": {"pq": "标准 RVV，成对分块", "fr": "标准 RVV，逐行（11 月写法）", "ta": "比赛版 dot8", "stock8": "优化后 dot8", "next_logits": "dot16 扩展，完整分数",
+    "gemv": {"rvv": "标准 RVV，与 dot16 相同布局", "pq": "标准 RVV，成对分块", "fr": "标准 RVV，逐行（选拔赛版写法）", "ta": "选拔赛版 dot8", "stock8": "优化后 dot8", "packed": "dot16 扩展"},
+    "llm": {"pq": "标准 RVV，成对分块", "fr": "标准 RVV，逐行（选拔赛版写法）", "ta": "选拔赛版 dot8", "stock8": "优化后 dot8", "next_logits": "dot16 扩展，完整分数",
             "next_greedy": "dot16 扩展，贪心解码"}}
 PORTS = ["空调用", "全部 dot8", "全部 VMUL", "全部 VADD", "dot8 与 VMUL 1:3", "dot8 与 VMUL 3:1", "dot8 与 VMUL 交替",
          "dot8 与 VMUL 分段", "dot8 与 VADD 交替", "dot8 与 VADD 分段", "VMUL 与 VADD 交替", "VMUL 与 VADD 分段"]
@@ -92,7 +92,7 @@ def cost_table(found, c):
     return ["## 执行单元面积与时序", "",
             "范围是 VFEX0 与 VFEX4 两个完整执行单元，不是整核。Nangate45 典型角，4 ns 周期，逻辑综合后、布局前估算，",
             "只用于相同条件下比较，不代表布局布线后的频率、面积或功耗。裕量为负表示该周期下时序不满足。", ""] + \
-        table(["硬件", "说明", "面积合计 μm²", "比比赛版少", "触发器合计", "VFEX0 最差裕量 ns", "VFEX4 最差裕量 ns"], rows)
+        table(["硬件", "说明", "面积合计 μm²", "比选拔赛版少", "触发器合计", "VFEX0 最差裕量 ns", "VFEX4 最差裕量 ns"], rows)
 
 
 def num(x):
@@ -124,13 +124,13 @@ def fastest_rvv(names, values):
 
 
 def comparison(title, names, values, second=None):
-    """一组同口径方法的对照表：相对最快 RVV 的倍数和相对比赛版的降幅。"""
+    """一组同口径方法的对照表：相对最快 RVV 的倍数和相对选拔赛版的降幅。"""
     base, rows = fastest_rvv(names, values), []
     for key, label in names.items():
         if key in values:
             v = values[key]
             rows.append([label, num(v), times(base, v), change(values.get(second), v) if second else "—"])
-    return [f"### {title}", ""] + table(["方法", "周期", "相对本表最快 RVV", "比比赛版少"], rows) if rows else []
+    return [f"### {title}", ""] + table(["方法", "周期", "相对本表最快 RVV", "比选拔赛版少"], rows) if rows else []
 
 
 def markdown(cores, c, area):
@@ -157,7 +157,7 @@ def markdown(cores, c, area):
                     old = next((x["micro"].get(sc + "/vdot") for x in have if x["core"] == "contest"), None)
                     rows.append([SCENARIOS.get(sc, sc), f"`{s['core']}`", num(v["mean"]), num(r["mean"]),
                                  times(r["mean"], v["mean"]), change(old["mean"], v["mean"]) if old and s["core"] != "contest" else "—"])
-        lines += table(["场景", "硬件", "vdot 周期", "同核 RVV 周期", "倍数", "比比赛版硬件少"], rows)
+        lines += table(["场景", "硬件", "vdot 周期", "同核 RVV 周期", "倍数", "比选拔赛版硬件少"], rows)
     lines += cost_table(area, c)
     for s in cores:
         k = s["kernels"]
@@ -173,8 +173,8 @@ def markdown(cores, c, area):
             lines += [f"## TinyStories 15M 首词：`{s['core']}`", "",
                       "输入 BOS，单次前向。前向不含初始化；合计包含模型绑定。各方法输出已与参考逐位核对。",
                       "dot16 是自定义扩展，不属于赛题规定指令，且使用另一份镜像；12 月在旧核上测得同一 TA 程序在两份镜像间相差 0.02%。",
-                      "**倍数同时包含指令和软件的贡献。** 三条 11 月方法共用 11 月的模型软件；优化后 dot8 与 dot16 使用新的模型软件，",
-                      "含重复权重行共享和紧凑布局，这些优化没有移植到 RVV。12 月在同一套 11 月软件上只换矩阵计算方式时，dot16 相对最快 RVV 为 1.20×。",
+                      "**倍数同时包含指令和软件的贡献。** 三条选拔赛版方法共用选拔赛版的模型软件；优化后 dot8 与 dot16 使用新的模型软件，",
+                      "含重复权重行共享和紧凑布局，这些优化没有移植到 RVV。12 月在同一套选拔赛版软件上只换矩阵计算方式时，dot16 相对最快 RVV 为 1.20×。",
                       "贪心解码只求最高分的词，跳过部分输出，不能与完整分数的方法直接比较。", ""]
             app = {x.split("/")[1]: v for x, v in s["app"].items()}
             rows = []
@@ -188,7 +188,7 @@ def markdown(cores, c, area):
                         continue
                     rows.append([label, num(a["forward"]), times(fr, a["forward"]), change(ta, a["forward"]), num(total(key)),
                                  change(total("ta"), total(key))])
-            lines += table(["方法", "前向周期", "相对本表最快 RVV", "比比赛版少", "合计周期", "合计比比赛版少"], rows)
+            lines += table(["方法", "前向周期", "相对本表最快 RVV", "比选拔赛版少", "合计周期", "合计比选拔赛版少"], rows)
         if s["ports"]:
             lines += [f"## 执行端口混跑：`{s['core']}`", "", "除空调用外每窗 512 条向量运算。", ""]
             lines += table(["组合", "平均周期"], [[a, num(b)] for a, b in s["ports"].items()])

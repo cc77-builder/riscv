@@ -81,7 +81,7 @@ flow/vdot report --check
 |---|---|
 | `final` | 决赛版。点积复用 VFEX0 的向量乘法阵列，支持赛题规定的 dot8 和自定义扩展 dot16 |
 | `final-dot8` | 同一份源码，关闭 dot16，只留赛题规定的指令 |
-| `contest` | 11 月比赛版 0f，用作对照。源码取自比赛分支的提交 `c0d0a892`，本地没有时会自动拉取 |
+| `contest` | 选拔赛版（11 月 8 日提交，内部编号 0f），用作对照。源码取自比赛分支的提交 `c0d0a892`，本地没有时会自动拉取 |
 | `final-wave` | 与 `final` 相同，另可输出 FST 波形，供 `wave` 命令使用 |
 
 ## 测试套件
@@ -92,7 +92,7 @@ flow/vdot report --check
 | `func` | 正数、负数、边界值三类基础测试，1,304 个算术与合法状态用例、37 个异常子例、规定程序功能镜像、混合指令、4,500 组标准 RVV 随机回归 |
 | `micro` | 赛题四个场景，3 组数据、每组 4 个正式窗口 |
 | `kernels` | 8×32 矩阵调用、流式点积、TinyStories 真实权重矩阵、执行端口混跑 |
-| `app` | TinyStories 15M 首词前向，标准 RVV、比赛版 dot8、优化后 dot8、dot16 |
+| `app` | TinyStories 15M 首词前向，标准 RVV、选拔赛版 dot8、优化后 dot8、dot16 |
 
 所有用例都开启 DiffTest。通过的条件是：正常结束、DiffTest 没有差异、程序输出与参考一致。`selector` 类用例还要求测量窗口内的退休指令数与参考模型相同。
 
