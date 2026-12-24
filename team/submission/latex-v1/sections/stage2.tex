@@ -177,6 +177,8 @@ private val bad = outVecCtrl.vill || outVecCtrl.vsew =/= VSew.e8 ||
 io.out.bits.res.data        := Mux(dot, value, mgu.io.out.vd)
 io.out.bits.ctrl.vecWen.get := outCtrl.vecWen.get && !(dot && bad)
 io.out.bits.ctrl.v0Wen.get  := outCtrl.v0Wen.get  && !(dot && bad)
+io.out.bits.ctrl.exceptionVec.get(ExceptionNO.illegalInstr) :=
+  Mux(dot, bad, mgu.io.out.illegal)
 \end{Verbatim}
 检查使用的操作类型和向量状态都与结果取自同一级寄存器，后一条指令不会影响前一条的判断。异常随后由处理器原有的精确异常机制处理。
 
@@ -274,6 +276,7 @@ INT8，32 项（向量长 256 位） & 16 & 21 & 按公式推算，未实现\\
 \end{tabular}
 \end{table}
 
+\needspace{0.5\textheight}
 \section{源码位置}\label{sec:2-index}
 表~\ref{tab:s2-entries} 的路径都相对于仓库根目录。
 
