@@ -61,9 +61,9 @@
 
 ## 5. 版本与留档
 
-HEAD 10b71ad4bff25cd2070e775c74a4717b01602f75，本地分支local/zjhwork-integration-20261024；固定ELF/BIN与0f EMU/NEMU身份见[机器记录](RESULT.json)。本轮没有新面积、时序或公平加速比成绩。
+HEAD 10b71ad4bff25cd2070e775c74a4717b01602f75，本地分支local/zjhwork-integration-20261024；固定ELF/BIN与0f EMU/NEMU身份见机器记录（[存档](../../../../../../docs/历史存档说明.md)）。本轮没有新面积、时序或公平加速比成绩。
 
-[合同](CONTRACT.md) · [冻结清单](evidence/INPUT_FREEZE.json) · [运行状态](evidence/campaign.json) · [汇总](evidence/calibration-summary.json) · [前缀核对](evidence/prefix-audit.json) · [证据manifest](evidence/manifest.json) · [下一轮](NEXT_STEP.md)。
+[合同](CONTRACT.md) · 冻结清单（[存档](../../../../../../docs/历史存档说明.md)） · 运行状态（[存档](../../../../../../docs/历史存档说明.md)） · 汇总（[存档](../../../../../../docs/历史存档说明.md)） · 前缀核对（[存档](../../../../../../docs/历史存档说明.md)） · [证据manifest](evidence/manifest.json) · [下一轮](NEXT_STEP.md)。
 
 manifest包含35项、7170200字节，SHA 695b2db238836b7089839e20c1b55269d0e9a3993c0bcdb38041623c84be0ea3。
 统一版本数据档案追加第47条，计分板和当前路线同步；旧46条及失败保留。

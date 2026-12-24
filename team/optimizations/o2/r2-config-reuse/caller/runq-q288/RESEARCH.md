@@ -63,7 +63,7 @@
 
 ## 4. 冻结 T17 的实际机器，而非公开典型配置
 
-本轮从原生成日志、hardware-inputs 及相关源码逐字节核对配置；29份源码的身份和精确定位收于 [research-source-index.json](research-source-index.json)。原日志与硬件清单已在既有 T17 原始归档中，无需复制一套新的硬件输入。
+本轮从原生成日志、hardware-inputs 及相关源码逐字节核对配置；29份源码的身份和精确定位收于 research-source-index.json（[存档](../../../../../docs/历史存档说明.md)）。原日志与硬件清单已在既有 T17 原始归档中，无需复制一套新的硬件输入。
 
 | 项目 | 当前冻结 T17 |
 | --- | --- |
@@ -82,7 +82,7 @@ EMU SHA-256：`ff840528eb1009e94906eefb3773ca321050f309553543ab26f0db23c410e30f`
 
 ### whole-register load＋slide 为何暂缓
 
-最初的架构计数提示整叶可由164降到146条，但固定实现显示：LMUL1 `vle8.v`、NF0 `vl1re8.v`、LMUL1 `vslidedown.vi`都展开成2个uop。前两者为i2v＋vldu，后者为i2v＋vppu。36次load改成18次whole-load＋18次slide后，相关复杂指令仍36、i2v仍36、相关uop和向量目的定义请求仍72；只省18条标量addi，同时引入18次VPPU工作。整叶复杂指令仍113，复杂译码每周期只接受第一条复杂指令，因此不能用少18条addi推导少18拍。[源码及行号索引](research-source-index.json)
+最初的架构计数提示整叶可由164降到146条，但固定实现显示：LMUL1 `vle8.v`、NF0 `vl1re8.v`、LMUL1 `vslidedown.vi`都展开成2个uop。前两者为i2v＋vldu，后者为i2v＋vppu。36次load改成18次whole-load＋18次slide后，相关复杂指令仍36、i2v仍36、相关uop和向量目的定义请求仍72；只省18条标量addi，同时引入18次VPPU工作。整叶复杂指令仍113，复杂译码每周期只接受第一条复杂指令，因此不能用少18条addi推导少18拍。源码及行号索引（[存档](../../../../../docs/历史存档说明.md)）
 
 公共 A/X 允许任意字节对齐，只有slots要求16B对齐。同一连续16B载荷在固定VSplit中：起址mod16=0时两次8B→一次16B为2→1 flow；mod16=8时为2→2；其它余数为3→2。整叶A/X均余8时，36→36 flows完全不减少，却新增slide。当前测试镜像恰好16B对齐，不能据此收紧公共接口。[公共接口](../split/README.md)、[当前q288.h](q288.h)
 

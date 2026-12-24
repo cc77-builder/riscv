@@ -45,30 +45,30 @@ K13 的 S0 reuse vdot 回退仍为 core 165、endtoend 210 周期。S2 探针中
 
 | 验证层级 | 实际结果与证据 |
 | --- | --- |
-| Linux 主机/真实归档测试 | **PASS，21 项**；使用独立完整原生 Git 检出及最终两份源码；[原命令](evidence/selection-v1/runtime/tests-02-command/command.json)、[测试输出](evidence/selection-v1/runtime/tests-02-command/stderr.log) |
-| Linux 实际导出与查询 | **PASS**；导出全部原载荷，实际查询 8×32/endtoend/d0 获选项和 K13/endtoend/d2 S0 回退；[汇总](evidence/selection-v1/runtime/linux-final-validation.json)、[导出报告](evidence/selection-v1/runtime/export-02.json)、[获选查询](evidence/selection-v1/runtime/resolve-8x32-02.json)、[回退查询](evidence/selection-v1/runtime/resolve-k13-fallback-02.json) |
-| 原生 Windows 主机测试 | **PASS，21 项**；Python 3.13.13，最终源码；Windows 普通/extended 路径别名分支实际执行，POSIX 符号链接分支由 Linux 覆盖；[原命令](evidence/selection-v1/runtime/tests-windows-02-command/command.json)、[输出](evidence/selection-v1/runtime/tests-windows-02-command/stderr.log) |
-| Windows 跨 WSL UNC 访问 | **PASS**；对同一 `bundle-02` 完整校验并查询，实际 ELF/BIN/manifest/运行回执路径存在；[汇总](evidence/selection-v1/runtime/windows-final-validation.json)、[校验](evidence/selection-v1/runtime/verify-windows-02.json)、[查询](evidence/selection-v1/runtime/resolve-windows-02.json) |
+| Linux 主机/真实归档测试 | **PASS，21 项**；使用独立完整原生 Git 检出及最终两份源码；原命令（[存档](../../../docs/历史存档说明.md)）、测试输出（[存档](../../../docs/历史存档说明.md)） |
+| Linux 实际导出与查询 | **PASS**；导出全部原载荷，实际查询 8×32/endtoend/d0 获选项和 K13/endtoend/d2 S0 回退；汇总（[存档](../../../docs/历史存档说明.md)）、导出报告（[存档](../../../docs/历史存档说明.md)）、获选查询（[存档](../../../docs/历史存档说明.md)）、回退查询（[存档](../../../docs/历史存档说明.md)） |
+| 原生 Windows 主机测试 | **PASS，21 项**；Python 3.13.13，最终源码；Windows 普通/extended 路径别名分支实际执行，POSIX 符号链接分支由 Linux 覆盖；原命令（[存档](../../../docs/历史存档说明.md)）、输出（[存档](../../../docs/历史存档说明.md)） |
+| Windows 跨 WSL UNC 访问 | **PASS**；对同一 `bundle-02` 完整校验并查询，实际 ELF/BIN/manifest/运行回执路径存在；汇总（[存档](../../../docs/历史存档说明.md)）、校验（[存档](../../../docs/历史存档说明.md)）、查询（[存档](../../../docs/历史存档说明.md)） |
 | 原 S1 架构资格 | **复用原 PASS**；两份报告精确字节及归档/源码身份均核验。本次 `architecture_recomputed=false`、`qualified_evidence_reused=true` |
 | 新目标入口、整核、NEMU、默认切换 | **NOT_TESTED／未实施**；新增 EMU/NEMU 进程均为 0，新 dispatcher 资格为 false；没有把主机 PASS 转为新运行时 PASS |
 | 外部物理输入再核验、T17、PPA | **NOT_TESTED**；独立检出的主机复算不等于干净硬件构建或 T17，未新增面积/时序/功耗结论 |
 
 测试覆盖真实完整矩阵、最优 RVV 不被预丢弃、并列规则、缺失/重复窗口与记录、first/warmup/replay 排除、样本形状/数据/case/镜像绑定、错误合同与执行状态、错归档、预加载异源模块、原载荷与映射篡改、资格升级、未完成/伪完成状态、移位后查询、未知请求、输出输入隔离及禁止覆盖。两平台都没有 unittest skip；条件分支的执行范围按上表区分。
 
-最终 `selection.json` SHA-256 为 `b50aafa5c143e9f1430c1a9bbf8b3281fb0baa5deb59664ad6e04147c3de3a09`，`artifacts.json` 为 `cfa2b676022a0ce8548333179159f038545afc7cc473b55b157a8636758fa4bf`，两平台结果一致。载荷完整索引见[artifacts.json](evidence/selection-v1/bundle-02/artifacts.json)。
+最终 `selection.json` SHA-256 为 `b50aafa5c143e9f1430c1a9bbf8b3281fb0baa5deb59664ad6e04147c3de3a09`，`artifacts.json` 为 `cfa2b676022a0ce8548333179159f038545afc7cc473b55b157a8636758fa4bf`，两平台结果一致。载荷完整索引见artifacts.json（[存档](../../../docs/历史存档说明.md)）。
 
 ## 4. 实际失败、修订与保留范围
 
 | 实际失败 | 定位、修订及结果 |
 | --- | --- |
-| 最初只读清单检查假设不存在的 `logical` 字段；首次新文件写入时父目录不存在 | 分别改用已有 `Archive.records` API、显式创建授权的新模块目录；没有修改原归档，没有部分源码写入。原失败身份和诊断保留于[准备记录](evidence/selection-v1/runtime/preparation-notes.json) |
+| 最初只读清单检查假设不存在的 `logical` 字段；首次新文件写入时父目录不存在 | 分别改用已有 `Archive.records` API、显式创建授权的新模块目录；没有修改原归档，没有部分源码写入。原失败身份和诊断保留于准备记录（[存档](../../../docs/历史存档说明.md)） |
 | 首次 CLI 负测包装脚本捕获了错误异常类型 | 导出和两次查询已成功；输入树内输出被产品正确拒绝并 exit1。旧 `fullcore_screen.command` 抛出 `ValueError`，包装脚本误捕获 `RuntimeError`。读取已有拒错回执及输出不存在事实，仅继续此前未启动的报告负测和独立校验，没有重跑已成功导出；两份预期拒错收据均保留 |
-| 最初 Windows 校验读不到 52 个深层归档文件 | 普通 Windows 路径超限；只读诊断证实 extended 路径下 52 个文件全部存在且 stored SHA 一致。只改新入口的数据路径规范化，并将写保护比较两端统一规范化；旧源码/归档均未改。[原失败及逐类诊断](evidence/selection-v1/runtime/windows-path-failure.json)、[原命令](evidence/selection-v1/runtime/verify-windows-01-command/command.json)保留 |
-| 首次 Git 索引逐字节检查拒绝两份原始 Windows JSON 回执 | 根属性把原 CRLF 规范化为 LF；只读诊断证实差异分别为 25 和 13 个换行，其余字节不变。新增本模块 `.gitattributes` 的 `evidence/** -text`，保留证据原字节后重新暂存并执行同一逐 blob 校验；原回执和固定哈希不改。[失败收据与诊断](evidence/selection-v1-publication-repair.json)保留，最终结果另见发布检查报告 |
+| 最初 Windows 校验读不到 52 个深层归档文件 | 普通 Windows 路径超限；只读诊断证实 extended 路径下 52 个文件全部存在且 stored SHA 一致。只改新入口的数据路径规范化，并将写保护比较两端统一规范化；旧源码/归档均未改。原失败及逐类诊断（[存档](../../../docs/历史存档说明.md)）、原命令（[存档](../../../docs/历史存档说明.md)）保留 |
+| 首次 Git 索引逐字节检查拒绝两份原始 Windows JSON 回执 | 根属性把原 CRLF 规范化为 LF；只读诊断证实差异分别为 25 和 13 个换行，其余字节不变。新增本模块 `.gitattributes` 的 `evidence/** -text`，保留证据原字节后重新暂存并执行同一逐 blob 校验；原回执和固定哈希不改。失败收据与诊断（[存档](../../../docs/历史存档说明.md)）保留，最终结果另见发布检查报告 |
 
 `sources-01` 的 20 项 Linux PASS 和 `bundle-01` 均保留原身份；最终使用独立 `sources-02`、21 项测试及 `bundle-02`，没有把旧版本 PASS 移到新代码。Windows 修复覆盖归档、导出包、报告及相应写保护路径；当前仓库根采用普通路径。源码 import/pin 读取不承诺任意超长仓库根，显式 extended `--repo` 与普通脚本路径混用仍可能安全拒绝同一检出，未声明该组合支持。
 
-本次把 100 份原始报告、清单、源码快照和命令收据按原字节复制入证据目录，另保存执行总收据与位置记录，见[复制校验收据](evidence/selection-v1/copy-receipt.json)。完整约 102 MB 的解压后运行载荷仍在独立输出；Git 已有固定 S1 原归档，可用本入口重新导出，不再次提交相同大载荷。原始来源路径保存在运行记录，共享使用命令采用配置变量。
+本次把 100 份原始报告、清单、源码快照和命令收据按原字节复制入证据目录，另保存执行总收据与位置记录，见复制校验收据（[存档](../../../docs/历史存档说明.md)）。完整约 102 MB 的解压后运行载荷仍在独立输出；Git 已有固定 S1 原归档，可用本入口重新导出，不再次提交相同大载荷。原始来源路径保存在运行记录，共享使用命令采用配置变量。
 
 ## 5. 接续动作与退出条件
 

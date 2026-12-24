@@ -72,7 +72,7 @@ ASAP7仅在本轮2ns档下全部所检setup路径通过；没有进行布局布�
 
 ## 运行与交付
 
-新生成及映射目录为`/home/amesotten/.cache/codex-rvinno/asap7-current-cost-20261028`下的parent-generation-01／parent-map-01。最终分类为parent-timing-04，前三轮均保留。421生产文件及21,198依赖文件与复用来源分别核对；没有修改生产Scala源码或build.sc。原始[封存清单](../../../evidence/asap7-parent-20261028/manifest.json)、[最终时序](../../../evidence/asap7-parent-20261028/timing.json)、[结构审查](../../../evidence/asap7-parent-20261028/review.json)、[面积核验](../../../evidence/asap7-parent-20261028/area-check.json)及[证据包](../../../evidence/asap7-parent-20261028/parent-evidence.zip)提供具体来源。
+新生成及映射目录为`/home/amesotten/.cache/codex-rvinno/asap7-current-cost-20261028`下的parent-generation-01／parent-map-01。最终分类为parent-timing-04，前三轮均保留。421生产文件及21,198依赖文件与复用来源分别核对；没有修改生产Scala源码或build.sc。原始封存清单（[存档](../../../docs/历史存档说明.md)）、最终时序（[存档](../../../docs/历史存档说明.md)）、结构审查（[存档](../../../docs/历史存档说明.md)）、面积核验（[存档](../../../docs/历史存档说明.md)）及证据包（[存档](../../../docs/历史存档说明.md)）提供具体来源。
 
 复验入口依次为check_environment.py的`--rtl <parent-rtl> --top CommonParentCostTop`、parent_timing.py、verify_area.py、review_parent.py。所有运行输出为新目录；最终时序判断以timing.json为准，mapping.json中的简单预检查数值不是最终分类结论。
 

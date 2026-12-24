@@ -7,8 +7,8 @@
 
 | 材料 | 作用及边界 |
 | --- | --- |
-| [unit/check.json](unit/check.json) | 真实生产DecodeStage、FU及原始陷阱指令选择，共6项测试；全部32768编码、161译码请求、65586陷阱选择检查，局部控制覆盖见测试日志 |
-| [classification-red/test.log](classification-red/test.log) | 修复前直接复现FuConfig自身VDOT向量分类缺口；共享EXU被其他FU分类不能替代它 |
+| unit/check.json（[存档](../../docs/历史存档说明.md)） | 真实生产DecodeStage、FU及原始陷阱指令选择，共6项测试；全部32768编码、161译码请求、65586陷阱选择检查，局部控制覆盖见测试日志 |
+| classification-red/test.log（[存档](../../docs/历史存档说明.md)） | 修复前直接复现FuConfig自身VDOT向量分类缺口；共享EXU被其他FU分类不能替代它 |
 | reference-build、reference-api | 固定NEMU基线/ISA补丁、NMIE复位1配置来源；实际DUT ABI下单步ebreak、非法VDOT、合法VDOT3项API检查 |
 | failures/reference-reset、failures/late-mtval | 两次真实DiffTest退出1，保留未通过事实和源码定位依据 |
 | failures/diagnostic-wave | 旧参考复位不一致时的DUT精确异常事件；诊断波形来自失败运行，不能计为全核通过 |

@@ -1,6 +1,6 @@
 # Q288 原始证据归档
 
-本目录对应 [RESULT.md](../RESULT.md) 和 [REFERENCE.json](../REFERENCE.json)，合同 `r3-dot16-q288-consumer-v1`。
+本目录对应 [RESULT.md](../RESULT.md) 和 REFERENCE.json（[存档](../../../../../docs/历史存档说明.md)），合同 `r3-dot16-q288-consumer-v1`。
 
 | 文件 | 身份 |
 | --- | --- |

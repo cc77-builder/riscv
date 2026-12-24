@@ -101,13 +101,13 @@ P4-G0必须在候选测试前固定面积/时序允许代价、完整父级比�
 
 轨迹分析15项检查（1项真实原文＋14项故障拒绝）通过；Jade另有2项ROI损坏拒绝。
 根独立调用两份分析器，结果与最终派生文件逐字节相等；另复算12窗分段和两种条件模型。
-源输入和原归档SHA在[input-lock](input-lock.json)和[evidence manifest](evidence/20261028-p2-dependency/manifest.json)中保存；当前源码与原0f身份在hardware-identity.json固定。
+源输入和原归档SHA在input-lock（[存档](../../../../../../docs/历史存档说明.md)）和evidence manifest（[存档](../../../../../../docs/历史存档说明.md)）中保存；当前源码与原0f身份在hardware-identity.json固定。
 保留全部解析器修订和拒绝；它们不是新增DUT失败。没有新全核、综合、STA或功耗资格，也没有成员人工验收。
 
 下一步见 [P4-G0评审范围和指令](NEXT_STEP.md)。本轮P2依赖链叶完成，P4只读评审尚未执行。
 
 ## 阅读入口
 
-- [本项目轨迹绑定](reviews/trace.md)；[12窗结构化摘要](reviews/trace-summary.json)。
+- [本项目轨迹绑定](reviews/trace.md)；12窗结构化摘要（[存档](../../../../../../docs/历史存档说明.md)）。
 - [RTL逐段与源码行号](reviews/rtl.md)；[Jade历史语义与身份](reviews/jade.md)。
 - 原始派生目录：/home/riscv/riscv-lab/software-import-20261026/p2-dependency-20261028-01。阅读副本保留原相对证据路径；完整原目录结构在gzip载荷和manifest中。

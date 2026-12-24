@@ -53,7 +53,7 @@ void gemv8(const int8_t a[8][32], const int8_t x[32], int32_t y[8]) {
 
 ## 3. 链接已交付的静态库
 
-预编译库及其真实 GNU 命令位于 [evidence/firstdot-v1/library](evidence/firstdot-v1/library/library.json)。`library.json` 记录完整对象、库成员、全部16函数、C consumer 链接和矩阵/C证据身份；`library-check.json` 为包装检查。库成员来自已经实际运行资格验证的普通 C 对象，不通过改写机器码获得。
+预编译库及其真实 GNU 命令位于 evidence/firstdot-v1/library（[存档](../../../docs/历史存档说明.md)）。`library.json` 记录完整对象、库成员、全部16函数、C consumer 链接和矩阵/C证据身份；`library-check.json` 为包装检查。库成员来自已经实际运行资格验证的普通 C 对象，不通过改写机器码获得。
 
 ```bash
 REPO=/path/to/full-riscv-checkout
@@ -72,7 +72,7 @@ riscv64-linux-gnu-ld -r --no-relax "$OUT/app.o" \
 
 `app.c` 可采用上面的调用端。最后一行生成可重定位集成对象；最终应用还需自己的 AM/平台启动代码和链接脚本。不要再同时链接另一份定义相同 `firstdot_gemv_*` 的 `gemv.S` 或对象。
 
-库内的 [consumer.c](evidence/firstdot-v1/library/consumer.c) 仅用于链接覆盖全部16个符号。它反复使用同一指针调用不同尺寸，不是可直接运行的通用调用示例。
+库内的 consumer.c（[存档](../../../docs/历史存档说明.md)） 仅用于链接覆盖全部16个符号。它反复使用同一指针调用不同尺寸，不是可直接运行的通用调用示例。
 
 若自行从源构建，使用新输出目录和同一 GNU 工具链：
 
@@ -85,7 +85,7 @@ sha256sum "$OUT/gemv.o"
 
 与交付 `library.json` 中 `qualified_object_sha256` 比较完整对象；不同对象、工具链、caller 或最终布局不能自动继承同一机器码身份和周期。无需为重新打包相同对象重跑 EMU，但新应用的正确性与性能仍须按其实际影响验证。
 
-上面 `gemv8` 示例的实际 GNU 编译、可重定位链接和公共汇编完整对象重建记录见 [调用端检查](evidence/firstdot-v1/usage-check/report.json)。该记录只证明构建与链接，没有运行该示例或测量完整应用性能。
+上面 `gemv8` 示例的实际 GNU 编译、可重定位链接和公共汇编完整对象重建记录见 调用端检查（[存档](../../../docs/历史存档说明.md)）。该记录只证明构建与链接，没有运行该示例或测量完整应用性能。
 
 ## 4. 离线复算与重新实跑
 
@@ -111,7 +111,7 @@ python3 -B "$S1/firstdot_library.py" --repo "$REPO" --action bytes \
 
 第一项只重算性能矩阵；第二项连带重算完整矩阵与普通 C 原始日志，因此需要完整资格审计时可直接执行第二项，避免重复。最后一项只复查现有库包装字节，不代替原文审计。归档根只允许原清单文件和三个固定元数据文件，不能把新报告写进去。
 
-重新实跑遵循 [性能合同](FIRSTDOT_CONTRACT.md) 和 [C/库合同](FIRSTDOT_C_CONTRACT.md)：先核实原 T17 物理身份、Issue 活动和四核总预算，再创建新输出。实际机器路径、构建/运行/宿主回执及全部尝试在 [运行定位](evidence/firstdot-v1/runtime/locations.json)。当前脚本绑定原 T17 身份；新机器或新硬件需通过其来源流程形成新身份与合同，不能直接替换哈希或把旧 PASS 转移过去。
+重新实跑遵循 [性能合同](FIRSTDOT_CONTRACT.md) 和 [C/库合同](FIRSTDOT_C_CONTRACT.md)：先核实原 T17 物理身份、Issue 活动和四核总预算，再创建新输出。实际机器路径、构建/运行/宿主回执及全部尝试在 运行定位（[存档](../../../docs/历史存档说明.md)）。当前脚本绑定原 T17 身份；新机器或新硬件需通过其来源流程形成新身份与合同，不能直接替换哈希或把旧 PASS 转移过去。
 
 在 C 合同的 `build → run → export` 均完成后，先比较导出公共源与当前检出的发布源，再为本次新运行封存 C 证据。以下路径的含义与合同一致，`$OUT/c-build`、`$OUT/c-run` 是刚完成的构建和三进程运行，`$MATRIX` 是通过完整审计的24图矩阵归档；新输出必须尚不存在：
 

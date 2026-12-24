@@ -1,6 +1,6 @@
 # O1 fullcore validation evidence
 
-This archive preserves the completed campaign and its strict offline recheck. The verification verdict comes from the [final recheck](files/runs/o1-fullcore-recheck-01/result.json). Packaging itself runs no emulator and does not create a new validation result.
+This archive preserves the completed campaign and its strict offline recheck. The verification verdict comes from the final recheck（[存档](../../../../docs/历史存档说明.md)）. Packaging itself runs no emulator and does not create a new validation result.
 
 | Job | Strict offline result |
 | --- | --- |

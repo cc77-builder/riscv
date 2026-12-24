@@ -47,7 +47,7 @@ void gemv8(const int8_t a[8][32], const int8_t x[32], int32_t y[8]) {
 
 ## 2. 链接与从源构建
 
-预编译库为 `evidence/runtime-v1/library/libconfig_reuse_gemv.a`，其 [library.json](evidence/runtime-v1/library/library.json) 记录合格完整对象、唯一库成员、16函数、真实consumer以及矩阵/C证据身份。
+预编译库为 `evidence/runtime-v1/library/libconfig_reuse_gemv.a`，其 library.json（[存档](../../../docs/历史存档说明.md)） 记录合格完整对象、唯一库成员、16函数、真实consumer以及矩阵/C证据身份。
 
 ```bash
 REPO=/path/to/full-riscv-checkout
@@ -64,7 +64,7 @@ riscv64-linux-gnu-ld -r --no-relax "$OUT/app.o" \
 
 `app.c` 可采用上面的完整示例。最后生成的是可重定位集成对象，最终应用还需要自己的平台启动代码和链接脚本。避免同时链接另一份定义相同 `config_reuse_gemv_*` 的汇编或对象。
 
-库的 [consumer.c](evidence/runtime-v1/library/consumer.c) 用于覆盖16符号的链接，反复使用同一指针调用不同尺寸，不能直接作为运行示例。上述 `gemv8` 的真实GNU构建、链接及公共源完整对象重建见 [usage-check/report.json](evidence/runtime-v1/usage-check/report.json)；该检查不执行示例，也不测量完整应用。
+库的 consumer.c（[存档](../../../docs/历史存档说明.md)） 用于覆盖16符号的链接，反复使用同一指针调用不同尺寸，不能直接作为运行示例。上述 `gemv8` 的真实GNU构建、链接及公共源完整对象重建见 usage-check/report.json（[存档](../../../docs/历史存档说明.md)）；该检查不执行示例，也不测量完整应用。
 
 从源构建时，使用匹配工具链与新的输出：
 
@@ -119,7 +119,7 @@ python3 -B "$S3/runtime_evidence.py" --repo "$REPO" --action pack \
   --archive "$OUT/matrix-archive"
 ```
 
-构建可最多4任务，性能进程串行。不要对既有运行目录重复启动；失败先读state、原文和真实进程。本轮实际采用“探针两图＋剩余22图”的分批执行，既有探针窗口和重放在聚合审计中只计一次，精确命令及路径见 [运行定位](evidence/runtime-v1/runtime/locations.json)。
+构建可最多4任务，性能进程串行。不要对既有运行目录重复启动；失败先读state、原文和真实进程。本轮实际采用“探针两图＋剩余22图”的分批执行，既有探针窗口和重放在聚合审计中只计一次，精确命令及路径见 运行定位（[存档](../../../docs/历史存档说明.md)）。
 
 普通C的 `build → run → export` 与库命令见 [C合同](C_CONTRACT.md)。取得新公共源后，先比较其与当前发布源，再封存C证据：
 

@@ -61,4 +61,4 @@ bash team/optimizations/o1/check-handoff.sh "$PWD/team/out/o1-validation-new"
 
 原基点为 `9e7cce9c9dc090e5280f1a7f8791551612777cc6`，原提交目标为 `cc77-builder/riscv:zjhwork2`。依据是 O0 batch128 日志中的 738 次旧响应当拍 busy 等待、下一拍接受，其中每个正式窗口有 125 次匹配；这些次数不等于可节省的周期数。
 
-原 [候选阶段回执](evidence/20261018-candidate-host/verification.json) 保留当时 17 项主机检查、声明桩语法检查及缺少 Mill 的退出记录；`CONTRACT.md` 保留实施前草案。它们属于历史状态，本轮真实验证以新证据目录为准，不覆盖旧证据或代签人工 ACK。
+原 候选阶段回执（[存档](../../docs/历史存档说明.md)） 保留当时 17 项主机检查、声明桩语法检查及缺少 Mill 的退出记录；`CONTRACT.md` 保留实施前草案。它们属于历史状态，本轮真实验证以新证据目录为准，不覆盖旧证据或代签人工 ACK。

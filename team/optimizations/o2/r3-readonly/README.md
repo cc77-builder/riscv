@@ -14,7 +14,7 @@
 | 应用供数诊断 | PASS：由12个原始进程重算96个正式 vdot 窗口，8行诊断与封存结果完全一致 | 只做轨迹统计，不把空隙强行归因到某条指令 |
 | 新 RTL、EMU／NEMU、面积／时序／功耗实测 | NOT_RUN | 本轮没有新版本加速比、面积节省或功耗数字 |
 
-详细分析：[元数据](metadata/R3_METADATA_REVIEW.md)、[门控](gating/REPORT.md)、[成本与时序](timing/FINDINGS.md)。机器结果、来源哈希及实际命令在各子目录；[验证回执](validation.json)记录本轮文件和生产源码检查。
+详细分析：[元数据](metadata/R3_METADATA_REVIEW.md)、[门控](gating/REPORT.md)、[成本与时序](timing/FINDINGS.md)。机器结果、来源哈希及实际命令在各子目录；验证回执（[存档](../../../docs/历史存档说明.md)）记录本轮文件和生产源码检查。
 
 ## 2. 为什么不优先裁剪元数据
 
@@ -70,7 +70,7 @@ perf 的两份577位包在公共父级中确实较大，连同确认独占的保
 
 ## 4. 时序路径说明：先确认是谁慢
 
-既有公共接口映射使用 Nangate45 typical 25°C／1.1V，ABC D1000，同网表扫五档周期与负载；理想时钟、经验线负载，非布局布线。1 ns 是内部比较约束，不是官方达标线。固定约束和全部读数见[成本时序分析](timing/FINDINGS.md)及[CSV](timing/timing-all-profiles.csv)。
+既有公共接口映射使用 Nangate45 typical 25°C／1.1V，ABC D1000，同网表扫五档周期与负载；理想时钟、经验线负载，非布局布线。1 ns 是内部比较约束，不是官方达标线。固定约束和全部读数见[成本时序分析](timing/FINDINGS.md)及CSV（[存档](../../../docs/历史存档说明.md)）。
 
 | H1 nominal 路径 | 到达时间 ns | 判断 |
 | --- | ---: | --- |
@@ -94,7 +94,7 @@ ready 在五档均有正 slack；20 fF时相对B0回退89.237 ps，但仍有+0.4
 - 1524个相邻接收间隔中，1152个为1拍、348个为13拍、6个为14拍、18个为15拍。
 - 说明组内已经能连续接收，组间仍有供数／配置／依赖开销可调查。不能仅凭间隔认定全是 load 或 vset，也不能从窗口减去接受跨度就算出可节省周期。
 
-这些是旧 S1 测量窗，不是 R4 新 C caller 的最新周期基线，不能混表比较。详细重算结果见[application-diagnostic.json](application/application-diagnostic.json)。
+这些是旧 S1 测量窗，不是 R4 新 C caller 的最新周期基线，不能混表比较。详细重算结果见application-diagnostic.json（[存档](../../../docs/历史存档说明.md)）。
 
 已有 firstdot 静态探针以首个 dot 直接初始化输出，去掉清零及首块相加。reuse/core 静态指令数为4×8：28→18，8×32：168→148，16×64：622→582。16份 AM ELF、8对布局、576次有限模型验证只是可行性证据，尚没有动态周期收益。
 
@@ -135,4 +135,4 @@ python3 -B "$r3/metadata/audit_metadata.py" --repo "$PWD" --local-cost /path/to/
 python3 -B "$r3/application/application_extract.py" --repo "$PWD" --output /tmp/r3-new-application.json
 ~~~
 
-不要用 -O 跳过脚本内检查。实际执行路径、时间、退出码、脚本 SHA及原始输入 SHA在各子目录和[manifest.json](manifest.json)；本轮没有分发大型网表、EMU、波形或重复旧封存载荷。
+不要用 -O 跳过脚本内检查。实际执行路径、时间、退出码、脚本 SHA及原始输入 SHA在各子目录和manifest.json（[存档](../../../docs/历史存档说明.md)）；本轮没有分发大型网表、EMU、波形或重复旧封存载荷。

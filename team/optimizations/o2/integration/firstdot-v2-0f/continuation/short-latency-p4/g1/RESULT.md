@@ -78,4 +78,4 @@ FU扁平接口覆盖选定控制字段与两个perf tag；完整VPU/perf整包�
 
 通过G2后才考虑G3观察器适配与全核/NEMU；当前VDOT_P4_ONE_CYCLE仍拒绝旧O2_TRACE。这是刻意保留的防误用边界。未启动G2/G3，未commit/push。
 
-详细数据见[aggregate.json](aggregate.json)、[RESULT.json](RESULT.json)；实现合同见[IMPLEMENTATION.md](IMPLEMENTATION.md)；下一轮可复制指令见[NEXT_STEP.md](NEXT_STEP.md)。证据manifest、输入与实际二进制身份均在本目录归档。版本数据档案追加第35条，旧34条保持。
+详细数据见aggregate.json（[存档](../../../../../../../docs/历史存档说明.md)）、RESULT.json（[存档](../../../../../../../docs/历史存档说明.md)）；实现合同见[IMPLEMENTATION.md](IMPLEMENTATION.md)；下一轮可复制指令见[NEXT_STEP.md](NEXT_STEP.md)。证据manifest、输入与实际二进制身份均在本目录归档。版本数据档案追加第35条，旧34条保持。

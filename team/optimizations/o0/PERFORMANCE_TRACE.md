@@ -64,4 +64,4 @@ python3 -B -m unittest discover -s team/optimizations/o0 -p 'test_performance_tr
 
 新增 16 项测试实际通过，含完整真实 pilot、CSR/PC/目的身份损坏反例、窗口计数、跨窗口间隔排除及 CLI 拒绝覆盖；旧 functional 18 项测试也实际重跑通过。这些是离线检查器测试，不是新 RTL 故障注入。完整逐笔结果通过上述命令重新生成；本批仓库保存精简摘要、12 窗口 CSV、执行及源码摘要，原始大日志继续引用旧封存路径。
 
-[本批证据](evidence/20261017-performance-trace/summary.json) · [执行回执](evidence/20261017-performance-trace/execution.json) · [O1 原接口合同](../o1/CONTRACT.md)。
+本批证据（[存档](../../docs/历史存档说明.md)） · [执行回执](evidence/20261017-performance-trace/execution.json) · [O1 原接口合同](../o1/CONTRACT.md)。

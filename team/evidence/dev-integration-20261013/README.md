@@ -4,10 +4,10 @@
 
 | 记录 | 含义 |
 | --- | --- |
-| [merge-verification.json](merge-verification.json) | 快进后的完整树与来源一致；既有8归档431项摘要、最终硬件源码/向量绑定通过 |
-| [model-tests.txt](model-tests.txt) | 本次dev实际运行23个Python方法，退出0 |
-| [judge-tests.txt](judge-tests.txt) | 本次dev实际编译并运行生产C判定器，25项通过 |
-| [vdot-source-verification.txt](vdot-source-verification.txt) / [baseline-source-verification.txt](baseline-source-verification.txt) | 当前编译来源与原软件验收的source.sha256一致 |
+| merge-verification.json（[存档](../../docs/历史存档说明.md)） | 快进后的完整树与来源一致；既有8归档431项摘要、最终硬件源码/向量绑定通过 |
+| model-tests.txt（[存档](../../docs/历史存档说明.md)） | 本次dev实际运行23个Python方法，退出0 |
+| judge-tests.txt（[存档](../../docs/历史存档说明.md)） | 本次dev实际编译并运行生产C判定器，25项通过 |
+| vdot-source-verification.txt（[存档](../../docs/历史存档说明.md)） / baseline-source-verification.txt（[存档](../../docs/历史存档说明.md)） | 当前编译来源与原软件验收的source.sha256一致 |
 
 实际命令为python3 -m unittest discover -s team/tests -p 'test_*.py' -v；gcc -std=c11 -Wall -Wextra -Werror -Iteam/workloads/vdot-exceptions team/workloads/vdot-exceptions/judge.c team/tests/test_exception_judge.c -o team/out/dev-merge-20261013/judge-test后执行；软件来源以sha256sum -c核对原audit-fixes归档的两个build/source.sha256。原生可执行文件留team/out。
 

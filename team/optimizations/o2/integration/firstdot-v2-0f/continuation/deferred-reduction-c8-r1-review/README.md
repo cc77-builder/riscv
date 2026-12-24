@@ -4,4 +4,4 @@
 
 本目录仅包含已封存日志的派生分析、固定供体资料和工程决定。tools/analyze.py只读解析原输入，不能运行EMU；保留第一版错误假设及失败记录。trace-analysis.json和all-windows.csv不是新的测量样本。旧R1数据、42条版本档案和稳定版本资格不变。
 
-[下一轮指令](NEXT_STEP.md) · [输入锁](input-lock.json) · [研究完整性](FINAL_INTEGRITY.json)
+[下一轮指令](NEXT_STEP.md) · 输入锁（[存档](../../../../../../docs/历史存档说明.md)） · 研究完整性（[存档](../../../../../../docs/历史存档说明.md)）

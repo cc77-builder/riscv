@@ -20,7 +20,7 @@
 
 从此前冻结构建记录 /home/riscv/riscv-lab/o2-r3-div-gate-fullcore-20261024/build-01/generated-artifacts.json 核验当前 build 的 EMU 和 10 个相关生成 RTL，11/11 SHA-256 完全相同。hardware-inputs.json 记载 source_commit=0f12df6、MinimalConfig、observe profile；生产 ExeUnit.scala 哈希亦相同。没有根据当前随动 build 的名称猜测身份。
 
-证据：[generated-identity.json](generated-identity.json)、[inputs.json](inputs.json)。32 个输入文件前后哈希相同；生产 src 的 git diff HEAD 为空。
+证据：generated-identity.json（[存档](../../../../../../docs/历史存档说明.md)）、inputs.json（[存档](../../../../../../docs/历史存档说明.md)）。32 个输入文件前后哈希相同；生产 src 的 git diff HEAD 为空。
 
 ## 2. 复位接线与 ready 来源
 
@@ -61,7 +61,7 @@ TE 的完整连接也由脚本检查：Backend inner_cg_cgen=0 → ExuBlock_2 cg
 
 旧 parent-cost-01/rtl/VectorIdiv.sv:239 只有 posedge clock，没有 posedge reset。ClockGate.sv 的 EN 仅在低相位采样 TE|E；它没有 reset bypass。对一个尚未初始化、状态编码为 000 的同步子 FSM，若父 hold=0、TE=0、没有输入，则即使父经历 reset 时钟，子钟也不跳，RI 可持续为 0。
 
-[reset-edge-probes.json](reset-edge-probes.json) 保存这一事件负控，以及真实异步模式无子时钟也清空的示例。它们是源语义驱动的二态事件例子，不是新 RTL 仿真。未来同步父级夹具若采用 G0 不变量，必须将“有效 reset 子边沿”写进合同；不能以真实全核异步复位证明代替夹具初始化。
+reset-edge-probes.json（[存档](../../../../../../docs/历史存档说明.md)） 保存这一事件负控，以及真实异步模式无子时钟也清空的示例。它们是源语义驱动的二态事件例子，不是新 RTL 仿真。未来同步父级夹具若采用 G0 不变量，必须将“有效 reset 子边沿”写进合同；不能以真实全核异步复位证明代替夹具初始化。
 
 ## 3. 父子 ROB 一致性与取消边沿
 
@@ -105,7 +105,7 @@ python3 -B /home/riscv/riscv-lab/o2-c2-g0-20261025/review-reset/audit_reset_iden
 - 故意把子 ROB 换成旧身份，枚举能检出父/子 kill 分歧，避免“任意取消都算一致”的空检查。
 - 保持位 16 行真值表检查中，所有合法“旧 hold=1、release=1、无新 fire”均保留当前清除边沿并关闭下一拍。
 
-原始结果：[rob-exhaustive.json](rob-exhaustive.json)、[hold-edge-check.json](hold-edge-check.json)、[audit-command.json](audit-command.json)、[audit.log](audit.log)、[summary.json](summary.json)。
+原始结果：rob-exhaustive.json（[存档](../../../../../../docs/历史存档说明.md)）、hold-edge-check.json（[存档](../../../../../../docs/历史存档说明.md)）、audit-command.json（[存档](../../../../../../docs/历史存档说明.md)）、audit.log（[存档](../../../../../../docs/历史存档说明.md)）、summary.json（[存档](../../../../../../docs/历史存档说明.md)）。
 
 ## 5. 交给总体模型的条件
 

@@ -5,7 +5,7 @@
 - 操作：`20261025-LiZufan001-t04-current-0054`；执行者：`@LiZufan001 / Pro Agent`，核心代码由本轮 Pro 实现，独立 Agent 只读审查。
 - 开始：2026-10-25 00:53:38（UTC+08:00）。本文形成于主要验证完成后；交付/发布实际结束见计分板与 Issue #2 的 END/DONE。
 - 软件开发基点：`15e0428018b9f9bb1106b6159c522158e1403562`，本结果随源码提交，承载提交由 Git 历史定位。
-- [合同](CONTRACT.md)、[机器可读汇总](acceptance.json)、[使用入口](../../docs/stage1.md)、[实际运行位置](runtime-locations.json)。
+- [合同](CONTRACT.md)、[机器可读汇总](acceptance.json)、[使用入口](../../docs/stage1.md)、实际运行位置（[存档](../../docs/历史存档说明.md)）。
 
 ## 1. 本轮改动与选择理由
 
@@ -32,7 +32,7 @@
 | 全量原始 FST | `cf8abe9104fb955c7dc4bf1efda6588a61060fce33857b9ddc6d5020421be299`，181,143,183 字节 |
 | 最终选通信号 FST | `4c9f442704871010026654fd9d60854024b270a83be6354be5dee3ff25df24e1`，393,288 字节 |
 
-新 FST 模型直接使用 T17 的 1,807 个逐文件核验输入及原版 DiffTest Makefile，未重新生成 Chisel RTL。实际 `VM_TRACE=1、VM_TRACE_FST=1`，见 [构建 receipt](trace-build-02-state.json)。构建前、构建后和最终封存都核对 T17 原件及副本，最终两份各 1,807 文件均未变化，生产 EMU 和普通参考身份保持，见 [最终输入核验](trace-inputs-final.json)。
+新 FST 模型直接使用 T17 的 1,807 个逐文件核验输入及原版 DiffTest Makefile，未重新生成 Chisel RTL。实际 `VM_TRACE=1、VM_TRACE_FST=1`，见 构建 receipt（[存档](../../docs/历史存档说明.md)）。构建前、构建后和最终封存都核对 T17 原件及副本，最终两份各 1,807 文件均未变化，生产 EMU 和普通参考身份保持，见 最终输入核验（[存档](../../docs/历史存档说明.md)）。
 
 | 新执行 | 北京时间（UTC+08:00） | 结果 | 指令数 / 周期 |
 | --- | --- | --- | --- |
@@ -41,11 +41,11 @@
 
 两次原始串口输出及独立 stderr 分别见 [production-run](production-run/) 与 [trace-run](trace-run/)，receipt 保留完整命令和前后输入哈希。周期包含启动、UART 和校验，只证明本程序执行统计一致，不是单条 vadd 延迟、GEMV 或应用性能结论。
 
-源码快照按实际使用身份分别保存到 [execution-snapshots.tar.gz](execution-snapshots.tar.gz)，对应 `workload-source-01` 至 `05` 清单。01 构建并运行生产模型；02 使用 full 波形运行；03/04 增补测试和修正提取范围；05 仅删除 main.c/stage1.sh 文件末尾各一个空行，全部最终 Python 工具与 04 逐字节相同。05 重新 GNU 编译的 BIN/flash 与已实际执行输入逐字节相同，见 [发布源码等价证明](published-workload-equivalence.json)。两个 ELF 文件字节不同，本轮实际执行以 BIN 为输入；不混写 ELF 身份，原始 ELF 与新 ELF 均归档。
+源码快照按实际使用身份分别保存到 execution-snapshots.tar.gz（[存档](../../docs/历史存档说明.md)），对应 `workload-source-01` 至 `05` 清单。01 构建并运行生产模型；02 使用 full 波形运行；03/04 增补测试和修正提取范围；05 仅删除 main.c/stage1.sh 文件末尾各一个空行，全部最终 Python 工具与 04 逐字节相同。05 重新 GNU 编译的 BIN/flash 与已实际执行输入逐字节相同，见 发布源码等价证明（[存档](../../docs/历史存档说明.md)）。两个 ELF 文件字节不同，本轮实际执行以 BIN 为输入；不混写 ELF 身份，原始 ELF 与新 ELF 均归档。
 
 ## 3. 最终波形结果
 
-采集参数为 `--dump-wave-full -b 10000 -e 44000`，程序在达到上限前正常结束。最终选择 **127 个信号、两个 VialuFix、八个提交槽**，检查 33,249 个完整上升沿，得到三次输入、三次写回、三次目标提交共九条事件。结果见 [wave.json](wave/wave.json)、[事件表](wave/cases.csv)、[选通信号 FST](wave/selected.fst) 和 [压缩 VCD](wave/selected.vcd.gz)。
+采集参数为 `--dump-wave-full -b 10000 -e 44000`，程序在达到上限前正常结束。最终选择 **127 个信号、两个 VialuFix、八个提交槽**，检查 33,249 个完整上升沿，得到三次输入、三次写回、三次目标提交共九条事件。结果见 [wave.json](wave/wave.json)、事件表（[存档](../../docs/历史存档说明.md)）、选通信号 FST（[存档](../../docs/历史存档说明.md)） 和 压缩 VCD（[存档](../../docs/历史存档说明.md)）。
 
 | 组 | FU 输入 timer | FU 输出 timer | DPIC 观测 timer | ROB flag/value/pdest | 实际输出低 64 位 |
 | --- | ---: | ---: | ---: | --- | --- |
@@ -61,14 +61,14 @@
 
 ## 4. 拒错、修订与保留证据
 
-最终 [24 项工具检查](tool-tests/final-24.json) 全部通过，包括实际选通 VCD 重放同样九条事件，以及日志变更、错 lane、缺 DiffTest、截断 trap、重复用例、非零退出、超时、输入/辅助文件变更、stderr 失败、空输出、缺波形、禁止覆盖、超时清理、缺 FU、缺半周期、有效操作数未知、缺提交、错写回/目的寄存器/ROB/操作数/输入 tag。
+最终 24 项工具检查（[存档](../../docs/历史存档说明.md)） 全部通过，包括实际选通 VCD 重放同样九条事件，以及日志变更、错 lane、缺 DiffTest、截断 trap、重复用例、非零退出、超时、输入/辅助文件变更、stderr 失败、空输出、缺波形、禁止覆盖、超时清理、缺 FU、缺半周期、有效操作数未知、缺提交、错写回/目的寄存器/ROB/操作数/输入 tag。
 
-封存数据在另一新目录的离线重放见 [交付复核](delivery-replay.json)。这些测试使用真实通过的日志/事件作为基准，生命周期测试使用明确标识 MOCK 的进程；**不增加硬件用例数**。最终原始测试夹具保存在 [tool-tests-final.tar.gz](tool-tests-final.tar.gz)。此前以生产日志运行的 14 项及修订中间的 23 项摘要保留，最终资格以 24 项及对应脚本哈希为准。
+封存数据在另一新目录的离线重放见 交付复核（[存档](../../docs/历史存档说明.md)）。这些测试使用真实通过的日志/事件作为基准，生命周期测试使用明确标识 MOCK 的进程；**不增加硬件用例数**。最终原始测试夹具保存在 tool-tests-final.tar.gz（[存档](../../docs/历史存档说明.md)）。此前以生产日志运行的 14 项及修订中间的 23 项摘要保留，最终资格以 24 项及对应脚本哈希为准。
 
 本轮两项实际问题均保留了原证据：
 
-- 首次 FST 构建因非登录环境 PATH 没有已安装的固定 Verilator 而失败；未修改官方源码，显式设置 PATH/VERILATOR_ROOT 后构建成功。失败 [state](trace-build-state.json) 与 [原始日志](logs/trace-build.log.gz) 保留。
-- 首版提取正则遗漏没有数字后缀的 `exus.VialuFix`。首版程序虽返回 PASS，但只覆盖一个 FU，**不满足本合同**，因此标为 `INCOMPLETE_SCOPE`，见 [修正记录](wave-scope-correction.json)、[实际层级检查](fst-hierarchy-inspection.json) 与 [首版原件](superseded-wave-01/)。修正选择器、强制要求两个 FU 并增加缺 FU 反例后，从同一未变 FST 重新提取；无需重复硬件仿真。
+- 首次 FST 构建因非登录环境 PATH 没有已安装的固定 Verilator 而失败；未修改官方源码，显式设置 PATH/VERILATOR_ROOT 后构建成功。失败 state（[存档](../../docs/历史存档说明.md)） 与 原始日志（[存档](../../docs/历史存档说明.md)） 保留。
+- 首版提取正则遗漏没有数字后缀的 `exus.VialuFix`。首版程序虽返回 PASS，但只覆盖一个 FU，**不满足本合同**，因此标为 `INCOMPLETE_SCOPE`，见 修正记录（[存档](../../docs/历史存档说明.md)）、实际层级检查（[存档](../../docs/历史存档说明.md)） 与 首版原件（[存档](../../docs/历史存档说明.md)）。修正选择器、强制要求两个 FU 并增加缺 FU 反例后，从同一未变 FST 重新提取；无需重复硬件仿真。
 
 发布准备时的文件末尾空行由格式检查发现并清理，使用新快照进行 BIN 等价验证；不覆盖先前运行输入。所有原始构建、执行、失败/中间结果与完整 FST 继续保留在 runtime-locations 指定目录。
 
@@ -126,7 +126,7 @@ taskset -c 0-2 make -C "$TRACE_ROOT/difftest" emu \
   WITH_DRAMSIM3=0 EMU_COVERAGE=0 EMU_SNAPSHOT=0 RELEASE=0 -j3
 ```
 
-精确实际命令、版本及输入哈希以构建 receipt、[工具版本](tool-versions.json) 和 manifest 为准。改目录会影响二进制内的构建路径等身份，必须记录新的 EMU SHA，再按当前运行入口重验；不能仅拿同名 `emu` 视作本轮二进制。没有原生成物时先按 T17 自身的干净构建说明恢复，不能拼接其他历史 RTL。
+精确实际命令、版本及输入哈希以构建 receipt、工具版本（[存档](../../docs/历史存档说明.md)） 和 manifest 为准。改目录会影响二进制内的构建路径等身份，必须记录新的 EMU SHA，再按当前运行入口重验；不能仅拿同名 `emu` 视作本轮二进制。没有原生成物时先按 T17 自身的干净构建说明恢复，不能拼接其他历史 RTL。
 
 ## 6. 范围、回退与接续
 

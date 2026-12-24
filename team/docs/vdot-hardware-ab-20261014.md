@@ -35,7 +35,7 @@ VFEX4 不定延迟 busy **不支持响应握手同拍接受下一条**。仅改 
 
 ### 3.1 FU与共享后端的实际限制
 
-以下基线行号可按 [source.sha256](../evidence/vdot-hardware-ab-20261014/source.sha256) 复查。
+以下基线行号可按 source.sha256（[存档](历史存档说明.md)） 复查。
 
 | 层次 | 源码事实及影响 |
 |---|---|
@@ -104,10 +104,10 @@ srcReg声明128位但高64未使用，resultReg高96常零，低32符号扩展�
 | 项目 | 实际结果 | 原始证据 |
 |---|---|---|
 | 基线/发布status | HEAD与授权一致，发布无修改 | source-head.log / source.sha256 |
-| 原模型35项 | PASS，unittest1.160s；命令墙钟1.2587s、exit0 | [完整日志](../evidence/vdot-hardware-ab-20261014/logs/original-model-unittest.log) |
-| generate --check | PASS，5文件字节一致、exit0 | [日志](../evidence/vdot-hardware-ab-20261014/logs/original-model-generate-check.log) |
-| 原manifest向量导出 | PASS，22+10000、exit0；TSV SHA `901a7be30e62b81bcd3df55b20538a5ba9c879ba9c7c34f28b8c0421d8e6a327` | [日志](../evidence/vdot-hardware-ab-20261014/logs/prepare-vectors.log) |
-| patch可应用性 | PASS，git apply --check exit0；未实际应用生产 | [日志](../evidence/vdot-hardware-ab-20261014/logs/patch-check.log) |
+| 原模型35项 | PASS，unittest1.160s；命令墙钟1.2587s、exit0 | 完整日志（[存档](历史存档说明.md)） |
+| generate --check | PASS，5文件字节一致、exit0 | 日志（[存档](历史存档说明.md)） |
+| 原manifest向量导出 | PASS，22+10000、exit0；TSV SHA `901a7be30e62b81bcd3df55b20538a5ba9c879ba9c7c34f28b8c0421d8e6a327` | 日志（[存档](历史存档说明.md)） |
+| patch可应用性 | PASS，git apply --check exit0；未实际应用生产 | 日志（[存档](历史存档说明.md)） |
 | 审查/实验工件 | 已完成可review；不等于RTL正确性 | [实验目录](../evidence/vdot-hardware-ab-20261014/experiments/) |
 
 工件校验曾两次因Windows clone CRLF与Git/发布LF的原始字节比较失败，已保留失败记录；修正仅为Git/发布比较统一换行，同时保留clone初始字节SHA核对。没有修改生产逻辑或模型期望。runner语法、CLI守卫、报告本地链接及生产快照检查随后PASS；Scala/C++编译仍NOT_RUN。
@@ -116,7 +116,7 @@ srcReg声明128位但高64未使用，resultReg高96常零，低32符号扩展�
 
 ### 5.2 历史与本次边界
 
-已有 [rtl-fu-20261013/results.log](../evidence/rtl-fu-20261013/results.log)记录六类、71258拍、accepted11245/responded10960/killed271/reset14，是**历史回执，未本次重跑**，不能为候选签字。基线E0/E2/E3/II4有历史FU验收/接口文档与当前源码核查支持。
+已有 rtl-fu-20261013/results.log（[存档](历史存档说明.md)）记录六类、71258拍、accepted11245/responded10960/killed271/reset14，是**历史回执，未本次重跑**，不能为候选签字。基线E0/E2/E3/II4有历史FU验收/接口文档与当前源码核查支持。
 
 | 指标 | 基线 | 候选 |
 |---|---|---|

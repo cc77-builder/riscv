@@ -76,8 +76,8 @@ VDot ICG.E 的 nominal slack 从 **+0.003779ns 变为 −0.061260ns**，除了 a
 ## 封存与复现入口
 
 - [证据 manifest](evidence/20261025-cost/manifest.json)：529 份文件，原文 833837827 字节，压缩存储 51875166 字节。SHA256 d81ff41e4ae745a56172d2b75c6d85ceaa9e8f4c2fca7effc9a5e8bc4bf5d8c6。
-- [Linux 原封存复算](reviews/portable-linux-01/audit.json)与[Windows 原生复算](reviews/portable-windows-01/audit.json)均 PASS，均判定 screening_pass=false；没有调用 EDA 或 EMU。
+- Linux 原封存复算（[存档](../../../../../docs/历史存档说明.md)）与Windows 原生复算（[存档](../../../../../docs/历史存档说明.md)）均 PASS，均判定 screening_pass=false；没有调用 EDA 或 EMU。
 - [路径解释](PATH_INTERPRETATION.md)说明真正端点、门级延迟、扇出及因果边界；原始报告和分析输入在封存的 work/path-interpretation 中。
-- [档案集成审计](reviews/ledger-integration-audit.json)确认旧 18 条数据保留；新成本记录为第 19 条。
-- Windows 首次启动曾早于材料复制完成，未找到辅助脚本、exit 1，未执行复算；[原尝试记录](reviews/windows-launch-before-copy-complete.json)保留。待复制完成后启动的两条正式原生复算均 exit 0，未改验证器或输入以绕过失败。
+- 档案集成审计（[存档](../../../../../docs/历史存档说明.md)）确认旧 18 条数据保留；新成本记录为第 19 条。
+- Windows 首次启动曾早于材料复制完成，未找到辅助脚本、exit 1，未执行复算；原尝试记录（[存档](../../../../../docs/历史存档说明.md)）保留。待复制完成后启动的两条正式原生复算均 exit 0，未改验证器或输入以绕过失败。
 - 原工作目录 /home/riscv/riscv-lab/o2-c2-cost-20261025 保持；新完整全核构建数及新 EMU 运行数均为 0。

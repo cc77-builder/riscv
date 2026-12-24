@@ -48,14 +48,14 @@
 | --- | --- | --- |
 | 性能矩阵 | 24正式＋8重放＋1负控，33个EMU；384正式窗口、192全窗口重放比较 | [矩阵原文复算](evidence/entry-v1-audit-linux.json) |
 | 普通C实际调用 | 1负控＋2正常，3个EMU；16函数、48不同case、96正常case执行；每个正常进程1008条vdot提交 | [C原文复算](evidence/c-api-v1-audit-linux.json) |
-| 主机测试 | 11＋8＋6，共25项通过 | [测试与命令回执](evidence/entry-runtime-v1/native-commands) |
-| 完整Git索引 | 矩阵1381、探针204、C档案110文件，合计1695；均为唯一stage0、100644，清单和blob字节一致 | [矩阵](evidence/entry-runtime-v1/entry-v1-index.json)／[探针](evidence/entry-runtime-v1/entry-probe-v1-index.json)／[C](evidence/entry-runtime-v1/c-api-v1-index.json) |
+| 主机测试 | 11＋8＋6，共25项通过 | 测试与命令回执（[存档](../../../docs/历史存档说明.md)） |
+| 完整Git索引 | 矩阵1381、探针204、C档案110文件，合计1695；均为唯一stage0、100644，清单和blob字节一致 | 矩阵（[存档](../../../docs/历史存档说明.md)）／探针（[存档](../../../docs/历史存档说明.md)）／C（[存档](../../../docs/历史存档说明.md)） |
 
 性能批次先执行最小 8×32/dataset0 probe，再依据仍胜最快 RVV 的结果扩大。完整矩阵使用 24 个 GNU/AM ELF、12 对完整布局，实际完成 24 次正式正常运行、8 次 dataset0 重放和 1 次真实 bit100 负控，共 33 个 EMU 进程。384 个正式窗口与 192 个全窗口重放比较分别统计。
 
 `run-extension-01` 自身不含负控，也不含已经在 probe 完成的 8×32/dataset0 重放，因此实际局部状态保持 `R4_CALLABLE_ENTRY_PARTIAL_PASS`。聚合审计从原始记录验证 probe 与 extension 合计恰好覆盖完整矩阵、没有重复样本、重放发生在对应正式运行之后且不存在性能 EMU 并发。
 
-另在`/home/lizufan/riscv-lab/r4-entry-review-20261024-0623`进行[跨目录原文复算](evidence/entry-runtime-v1/cross-workspace/independent-matrix-audit.json)，报告与原报告逐字段相同，复制的工具源文件未改变，见[比较回执](evidence/entry-runtime-v1/cross-workspace/comparison.json)。该步骤由主Agent `/root` 实际执行，使用部分文件检出和共享Git对象；审查Agent负责源码及报告只读审阅。它没有新增EMU或重新构建外部硬件，不能计作另一执行者的完整T17。
+另在`/home/lizufan/riscv-lab/r4-entry-review-20261024-0623`进行跨目录原文复算（[存档](../../../docs/历史存档说明.md)），报告与原报告逐字段相同，复制的工具源文件未改变，见比较回执（[存档](../../../docs/历史存档说明.md)）。该步骤由主Agent `/root` 实际执行，使用部分文件检出和共享Git对象；审查Agent负责源码及报告只读审阅。它没有新增EMU或重新构建外部硬件，不能计作另一执行者的完整T17。
 
 主机测试实际通过 25 项：11 项调用路径/ELF/模型测试、8 项C链接与日志协议测试、6 项探针档案语义拒绝测试；涉及产物的测试使用本轮真实构建和封存文件。主机测试项数与整核执行次数分别统计。普通 C 的独立汇编对象与最终 ELF 的 16 个叶函数逐字节一致，静态模型为每函数 9 组试验；这些静态结果不代替下述实际 C 执行。
 
@@ -71,7 +71,7 @@
 | AM 源码 | `086a238062fdfb3281b745a537b361983d0154b5`，构建时只读复用固定 AM/klib 库 |
 | 性能档案 | [evidence/entry-v1](evidence/entry-v1) |
 | 最小探针档案 | [evidence/entry-probe-v1](evidence/entry-probe-v1)，供无需EMU的语义拒绝测试复核；样本不重复计数 |
-| 普通 C 档案 | [evidence/c-api-v1](evidence/c-api-v1)，以性能档案 manifest SHA256 锚定共同来源 |
+| 普通 C 档案 | evidence/c-api-v1（[存档](../../../docs/历史存档说明.md)），以性能档案 manifest SHA256 锚定共同来源 |
 
 实际输出父目录为 `/home/lizufan/riscv-lab/r4-entry-20261024-0442`。构建目录为 `build-probe-01`、`build-rest-shapes-01`、`build-rest-datasets-01`；运行目录为 `run-probe-01`、`run-extension-01`；普通C为`build-c-api-01`与`run-c-api-01`。本轮独立 Windows 工作区为 `D:\Projects\competitions\2026-10-CIE-RISCV-XiangShan\working-r4-entry-20261024-0442`，原指定入口工作区未改动。
 
@@ -83,7 +83,7 @@
 
 新 C 日志判定使用冻结的严格 observer 解析器保留 UART 字符顺序，并在移除合法观测记录前后均检查失败标记。针对插入记录及被打断失败标记的测试验证该边界；它不声称能还原分散在两条独立 stdout/stderr 流之间的全局字节时序。
 
-两次交给审查Agent的`powershell_propose`长时间未返回，分别在约581.7秒和357.9秒后中断等待；均未调用execute，提案交付状态未知且未盲重提。之后主Agent的跨目录审计启动遇到工具catalog更新拒绝，原回执仍为prepared、没有执行；确认该状态并刷新能力后才以新的短命令启动。上述准备/工具问题不计作EMU运行，实际失败与成功回执见[宿主记录](evidence/entry-runtime-v1/host-command-receipts.json)。
+两次交给审查Agent的`powershell_propose`长时间未返回，分别在约581.7秒和357.9秒后中断等待；均未调用execute，提案交付状态未知且未盲重提。之后主Agent的跨目录审计启动遇到工具catalog更新拒绝，原回执仍为prepared、没有执行；确认该状态并刷新能力后才以新的短命令启动。上述准备/工具问题不计作EMU运行，实际失败与成功回执见宿主记录（[存档](../../../docs/历史存档说明.md)）。
 
 运行器的一个已知状态显示限制：普通C运行期间顶层`status`仍为`PREFLIGHT`，真实阶段以`active_pid`、`active_result`和逐次回执为准，最终收束状态不受影响。为保护已经构建和运行的源码身份，本轮未在途中修改该核心文件；未来如需改善显示，应作为新源码身份做针对性验证。
 

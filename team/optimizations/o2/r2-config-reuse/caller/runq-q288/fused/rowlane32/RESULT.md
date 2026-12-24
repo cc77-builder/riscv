@@ -67,9 +67,9 @@ packing 是显式的新预处理，尚无目标时间测量；本结果不包含
 | 原始证据ZIP | `7a26ca8ae38603a125c3105ccebe741df709e19eb245d0e843b66db001005d1c` |
 | 成本分析源码ZIP | `4e44dc60437a8dc9e0e6b325932acfafd5e5c0187f3fd97fc6b74e21614b616e` |
 
-[summary.json](evidence/screen-v1/summary.json) 给出实际结果；[members.json](evidence/screen-v1/members.json) 列明 [raw.zip](evidence/screen-v1/raw.zip) 的87成员、508,143B展开大小与每项SHA。ZIP本身124,648B，包含四个候选源文件、全部固定依赖源码快照、GNU命令/原始日志/ELF、未改基线、C oracle、所有正常结果和负控ELF。原ZIP及所有成员已逐字节验证。源码路径、真实工具版本、命令与运行身份以这些原始记录为准。
+summary.json（[存档](../../../../../../../docs/历史存档说明.md)） 给出实际结果；members.json（[存档](../../../../../../../docs/历史存档说明.md)） 列明 raw.zip（[存档](../../../../../../../docs/历史存档说明.md)） 的87成员、508,143B展开大小与每项SHA。ZIP本身124,648B，包含四个候选源文件、全部固定依赖源码快照、GNU命令/原始日志/ELF、未改基线、C oracle、所有正常结果和负控ELF。原ZIP及所有成员已逐字节验证。源码路径、真实工具版本、命令与运行身份以这些原始记录为准。
 
-首次封存辅助脚本把Path对象排序与字符串排序直接比较，因`source`/`source-snapshot`顺序差异而失败，尚未写入发布目录。随后只读诊断确认成员集合、CRC和每项原字节均正确，直接保留原ZIP并完成复制；没有重跑或改写功能结果。[失败与诊断回执](evidence/screen-v1/archive-failure.json) 保留这一过程。
+首次封存辅助脚本把Path对象排序与字符串排序直接比较，因`source`/`source-snapshot`顺序差异而失败，尚未写入发布目录。随后只读诊断确认成员集合、CRC和每项原字节均正确，直接保留原ZIP并完成复制；没有重跑或改写功能结果。失败与诊断回执（[存档](../../../../../../../docs/历史存档说明.md)） 保留这一过程。
 
 从仓库根使用已有GNU工具链及Python 3.10+，选一个新的仓库外输出目录；复现时按实时协作预算绑定一核：
 

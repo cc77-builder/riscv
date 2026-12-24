@@ -83,7 +83,7 @@ taskset -c 2 python3 -B "$NORM_SRC/consumer/api.py" \
 
 ## 4. 原字节恢复与离线复算
 
-[evidence/index.json](evidence/index.json) 给出分片包、ZIP、manifest 和复算报告的真实摘要。使用既有 [restore.py](../restore.py) 重组 ZIP，再用 [archive.py](../archive.py) 完整解包核验：
+evidence/index.json（[存档](../../../../../../../../docs/历史存档说明.md)） 给出分片包、ZIP、manifest 和复算报告的真实摘要。使用既有 restore.py（[存档](../../../../../../../../docs/历史存档说明.md)） 重组 ZIP，再用 archive.py（[存档](../../../../../../../../docs/历史存档说明.md)） 完整解包核验：
 
 ```bash
 STAGES=team/optimizations/o2/r2-config-reuse/caller/runq-q288/forward-host/stages

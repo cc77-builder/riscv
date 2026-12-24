@@ -29,6 +29,6 @@ python3 -B team/optimizations/o2/result-width/audit.py \
 
 预期输出 `O2_R1_MAPPING_AUDIT_PASS`。新的输出保留实际命令与 Python 版本，比较时应比较 `profiles` 和输入身份，而不是要求整个运行记录字节相同。
 
-本轮工作目录：`/home/riscv/riscv-lab/o2-r1-result-width-20261021`。交付证据在 [evidence/20261021](evidence/20261021/manifest.json)。`audit-attempt-01.py` 是失败尝试快照，实际入口是本目录 `audit.py`。
+本轮工作目录：`/home/riscv/riscv-lab/o2-r1-result-width-20261021`。交付证据在 evidence/20261021（[存档](../../../docs/历史存档说明.md)）。`audit-attempt-01.py` 是失败尝试快照，实际入口是本目录 `audit.py`。
 
 成本数字是旧网表局部归因；只有 H1 新映射和验证通过后才能报告净节省。没有生产 RTL 改动，因此本轮没有重跑数学模型、FU、全核或性能测试，也没有改变 R0 基线锁。

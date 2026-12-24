@@ -2,7 +2,7 @@
 
 合同：`r2-s3-config-reuse-c-abi-v1`。本阶段从固定 firstdot C ABI 生成器建立候选，证明受限正常路径的状态语义，生成真实 RV64GCV 机器码并使用团队已有模型检查。**该阶段没有整核运行或周期资格，也不修改稳定默认。**
 
-来源提交：`c362ca74194f238afe7a84247ccd3e1cb7da36d2`。源码所有权与来源保持：只新增本目录，旧 firstdot/S1/S2、官方权威程序、RTL 和归档不改。精确父源码由 [candidate.py](candidate.py) 的 Git blob 清单锁定，新增代码和验证器另记录 SHA256。
+来源提交：`c362ca74194f238afe7a84247ccd3e1cb7da36d2`。源码所有权与来源保持：只新增本目录，旧 firstdot/S1/S2、官方权威程序、RTL 和归档不改。精确父源码由 candidate.py（[存档](../../../docs/历史存档说明.md)） 的 Git blob 清单锁定，新增代码和验证器另记录 SHA256。
 
 ## 1. 假设与范围
 

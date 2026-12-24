@@ -2,7 +2,7 @@
 
 2026-10-18完成旧轨迹分析，2026-10-19续接任务并核对工具身份、主机测试和结果。状态为 O2_OFFLINE_TRACE_FEASIBILITY_PASS；这是已封存O1/T14记录的再分析，没有新EMU运行或O2性能结果。
 
-最终结果以 [with-allocation-fate/trace-result.json](evidence/20261018-feasibility/with-allocation-fate/trace-result.json) 为准，SHA256为 42d927532ac25cd92cd89a2262503eac01256cdd20ce35c72019635d581dd8d6。分析工具为 [analyze_trace.py](analyze_trace.py)，SHA256为 e8de7d95f72383f53cc7d2bc048f4bece5240ceb8d5215f1393d1f82bbe6e2e1。
+最终结果以 with-allocation-fate/trace-result.json（[存档](../../docs/历史存档说明.md)） 为准，SHA256为 42d927532ac25cd92cd89a2262503eac01256cdd20ce35c72019635d581dd8d6。分析工具为 analyze_trace.py（[存档](../../docs/历史存档说明.md)），SHA256为 e8de7d95f72383f53cc7d2bc048f4bece5240ceb8d5215f1393d1f82bbe6e2e1。
 
 ## 输入与选择
 
@@ -55,8 +55,8 @@ ENQUEUE比正式接受数多：T14为1548（多12），O1为1581（多45）。�
 
 分析器默认从仓库内密封归档读取，不依赖原WSL绝对运行目录；可用 --archive 指定逐字节相同的归档目录。输出目录已存在会拒绝，避免覆盖历史证据。成功输出 O2_OFFLINE_TRACE_FEASIBILITY_PASS、24作业、96窗口、new_emu_executed=false。
 
-[主机测试回执](evidence/20261018-feasibility/host-01/verification.json)记录18项通过，覆盖窗口边界、CSR差值、同拍身份、重复等待、ROB复用、投机取消/环绕、跨窗口归属、归档破坏与缺失样本。测试工具和分析器源快照同时保存。
+主机测试回执（[存档](../../docs/历史存档说明.md)）记录18项通过，覆盖窗口边界、CSR差值、同拍身份、重复等待、ROB复用、投机取消/环绕、跨窗口归属、归档破坏与缺失样本。测试工具和分析器源快照同时保存。
 
 ## 版本记录
 
-初版 [trace-result.json](evidence/20261018-feasibility/trace-result.json) 只统计等待总数，保留其原始字节与工具SHA；它尚未细分分配最终归属，不作为当前归因结论。中断前已在新目录生成with-allocation-fate增强版，未覆盖初版。当前保存的工具源对应增强版，其快照位于host-01；初版工具没有单独源快照，不能声称可用当前源逐字重生成初版全部元数据。
+初版 trace-result.json（[存档](../../docs/历史存档说明.md)） 只统计等待总数，保留其原始字节与工具SHA；它尚未细分分配最终归属，不作为当前归因结论。中断前已在新目录生成with-allocation-fate增强版，未覆盖初版。当前保存的工具源对应增强版，其快照位于host-01；初版工具没有单独源快照，不能声称可用当前源逐字重生成初版全部元数据。

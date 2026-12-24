@@ -2,7 +2,7 @@
 
 **结论：固定旧 NEMU 参考库中的正常八次调用通过，既有 wrong-X 负控被完整数值比较拒绝。** 本次补上实际参考执行、普通返回、返回 CSR 和 fflags 的有限输入证据。香山整核、DiffTest、周期、完整应用和 PPA 资格仍未取得。
 
-本补件对应合同 `r2-s3-runq-rowlane32-reference-probe-v1`。原 [RESULT.md](RESULT.md) 与 [COST.md](COST.md) 保持首阶段快照；本次实际运行单独记录于 [summary.json](evidence/reference-v1/summary.json)，原始数据为 [raw.zip](evidence/reference-v1/raw.zip)，完整91成员清单为 [members.json](evidence/reference-v1/members.json)。
+本补件对应合同 `r2-s3-runq-rowlane32-reference-probe-v1`。原 [RESULT.md](RESULT.md) 与 [COST.md](COST.md) 保持首阶段快照；本次实际运行单独记录于 summary.json（[存档](../../../../../../../docs/历史存档说明.md)），原始数据为 raw.zip（[存档](../../../../../../../docs/历史存档说明.md)），完整91成员清单为 members.json（[存档](../../../../../../../docs/历史存档说明.md)）。
 
 ## 1. 原函数与原输入保持
 
@@ -53,6 +53,6 @@
 
 ZIP保存本次全部自有源快照、现成命令helper副本、新ELF/bin、工具输入身份、两套原始reference日志与寄存器/CSR/RAM dump、比较器和回执。91个成员逐字节SHA核验通过，展开共3182732字节。最初归档汇总把展开字节数计算为0；原汇总与仅更正该元数据的记录均保存在summary中，ZIP未重建、参考未重跑。
 
-复现还需保留父 [screen-v1/raw.zip](evidence/screen-v1/raw.zip)（SHA `7a26ca8ae38603a125c3105ccebe741df709e19eb245d0e843b66db001005d1c`）以及 `runtime-inputs.json`、`build/build.json` 指定的固定NEMU/AM/GNU外部依赖。固定源在ZIP的 `reference-probe-01/source-inputs/`；实际一次性调用脚本在 `control/probe-launch-v1.py`。新目录的生成/执行仍须遵守当前资源协调及一次性路径检查。
+复现还需保留父 screen-v1/raw.zip（[存档](../../../../../../../docs/历史存档说明.md)）（SHA `7a26ca8ae38603a125c3105ccebe741df709e19eb245d0e843b66db001005d1c`）以及 `runtime-inputs.json`、`build/build.json` 指定的固定NEMU/AM/GNU外部依赖。固定源在ZIP的 `reference-probe-01/source-inputs/`；实际一次性调用脚本在 `control/probe-launch-v1.py`。新目录的生成/执行仍须遵守当前资源协调及一次性路径检查。
 
 本次新NEMU为2次，新EMU为0次。未新增目标完整ABI poison、精确访问足迹仪器、NaN/Inf或非RNE覆盖；原有限模型的相应证明范围单独保留。packing只用于fixture准备，没有目标机packing计时。下一步是否值得进入整核性能比较，应结合实际更强RVV结果和资源安排另行判断；静态指令/uop减少及本参考执行时间均不能当作完整应用收益。

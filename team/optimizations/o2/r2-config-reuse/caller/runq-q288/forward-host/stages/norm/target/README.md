@@ -56,7 +56,7 @@ taskset -c 0,1,2,3 python3 -B \
   --expected-manifest-sha256 "$FIRST_MANIFEST_SHA256" --output "$AUDIT_OUTPUT" --jobs 4
 ```
 
-本批已发布的50片在 [../evidence/first-token/](../evidence/first-token/)，逐文件摘要与限定资格见 [../evidence/index.json](../evidence/index.json)。恢复现有证据可先执行：
+本批已发布的50片在 [../evidence/first-token/](../evidence/first-token/)，逐文件摘要与限定资格见 ../evidence/index.json（[存档](../../../../../../../../../docs/历史存档说明.md)）。恢复现有证据可先执行：
 
 ```bash
 STAGES=team/optimizations/o2/r2-config-reuse/caller/runq-q288/forward-host/stages

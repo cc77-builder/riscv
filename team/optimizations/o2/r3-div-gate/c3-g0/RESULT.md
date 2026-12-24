@@ -112,8 +112,8 @@ F_F = P_F AND ready_INT AND ready_FP
 - 本轮记录 ID：C3-G0-20261025-01。它是评审/抽象控制记录，不是新的跑分硬件版本。
 - [协议审查与源代码锚点](evidence/candidate-review/REPORT.md)。
 - [价值、机会成本与历史数据审查](evidence/value-review/VALUE_REVIEW.md)。
-- [新抽象控制原始数据](evidence/candidate-review/control-variants-01.json)、[运行命令和退出码](evidence/candidate-review/command-01.json)。
-- [旧共享网络连接证据](evidence/candidate-review/old-hold-shared-net.json)、[来源恢复核对](evidence/candidate-review/g0-source-reuse-audit-resolved.json)。
+- [新抽象控制原始数据](evidence/candidate-review/control-variants-01.json)、运行命令和退出码（[存档](../../../../docs/历史存档说明.md)）。
+- 旧共享网络连接证据（[存档](../../../../docs/历史存档说明.md)）、来源恢复核对（[存档](../../../../docs/历史存档说明.md)）。
 - [本轮证据 manifest](evidence/manifest.json)、[评审范围](REVIEW_SCOPE.md)。
 
 工程数据档案追加本轮记录，前19条逐字段保留。没有新增 C3 面积、STA、全核周期或功耗数据。

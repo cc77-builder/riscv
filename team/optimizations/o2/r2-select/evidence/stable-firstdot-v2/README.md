@@ -11,7 +11,7 @@
 **`R5_FIRSTDOT_STABLE_SOURCE_PACKAGE_PASS`。** 2026-10-26
 01:08:41～01:09:20（UTC+08:00）在独立WSL原生目录真实执行；
 交付归档于01:15:47完成全部成员恢复与原字节比较。完整结果见
-[result.json](result.json)，封存及路径定位见[delivery.json](delivery.json)。
+result.json（[存档](../../../../../docs/历史存档说明.md)），封存及路径定位见delivery.json（[存档](../../../../../docs/历史存档说明.md)）。
 
 | 实际检查 | 结果 |
 | --- | --- |
@@ -41,7 +41,7 @@ SHA256均在result中。本轮总CPU预算≤4，正式验证约束到4个可用
 V2前三个整块默认firstdot/reuse/vdot，K13默认firstdot/reuse/RVV；
 8个源码别名不增加ELF符号或运行时分派。完整选择由原矩阵所有8候选/形状、
 每候选12正式窗推导，详见
-[机器可读清单](../../FIRSTDOT_STABLE_MANIFEST.json)。
+机器可读清单（[存档](../../../../../docs/历史存档说明.md)）。
 
 4×8包内firstdot/RVV历史均值187.75拍，公平比较保留同轮最快合格S1/RVV的
 187.50拍。两者在清单和验证器中分别记录；负控实际将包内均值改成187.50并
@@ -59,9 +59,9 @@ V2前三个整块默认firstdot/reuse/vdot，K13默认firstdot/reuse/RVV；
 | V2静态库 | `9e12de07d363a2627d7d33cff401da257c30487d59b3a3f7029bb3a262fbd33e` |
 | 原始交付ZIP | `be5c4be275d5469487b2b933e84d6e6cc3f2686ef8c74d45429587b76025e0c9` |
 
-归档[verification.zip](verification.zip)为360,701字节，426成员，
+归档verification.zip（[存档](../../../../../docs/历史存档说明.md)）为360,701字节，426成员，
 解压共1,341,806字节；每项成员长度和SHA见
-[archive-manifest.json](archive-manifest.json)。全部成员实际写入新的
+archive-manifest.json（[存档](../../../../../docs/历史存档说明.md)）。全部成员实际写入新的
 `sealed-recovery-01`目录，并与原输出逐字节比较通过。`.gitattributes`
 将ZIP标为binary，避免文本换行过滤破坏归档。
 

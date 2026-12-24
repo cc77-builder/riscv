@@ -95,7 +95,7 @@ taskset -c 3 python3 -B "$module/api.py" run --build "$work/api-build" \
 
 生成目录提供实际 GNU 链接使用的 `source/consumer.c`、`consumer.inc`、头文件和原 `upstream/runq.c`，以及独立 `consumer-w2.o`。核心对象不包含 oracle、快照、报告或计时回调；验证包装单独链接它。原始生成器/官方源码的身份与许可证保持。
 
-[api.py](api.py) 直接链接这个已合格对象，不重编译核心；从固定旧双状态 harness 完整可逆派生。它增加新 pack 的 NULL、长度少 1 和未对齐指针三组失败初始化与恢复检查；最终须观察到 13 次 forward 拒绝、5 次失败 init、6 次有效 init、5 次有效 forward 和六对完整状态快照。八项内存 dump 覆盖两个带保护区的 live state、完整快照及全部五份模型；TLS/errno、RNE、flags 与模型不可变性同时检查。大快照只属于测试镜像，不是调用者必须保留的运行存储。
+api.py（[存档](../../../../../../../../docs/历史存档说明.md)） 直接链接这个已合格对象，不重编译核心；从固定旧双状态 harness 完整可逆派生。它增加新 pack 的 NULL、长度少 1 和未对齐指针三组失败初始化与恢复检查；最终须观察到 13 次 forward 拒绝、5 次失败 init、6 次有效 init、5 次有效 forward 和六对完整状态快照。八项内存 dump 覆盖两个带保护区的 live state、完整快照及全部五份模型；TLS/errno、RNE、flags 与模型不可变性同时检查。大快照只属于测试镜像，不是调用者必须保留的运行存储。
 
 ### 完整支持序列的独立补充
 
@@ -119,7 +119,7 @@ taskset -c 3 python3 -B "$module/sequence_run.py" run \
 
 ## 原字节恢复与离线复核
 
-[evidence.py](evidence.py) 只为已闭合的输出准备精确副本、补齐当时 `runtime-inputs.json` 所固定的源码闭包，再调用原 [archive.py](../archive.py) 的 SHA256 对象去重。没有图像或 dump 重建配方；相同完整文件共用一个对象，不同文件保持各自原字节。20 MiB 分片使用原 [restore.py](../restore.py) 拼回同一 ZIP。
+evidence.py（[存档](../../../../../../../../docs/历史存档说明.md)） 只为已闭合的输出准备精确副本、补齐当时 `runtime-inputs.json` 所固定的源码闭包，再调用原 archive.py（[存档](../../../../../../../../docs/历史存档说明.md)） 的 SHA256 对象去重。没有图像或 dump 重建配方；相同完整文件共用一个对象，不同文件保持各自原字节。20 MiB 分片使用原 restore.py（[存档](../../../../../../../../docs/历史存档说明.md)） 拼回同一 ZIP。
 
 证据索引给出每包的 manifest 与 ZIP SHA。`published_parts` 指向所选 `evidence/<包名>`；`published_zip_sha`、`published_manifest_sha` 从该包的索引记录取值；`joined`、`restored`、`fresh_recheck` 必须是源码之外尚不存在的新目录。先恢复原归档，再按包类型复算：
 

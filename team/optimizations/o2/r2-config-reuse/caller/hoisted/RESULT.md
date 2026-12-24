@@ -1,6 +1,6 @@
 # 8×32 普通 C caller：指针缓存与五类 RVV 的完整窗口筛选
 
-操作：`20261025-LiZufan001-r2s3-hoisted-0326`，@LiZufan001 / Pro 主 Agent 实现，独立 Agent 只读审查。实验源码基点 `2329b79610d25d2f242391847ecd5b70e1bbace9`；本文件随成果提交，承载提交由 Git 历史定位。实际运行定位与接续见 [handoff.json](evidence/handoff.json)。
+操作：`20261025-LiZufan001-r2s3-hoisted-0326`，@LiZufan001 / Pro 主 Agent 实现，独立 Agent 只读审查。实验源码基点 `2329b79610d25d2f242391847ecd5b70e1bbace9`；本文件随成果提交，承载提交由 Git 历史定位。实际运行定位与接续见 handoff.json（[存档](../../../../../docs/历史存档说明.md)）。
 
 ## 1. 结论与采用范围
 
@@ -118,9 +118,9 @@ R5/G5 默认和现有公共库保持原身份。这里交付的是固定 8×32�
 
 六包共684个原始载荷文件、169046893字节。另有71份support来源、242693原始字节；support.zip为75316字节，SHA256 `923be66f2be4ec0b77ed1f1b2c64f0912583078c00b6d1eea2af0e7183a034fa`。整个screen-v2目录20个文件、12400019字节，跨系统与工作树复制逐字节核验。
 
-[索引](evidence/screen-v2/index.json) SHA256：`38c2b5b1613a849272cbe1d5e1e9dd9db2596eef4660a7881a92a56137505173`。
+索引（[存档](../../../../../docs/历史存档说明.md)） SHA256：`38c2b5b1613a849272cbe1d5e1e9dd9db2596eef4660a7881a92a56137505173`。
 
-[整组复算报告](evidence/matrix-recheck-01.json) SHA256：`2c036ead065edcfe6c4edd18ccc7fd9f1e192576250a535bdc7a12ffd8cb3f6b`；[封存回执](evidence/pack-01.json)、[交付状态](evidence/delivery-state-01.json)及[执行回执](evidence/delivery-execution.json)一并保留。
+整组复算报告（[存档](../../../../../docs/历史存档说明.md)） SHA256：`2c036ead065edcfe6c4edd18ccc7fd9f1e192576250a535bdc7a12ffd8cb3f6b`；封存回执（[存档](../../../../../docs/历史存档说明.md)）、交付状态（[存档](../../../../../docs/历史存档说明.md)）及执行回执（[存档](../../../../../docs/历史存档说明.md)）一并保留。
 
 各案例三件归档保存必要 GNU 产物/命令、构建源码、输入闭包、实际负控/恢复/重放回执和原始日志；临时对象、缓存和重复反汇编不重复入包。support 保存跨案例检查、实际启动脚本、完整 campaign 状态与执行回执。索引中的 helpers、归档长度与 SHA256 用于完整身份核验；已执行与未执行资格分别表示。
 

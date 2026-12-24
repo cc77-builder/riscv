@@ -36,7 +36,7 @@
 
 原运行目录：`/home/lizufan/riscv-lab/r5-firstdot-20261026-0056/runs/dot16-nemu-reference-20261106-0105`。两库和完整构建对象保留于各feature归档目录；旧reference未被替换。
 
-原始[审查包](evidence/reference-api-v1/raw.zip)为388104字节，SHA为 `99eef701f03d62cc00a4ccb1a35095dd687bbdbab083e032d07ef237d6c3a0cd`，包括artifact-manifest和100个逐bytes/SHA核验成员。已落仓证据见 [`evidence/reference-api-v1/artifact-manifest.json`](evidence/reference-api-v1/artifact-manifest.json)；其中包含controls、各阶段state、原stdout/stderr、实际nemu.config/autoconf、源快照、post-audit及operation-receipts。源码控制身份以controls SHA `0834842dae2e35bfb76632e8c0d8a9f89fd7fcd1bcc522c8b6b39ede2baf78bb` 为准。
+原始审查包（[存档](../../../../docs/历史存档说明.md)）为388104字节，SHA为 `99eef701f03d62cc00a4ccb1a35095dd687bbdbab083e032d07ef237d6c3a0cd`，包括artifact-manifest和100个逐bytes/SHA核验成员。已落仓证据见 `evidence/reference-api-v1/artifact-manifest.json`（[存档](../../../../docs/历史存档说明.md)）；其中包含controls、各阶段state、原stdout/stderr、实际nemu.config/autoconf、源快照、post-audit及operation-receipts。源码控制身份以controls SHA `0834842dae2e35bfb76632e8c0d8a9f89fd7fcd1bcc522c8b6b39ede2baf78bb` 为准。
 
 post-audit核对2507项源码/生成输入身份，旧reference仍为8af。-MMD未记录系统头，ldd-r仅证明当次链接解析成功，不能据此声称系统头/系统动态库的完整字节冻结。空flash路径提示保留在原日志中；本次RAM注入API不验证flash启动。
 

@@ -6,7 +6,7 @@
 
 ## 实际执行与输入身份
 
-[status.json](status.json) 记录新 `core-build-02/cwd/build/emu` 的真实运行，终态为 `PACKED_WS_EIGHT_WINDOW_TARGET_PASS`：`process_started=true`、exit 0、输入身份未变、进程回收且进程组不存在。CPU affinity 为 `[1]`（单核）、nice5，seed1、128 MB RAM、4,000,000 guest cycle 保护；未修改 RTL 或软件算法。
+status.json（[存档](../../../../../../../../../docs/历史存档说明.md)） 记录新 `core-build-02/cwd/build/emu` 的真实运行，终态为 `PACKED_WS_EIGHT_WINDOW_TARGET_PASS`：`process_started=true`、exit 0、输入身份未变、进程回收且进程组不存在。CPU affinity 为 `[1]`（单核）、nice5，seed1、128 MB RAM、4,000,000 guest cycle 保护；未修改 RTL 或软件算法。
 
 状态起止为 **04:07:42.031246–04:19:42.680116 UTC**，相隔 **720.648870 秒，约12分钟**。这是包含仿真和检查的宿主耗时，不是芯片执行时间，也不是硬件加速比。
 
@@ -25,7 +25,7 @@
 
 ## 八个窗口与四组均值
 
-实际测量顺序为 **P、N、packedP、packedN、packedN、packedP、N、P**，即 `[1,2,3,4,4,3,2,1]`。下表每行列出该方法两次出现时的全部周期样本；均值直接由这八个新样本计算，依据为 [checks.json](checks.json)。
+实际测量顺序为 **P、N、packedP、packedN、packedN、packedP、N、P**，即 `[1,2,3,4,4,3,2,1]`。下表每行列出该方法两次出现时的全部周期样本；均值直接由这八个新样本计算，依据为 checks.json（[存档](../../../../../../../../../docs/历史存档说明.md)）。
 
 | 方法 | 实现 | 第一次 cycles | 第二次 cycles | 平均 cycles | 每窗 instret |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -52,8 +52,8 @@
 
 ## 已闭合归档
 
-[raw.zip](raw.zip) 为 **172,225 B**，SHA-256 `709b6de063b1bc97dcaaea00d89d6a6b087c80f0503af9fcf7da772ec4b7dd57`；含 **17 个原始 payload 文件 / 3,267,086 B**，省略文件数为0。归档 manifest SHA 为 `0ab1f04c3f8cdc63ad2634fc6678beb6ee480ebd120c7d4f5920598000ff9bb2`。
+raw.zip（[存档](../../../../../../../../../docs/历史存档说明.md)） 为 **172,225 B**，SHA-256 `709b6de063b1bc97dcaaea00d89d6a6b087c80f0503af9fcf7da772ec4b7dd57`；含 **17 个原始 payload 文件 / 3,267,086 B**，省略文件数为0。归档 manifest SHA 为 `0ab1f04c3f8cdc63ad2634fc6678beb6ee480ebd120c7d4f5920598000ff9bb2`。
 
-[audit.json](audit.json)（972 B，SHA `243d76a612d7837a5d894b6032d37e1b31dbed9a6d5d90501ed6bf209d470286`）记录全部成员 SHA/CRC、源库存及内容未变、457 pins 实际核验，以及32168／32169两个进程组均不存在。归档阶段没有新 EMU 运行或构建；这不改变此前目标已经真实执行的事实。
+audit.json（[存档](../../../../../../../../../docs/历史存档说明.md)）（972 B，SHA `243d76a612d7837a5d894b6032d37e1b31dbed9a6d5d90501ed6bf209d470286`）记录全部成员 SHA/CRC、源库存及内容未变、457 pins 实际核验，以及32168／32169两个进程组均不存在。归档阶段没有新 EMU 运行或构建；这不改变此前目标已经真实执行的事实。
 
 审计固定的 status SHA 为 `1b20be409bbb90373900739bf2eccde4e418f5d062bc33d19d981529d6cbefd0`，checks SHA 为 `66b30e06cb5a39f57e3790210dc3b2aa741d7a01a8230857c8d556d164e7bb4d`，二者与本文引用原件一致。归档通过仅说明这批证据保存完整，不新增运行资格或独立重建能力。

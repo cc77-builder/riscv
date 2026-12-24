@@ -4,7 +4,7 @@
 
 **在既有合成模型、规定共同 prepare 后，G 与 GQ 的新同镜像均通过固定 p0/token1 的首次完整 forward 参考验证；GQ 的窗口退休指令比 G 少 391,067 条，减少 8.09865%。本组合尚无新目标 EMU、香山周期或完整应用加速比结论。**
 
-本记录的机器可读入口为 [REFERENCE.json](REFERENCE.json)，规格与边界见 [CONTRACT.md](CONTRACT.md)，量化函数自身的独立资格见 [上一级 RESULT](../RESULT.md)。源码、完整原始状态、进程回执、失败记录及来源清单在 [紧凑证据包](evidence/g-gq-consumer-reference-01.zip) 与 [完整原始文件清单](evidence/manifest.json)。
+本记录的机器可读入口为 [REFERENCE.json](REFERENCE.json)，规格与边界见 [CONTRACT.md](CONTRACT.md)，量化函数自身的独立资格见 [上一级 RESULT](../RESULT.md)。源码、完整原始状态、进程回执、失败记录及来源清单在 紧凑证据包（[存档](../../../../../../../../../docs/历史存档说明.md)） 与 完整原始文件清单（[存档](../../../../../../../../../docs/历史存档说明.md)）。
 
 ## 实际结果与比较口径
 

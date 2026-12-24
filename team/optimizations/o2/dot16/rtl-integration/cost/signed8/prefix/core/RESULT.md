@@ -41,7 +41,7 @@ smoke 状态区间为 `03:20:25.020517`–`03:21:22.353701 UTC`，共 57.333184 
 
 使用原六例 BIN、flash、固定 feature1 NEMU、128 MB RAM、seed=1、300000 cycle 保护。日志有唯一 BEGIN、六例逐项 PASS、最终 `cases=6 dot8=2 dot16=4 failures=0`、正确 reference、实际 DiffTest 启用标记及 GOOD TRAP；未见原门禁覆盖的失败标记。原始 guest cycle 57336 只说明此次运行在保护上限内，不作为应用性能指标。
 
-smoke 完整归档 [smoke-02/raw.zip](smoke-02/raw.zip) 为 **288,894 B**，SHA `d1f11eec2208bdf829d28830ad28c3eb23c09b9405ed8f286a195c784b3f90fe`。包内为 **28 原始文件 / 6,259,039 B**，加一份 manifest 共29成员；CRC、逐成员 SHA 与落盘字节已核对。归档审计见 [smoke-02/audit.json](smoke-02/audit.json)，实质复核见 [ACTUAL_REVIEW.md](smoke-02/run-journal-01/ACTUAL_REVIEW.md)。原始依据包括包内 `runtime-inputs.json`、`abi-run.log`、`abi-layout.json`、`run.log` 和五命令日志；[运行与收集记录](smoke-02/run-journal-01/) 保存 `launch.py`、`launch.ps1`、`collect.py`、`collect.ps1` 及 [host-receipts.json](smoke-02/run-journal-01/host-receipts.json)。
+smoke 完整归档 smoke-02/raw.zip（[存档](../../../../../../../../docs/历史存档说明.md)） 为 **288,894 B**，SHA `d1f11eec2208bdf829d28830ad28c3eb23c09b9405ed8f286a195c784b3f90fe`。包内为 **28 原始文件 / 6,259,039 B**，加一份 manifest 共29成员；CRC、逐成员 SHA 与落盘字节已核对。归档审计见 smoke-02/audit.json（[存档](../../../../../../../../docs/历史存档说明.md)），实质复核见 [ACTUAL_REVIEW.md](smoke-02/run-journal-01/ACTUAL_REVIEW.md)。原始依据包括包内 `runtime-inputs.json`、`abi-run.log`、`abi-layout.json`、`run.log` 和五命令日志；[运行与收集记录](smoke-02/run-journal-01/) 保存 `launch.py`、`launch.ps1`、`collect.py`、`collect.ps1` 及 host-receipts.json（[存档](../../../../../../../../docs/历史存档说明.md)）。
 
 新增结论仅为 `fullcore_smoke_qualified=true`；`fullcore_qualified`、`application_performance_qualified`、`ppa_qualified` 保持 false。
 
@@ -52,11 +52,11 @@ smoke 完整归档 [smoke-02/raw.zip](smoke-02/raw.zip) 为 **288,894 B**，SHA 
 | 文件 | 字节数 | SHA-256 |
 | --- | ---: | --- |
 | [build-02/raw.zip](build-02/raw.zip) | 31,214,736 | `2349b27a4f5ef7ad8cba3dd451e6fb49adcb7c1a5733b43f7b1810a9043829f8` |
-| [build-02/audit.json](build-02/audit.json) | 2,569 | `79c61ca85a6b667458e279b03c258af961860d798c6ef98c95c2a0650fe77c5e` |
+| build-02/audit.json（[存档](../../../../../../../../docs/历史存档说明.md)） | 2,569 | `79c61ca85a6b667458e279b03c258af961860d798c6ef98c95c2a0650fe77c5e` |
 
 包内包含 **1711 个 payload 文件 / 208,239,924 B**，再加两份 manifest，共 **1713 成员**。其中生成文件1687个（包含本次 EMU 与所选 RTL 等，FIR 等未选项除外），另有13个构建控制文件、7个旧构建失败文件及4个审查文件。入包成员的 SHA、CRC 及源未变核对已经闭合；归档行为本身不新增功能、性能或 PPA 资格。
 
-这是**选择归档**，没有装入全部约2.6 GB构建原件。[archive-selection.json](build-02/archive-selection.json) 逐项列出另 **1035 个生成文件 / 2,415,811,194 B** 的未入包范围；本次归档未重新计算这些文件的内容 SHA，不能把它们算进入包成员的内容核验结论。实际成员见 [archive-members.json](build-02/archive-members.json)，归档前库存见 [source-inventory-before.json](build-02/source-inventory-before.json)；归档实现、选择说明与原回执分别见 [archive.py](build-02/archive.py)、[PREPARATION.json](build-02/PREPARATION.json) 和 [host-receipts.json](build-02/host-receipts.json)。
+这是**选择归档**，没有装入全部约2.6 GB构建原件。archive-selection.json（[存档](../../../../../../../../docs/历史存档说明.md)） 逐项列出另 **1035 个生成文件 / 2,415,811,194 B** 的未入包范围；本次归档未重新计算这些文件的内容 SHA，不能把它们算进入包成员的内容核验结论。实际成员见 archive-members.json（[存档](../../../../../../../../docs/历史存档说明.md)），归档前库存见 source-inventory-before.json（[存档](../../../../../../../../docs/历史存档说明.md)）；归档实现、选择说明与原回执分别见 archive.py（[存档](../../../../../../../../docs/历史存档说明.md)）、PREPARATION.json（[存档](../../../../../../../../docs/历史存档说明.md)） 和 host-receipts.json（[存档](../../../../../../../../docs/历史存档说明.md)）。
 
 **原 native 构建树及原件全部保留**，包括未入包文件和必要路径依赖。该包用于证据保存与追溯，恢复仍依赖冻结源码、工具、classpath/资源和实际构建路径；它不是可脱离原环境独立重建或运行的 standalone 包，不能据此删除原构建树。
 

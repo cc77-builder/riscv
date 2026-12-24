@@ -26,13 +26,13 @@
 
 仅本地提交，无GitHub推送。原始工作根：/home/riscv/riscv-lab/o2-r3-div-gate-fullcore-20261024。
 
-查看[合同](CONTRACT.md)、[封存清单](evidence/20261024-fullcore/archive-manifest.json)；原始命令、退出码、日志及生成物哈希随证据保存。
+查看[合同](CONTRACT.md)、封存清单（[存档](../../../../docs/历史存档说明.md)）；原始命令、退出码、日志及生成物哈希随证据保存。
 
 ## 交付复核（2026-10-25，UTC+08:00）
 
 实际全核执行及Linux严格复算于2026-10-24 23:58完成，交付复核跨至10月25日。
-[归档](evidence/20261024-fullcore/archive-manifest.json)包含319份载荷：原文230472792字节，封存18699120字节；manifest SHA256为3d81f60cf9d71ee545545549ae7ac218dad9c51c8a01263abbc7b9a8e2320b2f。
-[Linux便携复核](reviews/portable-linux.json)与[Windows原生复核](reviews/portable-windows.json)均通过，结果逐字段一致：13条完整轨迹、1条预期bit100拒错截断轨迹。
+归档（[存档](../../../../docs/历史存档说明.md)）包含319份载荷：原文230472792字节，封存18699120字节；manifest SHA256为3d81f60cf9d71ee545545549ae7ac218dad9c51c8a01263abbc7b9a8e2320b2f。
+Linux便携复核（[存档](../../../../docs/历史存档说明.md)）与Windows原生复核（[存档](../../../../docs/历史存档说明.md)）均通过，结果逐字段一致：13条完整轨迹、1条预期bit100拒错截断轨迹。
 便携复核只验证封存字节、原始退出码／日志绑定及O2轨迹，不重新执行EMU/NEMU，也不代替前文Linux严格架构／输入来源复核。
 
 相对原H1，429份硬件输入中只有ExeUnit.scala变化，21236份依赖相同；生成的VDotElastic、VIDiv、VFDivSqrt、ClockGate四个子模块逐字节相同，修复位于真实父级ExeUnit_17。

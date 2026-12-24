@@ -10,7 +10,7 @@
 
 硬件提交为 8b5024fcbd96986871cc40ce8c9fb71a67c495eb；新 EMU SHA256 为 e37b3c267cae29036bda0b6952a17db2523ca0b3a573d45281341d4207df8747。当前 repo/build/emu 是 H1，原 B0 构建完整保留在 /home/riscv/riscv-lab/o2-b0-build-before-h1-20261021，R0 锁仍绑定 B0。
 
-[封存清单](evidence/20261021-fullcore/archive-manifest.json) 收录 300 份载荷，原始 230,185,700 字节、存储 18,431,410 字节。Linux 与 Windows 原生便携复算均通过，核对 13 条完整轨迹和 1 条预期故障截断轨迹。便携复算只做归档字节和轨迹审计，不重新执行 EMU/NEMU；完整来源与架构检查以本轮 Linux 严格重审为准。
+封存清单（[存档](../../../../../docs/历史存档说明.md)） 收录 300 份载荷，原始 230,185,700 字节、存储 18,431,410 字节。Linux 与 Windows 原生便携复算均通过，核对 13 条完整轨迹和 1 条预期故障截断轨迹。便携复算只做归档字节和轨迹审计，不重新执行 EMU/NEMU；完整来源与架构检查以本轮 Linux 严格重审为准。
 
 ## 复核与定位
 
@@ -23,6 +23,6 @@
       --core-campaign core-01 --supplement-campaign supplements-01 \
       --output /tmp/h1-portable-new-review.json
 
-输出使用新的文件名。[Linux 复核回执](reviews/20261021/portable-linux.json)、[Windows 原生复核回执](reviews/20261021/portable-windows.json)及[双平台命令记录](reviews/20261021/review.json)保留实际结果；Windows 交付目录另有逐文件清单。便携复核回执在归档之外保存，原封存字节保持不变。
+输出使用新的文件名。Linux 复核回执（[存档](../../../../../docs/历史存档说明.md)）、Windows 原生复核回执（[存档](../../../../../docs/历史存档说明.md)）及双平台命令记录（[存档](../../../../../docs/历史存档说明.md)）保留实际结果；Windows 交付目录另有逐文件清单。便携复核回执在归档之外保存，原封存字节保持不变。
 
 下一项是 B0/H1 同镜像周期不退化检查。本轮未运行新性能 A/B，未改变默认开关，未推送 GitHub；整项 R1、独立成员复现和最终采用仍待后续验收。原有面积/参考时序结论保持不变，正式报告继续后置。

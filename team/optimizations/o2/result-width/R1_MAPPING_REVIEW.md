@@ -19,7 +19,7 @@
 | FU `o2-fu-map-01/mapped.json` | `403fb37c06fdadc59ffbac807c017a56bbda44fad99ffd83db9778eb4665445a` |
 | 父级 `o2-parent-map-01/mapped.json` | `11a2cdd7528d92816466eb3657cab76fab8383cb24200f5cfcdcac005c1a7557` |
 
-完整身份和原始路径见 [provenance-and-validation.json](evidence/20261021/provenance-and-validation.json)。
+完整身份和原始路径见 provenance-and-validation.json（[存档](../../../docs/历史存档说明.md)）。
 
 ## 2. 实际触发器数量
 
@@ -82,7 +82,7 @@ H1 的目标是减少存储和保持逻辑，保留无停顿首响应 2 拍、II
 - 初版审查器因父级共享 INV 触发独占性断言而停止，原脚本和失败日志保留。修正为区分独占/共享并补充测试后通过；不是忽略失败继续计入面积。
 - 这些是**网表审查和主机检查**，不代表新 RTL、FU、父级或全核验证完成。没有代签团队成员 ACK。
 
-证据入口：[mapping-audit-02.json](evidence/20261021/mapping-audit-02.json)，保留每一位对应的 DFF、D 输入及反馈单元；运行和失败记录也在同目录。旧 O4 大网表继续复用封存材料，不重复提交。
+证据入口：mapping-audit-02.json（[存档](../../../docs/历史存档说明.md)），保留每一位对应的 DFF、D 输入及反馈单元；运行和失败记录也在同目录。旧 O4 大网表继续复用封存材料，不重复提交。
 
 ## 7. 下一步
 

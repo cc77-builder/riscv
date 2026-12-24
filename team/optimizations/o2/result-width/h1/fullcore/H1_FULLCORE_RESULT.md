@@ -27,4 +27,4 @@ MinimalConfig、单核/单线程EMU、O2与O2/T13观察开启；两编译线程�
 
 原始证据根：/home/riscv/riscv-lab/o2-h1-fullcore-20261021。核心证据为campaign-state、build-01、core-01、supplements-01、recheck-01及final-validation.json。
 
-可复现命令见[合同](CONTRACT.md)、launch.py与归档；已完成campaign不可重复启动。新运行应使用新目录。归档入口[evidence/20261021-fullcore/archive-manifest.json](evidence/20261021-fullcore/archive-manifest.json)；归档字节/便携轨迹复核不等于重新运行EMU，也不代替Linux来源核验。
+可复现命令见[合同](CONTRACT.md)、launch.py与归档；已完成campaign不可重复启动。新运行应使用新目录。归档入口evidence/20261021-fullcore/archive-manifest.json（[存档](../../../../../docs/历史存档说明.md)）；归档字节/便携轨迹复核不等于重新运行EMU，也不代替Linux来源核验。

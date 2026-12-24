@@ -97,7 +97,7 @@ FileNotFoundError
 
 ## 5. 证据与复现入口
 
-`evidence/reference-v1/` 保存构建、五参考及至 preflight-03 的原字节元数据、原始外层进程回执和 SHA 清单。[evidence/preflight-v1/raw.zip](evidence/preflight-v1/raw.zip)和[清单](evidence/preflight-v1/manifest.json)保存24份来源、04失败、05成功及实际执行脚本/物理身份原记录；zip为424092字节，SHA `ac77797a378d8ea1e4c946a78558d7e9b00e4b00cd38400dfd61ae9a8f5ac064`。所有原始目录仍保留在上述运行根及下述 Windows 回读目录。它是元数据交付；完整 ELF、raw 镜像、五例逐字节 dumps、日志、运行输入和所有失败目录仍保存在上述 WSL 运行根，不在此重复复制大文件。
+`evidence/reference-v1/` 保存构建、五参考及至 preflight-03 的原字节元数据、原始外层进程回执和 SHA 清单。evidence/preflight-v1/raw.zip（[存档](../../../../../../../docs/历史存档说明.md)）和清单（[存档](../../../../../../../docs/历史存档说明.md)）保存24份来源、04失败、05成功及实际执行脚本/物理身份原记录；zip为424092字节，SHA `ac77797a378d8ea1e4c946a78558d7e9b00e4b00cd38400dfd61ae9a8f5ac064`。所有原始目录仍保留在上述运行根及下述 Windows 回读目录。它是元数据交付；完整 ELF、raw 镜像、五例逐字节 dumps、日志、运行输入和所有失败目录仍保存在上述 WSL 运行根，不在此重复复制大文件。
 
 Windows 轻量回读副本和各次启动脚本位于：
 
@@ -164,7 +164,7 @@ D:\Projects\competitions\2026-10-CIE-RISCV-XiangShan\runs\first-forward-rvv-2026
 
 ### 7.3 原始证据与读回
 
-本次完整轻量证据包为 [evidence/target-v1/raw.zip](evidence/target-v1/raw.zip)，配套 [manifest.json](evidence/target-v1/manifest.json) 与 [external-operation.json](evidence/target-v1/external-operation.json)。
+本次完整轻量证据包为 evidence/target-v1/raw.zip（[存档](../../../../../../../docs/历史存档说明.md)），配套 manifest.json（[存档](../../../../../../../docs/历史存档说明.md)） 与 external-operation.json（[存档](../../../../../../../docs/历史存档说明.md)）。
 
 | 文件 | 字节数 | SHA256 |
 | --- | ---: | --- |
@@ -211,8 +211,8 @@ Windows交付暂存为同名run根 `target-evidence-01`；原运行记录为WSL 
 
 主端使用原16位十六进制字与BigInt复算 `c1-c0`、`i1-i0`，原值及SHA见[PQ_TARGET_INTERRUPTED.json](PQ_TARGET_INTERRUPTED.json)。计数差只用于后续研究优先级，不能据其宣布目标正确性、正式性能、生产采用或跨ELF加速比。原state/raw没有重写为PASS，没有重跑旧guest。
 
-[失败证据包](evidence/pq-interrupted-v1/raw.zip)为1,916,252B，SHA `e3c39cbc5b4369f67377522b1d46433b131fc6194ed38123b5bf9c38a5e2251e`；[清单](evidence/pq-interrupted-v1/manifest.json)完整记录136个收录成员及2个保留在原路径的大镜像。包内包含两臂完整stdout/stderr、原状态、运行闭包、profile、owner记录和本轮读回；逐成员CRC/SHA与来源前后身份通过。归档只读操作exit0/cleanup=true，新增guest/build均为0。原始路径仍为本页运行根的 `pq-target-01`、`pq-target-launch-01` 及同根profile。
+失败证据包（[存档](../../../../../../../docs/历史存档说明.md)）为1,916,252B，SHA `e3c39cbc5b4369f67377522b1d46433b131fc6194ed38123b5bf9c38a5e2251e`；清单（[存档](../../../../../../../docs/历史存档说明.md)）完整记录136个收录成员及2个保留在原路径的大镜像。包内包含两臂完整stdout/stderr、原状态、运行闭包、profile、owner记录和本轮读回；逐成员CRC/SHA与来源前后身份通过。归档只读操作exit0/cleanup=true，新增guest/build均为0。原始路径仍为本页运行根的 `pq-target-01`、`pq-target-launch-01` 及同根profile。
 
 本轮新boot和/proc已确认原P/PQ进程不存在，旧CPU0/2活动占用按[RUN END 6705002459](https://github.com/cc77-builder/riscv/issues/2#issuecomment-6705002459)关闭；原WORK、冻结输入和失败证据继续保留。此当前资源事实与历史reap缺口分别记录。
 
-具体内层未收尾原因尚未建立。本轮另一次同boot区间观测中，REALTIME增量约167.615秒、MONOTONIC约157.415秒；两个端点不足以区分持续速率差与日历时钟调整，也不能倒推旧作业根因。[原采样回执](evidence/pq-interrupted-v1/clock-observations.json)保留完整数值。后续新运行保留成熟内层时钟和进程机制，按完整guest验证尾段、前后核验、四路清理及跨环境计时分别预留预算；时钟根因追溯不成为功能或性能合同的新门槛。
+具体内层未收尾原因尚未建立。本轮另一次同boot区间观测中，REALTIME增量约167.615秒、MONOTONIC约157.415秒；两个端点不足以区分持续速率差与日历时钟调整，也不能倒推旧作业根因。原采样回执（[存档](../../../../../../../docs/历史存档说明.md)）保留完整数值。后续新运行保留成熟内层时钟和进程机制，按完整guest验证尾段、前后核验、四路清理及跨环境计时分别预留预算；时钟根因追溯不成为功能或性能合同的新门槛。

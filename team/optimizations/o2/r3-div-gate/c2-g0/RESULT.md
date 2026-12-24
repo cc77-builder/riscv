@@ -53,7 +53,7 @@ ROB／数据寄存器初值不必相等；空闲时不使用其保存身份，�
 
 **已经有效初始化后**，动态 reset 即使 TE=0 也保持不变量：活跃子由旧 hold 保留边沿，非活跃子本来已 idle。主模型分别检查了“每次复位 TE=1”的原夹具合同与“bootstrap 后任意 TE”的更宽环境，两者均通过。
 
-详见 [复位与身份审查](evidence/review-reset/REPORT.md)、[构建身份](evidence/review-reset/generated-identity.json)、[初始化反例](evidence/review-reset/reset-edge-probes.json)。
+详见 [复位与身份审查](evidence/review-reset/REPORT.md)、构建身份（[存档](../../../../docs/历史存档说明.md)）、初始化反例（[存档](../../../../docs/历史存档说明.md)）。
 
 ## 3. 接收、完成和取消为何保持不变量
 
@@ -99,7 +99,7 @@ ROB／数据寄存器初值不必相等；空闲时不使用其保存身份，�
 | 任意 SRT 内部代表子 | 10 状态、11,520 转移 | PASS |
 | 固定全核 ROB 谓词比较 | 65,536 项 | PASS |
 
-这些数字属于不同抽象和重复场景，不能相加成 RTL 测试覆盖率。最终主结果见 [system-proof-02.json](evidence/system-proof-02.json)，实际主函数的细化包含见 [composition-check.json](evidence/composition-check.json)。首轮 system-proof-01 与对应源码快照保留；第二轮增加了任意 TE 的同步动态复位检查，没有丢弃失败或择优。
+这些数字属于不同抽象和重复场景，不能相加成 RTL 测试覆盖率。最终主结果见 system-proof-02.json（[存档](../../../../docs/历史存档说明.md)），实际主函数的细化包含见 composition-check.json（[存档](../../../../docs/历史存档说明.md)）。首轮 system-proof-01 与对应源码快照保留；第二轮增加了任意 TE 的同步动态复位检查，没有丢弃失败或择优。
 
 五种主模型变异全部出现 **B=0 但子 not-ready** 的目标反例，而非只触发辅助断言：
 
@@ -132,8 +132,8 @@ ROB／数据寄存器初值不必相等；空闲时不使用其保存身份，�
 
 ## 7. 证据与复现
 
-- [主系统控制模型](system_model.py)；[实际组合包含检查](check_composition.py)。
-- [源码与结果审计](reviews/final-audit.json)；[归档清单](evidence/manifest.json)。
+- 主系统控制模型（[存档](../../../../docs/历史存档说明.md)）；实际组合包含检查（[存档](../../../../docs/历史存档说明.md)）。
+- [源码与结果审计](reviews/final-audit.json)；归档清单（[存档](../../../../docs/历史存档说明.md)）。
 - 原始输出根：/home/riscv/riscv-lab/o2-c2-g0-20261025。
 - 全部原始命令／退出码随 evidence 保存。复现输出必须选择新文件名，脚本拒绝覆盖已有结果。
 - 本轮只读 Issue 到评论 6395289906，没有 GitHub 写入；队友工作区和旧封存保持原样。

@@ -11,7 +11,7 @@ ready减少47.603ps。两版均未达到此参考流程的1ns目标。面积/周
 - [总结果和取舍](../PERFORMANCE_COST_RESULT.md)
 - [成本结果](results/RESULT.md)
 - [全部70条时序对照](results/timing.csv)
-- [完整审计JSON](results/summary.json)
+- 完整审计JSON（[存档](../../../../docs/历史存档说明.md)）
 - [合同](CONTRACT.md)
 
 修复前复用完整封存H1并逐字节核验，修复后本轮实际运行；不是两版均重新运行。

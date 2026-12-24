@@ -4,7 +4,7 @@
 
 **宿主完整功能与阶段接口通过。** `check-02` 完成连续 256 位置的四路完整 forward；`check-04` 完成最终运行器接口的三位置正常、破坏控制、独立重放及 ASan/UBSan/float-cast-overflow 检查。泄漏检测没有取得 PASS。原始失败与未知旧回执保留，后续成功不改变其状态。
 
-下文 `check-01/...` 至 `check-04/...`、`runner-controls-01/...`、`runner-controls-02/...`、`signal-audit-*/...`、`archive-review-*/...` 均是 [`evidence/host-v1`](evidence/host-v1/manifest.json) 的 `payload.zip` 恢复根内的相对路径。封存包的 `manifest.json` 和 `verification.json` 与 ZIP 同组保存；恢复目录名不构成验证身份。
+下文 `check-01/...` 至 `check-04/...`、`runner-controls-01/...`、`runner-controls-02/...`、`signal-audit-*/...`、`archive-review-*/...` 均是 `evidence/host-v1`（[存档](../../../../../../../docs/历史存档说明.md)） 的 `payload.zip` 恢复根内的相对路径。封存包的 `manifest.json` 和 `verification.json` 与 ZIP 同组保存；恢复目录名不构成验证身份。
 
 ## 1. 验证对象与实现边界
 

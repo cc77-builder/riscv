@@ -27,7 +27,7 @@
 - 初次源包导出受 Windows `core.autocrlf` 影响，逐字节绑定拒绝；随后显式 LF 导出与 Linux 检出 470 个文件一致。没有改写原文件哈希凑通过。
 - 第一次 elaboration 因默认 Maven 地址 TLS 握手失败退出；独立第二次使用既有 `repo.maven.apache.org` 缓存来源和相同工具版本，保留第一次全部失败日志。没有关闭 TLS 检查。
 
-证据：[原始检查包](../../../evidence/parent-current-20261028/checks.zip)、[完整成员哈希](../../../evidence/parent-current-20261028/manifest.json)、[独立解包复算](../../../evidence/parent-current-20261028/replay.json)。父级模型 SHA256：`0085dffebe6f4beb2689185e800b3f5ac96d2a5bbf306b4895b462452dbbc66c`；它是本次父级模型，不是全核 EMU。
+证据：原始检查包（[存档](../../../docs/历史存档说明.md)）、完整成员哈希（[存档](../../../docs/历史存档说明.md)）、独立解包复算（[存档](../../../docs/历史存档说明.md)）。父级模型 SHA256：`0085dffebe6f4beb2689185e800b3f5ac96d2a5bbf306b4895b462452dbbc66c`；它是本次父级模型，不是全核 EMU。
 
 ## 接续边界
 

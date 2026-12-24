@@ -7,12 +7,12 @@
 | 日期/时区 | 2026-10-13，Asia/Shanghai（UTC+08:00） |
 | 运行时间 | 12:05:00 至 12:05:22 |
 | 分支/测试前提交 | `zjhwork` / `5227c030fdae9b6087fd995a00a3535b15f6aefc` |
-| 测试工作树 | 包含本次尚未提交的 FU、配置与测试改动；具体内容由 [source.sha256](source.sha256) 标识 |
+| 测试工作树 | 包含本次尚未提交的 FU、配置与测试改动；具体内容由 source.sha256（[存档](../../docs/历史存档说明.md)） 标识 |
 | 合同与输入 | `vdot-s8x8-r32-v0.1`；T05 的 22 定向、10,000 随机 JSONL 及 manifest 均未修改 |
 | DUT | `VDot` 继承真实 `VecNonPipedFuncUnit`，使用真实 `RobPtr.needFlush`；测试顶层为 `VDotFuTestTop` |
 | 配置 | MinimalConfig(1) core 参数，VLEN=128，ROB=48；仅实例化 FU |
 | 工具 | GraalVM JDK 21.0.12、Mill 0.12.3、Scala 2.13.15、Chisel/插件 6.6.0、firtool 1.62.1、Verilator 5.052、clang++ 19.1.7、Python 3.10.12 |
-| 退出状态 | `exit_code=0`，见 [check.status](check.status) |
+| 退出状态 | `exit_code=0`，见 check.status（[存档](../../docs/历史存档说明.md)） |
 
 实际命令：
 
@@ -44,15 +44,15 @@ VDOT_FU_CHECK_PASS (real FU RTL and RobPtr; no EXU/CPU/NEMU integration validati
 
 | 文件 | 内容 |
 | --- | --- |
-| [check.log](check.log) / [check.status](check.status) | 实际命令、工具版本、输入摘要、每步状态和退出码 |
-| [results.log](results.log) | 全部 6 类场景结果及事务总计 |
-| [elaboration.log](elaboration.log) | 真实 XiangShan 模块依赖下的 FU RTL 发射记录 |
-| [verilator-build.log](verilator-build.log) | C++ 编译/链接命令及构建报告；脚本命令包含 `--assert` |
-| [inject-identity.log](inject-identity.log) | 测试器读回 pdest 被翻转后，身份比较失败并返回 1 |
-| [inject-cancel-leak.log](inject-cancel-leak.log) | 取消时测试器伪造有效响应，控制比较失败并返回 1 |
-| [invalid-vlen.log](invalid-vlen.log) | VLEN=256 的生成请求因 `VDot requires VLEN=128` 被明确拒绝 |
-| [source.sha256](source.sha256) / [rtl.sha256](rtl.sha256) | 测试所用源码/输入及生成 SV 的摘要 |
-| [dependencies.txt](dependencies.txt) | 归档时 `git submodule status` 的直接依赖版本，与本次运行使用的工作树一致 |
+| check.log（[存档](../../docs/历史存档说明.md)） / check.status（[存档](../../docs/历史存档说明.md)） | 实际命令、工具版本、输入摘要、每步状态和退出码 |
+| results.log（[存档](../../docs/历史存档说明.md)） | 全部 6 类场景结果及事务总计 |
+| elaboration.log（[存档](../../docs/历史存档说明.md)） | 真实 XiangShan 模块依赖下的 FU RTL 发射记录 |
+| verilator-build.log（[存档](../../docs/历史存档说明.md)） | C++ 编译/链接命令及构建报告；脚本命令包含 `--assert` |
+| inject-identity.log（[存档](../../docs/历史存档说明.md)） | 测试器读回 pdest 被翻转后，身份比较失败并返回 1 |
+| inject-cancel-leak.log（[存档](../../docs/历史存档说明.md)） | 取消时测试器伪造有效响应，控制比较失败并返回 1 |
+| invalid-vlen.log（[存档](../../docs/历史存档说明.md)） | VLEN=256 的生成请求因 `VDot requires VLEN=128` 被明确拒绝 |
+| source.sha256（[存档](../../docs/历史存档说明.md)） / rtl.sha256（[存档](../../docs/历史存档说明.md)） | 测试所用源码/输入及生成 SV 的摘要 |
+| dependencies.txt（[存档](../../docs/历史存档说明.md)） | 归档时 `git submodule status` 的直接依赖版本，与本次运行使用的工作树一致 |
 
 从仓库根运行 `sha256sum -c team/evidence/rtl-fu-20261013/source.sha256` 可验证当前文件与记录对应；后续代码改变后应保存新证据，历史摘要不应被改成新值。生成 RTL、二进制、TSV 和构建目录保留在 `team/out/`，不进入日常提交。
 

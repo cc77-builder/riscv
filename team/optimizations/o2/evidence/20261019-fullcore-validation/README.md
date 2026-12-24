@@ -4,10 +4,10 @@
 
 ## 入口
 
-- [精简最终结果](files/runs/final-summary.json)
-- [Linux严格离线重审](files/runs/recheck-02/result.json.gz)
-- [最终两项补充测试](files/runs/supplements-02/result.json)
-- [最终主机测试与源码摘要](files/runs/host-verification-final-01/verification.json)
+- 精简最终结果（[存档](../../../../docs/历史存档说明.md)）
+- Linux严格离线重审（[存档](../../../../docs/历史存档说明.md)）
+- 最终两项补充测试（[存档](../../../../docs/历史存档说明.md)）
+- 最终主机测试与源码摘要（[存档](../../../../docs/历史存档说明.md)）
 - [实际9种FU类型切换审计](files/runs/transition-live-review-01/README.md)
 - [最终部分取消与幸存者独立审计](files/runs/live-observer-check-10/README.md)
 - [完整工程说明](../../fullcore/README.md) · [复跑步骤](../../fullcore/REPRODUCE.md)
@@ -16,7 +16,7 @@
 
 共1037份封存文件，原始字节379277883，存储字节39611598（约39.6MB，不含manifest等入口文件）。每项记录原路径、原始SHA-256、存储SHA-256和压缩方式；gzip用固定mtime，恢复后须校验原始SHA。大于16KiB的日志/JSON等使用gzip，链接到.gz文件时可用gzip解压，原始字节校验见archive.py/portable.py。
 
-[manifest](archive-manifest.json) · [manifest摘要](archive-manifest.sha256) · [封存字节回执](archive-check.json)。
+manifest（[存档](../../../../docs/历史存档说明.md)） · manifest摘要（[存档](../../../../docs/历史存档说明.md)） · 封存字节回执（[存档](../../../../docs/历史存档说明.md)）。
 
 导出时源码提交：2a8c4a4b7cf9ec3fa9f28d22585a83ced97d977f。真实硬件与运行工具提交另见最终结果，不以导出提交冒称重新构建。保留构建失败/中断、初轮软件诊断失败、源码副本、精确命令、正常/负控原始流及修复审计。生成RTL、编译对象、缓存、保留的旧EMU和大型硬件二进制不进入本包；小型测试镜像/ELF与其源码身份保留。原始WSL工作根仍完整保留。
 

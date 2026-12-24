@@ -17,9 +17,9 @@
 | 文件 | 用途 |
 | --- | --- |
 | `candidate.py`、`CONTRACT.md` | 原 v1 草稿，字节保持原样；不能单独表达 v2 的强 RVV 筛选范围 |
-| [screen.py](screen.py) | v2 入口，复用冻结的团队 caller 引擎，生成完整36窗计划和五类 RVV 集合，按实际 ELF 选择数据绑定路径 |
-| [checks.py](checks.py) | 跨镜像 ALLOC/BIN 白名单、匹配基线、针对性拒错、事前门槛计算；是外部分析身份，不事后加入旧构建快照 |
-| [recheck.py](recheck.py) | 从封存载荷恢复到新临时目录，复算全部已执行案例、跨镜像门禁及最终决策；不启动 EMU |
+| screen.py（[存档](../../../../../docs/历史存档说明.md)） | v2 入口，复用冻结的团队 caller 引擎，生成完整36窗计划和五类 RVV 集合，按实际 ELF 选择数据绑定路径 |
+| checks.py（[存档](../../../../../docs/历史存档说明.md)） | 跨镜像 ALLOC/BIN 白名单、匹配基线、针对性拒错、事前门槛计算；是外部分析身份，不事后加入旧构建快照 |
+| recheck.py（[存档](../../../../../docs/历史存档说明.md)） | 从封存载荷恢复到新临时目录，复算全部已执行案例、跨镜像门禁及最终决策；不启动 EMU |
 | [SCREEN_CONTRACT.md](SCREEN_CONTRACT.md) | 固定输入、样本、资源和采用门槛 |
 | [RESULT.md](RESULT.md) | 实际执行、取舍、限制与交付身份 |
 
@@ -47,7 +47,7 @@ python3 -B "$SCREEN_REPO/team/optimizations/o2/r2-config-reuse/caller/hoisted/sc
   --output /tmp/hoisted-h4-recheck-new.json
 ```
 
-其他标签 h0/h1/h2/h3 相应改变 `--rvv`；b4 使用 `--caller baseline --rvv 4`。只能审计实际交付的已完成案例；第一阶段停止时，未执行候选保留构建资格但没有运行归档。完整清单见 [证据索引](evidence/screen-v2/index.json)。
+其他标签 h0/h1/h2/h3 相应改变 `--rvv`；b4 使用 `--caller baseline --rvv 4`。只能审计实际交付的已完成案例；第一阶段停止时，未执行候选保留构建资格但没有运行归档。完整清单见 证据索引（[存档](../../../../../docs/历史存档说明.md)）。
 
 期望 `CALLER_ARCHIVE_RAW_AUDIT_PASS`，每正常进程36窗、24正式窗、重放36窗。重放用于确认一致性，不额外增加统计样本。解包逐项验证 ZIP/文件哈希并重新分析原文，不依赖旧运行目录的文件。
 

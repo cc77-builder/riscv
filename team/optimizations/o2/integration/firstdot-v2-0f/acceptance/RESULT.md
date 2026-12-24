@@ -42,4 +42,4 @@ C8 8×32完整调用窗口为273 cycles，最快同场RVV为299，**1.095238×**
 
 工程可以以此冻结候选为保底版本，不再为了收尾新增应用或强行优化。后续可由用户安排发布zjhwork、成员复核与比赛材料，或另选一个有明确收益假设的优化。未授权的发布本轮不执行。
 
-冻结文件24157项，生产源码398项与0f及clean副本一致。快照在 /home/riscv/riscv-lab/software-import-20261026/r5-g5-acceptance-01/frozen-workspace.tar.gz，已逐项回读，含工作树文件但不含Git历史和外部依赖。使用/回退见[README](README.md)，逐项身份见[数据记录](record.json)，原始新增证据见[manifest](evidence/manifest.json)。各失败尝试也已封存，没有覆盖旧28条数据档案。
+冻结文件24157项，生产源码398项与0f及clean副本一致。快照在 /home/riscv/riscv-lab/software-import-20261026/r5-g5-acceptance-01/frozen-workspace.tar.gz，已逐项回读，含工作树文件但不含Git历史和外部依赖。使用/回退见[README](README.md)，逐项身份见[数据记录](record.json)，原始新增证据见manifest（[存档](../../../../../docs/历史存档说明.md)）。各失败尝试也已封存，没有覆盖旧28条数据档案。

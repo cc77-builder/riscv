@@ -43,7 +43,7 @@ narrow输入为固定Q288实际GNU构建的完整`fused.S`（SHA `4df1d70ddc5efa
 
 ## 最小实现
 
-复用固定 [P/PQ preparer](../../r2-config-reuse/caller/runq-q288/fused/gs32-rvv/quantize/paired-consumer/prepare.py)及其原基座，不修改冻结文件。新 `prepare.py` 在新输出中保留完整父控制器快照、派生记录和正反向字节证明：
+复用固定 P/PQ preparer（[存档](../../../../docs/历史存档说明.md)）及其原基座，不修改冻结文件。新 `prepare.py` 在新输出中保留完整父控制器快照、派生记录和正反向字节证明：
 
 1. 先得到原 P/PQ 源码，再从最后的 PQ clone 逆向恢复已存在的完整 P 模板；追加 D/DQ 与各自薄入口，不改变原 clone 顺序。使用独立的函数别名，避免覆盖父扩展的 BASE_CORE/BASE_MAIN。
 2. D/DQ 的七处 K288 调用共用一个 route_dot16；保留原 W2 行。仅 DQ 的五处 STAGE_QUANTIZE 换成既有 Q helper。原 C、include、初始化与模型全局保持可逆。

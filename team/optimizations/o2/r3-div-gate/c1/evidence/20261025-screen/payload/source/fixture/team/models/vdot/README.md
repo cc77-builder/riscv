@@ -22,13 +22,13 @@ bash team/scripts/check-vdot-model.sh
 
 | 文件 | 用途 |
 | --- | --- |
-| [model.py](model.py) | 精确数学运算、位布局、候选机器码和纯函数状态适配层 |
-| [generate.py](generate.py) | 可复现的数据生成器与只读一致性检查 |
-| [tests](tests/) | 手工期望值、独立算法交叉检查、编码/配置/别名和生成器测试 |
-| [data/manifest.json](data/manifest.json) | 合同、生成器版本、种子、数据数量及 SHA-256 |
-| [data/directed.jsonl](data/directed.jsonl) | 手算用例、单 lane 与高半干扰输入 |
+| model.py（[存档](../../../../../../../../../../../../docs/历史存档说明.md)） | 精确数学运算、位布局、候选机器码和纯函数状态适配层 |
+| generate.py（[存档](../../../../../../../../../../../../docs/历史存档说明.md)） | 可复现的数据生成器与只读一致性检查 |
+| tests（[存档](../../../../../../../../../../../../docs/历史存档说明.md)） | 手工期望值、独立算法交叉检查、编码/配置/别名和生成器测试 |
+| data/manifest.json（[存档](../../../../../../../../../../../../docs/历史存档说明.md)） | 合同、生成器版本、种子、数据数量及 SHA-256 |
+| data/directed.jsonl（[存档](../../../../../../../../../../../../docs/历史存档说明.md)） | 手算用例、单 lane 与高半干扰输入 |
 | [data/random.jsonl](data/random.jsonl) | 10,000 组固定种子的算术输入与完整期望结果 |
-| [data/smoke.jsonl](data/smoke.jsonl) | 全部定向输入及前 32 组随机输入，供后续全核程序使用 |
+| data/smoke.jsonl（[存档](../../../../../../../../../../../../docs/历史存档说明.md)） | 全部定向输入及前 32 组随机输入，供后续全核程序使用 |
 | [data/state.jsonl](data/state.jsonl) | 寄存器重叠、策略位、CSR、非法配置及编码拒绝用例 |
 | [check-vdot-model.sh](../../scripts/check-vdot-model.sh) | 从任意目录运行的检查入口 |
 | [T05 验证记录](../../evidence/model-20261012/README.md) | 35 项测试、数据检查结果、运行日志及适用边界 |

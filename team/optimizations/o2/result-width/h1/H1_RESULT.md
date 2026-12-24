@@ -99,7 +99,7 @@ H1 达到本轮局部目标：高位结果存储确实减少，完整输出和�
 - `cost-comparison-01/summary.json`：完整 B0/H1 成本和路径对照。
 - `final-validation.json`：最终结果与输入绑定回执；`post-tools/` 保留本轮审计工具快照。
 
-归档见 [evidence/20261021-local/manifest.json](evidence/20261021-local/manifest.json)，包含工作目录证据（大文本确定性 gzip）；`obj/`、缓存及 ELF 不入库，已执行二进制仍由 runner 的 artifacts 清单标识。`seal.py --verify` 只验证归档字节，不等同于重新仿真或独立成员复现。所有开发尝试记录保留。
+归档见 evidence/20261021-local/manifest.json（[存档](../../../../docs/历史存档说明.md)），包含工作目录证据（大文本确定性 gzip）；`obj/`、缓存及 ELF 不入库，已执行二进制仍由 runner 的 artifacts 清单标识。`seal.py --verify` 只验证归档字节，不等同于重新仿真或独立成员复现。所有开发尝试记录保留。
 
 从完整仓库运行只读核查，输出使用尚不存在的新路径：
 

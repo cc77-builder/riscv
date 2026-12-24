@@ -31,18 +31,18 @@
 
 | 实际模块 | 字节数 | SHA-256 |
 | --- | ---: | --- |
-| [VDotPrefixFinish19.sv](actual-rtl/VDotPrefixFinish19.sv)，3个输入 | 1,325 | `48c5946c60753e2aa9123ea5aef035214618327050e30ce895ba5e373fe2e691` |
-| [VDotPrefixFinish20.sv](actual-rtl/VDotPrefixFinish20.sv)，6个输入 | 2,031 | `bee47acb860892ca52e081750a29eb8668ecf7551b4e46404d68a5748c6a18e2` |
+| VDotPrefixFinish19.sv（[存档](../../../../../../../../../docs/历史存档说明.md)），3个输入 | 1,325 | `48c5946c60753e2aa9123ea5aef035214618327050e30ce895ba5e373fe2e691` |
+| VDotPrefixFinish20.sv（[存档](../../../../../../../../../docs/历史存档说明.md)），6个输入 | 2,031 | `bee47acb860892ca52e081750a29eb8668ecf7551b4e46404d68a5748c6a18e2` |
 
-[R19完整日志](actual-prefix-19-miter.log) 为6820 B，SHA `be715c2eccdd3a8ceed48f74a59fc6a80a428db0b522352f91db7f6c2963f3f1`，明确记录 `SAT proof finished - no model found: SUCCESS!`。result中的 `solver_equivalence_proved=true`、`counterexample_found=false` 与日志一致。0.067273秒是整个证明命令区间，不是硬件时延。
+R19完整日志（[存档](../../../../../../../../../docs/历史存档说明.md)） 为6820 B，SHA `be715c2eccdd3a8ceed48f74a59fc6a80a428db0b522352f91db7f6c2963f3f1`，明确记录 `SAT proof finished - no model found: SUCCESS!`。result中的 `solver_equivalence_proved=true`、`counterexample_found=false` 与日志一致。0.067273秒是整个证明命令区间，不是硬件时延。
 
-[R20完整日志](actual-prefix-20-miter.log) 为6396 B，SHA `957987acdcf4a9a90f8762444b0bad0c65b4618b19cf7e563201fb99094486a8`，明确记录 `ERROR: Called with -verify and proof did time out!`。本次solver上限30秒、命令预算60秒；命令实际区间为31.043164秒，exit1。`solver_equivalence_proved=false`、`counterexample_found=false`：**没有反例不等于已证明，超时也不等于存在算术反例。** 原配方未重试。
+R20完整日志（[存档](../../../../../../../../../docs/历史存档说明.md)） 为6396 B，SHA `957987acdcf4a9a90f8762444b0bad0c65b4618b19cf7e563201fb99094486a8`，明确记录 `ERROR: Called with -verify and proof did time out!`。本次solver上限30秒、命令预算60秒；命令实际区间为31.043164秒，exit1。`solver_equivalence_proved=false`、`counterexample_found=false`：**没有反例不等于已证明，超时也不等于存在算术反例。** 原配方未重试。
 
-因此 [result.json](result.json) 保持 `arithmetic_equivalent=false`，表示整体算术验收链未完成，不是发现了算术不等价。`fu_qualified`、`local_cost_recorded`、`parent_qualified`、`fullcore_qualified`、`application_performance_qualified`、`core_cost_qualified` 均为false；没有名义1 ns闭合或任何面积/时序改善结论。此前单体乘法miter的历史UNKNOWN及本次该miter的NOT_RUN也不补充R20的证明资格。
+因此 result.json（[存档](../../../../../../../../../docs/历史存档说明.md)） 保持 `arithmetic_equivalent=false`，表示整体算术验收链未完成，不是发现了算术不等价。`fu_qualified`、`local_cost_recorded`、`parent_qualified`、`fullcore_qualified`、`application_performance_qualified`、`core_cost_qualified` 均为false；没有名义1 ns闭合或任何面积/时序改善结论。此前单体乘法miter的历史UNKNOWN及本次该miter的NOT_RUN也不补充R20的证明资格。
 
 ## 执行失败与正常回收
 
-[run-host-final.json](run-journal-01/run-host-final.json) 的host起止为 **05:55:17.658444–05:56:10.0856108 UTC**，记录执行时长 **52,387 ms**，exit1、`cleanup_complete=true`、`timed_out=false`、`cancelled=false`。内层result区间为05:55:18.602090–05:56:09.870936 UTC，CPU affinity `[2]`为单核，nice5。
+run-host-final.json（[存档](../../../../../../../../../docs/历史存档说明.md)） 的host起止为 **05:55:17.658444–05:56:10.0856108 UTC**，记录执行时长 **52,387 ms**，exit1、`cleanup_complete=true`、`timed_out=false`、`cancelled=false`。内层result区间为05:55:18.602090–05:56:09.870936 UTC，CPU affinity `[2]`为单核，nice5。
 
 **host外层没有超时；超时发生在R20工具内部的固定solver限制。** 工具返回失败后，控制器按原判据停止下游。共8条实际子命令，7条exit0、R20一条exit1；全部reaped/group_absent=true。唯一exit1属于本次证明失败，不归类为预期负控。
 
@@ -50,8 +50,8 @@
 
 ## 失败原件归档
 
-[raw.zip](raw.zip) 为 **1,549,236 B**，SHA `3c1a56a5f6ccef535fcc9531bc661962649e3a333290f22a4b8ed02bd2edd085`；包含 **129个原始payload文件 / 4,985,867 B**，省略文件数为0。
+raw.zip（[存档](../../../../../../../../../docs/历史存档说明.md)） 为 **1,549,236 B**，SHA `3c1a56a5f6ccef535fcc9531bc661962649e3a333290f22a4b8ed02bd2edd085`；包含 **129个原始payload文件 / 4,985,867 B**，省略文件数为0。
 
-[audit.json](audit.json) 为1755 B，SHA `5af285f6d6c03215358a8a9080b1de1a3f79e2481b1b66a68a8fb615fc154a64`，状态为 `BOOTH3_FAILED_ARCHIVE_VERIFIED`。审计记录成员SHA/CRC通过、源未变、715项原始输入pins、23份准备输入及94项已记录产物pins核验通过，全部记录进程组不存在；归档期间0新增EDA、0新增guest、无重试。
+audit.json（[存档](../../../../../../../../../docs/历史存档说明.md)） 为1755 B，SHA `5af285f6d6c03215358a8a9080b1de1a3f79e2481b1b66a68a8fb615fc154a64`，状态为 `BOOTH3_FAILED_ARCHIVE_VERIFIED`。审计记录成员SHA/CRC通过、源未变、715项原始输入pins、23份准备输入及94项已记录产物pins核验通过，全部记录进程组不存在；归档期间0新增EDA、0新增guest、无重试。
 
 **`missing_final_success_manifest=true` 如实保留。** 94项已记录产物核验和129文件零省略不替代缺失的最终成功清单，也不把原运行改写为成功。归档完整性只针对这次失败时保留下来的证据；后续研究必须引用或保留该失败记录，另建结果入口。

@@ -2,7 +2,7 @@
 
 **2026-11-07：N 候选在固定完整 Q288 合同内通过。相对同镜像 whole2，两个执行顺序均改善，平均周期降低 6.9005%。** 保留 N 为后续完整 forward 候选；当前没有新的完整应用、完整退休窗口或 ASIC PPA 资格。
 
-本结果对应 [NARROW_Q288_CONTRACT.md](NARROW_Q288_CONTRACT.md)（`r3-dot16-whole8-narrow-q288-v1`），源入口为 [narrow.py](narrow.py) 与 [narrow_q288.py](narrow_q288.py)。原始源码、GNU 产物、输入清单、完整日志和终态保存在 [narrow-evidence-v1/raw.zip](narrow-evidence-v1/raw.zip)。旧 whole2、独立 whole8 源级候选及全部原证据保留，不切换稳定默认。
+本结果对应 [NARROW_Q288_CONTRACT.md](NARROW_Q288_CONTRACT.md)（`r3-dot16-whole8-narrow-q288-v1`），源入口为 narrow.py（[存档](../../../../docs/历史存档说明.md)） 与 narrow_q288.py（[存档](../../../../docs/历史存档说明.md)）。原始源码、GNU 产物、输入清单、完整日志和终态保存在 narrow-evidence-v1/raw.zip（[存档](../../../../docs/历史存档说明.md)）。旧 whole2、独立 whole8 源级候选及全部原证据保留，不切换稳定默认。
 
 ## 同一镜像内的实际观察
 

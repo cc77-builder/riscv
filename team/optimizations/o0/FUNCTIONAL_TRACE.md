@@ -63,4 +63,4 @@ python3 -B team/optimizations/o0/replay_archive.py \
 
 它需要 `performance-d0-s06-r0/stderr.log.gz`，本次上传的 functional 文件不满足该来源约束。性能 pilot、本方案的密集请求诊断矩阵和 O1 父级验证仍待完成；**O0 未关闭，O1 RTL 尚未实现，没有新加速比**。
 
-[实际重放结果](evidence/20261017-functional-trace/trace-replay.json)、[时间线 CSV](evidence/20261017-functional-trace/lifetime.csv)、[测试日志](evidence/20261017-functional-trace/host-tests.log)、[执行与源码回执](evidence/20261017-functional-trace/execution.json)。历史归档未覆盖，自动核验不代替团队人工 ACK。
+实际重放结果（[存档](../../docs/历史存档说明.md)）、时间线 CSV（[存档](../../docs/历史存档说明.md)）、测试日志（[存档](../../docs/历史存档说明.md)）、执行与源码回执（[存档](../../docs/历史存档说明.md)）。历史归档未覆盖，自动核验不代替团队人工 ACK。

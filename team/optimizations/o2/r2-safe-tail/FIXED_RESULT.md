@@ -42,7 +42,7 @@
 
 ### 实际周期与 FU 诊断
 
-[诊断派生数据](evidence/fixed-screen-v1-diagnostics.json)绑定完整 Linux 审计 SHA-256 `110072fd0e1117757558fcfdbc445345e44e4a7863a6fe337c261fb47852ed60`。192 个正式 vdot 窗口中，已观测响应延迟均为 2 周期，未观测到写回阻塞。K13 endtoend 的分段如下；这是观测区间，不是逐指令因果分解。
+诊断派生数据（[存档](../../../docs/历史存档说明.md)）绑定完整 Linux 审计 SHA-256 `110072fd0e1117757558fcfdbc445345e44e4a7863a6fe337c261fb47852ed60`。192 个正式 vdot 窗口中，已观测响应延迟均为 2 周期，未观测到写回阻塞。K13 endtoend 的分段如下；这是观测区间，不是逐指令因果分解。
 
 | software / variant | 窗口退休指令 | 到首次接收 | 接收跨度 | 响应延迟 | 最后观测响应到窗口结束 | 总周期 |
 |---|---:|---:|---:|---:|---:|---:|
@@ -110,16 +110,16 @@ reuse 收益伴随最后一次观测响应后的区间减少 46 周期，同时�
 | 最终主批静态/机器码 | **PASS**：20 测试、8 AM 测试 ELF、288 机器码试验；另 26 canonical ELF/13 完整布局对。实际命令在主归档 `support/tests-02-command`、`build-02-command` |
 | 历史兼容 | **PASS**：88 项既有门禁；退出新 binding 后旧合同恢复。旧归档完整原文复算 PASS，未恢复旧 K13 的公平性能资格；回执在主归档支持目录 |
 | 最终强 RVV 静态/模型 | **PASS**：9 测试、56 机器码试验、2 canonical ELF/1 对；见探针归档 `support/tests-03-command` 与 `build-02-command` |
-| 主批真实 EMU/DiffTest | **PASS**：31 进程、384 正式窗口、4 replay；[终态](evidence/fixed-screen-v1/files/campaign/state.json)、[完整原始结果](evidence/fixed-screen-v1/files/campaign/results.json.gz) |
-| 探针真实 EMU/DiffTest | **PASS**：5 进程、32 正式窗口、2 replay；[终态](evidence/rvv-probe-v1/files/campaign/state.json)、[原始结果](evidence/rvv-probe-v1/files/campaign/results.json.gz) |
-| 主批独立 Linux 完整复算 | **PASS**：[报告](evidence/fixed-screen-v1-audit-linux.json)，SHA-256 `110072fd0e1117757558fcfdbc445345e44e4a7863a6fe337c261fb47852ed60`；[10 项归档拒错测试](evidence/fixed-screen-v1-tests/stderr.log)均通过，无 skip |
-| 探针独立 Linux 完整复算 | **PASS**：[报告](evidence/rvv-probe-v1-audit-linux.json)，SHA-256 `1e087a69992673692d53c8c25f1ce0dd34ce35db1880c900d4e99e0cdb2c67dc`；[5 项针对性归档负测](evidence/rvv-probe-v1-tests/stderr.log)均通过，无 skip |
-| 主批/探针直接控制关系 | **PASS**：[实际 BIN 哈希关系](evidence/rvv-probe-v1/files/support/main-image-relationship.json)与[跨批全部 24 窗口签名](evidence/rvv-probe-v1-main-window-relationship.json)一致。含 first/warmup/measured，不增加正式样本 |
-| 原生 Windows 封存字节/完整布局与实际 Git 索引 | **PASS**：[主批 994 文件](evidence/fixed-screen-v1-index-windows.json)、[探针 204 文件](evidence/rvv-probe-v1-index-windows.json)，均为唯一 stage 0、100644、清单无缺失/额外项，Git blob 与封存字节相同；Python 3.13.13。完整架构复算在 Linux 执行，Windows 该层 **NOT_TESTED** |
+| 主批真实 EMU/DiffTest | **PASS**：31 进程、384 正式窗口、4 replay；终态（[存档](../../../docs/历史存档说明.md)）、完整原始结果（[存档](../../../docs/历史存档说明.md)） |
+| 探针真实 EMU/DiffTest | **PASS**：5 进程、32 正式窗口、2 replay；终态（[存档](../../../docs/历史存档说明.md)）、原始结果（[存档](../../../docs/历史存档说明.md)） |
+| 主批独立 Linux 完整复算 | **PASS**：[报告](evidence/fixed-screen-v1-audit-linux.json)，SHA-256 `110072fd0e1117757558fcfdbc445345e44e4a7863a6fe337c261fb47852ed60`；10 项归档拒错测试（[存档](../../../docs/历史存档说明.md)）均通过，无 skip |
+| 探针独立 Linux 完整复算 | **PASS**：[报告](evidence/rvv-probe-v1-audit-linux.json)，SHA-256 `1e087a69992673692d53c8c25f1ce0dd34ce35db1880c900d4e99e0cdb2c67dc`；5 项针对性归档负测（[存档](../../../docs/历史存档说明.md)）均通过，无 skip |
+| 主批/探针直接控制关系 | **PASS**：实际 BIN 哈希关系（[存档](../../../docs/历史存档说明.md)）与跨批全部 24 窗口签名（[存档](../../../docs/历史存档说明.md)）一致。含 first/warmup/measured，不增加正式样本 |
+| 原生 Windows 封存字节/完整布局与实际 Git 索引 | **PASS**：主批 994 文件（[存档](../../../docs/历史存档说明.md)）、探针 204 文件（[存档](../../../docs/历史存档说明.md)），均为唯一 stage 0、100644、清单无缺失/额外项，Git blob 与封存字节相同；Python 3.13.13。完整架构复算在 Linux 执行，Windows 该层 **NOT_TESTED** |
 | 原固定 B0/H1 两硬件合同 | **BLOCKED**：旧固定实物未恢复；没有改变旧哈希或借合并 EMU 冒充 |
 | 强 RVV 全矩阵、S1+S2 组合、生产默认、R4/T17、PPA | **NOT_TESTED**：当前有界否决无需扩大无收益候选；不转移旧 PASS |
 
-主归档 [manifest](evidence/fixed-screen-v1/archive-manifest.json) SHA-256为 `ffbab60af26f77854d3d5847a11ed992e4599e1d9e21edcb3eca2a6e35b32df0`，991 个 payload，原始 277,369,094 字节，封存 56,153,666 字节。探针 [manifest](evidence/rvv-probe-v1/archive-manifest.json)为 `f4a26857a5dffd98f3a187f82eb71e08b3e9d134b74713af223094ffbfb4d3f9`，201 个 payload，原始 28,716,972 字节，封存 3,596,406 字节。每份归档另有 3 个元数据文件。外置复算报告和原始命令按[复制清单](evidence/fixed-rvv-report-copy.json)逐字节保留。
+主归档 manifest（[存档](../../../docs/历史存档说明.md)） SHA-256为 `ffbab60af26f77854d3d5847a11ed992e4599e1d9e21edcb3eca2a6e35b32df0`，991 个 payload，原始 277,369,094 字节，封存 56,153,666 字节。探针 manifest（[存档](../../../docs/历史存档说明.md)）为 `f4a26857a5dffd98f3a187f82eb71e08b3e9d134b74713af223094ffbfb4d3f9`，201 个 payload，原始 28,716,972 字节，封存 3,596,406 字节。每份归档另有 3 个元数据文件。外置复算报告和原始命令按复制清单（[存档](../../../docs/历史存档说明.md)）逐字节保留。
 
 
 ## 失败、未测边界与接续

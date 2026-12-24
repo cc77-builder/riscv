@@ -29,12 +29,12 @@
 ## 文件入口
 
 - [复现操作说明](README.md)
-- [机器配置模板](config.example.json)
-- [基线输入锁](baseline-lock.json)
-- [模式矩阵](profiles.json)
-- [统一入口](repro.py)
-- [主机检查](test_repro.py)
-- [本次验收回执](evidence/20261021/final-validation.json)
+- 机器配置模板（[存档](../../../docs/历史存档说明.md)）
+- 基线输入锁（[存档](../../../docs/历史存档说明.md)）
+- 模式矩阵（[存档](../../../docs/历史存档说明.md)）
+- 统一入口（[存档](../../../docs/历史存档说明.md)）
+- 主机检查（[存档](../../../docs/历史存档说明.md)）
+- 本次验收回执（[存档](../../../docs/历史存档说明.md)）
 
 构建工具 fullcore/build_fullcore.py 新增 --profile 与 --firtool-dir。默认 observe 配置保留，所有已有 fullcore 主机检查通过。统一入口的 build 动作只在显式调用时执行，并拒绝覆盖已有 build/；本轮通过该拒绝路径做了真实命令验证，没有实际重构建。
 

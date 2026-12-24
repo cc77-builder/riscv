@@ -22,13 +22,13 @@
 | 回收 | 根组37118及子组37119/37120/37121均不存在；全部子进程reaped/group_absent |
 | 新mapping次数 | feature0=0，feature1=0；f0成本不完整，f1分支未进入 |
 
-原控制器记录见[实际结果](evidence/result.json)及[主机最终回执](run-journal-01/run-host-final.json)。原STA日志只有351字节的OpenSTA 2.0.17 banner；没有完成标记、路径报告或可用slack。本记录不把“日志没有语法报错”解释为OpenSTA解析、时序分析或约束检查通过。
+原控制器记录见实际结果（[存档](../../../../../../../../../docs/历史存档说明.md)）及主机最终回执（[存档](../../../../../../../../../docs/历史存档说明.md)）。原STA日志只有351字节的OpenSTA 2.0.17 banner；没有完成标记、路径报告或可用slack。本记录不把“日志没有语法报错”解释为OpenSTA解析、时序分析或约束检查通过。
 
 ## 通过的范围：映射网表序列化保持连接
 
 固定f0原件 `mapped.json` SHA256为 `a0625a8f7d9f79d69e6118cfa84ec787c02e4dbb3c951c2bd2eb5a340d057a5d`。复用原 `splitnets`（无`-ports`）与 `write_verilog -noattr -norename`，无新优化、ABC或手改网表；随后按相同Liberty回读并执行hierarchy/check。
 
-[完整图审计](evidence/feature0/serialized/graph-audit.json)记录：
+完整图审计（[存档](../../../../../../../../../docs/历史存档说明.md)）记录：
 
 | 范围 | 数量或摘要 |
 |---|---:|
@@ -45,12 +45,12 @@ STA完整TCL只替换网表/输出目录，反向恢复原文本；相同Nangate
 
 ## 冻结身份与归档
 
-- 控制器：[cost_resume.py](source/cost_resume.py)，21,597 B，SHA256 `317f1919138e0c2e69c9d48514667fe82a871a0ec4caf8d6cc5fb206390f594a`。
+- 控制器：cost_resume.py（[存档](../../../../../../../../../docs/历史存档说明.md)），21,597 B，SHA256 `317f1919138e0c2e69c9d48514667fe82a871a0ec4caf8d6cc5fb206390f594a`。
 - 运行前[控制器审查](source/REVIEW-controller.md)及[图/约束审查](source/REVIEW-graph.md)完成；末端保存期间pending信号的检查缺口已在本次冻结版本修复。审查不代替实际运行。
 - 新输入8文件共79,644 B；WSL SOURCE_STAGING SHA256 `9d874b240e85db056d0aed0bcd6162beca73b11909a60ac4b7cae9e34044a6bf`。
 - 最终结果2,782 B，SHA256 `0bf4fc5a537394179bd347518c2adfe6d9631e3fda34b0ef2b0635a673a1b8d2`；850原输入pin、8冻结输入和21产物pin核验未变。
-- [raw.zip](raw.zip)：871,985 B，SHA256 `437a83c57165a701c356017eea8cd45046a6c778d349b44374ee4ae294a5f27b`。本次input-cost-01/cost-resume-01共32 payload、18,021,977 B，另含一个归档清单，共33 ZIP members，0遗漏，全部成员SHA与CRC核验。
-- [summary.zip](summary.zip)：50,565 B，SHA256 `b7dec2caf68cdf0aae1d7c1bfab21973557e24b42ccd183d58dabdccd9de3d91`；[audit.json](audit.json)为运输核验，不是工程PASS。
+- raw.zip（[存档](../../../../../../../../../docs/历史存档说明.md)）：871,985 B，SHA256 `437a83c57165a701c356017eea8cd45046a6c778d349b44374ee4ae294a5f27b`。本次input-cost-01/cost-resume-01共32 payload、18,021,977 B，另含一个归档清单，共33 ZIP members，0遗漏，全部成员SHA与CRC核验。
+- summary.zip（[存档](../../../../../../../../../docs/历史存档说明.md)）：50,565 B，SHA256 `b7dec2caf68cdf0aae1d7c1bfab21973557e24b42ccd183d58dabdccd9de3d91`；audit.json（[存档](../../../../../../../../../docs/历史存档说明.md)）为运输核验，不是工程PASS。
 - 归档operation `0250d6044ba18f5fd71831ae3131d2ce.f6ced38669417e2d6fff0f09b7f53cd1`，06:57:23.6914002Z–06:57:24.7857128Z，exit0/cleanup=true，无新EDA或guest运行。
 
-本归档完整保存本次新输入和输出；继承的原网表、阶段证据和工具身份仍引用已冻结父档案，不是独立环境安装包。`artifact-pins.json`包含部分失败产物，不能当作成功标记。Windows权威入口为 `runs/dot16-prefix-booth3-20261108-main/cost-resume-01`，WSL同名目录下原结果、日志和网表继续保留。已核对实际进程和保护范围后释放运行保护；协调回执见[coordination-close.json](run-journal-01/coordination-close.json)。
+本归档完整保存本次新输入和输出；继承的原网表、阶段证据和工具身份仍引用已冻结父档案，不是独立环境安装包。`artifact-pins.json`包含部分失败产物，不能当作成功标记。Windows权威入口为 `runs/dot16-prefix-booth3-20261108-main/cost-resume-01`，WSL同名目录下原结果、日志和网表继续保留。已核对实际进程和保护范围后释放运行保护；协调回执见coordination-close.json（[存档](../../../../../../../../../docs/历史存档说明.md)）。

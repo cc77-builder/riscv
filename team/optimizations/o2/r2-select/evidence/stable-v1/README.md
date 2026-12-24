@@ -1,6 +1,6 @@
 # R5 稳定入口验证证据
 
-操作 `20261024-LiZufan001-r5-stable-1221`；范围与使用入口见 [STABLE.md](../../STABLE.md)。最终结论来自 [verify-03/result.json](verify-03/result.json)；所有目录均为独立输出，未覆盖先前结果。
+操作 `20261024-LiZufan001-r5-stable-1221`；范围与使用入口见 [STABLE.md](../../STABLE.md)。最终结论来自 verify-03/result.json（[存档](../../../../../docs/历史存档说明.md)）；所有目录均为独立输出，未覆盖先前结果。
 
 | 目录 | 实际结果与用途 |
 | --- | --- |

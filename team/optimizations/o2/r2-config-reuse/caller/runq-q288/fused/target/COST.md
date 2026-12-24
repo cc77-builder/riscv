@@ -37,7 +37,7 @@ FV 的整数 core 末退休到 FP 转换退休平均为 30.4383 / 30.4691 拍，
 
 ## 3. 证据、检查和复现
 
-[诊断合同](COST-CONTRACT.md)、[实现](cost.py)、[全部窗口摘要](evidence/cost-v1/summary.json)、[原始诊断和失败记录](evidence/cost-v1/raw.zip)、[逐成员清单](evidence/cost-v1/members.json)。该 ZIP 复用原目标归档的身份，不重复装入约 583 MB 的原始目标日志。
+[诊断合同](COST-CONTRACT.md)、实现（[存档](../../../../../../../docs/历史存档说明.md)）、全部窗口摘要（[存档](../../../../../../../docs/历史存档说明.md)）、原始诊断和失败记录（[存档](../../../../../../../docs/历史存档说明.md)）、逐成员清单（[存档](../../../../../../../docs/历史存档说明.md)）。该 ZIP 复用原目标归档的身份，不重复装入约 583 MB 的原始目标日志。
 
 - 原目标 payload SHA：`de3afffda86d1db7981d793d17f180b6af879582530d0979fe313bea00170b6c`。recovery/replay stderr 各 288,416,760 字节，SHA 相同；本次直接复核两份原字节，确定性解析一次即可，不将 replay 算作新样本。
 - 分析源码 SHA：`322f27b809f0b89da67beee35443225363d58c875617db93bf8161ebebfe50b7`。冻结的 98 份旧软件源码分析前后相同；额外复用原 `context_prefix.py` 的分配世代、窗口和退休组检查。

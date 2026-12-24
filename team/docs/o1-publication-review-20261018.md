@@ -10,13 +10,13 @@
 
 ### S1 [P2] 离线复算可覆盖输入原始日志
 
-[recheck_extended_run.py:96](../optimizations/o1/recheck_extended_run.py#L96) 完成检查后直接 `save(a.output,result)`，底层使用覆盖写。复制真实campaign后，令 `--output` 指向副本的 `control/stderr.log`：入口返回 `O1_EXTENDED_OFFLINE_RECHECK_PASS`、exit0，同时原日志被JSON替换，SHA从`355f9a44…`变为`29ed184f…`。旧输出文件也会被覆盖。违反AGENTS保存原始证据的要求。
+recheck_extended_run.py:96（[存档](历史存档说明.md)） 完成检查后直接 `save(a.output,result)`，底层使用覆盖写。复制真实campaign后，令 `--output` 指向副本的 `control/stderr.log`：入口返回 `O1_EXTENDED_OFFLINE_RECHECK_PASS`、exit0，同时原日志被JSON替换，SHA从`355f9a44…`变为`29ed184f…`。旧输出文件也会被覆盖。违反AGENTS保存原始证据的要求。
 
 应在验证前拒绝已有目标、输入别名和符号链接别名，最终以排他创建落盘，避免仅先检查再写产生竞争窗口。`check_trace.py:366`、`audit_extended_negatives.py:75`存在同类写法，应统一审计。复现只操作副本；封存原始日志未动。
 
 ### S2 [P2] 父级负控把注入后无关故障算作成功
 
-[check-parent.sh:78–80](../optimizations/o1/check-parent.sh#L78) 仅要求exit1、对应`PARENT_INJECT`和任意`VFEX4_PARENT_FAIL`。从实际脚本提取原门禁，输入`high`注入标记和`bounded divider progress`错误仍通过，未证明高位错误确被检出。违反AGENTS的fail-closed要求。
+check-parent.sh:78–80（[存档](历史存档说明.md)） 仅要求exit1、对应`PARENT_INJECT`和任意`VFEX4_PARENT_FAIL`。从实际脚本提取原门禁，输入`high`注入标记和`bounded divider progress`错误仍通过，未证明高位错误确被检出。违反AGENTS的fail-closed要求。
 
 应绑定四种注入各自的预期原因、标记顺序与唯一性；可参照已合入的FU严格负控。完全漏检后exit0会被拒绝，问题不是“任意非零都通过”。这项复现是门禁输入试验，不是新增硬件故障运行；此前真实父级负控日志另有原始证据。
 
@@ -34,7 +34,7 @@
 
 ### Q1 [P2] FTQ异常重定向目标身份没有被检查
 
-[check_extended.py:120–123](../optimizations/o1/check_extended.py#L120) 的REDIRECT分支只按ROB删除live记录，不使用`ftf/ftv/fto`。TRACE-EXTENDED承诺拒绝错误身份，但真实matrix-0的cycle554913、`self=1`、ROB(0,22)已有分配FTQ(0,1,8)，将重定向`ftv=1`改成2后仍返回完全相同的PASS；八个矩阵均可复现。
+check_extended.py:120–123（[存档](历史存档说明.md)） 的REDIRECT分支只按ROB删除live记录，不使用`ftf/ftv/fto`。TRACE-EXTENDED承诺拒绝错误身份，但真实matrix-0的cycle554913、`self=1`、ROB(0,22)已有分配FTQ(0,1,8)，将重定向`ftv=1`改成2后仍返回完全相同的PASS；八个矩阵均可复现。
 
 至少对`self=1`且目标仍在live中的记录，核对分配FTQ三元组后再取消，并增加逐字段破坏负控。不要直接要求所有`self=0`重定向与目标分配FTQ相等：控制重放记录已有合法差异，必须先区分重定向语义。复现文件中的control样例仅证明字段未使用，缺陷依据是八个异常矩阵的`self=1`样例。原始矩阵日志本身身份一致，当前结论是验收漏检。
 

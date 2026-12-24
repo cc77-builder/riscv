@@ -1205,7 +1205,7 @@ R1仅移出目标端1260重复校验器自检及84恢复复检，validate调用1
 
 bit100拒错PASS（PC0x80004854、word0x0388000b、vd0），单调耗时32.307366s；A正常exit0，3065.826606s，O2接受/移动/响应/入队/提交各1856。实际4线程CPU4–7；未超硬限、未人工停止、未重试。正常单调时间与UTC显示差211.463253s，原因NOT_ATTRIBUTED，两者保留；7200s预算只按冻结单调时钟判断。新增DIV/STALL/KILL覆盖为0，不借本次扩张硬件资格。
 
-HEAD 10b71ad4bff25cd2070e775c74a4717b01602f75、原src补丁9327fa6f472f1869a41d04ceb515a7f8b76bae338279719568512571f88610d5保持；固定5583输入、1179保护文件复核未变。完整镜像/工具/合同/轨迹/时钟及已知显示路径说明见[结果](../optimizations/o2/integration/firstdot-v2-0f/continuation/deferred-reduction-c8-d0-r1/RESULT.md)和[JSON](../optimizations/o2/integration/firstdot-v2-0f/continuation/deferred-reduction-c8-d0-r1/RESULT.json)。归档manifest SHA256 bed28543a868b72af5fccc69f51055274a5ca7ebafab4081cc9f637beb247230，141载荷；旧41记录及失败保持。
+HEAD 10b71ad4bff25cd2070e775c74a4717b01602f75、原src补丁9327fa6f472f1869a41d04ceb515a7f8b76bae338279719568512571f88610d5保持；固定5583输入、1179保护文件复核未变。完整镜像/工具/合同/轨迹/时钟及已知显示路径说明见[结果](../optimizations/o2/integration/firstdot-v2-0f/continuation/deferred-reduction-c8-d0-r1/RESULT.md)和JSON（[存档](历史存档说明.md)）。归档manifest SHA256 bed28543a868b72af5fccc69f51055274a5ca7ebafab4081cc9f637beb247230，141载荷；旧41记录及失败保持。
 
 下一轮只读归因：解释末OV锚点6周期差异与NV/OV、NR/OR等待和依赖；不自动新开EMU、修代码、改RTL、构建新核或上传。当前仍0f＋firstdot V2＋原C8。
 
@@ -1325,3 +1325,21 @@ BIN fc43caac20b07a6241b20d88fc37e1acc530cb1e1eea89d0b6bef70e4c76c459。
 4502项预冻结、5项本轮必需源、10组宿主门禁通过；4487旧保护文件与RTL补丁保持。事后前缀核对的list/tuple实现失败已保留并修正，0次目标重跑。旧46条及全部失败不覆盖。
 
 [结果](../optimizations/o2/integration/firstdot-v2-0f/continuation/p3-single-cpu-calibration-v1/RESULT.md) · [合同](../optimizations/o2/integration/firstdot-v2-0f/continuation/p3-single-cpu-calibration-v1/CONTRACT.md) · [证据manifest](../optimizations/o2/integration/firstdot-v2-0f/continuation/p3-single-cpu-calibration-v1/evidence/manifest.json)，SHA 695b2db238836b7089839e20c1b55269d0e9a3993c0bcdb38041623c84be0ea3。
+
+## 48. 决赛版：共用向量乘法阵列（2026-12-24）
+
+**整核功能与性能已验证**；面积和时序为布局前估算。硬件 `src` 目录树 `e3d95774117e`，仿真器 SHA-256 前缀 `415996eb74fc6241`。对照为 11 月比赛版 0f，`src` 目录树 `119fa461cd50`，仿真器 `3ee8120cd3058bb1`，两者用同一套流程重新构建。
+
+| 项目 | 11 月版 | 决赛版 |
+| --- | ---: | ---: |
+| 单次／依赖链／独立批量／数据流（周期） | 71／1,857／221／1,127.5 | 相同 |
+| 8×32 调用，优化后 dot8／dot16 | 175.74／不支持 | 168.09／116.35 |
+| 真实权重 288×288，优化后 dot8／dot16 | 71,735／不支持 | 71,756／43,376 |
+| 真实权重 288×768，优化后 dot8／dot16 | 212,642／不支持 | 213,015／129,508 |
+| VFEX0＋VFEX4 面积（μm²） | 614,348.812 | 603,289.596 |
+| VFEX0＋VFEX4 触发器 | 32,009 | 30,668 |
+| VFEX0／VFEX4 最差裕量（4 ns） | −1.080／+0.501 | +0.126／+0.443 |
+
+- 时序改善来自三处加法器改进；共用乘法器的收益是减少面积和触发器。11 月版 VFEX0 不满足 4 ns 的是香山原有逻辑，与当时的点积单元无关。
+- 综合结果随文件读入顺序浮动，四次运行的面积降幅为 1.80%～2.19%，表中为固定顺序后的结果。
+- 完整数据和每条用例的记录见 [flow/results/](../../flow/results/RESULTS.md)。

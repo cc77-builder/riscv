@@ -1,6 +1,6 @@
 # P5 稳定版收口核查
 
-[结论与必要缺项](RESULT.md) · [结构化结果](RESULT.json) · [冻结核查合同](CONTRACT.md) · [身份清单](evidence/audit.stdout.json) · [下一轮指令](NEXT_STEP.md)
+[结论与必要缺项](RESULT.md) · 结构化结果（[存档](../../../../../../docs/历史存档说明.md)） · [冻结核查合同](CONTRACT.md) · 身份清单（[存档](../../../../../../docs/历史存档说明.md)） · [下一轮指令](NEXT_STEP.md)
 
 此目录记录现有稳定版的只读收口，不是一个新的性能版本。[原 R5/G5 验收](../../acceptance/RESULT.md)、[原 C8 接入结果](../../package/c8/relink/RESULT.md)及各研究候选原记录保留。当前路线是仓库唯一的任务入口，本目录不维护另一份任务表。
 

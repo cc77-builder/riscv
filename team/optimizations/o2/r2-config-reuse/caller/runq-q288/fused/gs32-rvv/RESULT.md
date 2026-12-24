@@ -23,7 +23,7 @@ K288消费者独立入口已于01:14Z完成三个真实参考进程：负例按�
 
 完整forward参考退休指令相对旧FR-cache在三个位置均少2,674,091条，其中2,674,084条与172次full-Q288替换的已知指令差一致，余7条未逐PC归因。该检查支持实际消费者覆盖，不是香山周期收益。新正确性harness额外包含测量外状态扫描，不能拿全进程retired或该ELF的预热状态作公平性能比较。仍不为1.37%的局部优势单独启动长整应用性能campaign，后续性能测量与有实质收益的候选统一协调。以下各阶段保留当时判断与失败记录。
 
-运行器共享模块名的后处理竞态已用一把模块级锁修复，真实原始日志并发回归于01:48Z通过。两个正常校验请求重叠时只允许一个检查器进入，重新生成的正常分析与原串行审计逐字节一致；EMU启动和等待逻辑未改，本次没有新EMU。详见文末及 [evidence/postprocessing-v1/result.json](evidence/postprocessing-v1/result.json)。
+运行器共享模块名的后处理竞态已用一把模块级锁修复，真实原始日志并发回归于01:48Z通过。两个正常校验请求重叠时只允许一个检查器进入，重新生成的正常分析与原串行审计逐字节一致；EMU启动和等待逻辑未改，本次没有新EMU。详见文末及 evidence/postprocessing-v1/result.json（[存档](../../../../../../../docs/历史存档说明.md)）。
 
 ## 首轮决策（2026-11-05 22:53 UTC，v1历史）
 
@@ -124,6 +124,6 @@ GNU GCC交叉编译在常驻WSL成功，CPU affinity=[2]，无新EMU/EDA。生�
 
 回归完整输出位于本轮runroot的 `postprocessing-replay-01/`，冻结控制器为 `postprocessing-controller-01/`。结果SHA `6c6700c42cc074b94f011d19f4d08cb196f23786759a10b2da26978835099178`，状态SHA `ac51d59960e2a0f649aaaea878bd562b7a6252067b437b210b31ccabd59a12e4`。本次只读复用 `paired16-rvv-20261106-0740/target-inputs-01/source` 的冻结支持目录，实际44个物理文件前后SHA无差异，且没有新增文件或pycache；该目录是复现依赖，不能在退役其他实验时遗漏。支持清单SHA `6df785a0a8dcd60bd1e5a11357977eeedbb3bb1911d518fada4c2279b3298fcc`。
 
-仓库保留 [provenance.json](evidence/postprocessing-v1/provenance.json)、原结果/状态、支持清单/后查与真实后台回执。复现入口为 `replay_postprocessing.py --controller <新冻结控制器> --repo <原支持薄快照> --build <target-build-01> --campaign <campaign-01> --serial <recheck-01> --output <新独立目录>`，使用 `python -B` 和已协调的单核窗口。当前开发树的计数器随快进已改变；不能替换固定支持SHA来消除版本错误。
+仓库保留 provenance.json（[存档](../../../../../../../docs/历史存档说明.md)）、原结果/状态、支持清单/后查与真实后台回执。复现入口为 `replay_postprocessing.py --controller <新冻结控制器> --repo <原支持薄快照> --build <target-build-01> --campaign <campaign-01> --serial <recheck-01> --output <新独立目录>`，使用 `python -B` 和已协调的单核窗口。当前开发树的计数器随快进已改变；不能替换固定支持SHA来消除版本错误。
 
 本次资格仅是已证实竞态的后处理修复及原raw分析等价，不增加目标性能样本、不改变此前完整Q或消费者结论。CPU1在结果回读和终态核验后已释放给团队后续任务。

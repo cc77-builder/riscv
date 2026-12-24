@@ -6,7 +6,7 @@
 
 ## 已取得的库
 
-来源为[OpenROAD-flow-scripts固定提交](https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts/tree/bf3f9b344bf7d9d999f199778a722833bccbd33c/flow/platforms/asap7)，与旧平台来源提交一致，并非声称该提交为最新版本。使用7.5-track、RVT、TT、NLDM五类库：AO、OA、INVBUF、SIMPLE、SEQ。全部原文件保存于工作区外部缓存`.cache/asap7/<commit>`，仓库保存[文件大小、SHA256及参数清单](library-lock.json)。另外取得平台配置、README、latch及clockgate映射共9文件。
+来源为[OpenROAD-flow-scripts固定提交](https://github.com/The-OpenROAD-Project/OpenROAD-flow-scripts/tree/bf3f9b344bf7d9d999f199778a722833bccbd33c/flow/platforms/asap7)，与旧平台来源提交一致，并非声称该提交为最新版本。使用7.5-track、RVT、TT、NLDM五类库：AO、OA、INVBUF、SIMPLE、SEQ。全部原文件保存于工作区外部缓存`.cache/asap7/<commit>`，仓库保存文件大小、SHA256及参数清单（[存档](../../../docs/历史存档说明.md)）。另外取得平台配置、README、latch及clockgate映射共9文件。
 
 五份Liberty的原始许可头均为BSD-3-Clause，保留版权、许可及免责声明；不得借版权方名义背书。平台根LICENSE请求404不代表库无许可，许可直接位于库文件头。
 
@@ -36,7 +36,7 @@
 
 ## 项目运行环境部署（后续进展，2026-10-28）
 
-Linux x86_64／WSL环境使用[deploy.py](deploy.py)，无需sudo，不修改系统包、shell启动文件或旧冻结工具。工具保持Yosys0.9／ABC1.01／OpenSTA2.0.17，附加隔离Tcl8.6.14运行库。工具包及库下载均校验固定SHA；缓存同名文件只有哈希匹配才复用，下载输出按哈希分目录，避免两个平台的config.mk互相覆盖。链接依赖仍有宿主系统库，ldd记录在deployment.json，不宣称环境完全容器化。
+Linux x86_64／WSL环境使用deploy.py（[存档](../../../docs/历史存档说明.md)），无需sudo，不修改系统包、shell启动文件或旧冻结工具。工具保持Yosys0.9／ABC1.01／OpenSTA2.0.17，附加隔离Tcl8.6.14运行库。工具包及库下载均校验固定SHA；缓存同名文件只有哈希匹配才复用，下载输出按哈希分目录，避免两个平台的config.mk互相覆盖。链接依赖仍有宿主系统库，ldd记录在deployment.json，不宣称环境完全容器化。
 
 ```bash
 python3 -B team/optimizations/o4/asap7/deploy.py \
@@ -50,4 +50,4 @@ output必须不存在，失败目录保留。activate仅影响当前shell，设�
 
 自检电路为8位加法＋输出寄存器，验证两库读取、组合映射、DFF映射、无未映射单元及无警告STA路径。ASAP7五库合并时保留时序／功耗模板并按库重命名模板引用，原库保持原字节。STA显式使用ns/fF命令单位。此自检不是VDot性能对比、门控等价或芯片签核，不以小电路时延替代项目指标。
 
-实跑发现并修复：Noble软件源没有旧Jammy精确版本（改用原包URL及原SHA）；缺Tcl运行库与脚本定位；同名config.mk缓存碰撞；初版多库合并遗漏模板。所有失败目录留存。部署与实跑证据见[环境验收](../../../evidence/asap7-environment-20261028/summary.json)。部署后的生产FU及完整父级双工艺复验已另行执行，门控、最终时序与限制见[父级结果](PARENT_RESULT.md)，本节保留部署阶段的验收范围。
+实跑发现并修复：Noble软件源没有旧Jammy精确版本（改用原包URL及原SHA）；缺Tcl运行库与脚本定位；同名config.mk缓存碰撞；初版多库合并遗漏模板。所有失败目录留存。部署与实跑证据见环境验收（[存档](../../../docs/历史存档说明.md)）。部署后的生产FU及完整父级双工艺复验已另行执行，门控、最终时序与限制见[父级结果](PARENT_RESULT.md)，本节保留部署阶段的验收范围。

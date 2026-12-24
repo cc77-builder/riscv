@@ -6,7 +6,7 @@
 
 改前已告知用户，仅改 VDotElastic.scala 一拍分支：将 R 槽完整 ctrl/perf 写入改成“旧R保持、旧P搬入、新输入直写”三路互斥选择，增加恰一选择断言。数据32位写入、P/R状态、ready、取消、异常语义和DIV/SQRT协议均保持；默认关闭分支与VDotO2.scala未改。
 
-444个其他源码/构建文件和313项冻结测试/历史输入保持；未修改既有G1 checker、负控类别、向量或manifest。详见[实现和复现](IMPLEMENTATION.md)、[增量补丁](revision-from-g1.patch)、[相对HEAD完整补丁](candidate-from-head.patch)、[身份](INPUTS.json)。
+444个其他源码/构建文件和313项冻结测试/历史输入保持；未修改既有G1 checker、负控类别、向量或manifest。详见[实现和复现](IMPLEMENTATION.md)、[增量补丁](revision-from-g1.patch)、[相对HEAD完整补丁](candidate-from-head.patch)、身份（[存档](../../../../../../../docs/历史存档说明.md)）。
 
 ## 2. 实际验证结果
 
@@ -83,4 +83,4 @@
 
 原上限：FU18163.158300、父级287461.095460μm²；四档Q≤3.563697900ns、load020≤3.583858950ns；35项控制/输出保护保持，父级ready仍需逐档独立过线。原本的1ns负裕量、所有失败和退化均保留。没有修改约束、综合、STA、全核/NEMU、commit/push或切换默认。
 
-[下一轮指令](NEXT_STEP.md) · [完整运行数据](aggregate.json) · [机读结果](RESULT.json) · [证据manifest](evidence/manifest.json)。统一档案追加第38条；旧37条与历史失败不覆盖。
+[下一轮指令](NEXT_STEP.md) · [完整运行数据](aggregate.json) · 机读结果（[存档](../../../../../../../docs/历史存档说明.md)） · 证据manifest（[存档](../../../../../../../docs/历史存档说明.md)）。统一档案追加第38条；旧37条与历史失败不覆盖。

@@ -4,7 +4,7 @@
 
 **本次整体状态保持 `FAILED`。新 R19/R20 SAT、实际 P 结构证明以及两种 feature 的 FU/负控已完成；feature0 STA 存在解析错误，成本门禁未完成。** 不能据其报告宣布时序闭合或 PPA 改善。是否以成熟 serializer 和独立新合同续接仅 STA 工作仍在审查，尚未决定；本记录不作最终停止 P3 路线的结论。
 
-快速入口：[原始结果](result.json) · [归档审计](audit.json) · [完整原始归档](raw.zip) · [STA 错误日志](sta-0.log)。
+快速入口：原始结果（[存档](../../../../../../../../../docs/历史存档说明.md)） · 归档审计（[存档](../../../../../../../../../docs/历史存档说明.md)） · 完整原始归档（[存档](../../../../../../../../../docs/历史存档说明.md)） · STA 错误日志（[存档](../../../../../../../../../docs/历史存档说明.md)）。
 
 ## 与 failed01 的关系
 
@@ -24,7 +24,7 @@
 | feature0 FU | positive与原检查器通过，4类故障均被识别 | 10022向量，31595周期，23327接收、22476响应 |
 | feature1 FU | positive与原检查器通过，4类故障均被识别 | 10022 paired vectors，20124次合法比较、40次非法比较；53205周期 |
 
-两项 R 证明均为本次重新执行，退出0、明确 SUCCESS、无反例/ERROR；未沿用旧2/4行或 failed01 的 R19 PASS。solver上限仍为30 s、单命令60 s。证据：[R19 日志](actual-prefix-19-miter.log)、[R20 日志](actual-prefix-20-miter.log)、[P 结构证明](arithmetic-structure.json)、[实际 RTL](actual-rtl/)。
+两项 R 证明均为本次重新执行，退出0、明确 SUCCESS、无反例/ERROR；未沿用旧2/4行或 failed01 的 R19 PASS。solver上限仍为30 s、单命令60 s。证据：R19 日志（[存档](../../../../../../../../../docs/历史存档说明.md)）、R20 日志（[存档](../../../../../../../../../docs/历史存档说明.md)）、P 结构证明（[存档](../../../../../../../../../docs/历史存档说明.md)）、[实际 RTL](actual-rtl/)。
 
 四套 cost/FU wrapper 绑定均完成：输入低/高 byte half、feature0 的3×19bit P数据、feature1 的6×20bit P数据、dot8高半 `(2^19,0,0)`、R端口及架构输出匹配。128bit外部接口、同步有效位复位、两槽请求身份、停顿/flush/非法行为、E0接收/E1推进/E2最早响应和无阻塞II=1保持；数据寄存器仍由valid保护，不新增复位。
 
@@ -34,7 +34,7 @@
 
 feature0 map命令完成，随后 `sta-0` 也返回0，并打印 `DOT16_GENERATED_FU_STA_COMPLETE`。但 OpenSTA 2.0.17 在 `mapped.v` 的42133、42134、42135、42139、42140行报告5处 `unexpected '{', expecting ID`，对应 concat 左值语法。控制器按原“完整且无错误的同模板 STA”门禁抛出错误并停止。
 
-因此六份 `i2o/i2r/r2o/r2r/ready/setup-checks` 报告只作[失败诊断证据](diagnostic-feature0/)，其路径、slack和所谓完成标记均不用于合格时序比较。feature1 cost RTL已生成，但尚未进入映射/STA，`cost_results` 为空。Nangate45、ABC D1000及1ns约束是本次计划口径，没有获得完整成本结果。
+因此六份 `i2o/i2r/r2o/r2r/ready/setup-checks` 报告只作失败诊断证据（[存档](../../../../../../../../../docs/历史存档说明.md)），其路径、slack和所谓完成标记均不用于合格时序比较。feature1 cost RTL已生成，但尚未进入映射/STA，`cost_results` 为空。Nangate45、ABC D1000及1ns约束是本次计划口径，没有获得完整成本结果。
 
 原结果字段保持如下，不能把中间完成状态改写为完整流程资格：
 
@@ -49,7 +49,7 @@ feature0 map命令完成，随后 `sta-0` 也返回0，并打印 `DOT16_GENERATE
 
 ## 时间、身份与复现入口
 
-宿主运行：2026-11-08 **06:16:39.3868287–06:17:33.3099109 UTC**，工具记录53.884 s、exit1、cleanup complete；控制器内实际区间为06:16:40.282639–06:17:33.078245 UTC。运行 operation：`0250d6044ba18f5fd71831ae3131d2ce.44e4fedb9f67b246b0b7c84e9c9db68b`。见[运行回执](run-journal-02/run-host-final.json)。
+宿主运行：2026-11-08 **06:16:39.3868287–06:17:33.3099109 UTC**，工具记录53.884 s、exit1、cleanup complete；控制器内实际区间为06:16:40.282639–06:17:33.078245 UTC。运行 operation：`0250d6044ba18f5fd71831ae3131d2ce.44e4fedb9f67b246b0b7c84e9c9db68b`。见运行回执（[存档](../../../../../../../../../docs/历史存档说明.md)）。
 
 | 冻结文件 | SHA256 |
 |---|---|
@@ -62,11 +62,11 @@ feature0 map命令完成，随后 `sta-0` 也返回0，并打印 `DOT16_GENERATE
 
 实际 P SV为78845 B / `2ff5f11e28694d2b3bdfbb24303fc4dd5a0b47255c4daf24af0c8d3ee7256c4e`；R19为 `48c5946c60753e2aa9123ea5aef035214618327050e30ce895ba5e373fe2e691`；R20为 `bee47acb860892ca52e081750a29eb8668ecf7551b4e46404d68a5748c6a18e2`。
 
-最小复现须恢复[inputs.json](inputs.json)指定的冻结源码、工具/库、classpath、原基线及 failed01 的结果/实际SV；同时恢复冻结的13件staged输入和[overlay-classes.json](overlay-classes.json)，在新隔离输出中依运行回执原 argv 执行。仅下载结果摘要不能替代这些依赖。资源固定CPU2、nice5、make-j1，内层总预算300 s、外层360 s；保持官方程序、原输入、旧失败点和生产默认不变。
+最小复现须恢复inputs.json（[存档](../../../../../../../../../docs/历史存档说明.md)）指定的冻结源码、工具/库、classpath、原基线及 failed01 的结果/实际SV；同时恢复冻结的13件staged输入和overlay-classes.json（[存档](../../../../../../../../../docs/历史存档说明.md)），在新隔离输出中依运行回执原 argv 执行。仅下载结果摘要不能替代这些依赖。资源固定CPU2、nice5、make-j1，内层总预算300 s、外层360 s；保持官方程序、原输入、旧失败点和生产默认不变。
 
 ## 归档与接续边界
 
-归档 operation：`0250d6044ba18f5fd71831ae3131d2ce.2f53b935d68f250e1491eb0a4677b054`，06:19:52.5485689–06:19:55.8433629 UTC，exit0、cleanup complete。见[归档回执](run-journal-02/archive-host-final.json)和[audit.json](audit.json)。归档核验737项原始pins、全部13件staged输入及98项已记录产物；leader组35290与32个命令组均已消失。缺失的是未生成的最终成功manifest，未伪造补齐。
+归档 operation：`0250d6044ba18f5fd71831ae3131d2ce.2f53b935d68f250e1491eb0a4677b054`，06:19:52.5485689–06:19:55.8433629 UTC，exit0、cleanup complete。见归档回执（[存档](../../../../../../../../../docs/历史存档说明.md)）和audit.json（[存档](../../../../../../../../../docs/历史存档说明.md)）。归档核验737项原始pins、全部13件staged输入及98项已记录产物；leader组35290与32个命令组均已消失。缺失的是未生成的最终成功manifest，未伪造补齐。
 
 完整 raw包含 **237个payload、69,615,392 B原始字节，零遗漏**，成员SHA/CRC已核验；`raw.zip`为 **31,549,555 B / `c6c39781ab12f22a8608dc5f8752825b02f5e2bdec7ad8d4f24a6b80f9812e84`**。权威 `result.json`为132331 B / `63cee9334942c7e60405cef939ef3020b1817e5ee147cc7e12b22339884d9121`。
 

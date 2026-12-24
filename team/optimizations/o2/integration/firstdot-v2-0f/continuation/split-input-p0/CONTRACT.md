@@ -1,6 +1,6 @@
 # P0：当前0f/C8的8×32 split-input调用与公平比较合同
 
-合同ID：`zjhwork-0f-c8-split-fixed-a-8x32-v1`。日期：2026-10-28。P0完成的是版本、接口、生命周期和比较规则核查；新适配器、最终ELF/BIN及目标运行尚未产生。来源与实物锁见[SOURCE_LOCK.json](SOURCE_LOCK.json)，六类函数兼容核查见[STATIC_REVIEW.json](STATIC_REVIEW.json)。
+合同ID：`zjhwork-0f-c8-split-fixed-a-8x32-v1`。日期：2026-10-28。P0完成的是版本、接口、生命周期和比较规则核查；新适配器、最终ELF/BIN及目标运行尚未产生。来源与实物锁见SOURCE_LOCK.json（[存档](../../../../../../docs/历史存档说明.md)），六类函数兼容核查见STATIC_REVIEW.json（[存档](../../../../../../docs/历史存档说明.md)）。
 
 **准入决定：P1_GO_FOR_OPTIONAL_INTERFACE_QUALIFICATION。** 分离权重/激活有真实消费者结构支撑，允许后续在当前0f上做可选接口资格验证。当前C8保持；不预告性能必然改善，不把供体每次288B打包的74.5%降幅套用到本项目。本次不执行P1。
 

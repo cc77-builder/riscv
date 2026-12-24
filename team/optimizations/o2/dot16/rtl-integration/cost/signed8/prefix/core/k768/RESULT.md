@@ -6,11 +6,11 @@
 
 ## 实际执行与冻结身份
 
-[status.json](status.json) 记录 `PACKED_WS_EIGHT_WINDOW_TARGET_PASS`、`process_started=true`、exit 0、输入身份未变、进程已回收且进程组不存在。采用 CPU affinity `[1]` 单核、nice5、seed1、128 MB RAM，保护上限为6,000,000 guest cycles、7200秒内层预算及每流16 MiB。
+status.json（[存档](../../../../../../../../../docs/历史存档说明.md)） 记录 `PACKED_WS_EIGHT_WINDOW_TARGET_PASS`、`process_started=true`、exit 0、输入身份未变、进程已回收且进程组不存在。采用 CPU affinity `[1]` 单核、nice5、seed1、128 MB RAM，保护上限为6,000,000 guest cycles、7200秒内层预算及每流16 MiB。
 
 [运行与归档记录](run-journal-01/) 中的 host 回执起止为 **2026-11-08T04:46:27.9074509Z–2026-11-08T05:23:51.8534469Z**，回执执行时长为 **2,243,885 ms**。UART stdout 另报 `Host time spent: 2242265ms`；两个耗时值保留各自口径，不能互换，均不作为芯片执行时间、物理频率或硬件加速比。
 
-[profile.json](profile.json) 冻结本次 K768 的457个输入 pins；实际运行记录和归档审计均绑定该 profile，归档阶段再次核对全部457项。EMU 与已闭合 K288 相同，K768 的 runner、镜像和窗口独立绑定：
+profile.json（[存档](../../../../../../../../../docs/历史存档说明.md)） 冻结本次 K768 的457个输入 pins；实际运行记录和归档审计均绑定该 profile，归档阶段再次核对全部457项。EMU 与已闭合 K288 相同，K768 的 runner、镜像和窗口独立绑定：
 
 | 对象 | SHA-256 |
 | --- | --- |
@@ -25,7 +25,7 @@
 
 ## 八个样本与同次比较
 
-stdout 的八条 `PWS_SAMPLE` 与 [checks.json](checks.json) 逐项一致。实际顺序为 **P、N、packedP、packedN、packedN、packedP、N、P**，即 `[1,2,3,4,4,3,2,1]`。下表列出全部八个周期样本及其四组算术均值：
+stdout 的八条 `PWS_SAMPLE` 与 checks.json（[存档](../../../../../../../../../docs/历史存档说明.md)） 逐项一致。实际顺序为 **P、N、packedP、packedN、packedN、packedP、N、P**，即 `[1,2,3,4,4,3,2,1]`。下表列出全部八个周期样本及其四组算术均值：
 
 | 方法 | 实现 | 第一次 cycles | 第二次 cycles | 平均 cycles | 每窗 instret |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -54,8 +54,8 @@ stdout 的八条 `PWS_SAMPLE` 与 [checks.json](checks.json) 逐项一致。实�
 
 ## 已闭合原始归档
 
-[raw.zip](raw.zip) 为 **173,544 B**，SHA-256 `90aba0cff7e4e459475126b2c648f97b3cb6c70acda070d25e1355e873f83aea`。归档含 **17个原始 payload 文件 / 3,263,383 B**，省略文件数为0；manifest SHA为 `ee469171204c11a0dde25f0143434a2c813c3c855305bd691d1e91d69012b51a`。
+raw.zip（[存档](../../../../../../../../../docs/历史存档说明.md)） 为 **173,544 B**，SHA-256 `90aba0cff7e4e459475126b2c648f97b3cb6c70acda070d25e1355e873f83aea`。归档含 **17个原始 payload 文件 / 3,263,383 B**，省略文件数为0；manifest SHA为 `ee469171204c11a0dde25f0143434a2c813c3c855305bd691d1e91d69012b51a`。
 
-[audit.json](audit.json)（972 B，SHA `2b02bb8d5b730e3034ded349a9019ce4fcbef8ba26336707f256e1fd6b357f27`）记录成员SHA/CRC通过、源库存及内容未变、457 pins再次核验，以及32395/32396两个进程组均不存在。归档阶段0新EMU运行、0新构建，不与此前这一次实际目标运行混淆。
+audit.json（[存档](../../../../../../../../../docs/历史存档说明.md)）（972 B，SHA `2b02bb8d5b730e3034ded349a9019ce4fcbef8ba26336707f256e1fd6b357f27`）记录成员SHA/CRC通过、源库存及内容未变、457 pins再次核验，以及32395/32396两个进程组均不存在。归档阶段0新EMU运行、0新构建，不与此前这一次实际目标运行混淆。
 
 审计绑定的 status SHA为 `d5a8d1422db42c38d086d7689bb39182dcbfa79e8eb804dfa1779a7301a0c456`，checks SHA为 `4c0f3bd2254ec4043d996635718ac6e7751d2d0d118332a70bb16fa8889e1775`；与本文引用文件一致。归档通过说明该批证据保存完整，不新增资格或独立重建能力。

@@ -44,7 +44,7 @@ VDot P/R占用门控、算术和32位结果存储不改，输出仍为完整128�
 候选 ExeUnit.scala SHA256：
 fd98aaced17c39dabd4776a53948f05650c8956178f6540bf5695d15753d60fa。
 
-[原始证据清单](evidence/20261024-local/manifest.json)按逻辑path列出全部载荷、来源路径、压缩与原文SHA；大型日志采用无损gzip。
+原始证据清单（[存档](../../../docs/历史存档说明.md)）按逻辑path列出全部载荷、来源路径、压缩与原文SHA；大型日志采用无损gzip。
 清单中的主要逻辑路径：
 
 - support/local-result.json：本轮汇总、来源绑定和生成子模块比较。
@@ -64,8 +64,8 @@ python3 -B team/optimizations/o2/r3-div-gate/audit_evidence.py \
   --output /tmp/r3-div-gate-new-audit.json
 ~~~
 
-输出必须是新的归档外文件。[最终复算回执](evidence/archive-replay-02.json)与[执行命令](evidence/archive-replay-02-command.json)已保留。
-第一次归档复算因新适配器引用FU检查器的函数名错误退出，修正为既有check接口后通过；[失败回执](evidence/archive-replay-01-command.json)及当时脚本保留，原始RTL／测试／归档没有因此改变。
+输出必须是新的归档外文件。最终复算回执（[存档](../../../docs/历史存档说明.md)）与执行命令（[存档](../../../docs/历史存档说明.md)）已保留。
+第一次归档复算因新适配器引用FU检查器的函数名错误退出，修正为既有check接口后通过；失败回执（[存档](../../../docs/历史存档说明.md)）及当时脚本保留，原始RTL／测试／归档没有因此改变。
 
 本地实际运行位置和命令在证据内；重跑硬件前先按[合同](CONTRACT.md)确认旧版红测与候选的源码身份，使用全新输出目录，不能把本地旧EMU当成候选。
 

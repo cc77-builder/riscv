@@ -72,7 +72,7 @@ Git封存检查发现原 `team/** text eol=lf` 规则会改写ZIP中的字节，
 
 2026-10-21 本机 O2 基线：Linux LF、126个依赖、3430项输入及新全核构建通过。实际16次启动，选定14项作业；117个唯一矩阵用例/124次执行、5378条正常VDOT提交、bit100拒绝及恢复通过。严格重审为 INCOMPLETE，仅缺 PARTIAL_KILL；固定seed=1补测仍为0。原FAILED和两次INCOMPLETE均保留。该结果属于0484构建，不能用于随后H1整合源码的验收。O1/O2默认关闭，未推送，main不改；T17/人工ACK/新性能与PPA未完成。
 
-证据：[完整清单](../evidence/o5-current-fullcore-20261021/manifest.json)、[选定审计](../evidence/o5-current-fullcore-20261021/native/runs/recheck-03/result.json)、[派生汇总](../evidence/o5-current-fullcore-20261021/native/current-g3-summary.json)。这是一份保留缺口的检查点，不是G3通过凭据。
+证据：完整清单（[存档](历史存档说明.md)）、[选定审计](../evidence/o5-current-fullcore-20261021/native/runs/recheck-03/result.json)、[派生汇总](../evidence/o5-current-fullcore-20261021/native/current-g3-summary.json)。这是一份保留缺口的检查点，不是G3通过凭据。
 
 `core-01` 的原 FAILED 来自旧负控PC门禁；`recheck-02` 使用已提交修复2b6严格重审，确认core与supplements通过，但PARTIAL_KILL缺失。随后仅按预先确定的seed=1执行两项supplements-02，未修改EMU、镜像、输入合同或覆盖阈值；仍未触发PARTIAL_KILL。`recheck-03` 重审core-01与supplements-02，结果仍INCOMPLETE。原core12项、supplements-01两项及supplements-02两项共16次启动；最终选定14项中包含1次预期bit100拒绝，其余13项正常通过，正常提交5378条。两个补测集合不能重复累计成更多唯一功能用例。
 

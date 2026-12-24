@@ -15,15 +15,15 @@
 生产 RTL、参考实现或 R5 默认。它是对已封存原文的可复现派生分析，不是新的应用性能、整核正确性或 ASIC 资格。
 原包装优化及旧筛选资格仍按 [RESULT](RESULT.md) 与 [SCREEN_CONTRACT](SCREEN_CONTRACT.md) 各自范围解释。
 
-实现：[context_prefix.py](context_prefix.py)；针对性检查：[context_checks.py](context_checks.py)。
-完整结果及原始组/动态位置/事务见 [结果 JSON](evidence/context-prefix-v1/result.json)、
-[逐位置压缩数据](evidence/context-prefix-v1/frontiers.json.gz)、
-[检查结果](evidence/context-prefix-v1/checks.json) 和 [交付清单](evidence/context-prefix-v1/manifest.json)。
+实现：context_prefix.py（[存档](../../../../../docs/历史存档说明.md)）；针对性检查：context_checks.py（[存档](../../../../../docs/历史存档说明.md)）。
+完整结果及原始组/动态位置/事务见 结果 JSON（[存档](../../../../../docs/历史存档说明.md)）、
+逐位置压缩数据（[存档](../../../../../docs/历史存档说明.md)）、
+检查结果（[存档](../../../../../docs/历史存档说明.md)） 和 交付清单（[存档](../../../../../docs/历史存档说明.md)）。
 
 ## 1. 输入及实际重算
 
 输入是已发布的六个完整封存包 b4、h0、h1、h2、h3、h4，
-[screen-v2/index.json](evidence/screen-v2/index.json) 的 SHA256 固定为
+screen-v2/index.json（[存档](../../../../../docs/历史存档说明.md)） 的 SHA256 固定为
 `38c2b5b1613a849272cbe1d5e1e9dd9db2596eef4660a7881a92a56137505173`。
 每包原成员清单、解压后字节、构建/ELF/BIN、原资格审计和相关源码均重新核对身份。
 不把历史 PASS 自动转移给不同输入。
@@ -108,7 +108,7 @@
 上述检查排除了起点之后可见的退出/复用，不独立证明起点不是陈旧源，也不新增硬件正确性资格。
 完整原始日志及固定 capture 身份是必要依据，单个 O2_TRACE_PASS 并不独立证明所有标量事件绝无遗漏。
 
-硬件身份来自 [T17 identity-02](../../../repro/evidence/clean-reproduction-v1/reports/identity-02.json)：
+硬件身份来自 T17 identity-02（[存档](../../../../../docs/历史存档说明.md)）：
 源码 `34bae6d4acceac939f958199dae53c14bc1f6183`、空工作补丁，EMU
 `ff840528eb1009e94906eefb3773ca321050f309553543ab26f0db23c410e30f`。
 本轮只读核实了该版本的
@@ -158,11 +158,11 @@ python3 -B "$context_module/context_checks.py" \
 检查 JSON 也逐字节相同；结果 JSON 除 gzip 字节数和压缩哈希外完全一致。
 本次不重复保存另一份大 gzip；交付原压缩文件及新环境的执行/比较回执。
 
-- [独立执行回执](evidence/context-prefix-v1/independent-execution.json)
-- [原文比较](evidence/context-prefix-v1/independent-comparison.json)
-- [来源和未结束控制层保护](evidence/context-prefix-v1/recovery-receipts.json)
-- [交付方式与范围](evidence/context-prefix-v1/delivery.json)
-- [逐文件清单](evidence/context-prefix-v1/manifest.json)
+- 独立执行回执（[存档](../../../../../docs/历史存档说明.md)）
+- 原文比较（[存档](../../../../../docs/历史存档说明.md)）
+- 来源和未结束控制层保护（[存档](../../../../../docs/历史存档说明.md)）
+- 交付方式与范围（[存档](../../../../../docs/历史存档说明.md)）
+- 逐文件清单（[存档](../../../../../docs/历史存档说明.md)）
 
 清单包含大小、SHA256 和按原字节计算的 Git blob ID。
 候选通过 GitHub Git-data API 基于原远端完整 tree 构造，保留未涉及的全部路径；

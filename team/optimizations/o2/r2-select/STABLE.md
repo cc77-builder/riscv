@@ -4,9 +4,9 @@
 > [firstdot V2稳定源包](FIRSTDOT_STABLE.md)；V2有独立构建入口，现有V1调用者
 > 不会自动切换。本文下方的“当前／默认”均限于V1合同。
 
-操作 `20261024-LiZufan001-r5-stable-1221`，合同 `r5-selected-gemv-v1`。本页固定当前四种形状的普通 C 源入口、库构建和回退方式。机器可读选择及文件身份见 [STABLE_MANIFEST.json](STABLE_MANIFEST.json)，实际 GNU 验证见 [verify-03/result.json](evidence/stable-v1/verify-03/result.json)。
+操作 `20261024-LiZufan001-r5-stable-1221`，合同 `r5-selected-gemv-v1`。本页固定当前四种形状的普通 C 源入口、库构建和回退方式。机器可读选择及文件身份见 STABLE_MANIFEST.json（[存档](../../../docs/历史存档说明.md)），实际 GNU 验证见 verify-03/result.json（[存档](../../../docs/历史存档说明.md)）。
 
-资格基点为已发布的 T17 提交 `666fc80edebd50f7b3d6fb13cf0eb24d526e02d9`；其真实硬件构建源码为 `34bae6d4acceac939f958199dae53c14bc1f6183`。两者分别表示证据交付版本和硬件源码身份，不能互换。硬件、参考模型、AM、配置及依赖的完整关联继续以 [T17 结果](../repro/CLEAN_RESULT.md)、[identity-02](../repro/evidence/clean-reproduction-v1/reports/identity-02.json) 为准。
+资格基点为已发布的 T17 提交 `666fc80edebd50f7b3d6fb13cf0eb24d526e02d9`；其真实硬件构建源码为 `34bae6d4acceac939f958199dae53c14bc1f6183`。两者分别表示证据交付版本和硬件源码身份，不能互换。硬件、参考模型、AM、配置及依赖的完整关联继续以 [T17 结果](../repro/CLEAN_RESULT.md)、identity-02（[存档](../../../docs/历史存档说明.md)） 为准。
 
 ## 1. 默认选择
 
@@ -76,7 +76,7 @@ riscv64-linux-gnu-ld -r --no-relax "$RESULT_ROOT/app.o" \
 
 硬件/依赖准备、实际构建、整核拒错恢复、普通 C 运行和串行性能矩阵均使用 [T17 干净复现入口](../repro/CLEAN_REPRODUCE.md)。历史 [ENTRY_README.md](ENTRY_README.md) 保留 R4 固定批次的生成与实验入口；其中的旧硬件身份不应替代 T17 新构建身份。
 
-当前选择依据为 [T17 最终矩阵原文审计](../repro/evidence/clean-reproduction-v1/reports/matrix-archive-audit-03.json) 中每候选 12 个正式完整调用窗；比较包括同一调用路径的全部合格 RVV，最快者均为 S1/reuse：
+当前选择依据为 T17 最终矩阵原文审计（[存档](../../../docs/历史存档说明.md)） 中每候选 12 个正式完整调用窗；比较包括同一调用路径的全部合格 RVV，最快者均为 S1/reuse：
 
 | 形状 | S1/reuse vdot 平均周期 | 最快合格 RVV 平均周期 | 当前默认 |
 | --- | ---: | ---: | --- |
@@ -98,14 +98,14 @@ python3 -B "$REPO/team/optimizations/o2/r2-select/verify_stable.py" \
 
 输出目录必须不存在并位于源码目录外，路径不含空白；输出原样保留命令、退出码、stdout/stderr、实际 caller、库和链接对象。验证器最多使用四个已有可用 CPU，两个模式构建并发，库构建为 `-j1`。它可以核验完整检出或清单覆盖的逐文件哈希快照；不会凭快照路径推断 Git HEAD。当前验收使用 GNU GCC 11.4.0、Binutils 2.38、Make 4.3。
 
-最终 [verify-03](evidence/stable-v1/verify-03/result.json) 为 `R5_STABLE_SOURCE_ALIAS_BUILD_PASS`：
+最终 verify-03（[存档](../../../docs/历史存档说明.md)） 为 `R5_STABLE_SOURCE_ALIAS_BUILD_PASS`：
 
 1. 清单固定原汇编/头文件、新入口与构建文件，以及 T17 identity、最终矩阵/C 审计和 C02 manifest；从性能报告重新推导默认选择，不只相信新清单里的目标名。
 2. 新 `gemv.o` 的全部 28,152 字节与 C02 已验证的 `gemv-reference.o` 相同，SHA256 均为 `ecb24b6cde147c5b36f0caf8e5ec2b17451d293de14e2b4e223b14141d3e1aa7`。该比较覆盖节成员、重定位、符号和 ELF 属性；静态库实际成员也与此对象一致。
 3. 未设置开关、显式 0、显式 1 三种模式各覆盖全部八个别名。每种模式的别名 caller 与对应显式原符号 caller，其完整 `caller.o` 和完整 `ld -r` 产物逐字节相同；链接无未解析符号。默认/0 为七个唯一目标，强制 RVV 为四个。
 4. `2`、`-1`、未定义的 `true`、`0+1`、`true && true`、`0||1`、`00` 七种非法设置均被真实编译拒绝。若已有宏（如 `<stdbool.h>` 的 `true`）最终展开为字面量 1，则属于合法输入。
 
-新增 EMU/NEMU 执行均为 **0**。这里证明入口映射、库构建和目标对象等价；底层函数的实际运行资格引用 T17，不声称 T17 当时使用了这个后来新增的头文件。先前验证版本及审查修正见 [证据说明](evidence/stable-v1/README.md)，实际路径与宿主回执见 [运行定位](evidence/stable-v1/runtime-locations.json)。
+新增 EMU/NEMU 执行均为 **0**。这里证明入口映射、库构建和目标对象等价；底层函数的实际运行资格引用 T17，不声称 T17 当时使用了这个后来新增的头文件。先前验证版本及审查修正见 [证据说明](evidence/stable-v1/README.md)，实际路径与宿主回执见 运行定位（[存档](../../../docs/历史存档说明.md)）。
 
 ## 6. 回退与后续接续
 

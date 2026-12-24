@@ -16,7 +16,7 @@
 | 原字节恢复与离线复算 | PASS | 1,826 个普通文件、2,884,708,772 字节；五类 campaign 各在独立进程中导入自己的历史源码 |
 | 同对象首 token 包装 | 四例完整目标、实际恢复及冻结raw复算PASS | [目标结果](target/RESULT.md)；资格限固定p0/token1，不把它补写到原300k probe、旧W2或公平性能实验 |
 
-主审计入口为 [完整复算结果](evidence/norm/audit/result.json)，所有发布文件的摘要见 [证据索引](evidence/index.json)。原先失败的 build-01/02/03、原 target 超时、初始工具参数拒绝及对应原始记录均保留在归档；“失败证据复核通过”表示保存及判定一致，不表示原失败实验通过。
+主审计入口为 完整复算结果（[存档](../../../../../../../../docs/历史存档说明.md)），所有发布文件的摘要见 证据索引（[存档](../../../../../../../../docs/历史存档说明.md)）。原先失败的 build-01/02/03、原 target 超时、初始工具参数拒绝及对应原始记录均保留在归档；“失败证据复核通过”表示保存及判定一致，不表示原失败实验通过。
 
 原 norm 合同提出在局部收益合格后再考虑消费者接入。本轮局部筛选的性能门槛未过，故没有授予采用资格；新 [消费者合同](consumer/CONTRACT.md)另行建立同对象完整正确性入口，目的是检验实际接入和支持后续完整目标验证。它保持可选身份，不把局部 HOLD 改成收益结论。
 
@@ -71,7 +71,7 @@
 | norm 归档 ZIP | `c10b8332590abeb7c2597e6cd051b81ba86b1de5b9b3070bbebeec3ca0b588c2` |
 | norm 归档 manifest | `a72b1088cd52787fcba5cae1295fff2bace87c0f3a0f68fe897a60f08a7a9641` |
 
-ZIP 为320,342,190字节，以16个至多20MiB的原字节分片发布。已用仓库既有 `restore.py` 从这些实际分片重组，并验证整体 SHA、所有对象与清单；原包已实际还原全部普通文件并由冻结验证器重新读取完整 raw。重组收据见 [transport-receipt.json](evidence/norm/transport-receipt.json)。
+ZIP 为320,342,190字节，以16个至多20MiB的原字节分片发布。已用仓库既有 `restore.py` 从这些实际分片重组，并验证整体 SHA、所有对象与清单；原包已实际还原全部普通文件并由冻结验证器重新读取完整 raw。重组收据见 transport-receipt.json（[存档](../../../../../../../../docs/历史存档说明.md)）。
 
 恢复命令和调用方式见 [README](README.md)。恢复后 `consumer-build/consumer-w2-norm.o` 是可链接对象，原 `consumer-w2.o` 是完整回退，两者二选一；公共 API、模型布局、ABI、旧实现和稳定 firstdot 入口均保留。这里没有通过全局宏或 linker wrap 偷换同编译单元内的调用。
 

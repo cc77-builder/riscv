@@ -40,7 +40,7 @@ E_fp(C1)  = fire_fp  | (divBusy &  ownerIsFp)
 
 浮点 ready 的上游 BUF 分发端点为 340→336、最大深度都为 22；两版都已有高扇出 ready 网络。额外退化主要沿接收控制后段的分发链出现，不能归因于简单的“ready 总负载增加”。
 
-这支持调查**如何让门控启动项与实际寄存器接收选择项在结构上分离**。复制一根 Wire、重命名或抽成普通模块不够：当前流程会 flatten 后统一 ABC，等价组合表达式可再次合并。原始每级扇出、消费者及库输入电容见 [graph-01](evidence/graph-01/summary.json) 及其 before／after 明细。
+这支持调查**如何让门控启动项与实际寄存器接收选择项在结构上分离**。复制一根 Wire、重命名或抽成普通模块不够：当前流程会 flatten 后统一 ABC，等价组合表达式可再次合并。原始每级扇出、消费者及库输入电容见 graph-01（[存档](../../../../docs/历史存档说明.md)） 及其 before／after 明细。
 
 ### 固定来源查询没有把退化局限在一个 ready 起点
 
@@ -121,7 +121,7 @@ G0 真正通过后，才向用户提前说明 ExeUnit.scala 的具体改法并�
 - 主 Agent：映射分发树与固定端点 STA；两个只读子 Agent：RTL／历史轨迹语义审查、ready／VDot 组合锥审查。不是团队成员人工验收。
 - 本轮只读 STA 共 **2 个进程、20 份查询输出，其中 19 份有效路径和 1 份 No paths found**。未改库、网表或约束，沿用 Nangate45 typical、nominal 1 ns／5 fF、原 wire-load 与 I/O 条件；没有假路径豁免。
 - 缺路径项是 C1 owner/**Q**→整数 ICG 查询；该门控实际经 owner/**QN** 输出分支，原解析器因此退出 1。两次 STA 均退出 0。原失败保留，后续仅离线复算并明确缺项，没有追加第三次 STA，也没有把缺路径记为 0 ns。
-- [固定 STA 原文复核](evidence/fixed-sta-review.json)；[owner Q／QN 绑定](evidence/owner-q-qn-binding.json)；[完整归档清单](evidence/manifest.json)；[审计回执](reviews/final-audit.json)。
+- 固定 STA 原文复核（[存档](../../../../docs/历史存档说明.md)）；owner Q／QN 绑定（[存档](../../../../docs/历史存档说明.md)）；完整归档清单（[存档](../../../../docs/历史存档说明.md)）；[审计回执](reviews/final-audit.json)。
 - 最终审计：182 份去重输入身份未变，59 份本轮载荷（3,910,055 字节）归档逐字节一致；另以网表结构确认 owner QN→INV→OAI21→整数 ICG.E。19 份有效路径的到达／slack 从原报告独立复算一致。
 - 两份旧成本／C1 归档的 manifest SHA 分别为 9bda2d8c8ee254786ac8928588d3372b2b269bca89d6ec720eb1abf2c936be77 和 ced265304d08b2ee3c7eb9a894eb009869bb494adb7c48e1ff72493ce4cb252e。旧原文与映射不重复存一份，按固定归档身份引用。
 - 原始本轮输出：`/home/riscv/riscv-lab/o2-c2-attribution-20261025`。主脚本 graph.py、fixed_sta.py、parse_fixed_sta.py；两个子审查脚本随 evidence 保存。命令与退出码在各 command.json，原始失败均保留。

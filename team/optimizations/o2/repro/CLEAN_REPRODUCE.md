@@ -14,7 +14,7 @@
 - 可只读访问的硬件递归 Git 缓存，含固定 Gitlink 提交；xs-env、NEMU 及其依赖的对象缓存。入口会新 clone，不使用缓存工作树的修改。
 - [合同](CLEAN_CONTRACT.md) 指定 SHA 的历史 `hardware-inputs.json`，作为源码/依赖字节对照；它不是旧 EMU 运行资格。
 - 已安装的 Java、Mill、Verilator、Clang、Make、Python、firtool、RISC-V GNU 工具链及其可用依赖。实际版本写入新构建记录。
-- 冻结 hello/vadd、flash、功能分片、control、dense 和两项 O2 supplement 镜像及其构建记录。`clean_fullcore.py` v1 仍使用 [run_suite.py](../fullcore/run_suite.py) 的冻结 T12/T14/dense 路径和 [run_supplements.py](../fullcore/run_supplements.py) 的原位置；本轮直接输入的原位置与字节身份另见[整核封存清单](evidence/clean-reproduction-v1/fullcore-archive/archive-manifest.json)。必须按原记录恢复，不能把新路径或相似镜像填进旧身份。本版不是所有历史 workload 的路径迁移工具。
+- 冻结 hello/vadd、flash、功能分片、control、dense 和两项 O2 supplement 镜像及其构建记录。`clean_fullcore.py` v1 仍使用 run_suite.py（[存档](../../../docs/历史存档说明.md)） 的冻结 T12/T14/dense 路径和 run_supplements.py（[存档](../../../docs/历史存档说明.md)） 的原位置；本轮直接输入的原位置与字节身份另见整核封存清单（[存档](../../../docs/历史存档说明.md)）。必须按原记录恢复，不能把新路径或相似镜像填进旧身份。本版不是所有历史 workload 的路径迁移工具。
 
 源码发布树可含新合同/审计工具；硬件执行树的 HEAD 必须留在固定34bae。不要把发布树的新提交直接当作构建源码身份。
 
@@ -83,7 +83,7 @@ taskset -c 0-3 python3 -B team/optimizations/o2/repro/clean_support.py \
 
 这两条按顺序执行最容易控制总预算。支持构建内部允许 NEMU `-j2` 与 AM/klib `-j2` 并行。它们成功只表示实际构建完成，`runtime_qualified` 仍为 false。
 
-复制 [clean-config.example.json](clean-config.example.json) 到 checkout 外的 `$T17_RUN_ROOT/runtime.local.json`，六个路径字段填写实际绝对路径，`cross_prefix` 填可用交叉工具链的名称或完整前缀，例如 `riscv64-linux-gnu-`。`build_driver` 必须是本次构建输出中的 `executed-builder.py`；`reference` 必须是本次 support 的正常参考库；不要选旧 EMU/NEMU。然后固定 identity 和支持来源：
+复制 clean-config.example.json（[存档](../../../docs/历史存档说明.md)） 到 checkout 外的 `$T17_RUN_ROOT/runtime.local.json`，六个路径字段填写实际绝对路径，`cross_prefix` 填可用交叉工具链的名称或完整前缀，例如 `riscv64-linux-gnu-`。`build_driver` 必须是本次构建输出中的 `executed-builder.py`；`reference` 必须是本次 support 的正常参考库；不要选旧 EMU/NEMU。然后固定 identity 和支持来源：
 
 ~~~bash
 taskset -c 0-3 python3 -B team/optimizations/o2/repro/clean_entry.py \

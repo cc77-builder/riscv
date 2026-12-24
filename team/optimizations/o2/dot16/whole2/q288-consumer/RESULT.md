@@ -2,13 +2,13 @@
 
 **状态：PASS（固定 Q288 整核调用）；选择 whole2 进入完整 first-forward。** 本轮接续既有候选源码，实际完成新 GNU 镜像、静态核验、preflight 和唯一一次目标运行。相对同镜像 plain dot16，whole2 两个窗口平均少 **15.7665% 周期（1.18718×）**；两种执行顺序均改善。相对同镜像 P，平均少 **35.2684% 周期（1.54484×）**。这些是本次固定 Q288 观察，完整应用、正式性能、退休窗口和 ASIC PPA 资格仍为 false。
 
-合同：[CONTRACT.md](CONTRACT.md)，`r3-dot16-whole2-q288-v1`；完整身份与判断：[REFERENCE.json](REFERENCE.json)；原始证据：[evidence-v1/raw.zip](evidence-v1/raw.zip)。合同开头的 UNBUILT/暂停文字是冻结前状态，本页记录 2026-11-07 实际恢复后的结果，不改写原合同和输入。
+合同：[CONTRACT.md](CONTRACT.md)，`r3-dot16-whole2-q288-v1`；完整身份与判断：REFERENCE.json（[存档](../../../../../docs/历史存档说明.md)）；原始证据：evidence-v1/raw.zip（[存档](../../../../../docs/历史存档说明.md)）。合同开头的 UNBUILT/暂停文字是冻结前状态，本页记录 2026-11-07 实际恢复后的结果，不改写原合同和输入。
 
 ## 做了什么，以及为什么有效
 
 沿用已通过主机模型筛选的完整 `q288_dot16_whole2`：在 VLEN128 下，每组把 18 次 16B 供数改为 9 次 32B whole-register load，相关地址加法由 17 条减为 8 条，总读字节、严格 FP 次序和 `X += 32` 后缀保持。完整函数由 plain D 的 484B 变为 412B。这里优化的是既有 dot16 硬件上的软件供数方式；本轮没有改变 RTL、时钟、复位、FU 接口、流水时延、吞吐保证或官方程序。
 
-以原 plain D 的实际 source/ELF 为基底，新镜像保留 P、D、FR 完整函数的逐字节身份，仅替换 slot1 为 W。沿用原构建命令与现有运行框架。新 [run.py](run.py) 通过 [run-derivation.json](run-derivation.json) 记录 12 项精确可逆替换，调整合同、镜像身份、臂调用数和满幅归属；进程控制、清理及行首协议解析逻辑保持。
+以原 plain D 的实际 source/ELF 为基底，新镜像保留 P、D、FR 完整函数的逐字节身份，仅替换 slot1 为 W。沿用原构建命令与现有运行框架。新 run.py（[存档](../../../../../docs/历史存档说明.md)） 通过 run-derivation.json（[存档](../../../../../docs/历史存档说明.md)） 记录 12 项精确可逆替换，调整合同、镜像身份、臂调用数和满幅归属；进程控制、清理及行首协议解析逻辑保持。
 
 ## 实测结果
 
@@ -64,7 +64,7 @@
 - profile：`c279366b5bb6f9a153714452209da7a7affdc29d3154a55b82bc6c3983032769`。
 - 原始状态：`d43ef6de938a992bf349c2bf34c208b2a209fe9ebf213e43c1a473a72d3084ff`；checks：`8d095edf27981ae1a17d020cd31ddd07da875c9af74ec8cb9c138b59ab21b5e4`。
 
-[evidence-v1/manifest.json](evidence-v1/manifest.json) 列出 70 份完整原运行文件，另含宿主回执和内嵌清单，共 72 个 ZIP 成员；原文件总计 9,180,763B，ZIP 3,768,978B，SHA `7f2d3f732c98a394318c1dd0eacf4f10e344bda1f10e97f44421121e09694d65`。归档逐成员 CRC/SHA、原件前后和 Windows 副本字节均核验通过，没有重跑 guest。EMU/NEMU/flash 等外部大依赖保留路径和 SHA 绑定，不能把这个证据 ZIP 当作已经完成干净机器独立复现。
+evidence-v1/manifest.json（[存档](../../../../../docs/历史存档说明.md)） 列出 70 份完整原运行文件，另含宿主回执和内嵌清单，共 72 个 ZIP 成员；原文件总计 9,180,763B，ZIP 3,768,978B，SHA `7f2d3f732c98a394318c1dd0eacf4f10e344bda1f10e97f44421121e09694d65`。归档逐成员 CRC/SHA、原件前后和 Windows 副本字节均核验通过，没有重跑 guest。EMU/NEMU/flash 等外部大依赖保留路径和 SHA 绑定，不能把这个证据 ZIP 当作已经完成干净机器独立复现。
 
 ## 决策与回退
 

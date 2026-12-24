@@ -70,13 +70,13 @@ attempt-02只补强验证器：在ret前插入合法addi零操作，使负控直
 
 ## 5. 下一轮合同
 
-已形成[dataset0公平探针合同](PROBE_CONTRACT.md)及[配套JSON](PROBE_CONTRACT.json)：
+已形成[dataset0公平探针合同](PROBE_CONTRACT.md)及配套JSON（[存档](../../../../../../docs/历史存档说明.md)）：
 - 冻结0f EMU/NEMU，不重建硬件；先构建真正AM A/B图与适配器，通过机器码/布局/退休/寄存器负控后才运行。
 - A含旧/新vdot、旧/新RVV；B为同布局旧叶校准。每图32计时窗：16正式、8锚点、8首次/预热；每实现4正式样本，正反各2。
 - 最多5串行进程：NV bit100拒错、A正常恢复、B校准正常、A/B各独立重放；不自动重试/扩围。
 - 1%锚点、未改控制逐窗精确相等、同BIN全窗重放相等；每顺序相对当前入口/最快合格RVV均至少省3%，不选慢分母，不弱化原门槛。
 - 控制漂移HOLD、正确性/身份失败NO-GO、无合格收益不采用。先留当前稳定版，通过后才讨论三数据集和普通C真实集成。
 
-证据：457个原始载荷完整封存（含三次源码/命令/工具/对象/链接/用例/结果），见[evidence/manifest.json](evidence/manifest.json)。本地大输出位于software-import-20261026/c8-deferred-reduction-host-20261030-01、-02及-03；统一实测档案追加第40条，明确HOST_ONLY，原39条与失败保持。
+证据：457个原始载荷完整封存（含三次源码/命令/工具/对象/链接/用例/结果），见evidence/manifest.json（[存档](../../../../../../docs/历史存档说明.md)）。本地大输出位于software-import-20261026/c8-deferred-reduction-host-20261030-01、-02及-03；统一实测档案追加第40条，明确HOST_ONLY，原39条与失败保持。
 
 下一轮具体指令见[NEXT_STEP.md](NEXT_STEP.md)。

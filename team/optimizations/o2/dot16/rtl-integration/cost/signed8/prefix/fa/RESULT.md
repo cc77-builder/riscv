@@ -20,7 +20,7 @@
 
 ## 完整归档与闭合审计
 
-原始证据见 [raw.zip](raw.zip)，闭合记录见 [audit.json](audit.json)。归档审计 `FA_FAILED_RUNS_CLOSED_ARCHIVE_PASS` 仅表示失败证据归档与回收检查完成，`sta_qualified=false`、`ppa_qualified=false` 保持。
+原始证据见 raw.zip（[存档](../../../../../../../../docs/历史存档说明.md)），闭合记录见 audit.json（[存档](../../../../../../../../docs/历史存档说明.md)）。归档审计 `FA_FAILED_RUNS_CLOSED_ARCHIVE_PASS` 仅表示失败证据归档与回收检查完成，`sta_qualified=false`、`ppa_qualified=false` 保持。
 
 | 项目 | 记录 |
 | --- | --- |

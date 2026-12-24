@@ -73,13 +73,13 @@
 
 ## 4. 原始证据与隔离新源审计
 
-[`evidence/target-v1/archive`](evidence/target-v1/archive) 保存原始归档和历史对象来源；主 [`payload.zip`](evidence/target-v1/archive/payload.zip) 包含 **163 成员、583,743,922 原始字节**，ZIP **44,193,367 字节**、SHA256 `de3afffda86d1db7981d793d17f180b6af879582530d0979fe313bea00170b6c`。完整 build/campaign 的命令、输入、原始 stdout/stderr、实际 ELF/BIN、负控和结果记录均可定位。
+`evidence/target-v1/archive`（[存档](../../../../../../../docs/历史存档说明.md)） 保存原始归档和历史对象来源；主 `payload.zip`（[存档](../../../../../../../docs/历史存档说明.md)） 包含 **163 成员、583,743,922 原始字节**，ZIP **44,193,367 字节**、SHA256 `de3afffda86d1db7981d793d17f180b6af879582530d0979fe313bea00170b6c`。完整 build/campaign 的命令、输入、原始 stdout/stderr、实际 ELF/BIN、负控和结果记录均可定位。
 
 原文审计重新计算完整构建/路径身份、三进程回执、全部日志和选择结果。之后仅从封存的 98 源、固定补充审计器和 19 个原始 Git 对象建立临时小型源码闭包，在新 Python 进程中再次复算。原源码、原 build/run、硬件、AM/NEMU/flash 路径被固定 probe 拒绝访问；guard 自检、无被拒绝依赖访问、报告 SHA 与原结果严格相等均通过。它不是完整仓库克隆，也不是 OS 级 sandbox；离线审计不冒称再次核验了外部物理文件或再次执行 EMU。
 
-本次预检发现团队旧 helper 的 180 秒宿主上限有规模风险，且超时路径可能在保存回执前清理临时目录。因此使用独立 [`host_audit.py`](host_audit.py) / [资源合同](HOST_AUDIT_CONTRACT.md)：原 98 源及全部判定保持，唯一的审计子进程上限为 900 秒，本次归档 driver 的外层上限为 1800 秒，日志从进程开始直接落盘。成功、退出7、超时三种实际小进程控制通过；正常、错误和缺失诊断均记录原事实。未执行或声称一次不存在的“旧180秒超时”。
+本次预检发现团队旧 helper 的 180 秒宿主上限有规模风险，且超时路径可能在保存回执前清理临时目录。因此使用独立 `host_audit.py`（[存档](../../../../../../../docs/历史存档说明.md)） / [资源合同](HOST_AUDIT_CONTRACT.md)：原 98 源及全部判定保持，唯一的审计子进程上限为 900 秒，本次归档 driver 的外层上限为 1800 秒，日志从进程开始直接落盘。成功、退出7、超时三种实际小进程控制通过；正常、错误和缺失诊断均记录原事实。未执行或声称一次不存在的“旧180秒超时”。
 
-最终原审计状态为 `FUSED_TARGET_ARCHIVE_FRESH_SOURCE_AUDIT_PASS`，资源包装状态为 `FROZEN_FUSED_AUDIT_WITH_DURABLE_HOST_BUDGET_PASS`，实际完成于 **2026-10-26T08:51:31.029034+08:00**。原 child-audit、guard、完整命令及流见 [`audit-host`](evidence/target-v1/audit-host)。支持包 [`support.zip`](evidence/target-v1/support.zip) 保留失败 build-01、实际负例及驱动原文；成员清单与摘要见同目录。
+最终原审计状态为 `FUSED_TARGET_ARCHIVE_FRESH_SOURCE_AUDIT_PASS`，资源包装状态为 `FROZEN_FUSED_AUDIT_WITH_DURABLE_HOST_BUDGET_PASS`，实际完成于 **2026-10-26T08:51:31.029034+08:00**。原 child-audit、guard、完整命令及流见 `audit-host`（[存档](../../../../../../../docs/历史存档说明.md)）。支持包 `support.zip`（[存档](../../../../../../../docs/历史存档说明.md)） 保留失败 build-01、实际负例及驱动原文；成员清单与摘要见同目录。
 
 所有 ZIP 与 `history/objects.pack` 在首次加入索引前使用模块 binary 属性；交付文件逐项与原件和 Git blob 比较。`all-blob-check.json` 记录原字节证明，外层 manifest→history manifest→原 pack/commands 的长度/SHA 关系保持，没有改清单迎合换行规范化。
 

@@ -1,6 +1,6 @@
 # R3 父级 perf v2 原始证据
 
-本包对应 `20261025-LiZufan001-r3-perf-0001`。177 份载荷、保存字节 4,381,568；[manifest.json](manifest.json) SHA-256：`6a12ae4bb166d16f871375b606a165673a0aa71e49c329138fde9e742c8e49d6`。
+本包对应 `20261025-LiZufan001-r3-perf-0001`。177 份载荷、保存字节 4,381,568；manifest.json（[存档](../../../../../docs/历史存档说明.md)） SHA-256：`6a12ae4bb166d16f871375b606a165673a0aa71e49c329138fde9e742c8e49d6`。
 
 ## 内容与边界
 
@@ -10,7 +10,7 @@
 - `files/post-source`：最终 gzip 读取版审计器及其固定控制 checker／合同；没有覆盖运行源。
 - `files/runtime`：原文／gzip 的最终审计、8 类篡改、T17 实物及消费者绑定、旧网表子集复核、准备／失败状态及运行位置。
 - `files/executed-tools`：本轮实际分析及封存脚本。
-- [external-artifacts.json](external-artifacts.json)：实际二进制与缓存的原生位置和身份。
+- external-artifacts.json（[存档](../../../../../docs/历史存档说明.md)）：实际二进制与缓存的原生位置和身份。
 
 大于 262144 字节的文本使用 mtime=0 的确定性 gzip。Manifest 同时绑定原始与保存字节；没有把压缩文件的哈希冒充原始日志哈希。交付回执单列于 [../delivery/](../delivery/)，不循环纳入自身 manifest。
 

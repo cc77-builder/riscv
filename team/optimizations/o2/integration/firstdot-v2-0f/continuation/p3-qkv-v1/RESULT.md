@@ -54,8 +54,8 @@ BIN：fc43caac20b07a6241b20d88fc37e1acc530cb1e1eea89d0b6bef70e4c76c459。
 ## 5. 复验与证据
 
 - [冻结宿主合同](CONTRACT.md)、[机器可读结果](RESULT.json)
-- [迁入包与GNU复验入口](migration/README.md)、[迁入门禁结果](evidence/migration/result.json)
-- [完整数值与负控](host-numeric/README.md)、[最终attempt05](host-numeric/evidence/attempt05/result.json)
+- [迁入包与GNU复验入口](migration/README.md)、迁入门禁结果（[存档](../../../../../../docs/历史存档说明.md)）
+- [完整数值与负控](host-numeric/README.md)、最终attempt05（[存档](../../../../../../docs/历史存档说明.md)）
 - [独立合同评审](reviews/contract-review.md)、[开销与runner风险评审](reviews/probe-overhead-review.md)
 - [有界目标合同](PROBE_CONTRACT.md)、[下一轮指令](NEXT_STEP.md)
 - 原始命令、ELF/BIN、变异产物和日志：/home/riscv/riscv-lab/software-import-20261026/p3-qkv-host-20261030-01/

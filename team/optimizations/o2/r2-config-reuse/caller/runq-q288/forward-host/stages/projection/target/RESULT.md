@@ -83,7 +83,7 @@
 
 ## 5. 原始证据与复算
 
-原生运行根为 `/home/lizufan/riscv-lab/r5-firstdot-20261026-0056/runs/forward-stages-20261027-0300`。`projection-target-build-01/02` 保存失败与最终构建；`projection-target-campaign-01` 保存 source closure、179项主运行输入、进程回执、全部原始日志及逐进程 validation/protocol/counter/custom-PC。包含各run复制辅助文件后，交付前实际重核187项输入仍全部相同，回执在`projection-target-meta-01/post-run-inputs.json`。发布包、完整SHA和实际恢复回执见 [交付索引](../../evidence/index.json)。
+原生运行根为 `/home/lizufan/riscv-lab/r5-firstdot-20261026-0056/runs/forward-stages-20261027-0300`。`projection-target-build-01/02` 保存失败与最终构建；`projection-target-campaign-01` 保存 source closure、179项主运行输入、进程回执、全部原始日志及逐进程 validation/protocol/counter/custom-PC。包含各run复制辅助文件后，交付前实际重核187项输入仍全部相同，回执在`projection-target-meta-01/post-run-inputs.json`。发布包、完整SHA和实际恢复回执见 交付索引（[存档](../../../../../../../../../docs/历史存档说明.md)）。
 
 计数器检查的六项实际破坏控制在 `projection-target-controls-02`：删除sample、非空ROB、错误word、采样/退休值不一致、虚假UART差分、observer中断fatal，均拒绝。首轮正则未真正改动指定输入的失败及原操作回执保存在 `projection-target-controls-01`。两目录已随 `rope-v1` 保留，不重复包装。
 

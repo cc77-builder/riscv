@@ -8,8 +8,8 @@ Final independently recomputed verdict: **O2_G3_OFFLINE_RECHECK_INCOMPLETE**.
 - Actual launches: 16, including two retained original supplements and two seed=1 supplements. Selected audit jobs: 14; one intentional bit100 rejection, remaining normal jobs pass. G3 complete: False; missing coverage: ['PARTIAL_KILL'].
 - Original core verdict `O2_CORE_REGRESSION_FAILED` is preserved. Its sole failed job was the old gate's commit-group PC false rejection. No original log, result or launch ledger was rewritten.
 
-Start with [selected audit](native/runs/recheck-03/result.json), [original core](native/runs/core-01/result.json), [seed=1 supplements](native/runs/supplements-02/result.json), and [deployment receipt](native/recheck-launch-03.json). Original supplements-01 and recheck-02 INCOMPLETE are retained. Seed runner commit: afe589bffc1fe98785784100187d45e953b421e9; shared core drivers remain byte-identical to the build revision.
-The [derived summary](native/current-g3-summary.json) exposes exact counts and qualified coverage sources. [Build06](native/build-06/build-state.json) and attempts01–05 retain separate identities and failures.
+Start with [selected audit](native/runs/recheck-03/result.json), original core（[存档](../../docs/历史存档说明.md)）, seed=1 supplements（[存档](../../docs/历史存档说明.md)）, and deployment receipt（[存档](../../docs/历史存档说明.md)）. Original supplements-01 and recheck-02 INCOMPLETE are retained. Seed runner commit: afe589bffc1fe98785784100187d45e953b421e9; shared core drivers remain byte-identical to the build revision.
+The [derived summary](native/current-g3-summary.json) exposes exact counts and qualified coverage sources. Build06（[存档](../../docs/历史存档说明.md)） and attempts01–05 retain separate identities and failures.
 
 `manifest.json` records payload hashes, sizes and original source paths. Selected prepared inputs are preserved in `native/prepared-inputs-v4.zip`; its previously verified hash is rechecked while sealing. Audit-bound inputs and evidence are rechecked before and after copies. The temporary swap cleanup receipt is included.
 

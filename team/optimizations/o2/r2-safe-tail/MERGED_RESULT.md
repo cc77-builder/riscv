@@ -96,19 +96,19 @@ ABORT 事件报告的 PC 是 `0x80001190`，不把它误作必须相等的故障
 
 | 层级 | 状态与证据 |
 | --- | --- |
-| 主机／入口拒错 | **PASS：80项**；[实际命令、时间与退出码](evidence/merged-screen-v1/files/support/host-tests-02.json)、[原始测试输出](evidence/merged-screen-v1/files/support/host-tests-02.stderr.log) |
+| 主机／入口拒错 | **PASS：80项**；实际命令、时间与退出码（[存档](../../../docs/历史存档说明.md)）、原始测试输出（[存档](../../../docs/历史存档说明.md)） |
 | canonical GNU+nexus-am链接和静态门禁 | **PASS：26 ELF**；构建、源快照、实际机器码和工具版本原文封存在 `files/canonical/` |
-| 当前合并硬件真实DiffTest／周期筛选 | **PASS：31次、384正式窗口、4次重放**；[终态](evidence/merged-screen-v1/files/campaign/state.json)、[完整结果](evidence/merged-screen-v1/files/campaign/results.json.gz) |
-| 新负控及恢复 | **PASS**；[夹具来源](evidence/merged-screen-v1/files/campaign/negative-fixture/fixture.json)、[精确拒错链](evidence/merged-screen-v1/files/campaign/runs/negative-s2/negative.json)；同镜像正常恢复回执在 `files/campaign/runs/smoke-s2-d0-s07-r0/` |
-| 归档原始／压缩字节 | **PASS：962文件，273,863,707原始字节／55,138,570保存字节**；[字节检查](evidence/merged-screen-v1/archive-check.json)，清单SHA-256为 `1d42aa417c2793b997fbf1db89f05c1d2a5dcb49644ff14aa29395621bd129ed` |
+| 当前合并硬件真实DiffTest／周期筛选 | **PASS：31次、384正式窗口、4次重放**；终态（[存档](../../../docs/历史存档说明.md)）、完整结果（[存档](../../../docs/历史存档说明.md)） |
+| 新负控及恢复 | **PASS**；夹具来源（[存档](../../../docs/历史存档说明.md)）、精确拒错链（[存档](../../../docs/历史存档说明.md)）；同镜像正常恢复回执在 `files/campaign/runs/smoke-s2-d0-s07-r0/` |
+| 归档原始／压缩字节 | **PASS：962文件，273,863,707原始字节／55,138,570保存字节**；字节检查（[存档](../../../docs/历史存档说明.md)），清单SHA-256为 `1d42aa417c2793b997fbf1db89f05c1d2a5dcb49644ff14aa29395621bd129ed` |
 | 完整Linux离线复算 | **PASS**；[架构／计数／轨迹／统计复算](evidence/merged-screen-v1-audit-linux.json)，从封存原文重新检查，不执行新EMU |
-| 原生Windows归档字节 | **PASS**；[Python 3.13.13回执](evidence/merged-screen-v1-bytes-windows.json)，全部962文件的原始和保存字节核验；Windows完整架构复算 **NOT_TESTED** |
-| 可发布Git归档 | **PASS：965文件**（962项内容＋3份归档元数据），清单完整且Git blob逐字节一致；[完整索引门禁](evidence/merged-screen-v1-index-check.json)。新增门禁实际[拒绝漏303文件的初始索引](evidence/merged-screen-v1-index-probe.json)，再仅对这批归档补全暂存；未放宽忽略规则或字节检查 |
+| 原生Windows归档字节 | **PASS**；Python 3.13.13回执（[存档](../../../docs/历史存档说明.md)），全部962文件的原始和保存字节核验；Windows完整架构复算 **NOT_TESTED** |
+| 可发布Git归档 | **PASS：965文件**（962项内容＋3份归档元数据），清单完整且Git blob逐字节一致；完整索引门禁（[存档](../../../docs/历史存档说明.md)）。新增门禁实际拒绝漏303文件的初始索引（[存档](../../../docs/历史存档说明.md)），再仅对这批归档补全暂存；未放宽忽略规则或字节检查 |
 | 发布门禁边界补强 | **PASS：新增8项测试＋2项实际CLI负测**；[测试原文与命令](evidence/merged-screen-v1-index-hardening-tests.json)。独立临时索引中同blob的符号链接模式被拒绝，归档内输出在写入前被拒绝；[965文件复核](evidence/merged-screen-v1-index-hardened-check.json)确认全部为`100644`、stage 0，清单和字节一致。新增EMU为0，原归档不变 |
 | 原B0/H1固定60跑合同 | **BLOCKED**：固定旧EMU实物未恢复；本次不改变旧哈希或旧验收 |
 | MERGE-REG整套、R2-SELECT四尺寸、所选组合回归、T17、PPA | **NOT_TESTED／未完成本轮新验收**；不转移历史PASS |
 
-实际静态统计原文：[16个已链接内核的指令统计](evidence/merged-screen-v1/files/support/static-4x13-analysis.json.gz)。归档中的 `support/merged-preflight-01/` 保留一次真实失败：初始新profile把实际builder误当作原仓库入口，核对外部资源适配脚本及pins后修正新profile；第二次完整实物预检通过。旧脚本、旧pins和失败回执均未改写。独立只读Agent分别审查入口、离线审计和取舍边界；跨时区恢复排序问题已在新增审计器中补充真实时间比较及负测，运行入口 `ff75464c…` 未变。这些审查不冒充另一成员的干净环境构建／执行或人工验收。
+实际静态统计原文：16个已链接内核的指令统计（[存档](../../../docs/历史存档说明.md)）。归档中的 `support/merged-preflight-01/` 保留一次真实失败：初始新profile把实际builder误当作原仓库入口，核对外部资源适配脚本及pins后修正新profile；第二次完整实物预检通过。旧脚本、旧pins和失败回执均未改写。独立只读Agent分别审查入口、离线审计和取舍边界；跨时区恢复排序问题已在新增审计器中补充真实时间比较及负测，运行入口 `ff75464c…` 未变。这些审查不冒充另一成员的干净环境构建／执行或人工验收。
 
 **下一项具体动作：**按协调Issue确认空闲后认领 `MERGE-REG` 的新夹具子项。配置中的 `build_record` 父目录保留同一6d2／1a23的旧11正常＋2补充记录：先追溯adopted任务的真实来源，再独立复核全部原始日志、输入和checker；以本次新6e8夹具对原canonical matrix0补一次精确拒错，随后同镜像启动新的正常恢复进程。新functional-0替换旧functional-0参与集合判断，不能把先前的正常PASS当作故障后恢复。只有精确12项core＋2补充、全部六个O2目标及来源一致才给出新合同结果；旧9b3缺项保持。
 

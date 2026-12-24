@@ -59,7 +59,7 @@ void consume_four(const int8_t *a, const int8_t *x, int32_t *y,
 }
 ```
 
-完整可编译示例、全部函数的链接检查和静态库由 [library.py](library.py) 生成。`libxs_fixed_weight_8x32.a` 是独立可选库，包含 `fixed.o / gemv.o / strong.o / kernels.o`。**不要与定义相同 packed、config-reuse、r4、firstdot 或 split 符号的其他库混链**；特别是旧 R5/S1 中存在同名 `r4_*` 实现，静态库链接顺序可能选择错误对象。保留 `-march=rv64gv -mabi=lp64d -mno-relax`，最终链接禁用 relaxation。
+完整可编译示例、全部函数的链接检查和静态库由 library.py（[存档](../../../../../docs/历史存档说明.md)） 生成。`libxs_fixed_weight_8x32.a` 是独立可选库，包含 `fixed.o / gemv.o / strong.o / kernels.o`。**不要与定义相同 packed、config-reuse、r4、firstdot 或 split 符号的其他库混链**；特别是旧 R5/S1 中存在同名 `r4_*` 实现，静态库链接顺序可能选择错误对象。保留 `-march=rv64gv -mabi=lp64d -mno-relax`，最终链接禁用 relaxation。
 
 公开库的 27 个函数均从实际 archive 成员抽取，并在最终完成重定位的 ELF 中与被验证程序逐字节比较。链接验收不额外授予 ISA 运行资格；库回执通过同一 BIN SHA 与本模块的实际运行证据关联。
 

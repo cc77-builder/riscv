@@ -57,7 +57,7 @@
 
 ## 4. 源码、机器码和证据
 
-实现为 [`observe.c`](observe.c)、[`check.py`](check.py) 和固定上游副本。观察器 TU 使用 GCC 函数 instrumentation，回调和观察器辅助函数禁用自递归 instrumentation；固定 acc8 C 独立编译。关闭 OpenMP、LTO、FP contraction、fast math、自动向量化及相关跨过程优化，实际 affinity 为一个 CPU。
+实现为 [`observe.c`](observe.c)、`check.py`（[存档](../../../../../../docs/历史存档说明.md)） 和固定上游副本。观察器 TU 使用 GCC 函数 instrumentation，回调和观察器辅助函数禁用自递归 instrumentation；固定 acc8 C 独立编译。关闭 OpenMP、LTO、FP contraction、fast math、自动向量化及相关跨过程优化，实际 affinity 为一个 CPU。
 
 宿主为 x86_64 Linux / glibc 2.39 / Python 3.12.14。结果记录包含 GCC、实际 libm/libc/loader 的 SHA、完整构建/运行 argv 和原始 stdout/stderr；没有跨平台逐位相同承诺，也没有宿主时间向香山周期的换算。
 
@@ -69,7 +69,7 @@
 
 参考 ELF 来自既有 [`fused` 静态验收](../fused/RESULT.md)，并非 [`fused/target`](../fused/target/CONTRACT.md) 的目标端 ELF；两者资格不能互相替代。
 
-[`evidence/host-v1/raw.zip`](evidence/host-v1/raw.zip) 为本次实际云端隔离输入上的原始结果，254 个成员、15,628,095 字节原内容，ZIP 3,038,458 字节。包括 11 份源码快照、固定 ELF、宿主二进制/对象、实际命令/日志、result、捕获数值结果及 225 份捕获文件；捕获本体共 15,337,248 字节。成员长度/SHA 见 [`members.json`](evidence/host-v1/members.json)。转存到原生工作区时逐成员验字节；这次转存不冒称再次构建或再次执行了 forward。
+`evidence/host-v1/raw.zip`（[存档](../../../../../../docs/历史存档说明.md)） 为本次实际云端隔离输入上的原始结果，254 个成员、15,628,095 字节原内容，ZIP 3,038,458 字节。包括 11 份源码快照、固定 ELF、宿主二进制/对象、实际命令/日志、result、捕获数值结果及 225 份捕获文件；捕获本体共 15,337,248 字节。成员长度/SHA 见 `members.json`（[存档](../../../../../../docs/历史存档说明.md)）。转存到原生工作区时逐成员验字节；这次转存不冒称再次构建或再次执行了 forward。
 
 ## 5. 复现入口和当前结论
 

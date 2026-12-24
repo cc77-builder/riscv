@@ -2,7 +2,7 @@
 
 后续进展：完整VFEX4父级的双库映射、门控和五档setup复验已另行完成，见[父级结果](PARENT_RESULT.md)。本文保留先前独立FU的实验范围与数值，不将其正slack转授父级。
 
-2026-10-28，James_Hotten整合基点e1815c073。完整原始日志、网表、RTL和运行脚本见[验收清单](../../../evidence/asap7-environment-20261028/summary.json)。未提交、未推送；生产默认O1/O2仍关闭。
+2026-10-28，James_Hotten整合基点e1815c073。完整原始日志、网表、RTL和运行脚本见验收清单（[存档](../../../docs/历史存档说明.md)）。未提交、未推送；生产默认O1/O2仍关闭。
 
 ## 已部署环境
 
@@ -14,7 +14,7 @@ yosys -V
 sta -version
 ```
 
-已准备Yosys0.9、ABC1.01、OpenSTA2.0.17、Tcl8.6.14，Nangate45 typical和ASAP7 RVT/TT NLDM五库。版本、下载哈希及实际链接库见[deployment.json](../../../evidence/asap7-environment-20261028/deployment.json)。激活只影响当前shell；未修改系统包或既有仿真环境。新机器用[部署入口](deploy.py)，输出新目录，详见[部署说明](README.md)。两个平台均通过8位加法＋寄存器真实映射及STA自检。
+已准备Yosys0.9、ABC1.01、OpenSTA2.0.17、Tcl8.6.14，Nangate45 typical和ASAP7 RVT/TT NLDM五库。版本、下载哈希及实际链接库见deployment.json（[存档](../../../docs/历史存档说明.md)）。激活只影响当前shell；未修改系统包或既有仿真环境。新机器用部署入口（[存档](../../../docs/历史存档说明.md)），输出新目录，详见[部署说明](README.md)。两个平台均通过8位加法＋寄存器真实映射及STA自检。
 
 ## 当前生产FU的初步比较
 
@@ -29,7 +29,7 @@ sta -version
 | 所报最坏setup路径arrival（ns） | 1.103528 | 0.825544 | 少25.1905%，端点可不同；不是整核提频比 |
 | 该最坏setup路径slack（ns） | −0.181771 | +0.118721 | 在本轮约束下分别VIOLATED／MET |
 
-面积单位并非推测：实际用到的Nangate45共45种、ASAP7共51种单元，其Liberty area逐项与固定版本1x LEF的宽×高核对，全部一致，见[面积核验](../../../evidence/asap7-environment-20261028/area-check.json)。没有按45/7节点比例缩放。ASAP7来源LEF为`asap7/lef/asap7sc7p5t_28_R_1x_220121a.lef`，Nangate为`nangate45/lef/NangateOpenCellLibrary.macro.lef`，均来自library-lock所列ORFS提交；原件封存在对照ZIP。
+面积单位并非推测：实际用到的Nangate45共45种、ASAP7共51种单元，其Liberty area逐项与固定版本1x LEF的宽×高核对，全部一致，见面积核验（[存档](../../../docs/历史存档说明.md)）。没有按45/7节点比例缩放。ASAP7来源LEF为`asap7/lef/asap7sc7p5t_28_R_1x_220121a.lef`，Nangate为`nangate45/lef/NangateOpenCellLibrary.macro.lef`，均来自library-lock所列ORFS提交；原件封存在对照ZIP。
 
 ## 检查与证据边界
 
@@ -40,4 +40,4 @@ sta -version
 - 未作映射前后形式等价或门级功能仿真；上述连接一致性仅验证网表格式转换。结果状态为FU_PRELIMINARY，不授整个项目PPA资格。
 - 工艺映射不改变当前软件指令数、II或RTL仿真周期数；未新增应用性能提升结论。
 
-原始[机器可读结果](../../../evidence/asap7-environment-20261028/fu-result.json)和约4MB的[生成／映射／STA证据包](../../../evidence/asap7-environment-20261028/fu-comparison.zip)可供复查。后续完整父级须先按当前ClockGate语义验证ASAP7门控替换，再补路径分类、动态未约束端点检查及物理／多角条件；不能复用上表宣称父级通过。
+原始机器可读结果（[存档](../../../docs/历史存档说明.md)）和约4MB的生成／映射／STA证据包（[存档](../../../docs/历史存档说明.md)）可供复查。后续完整父级须先按当前ClockGate语义验证ASAP7门控替换，再补路径分类、动态未约束端点检查及物理／多角条件；不能复用上表宣称父级通过。

@@ -28,7 +28,7 @@ VDOT_O2_ELASTIC 默认关闭。启用要求 VDOT_T14_FUSED_INPUT=1、VDOT_O1_HAN
 | 兼容性回归 | 默认/T14/O1 三模式 FU，以及 T14/O1 两模式真实父级均通过 |
 | 独立离线重算 | 逐拍身份、槽迁移、ROB 取消、DIV 排空、门控、前缀守恒、摘要与连续 II 复算通过；41 项主机测试通过 |
 
-父级接受量分解：vdot 11,825、VIDiv 859、VFDiv 831。所有实际结果、命令与 SHA 见 [证据入口](evidence/20261019-elastic-parent/README.md) 和 [机器结果](evidence/20261019-elastic-parent/verification.json)。
+父级接受量分解：vdot 11,825、VIDiv 859、VFDiv 831。所有实际结果、命令与 SHA 见 [证据入口](evidence/20261019-elastic-parent/README.md) 和 机器结果（[存档](../../docs/历史存档说明.md)）。
 
 这些是 FU/父级接口指标。**II 从 O1 的 2 降到 O2 的 1，不代表整核程序快两倍，也不是已测得新的 RVV 加速比。** 上游供数、调度、写回和程序依赖仍须全核测量。O1 已有 batch128 的 362.50 拍、1.870× 结果仍是上一轮全核数据。
 

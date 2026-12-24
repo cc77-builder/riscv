@@ -34,7 +34,7 @@ GNU GCC 为 Ubuntu 11.4.0，编译器 SHA-256 `0c54895c55568be5b5fee49e2426abcc8
 
 原始输出目录：`/home/lizufan/riscv-lab/r5-firstdot-20261026-0056/runs/paired16-rvv-20261106-0740/host-01`。其中保留13个冻结输入、执行驱动、GNU对象/ELF/反汇编、C oracle、全部正向结果和六个损坏后的实际 ELF；没有覆写原筛选证据。
 
-本叶的 [host-01-evidence.zip](host-01-evidence.zip) 已封存46个原始文件及一份清单，81,041字节，SHA-256为 `86419540600d09a489de6b94f150e2a1ae112576f1007fe8cad58efa560cf453`。归档逐文件回读比对成功，清单包含每文件长度/SHA及原ChatPC运行回执。曾有一次归档请求被另一工作包的项目锁拒绝，回执明确未开始；确认占用结束、旧请求过期且目标不存在后，另行封存成功，未重放实际构建或筛选。
+本叶的 host-01-evidence.zip（[存档](../../../../../../../docs/历史存档说明.md)） 已封存46个原始文件及一份清单，81,041字节，SHA-256为 `86419540600d09a489de6b94f150e2a1ae112576f1007fe8cad58efa560cf453`。归档逐文件回读比对成功，清单包含每文件长度/SHA及原ChatPC运行回执。曾有一次归档请求被另一工作包的项目锁拒绝，回执明确未开始；确认占用结束、旧请求过期且目标不存在后，另行封存成功，未重放实际构建或筛选。
 
 ### 从冻结输入复现
 
@@ -194,14 +194,14 @@ P最慢窗口为43,971 cycles。分离门槛要求对每个B∈{G,TA,FR}都满�
 
 ### 原始结果与归档身份
 
-原始results文件为 **88,457,550字节**，SHA-256 **`2a2feb6cb093a4377116f62c19e6b97ba1ec50cddc4d0cc7eb6e8dc2cf82f89a`**，已在归档时重新计算。上述数值复核使用从实际原结果提取的精确JSON投影；本叶 [campaign-summary.json](campaign-summary.json) 保存同一来源的 `records[].receipt`、`records[].result.samples` 与 `records[].result.selection`，支持上述表格和结论。选择公式对应 [check_target.py](check_target.py) 的 `selection`，范围和调用计划对应 [TARGET_CONTRACT.md](TARGET_CONTRACT.md)。数值复核与归档未重新启动EMU，也没有把一次重算门槛说成新增目标样本或完整协议重验。
+原始results文件为 **88,457,550字节**，SHA-256 **`2a2feb6cb093a4377116f62c19e6b97ba1ec50cddc4d0cc7eb6e8dc2cf82f89a`**，已在归档时重新计算。上述数值复核使用从实际原结果提取的精确JSON投影；本叶 campaign-summary.json（[存档](../../../../../../../docs/历史存档说明.md)） 保存同一来源的 `records[].receipt`、`records[].result.samples` 与 `records[].result.selection`，支持上述表格和结论。选择公式对应 check_target.py（[存档](../../../../../../../docs/历史存档说明.md)） 的 `selection`，范围和调用计划对应 [TARGET_CONTRACT.md](TARGET_CONTRACT.md)。数值复核与归档未重新启动EMU，也没有把一次重算门槛说成新增目标样本或完整协议重验。
 
 本次campaign归档已实际完成；以下归档身份依据实际归档回执，与前文host及预检归档分别记录。
 
 | 归档证据 | 字节数 | SHA-256 |
 | --- | ---: | --- |
-| [campaign-01-evidence.zip](campaign-01-evidence.zip) | 35,373,888 | `ac62d6977ba6504334d2c948e3192335fe1fb41ec523a4960548f8fe8ef361fd` |
-| [campaign-summary.json](campaign-summary.json) | 29,714 | `343887c902cbe48f8c6ccc87e98dacd145ef774d97bb1c20716078dcda68e9e7` |
+| campaign-01-evidence.zip（[存档](../../../../../../../docs/历史存档说明.md)） | 35,373,888 | `ac62d6977ba6504334d2c948e3192335fe1fb41ec523a4960548f8fe8ef361fd` |
+| campaign-summary.json（[存档](../../../../../../../docs/历史存档说明.md)） | 29,714 | `343887c902cbe48f8c6ccc87e98dacd145ef774d97bb1c20716078dcda68e9e7` |
 
 归档操作为 `d9b025210fdcd3c1fd06c2f645cfad75.ae15efe351b982c197b82948fb1fb53a`，2026-11-06 UTC `02:06:20.786–02:06:26.489`，回执耗时5653毫秒，`exit_code=0 / cleanup_complete=true`，CPU2。22个原始文件共508,402,285字节，全部ZIP成员SHA及原始源文件再次hash核对通过；另含manifest、campaign-summary和操作回执。小summary保留原始uint64整数，读取计数器仍须使用精确整数解析。
 

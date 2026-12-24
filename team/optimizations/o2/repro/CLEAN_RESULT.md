@@ -4,7 +4,7 @@
 
 操作 ID：`20261024-LiZufan001-t17-clean-0854`；执行者：`@LiZufan001 / Agent`。本轮开始于 2026-10-24 08:54:26 +08:00；工程汇总于 12:06:13 +08:00 生成，交付和发布时间另见计分板及 Issue。完整步骤见 [CLEAN_REPRODUCE.md](CLEAN_REPRODUCE.md)。
 
-主要入口：[工程汇总](evidence/clean-reproduction-v1/reports/acceptance.json)、[跨构建比较](evidence/clean-reproduction-v1/reports/reproduction-comparison.json)、[运行定位](evidence/clean-reproduction-v1/reports/runtime-locations.json)、[最终交付暂存检查](evidence/clean-reproduction-v1/publication-check.json)。工程汇总不替代各份原始审计；Git index 和发布有单独回执。
+主要入口：工程汇总（[存档](../../../docs/历史存档说明.md)）、跨构建比较（[存档](../../../docs/历史存档说明.md)）、运行定位（[存档](../../../docs/历史存档说明.md)）、最终交付暂存检查（[存档](../../../docs/历史存档说明.md)）。工程汇总不替代各份原始审计；Git index 和发布有单独回执。
 
 ## 1. 实际工作与验证
 
@@ -26,7 +26,7 @@
 | 边界测试 | 原审计器17项实际夹具测试通过；旧discover路径17项明确SKIP，未计为PASS；新增传输层另以真实缺陷重现及最终包独立复算验证 |
 | 跨构建复核 | 24个加载镜像完全相同；旧/新两批768个对应窗口的cycles和instructions全部相同，其中384个正式measured窗口全部相同 |
 
-整核与普通C正确性阶段采用3＋1最大并发，统一CPU affinity 0～3，总预算最多四核；性能开始前这些进程及重型原文审计均已终结。性能前后指定构建/仿真进程检查均为空，保存了[前](evidence/clean-reproduction-v1/reports/performance-resource-before.json)/[后](evidence/clean-reproduction-v1/reports/performance-resource-after.json)事实。这是进程边界观察，不是整机CPU全程监控。
+整核与普通C正确性阶段采用3＋1最大并发，统一CPU affinity 0～3，总预算最多四核；性能开始前这些进程及重型原文审计均已终结。性能前后指定构建/仿真进程检查均为空，保存了前（[存档](../../../docs/历史存档说明.md)）/后（[存档](../../../docs/历史存档说明.md)）事实。这是进程边界观察，不是整机CPU全程监控。
 
 ## 2. 固定身份
 
@@ -65,15 +65,15 @@
 
 | 最终包 | 载荷文件＋根文件 | 原始载荷字节 | 存储载荷字节 | Manifest SHA-256 |
 | --- | ---: | ---: | ---: | --- |
-| [整核](evidence/clean-reproduction-v1/fullcore-archive/archive-manifest.json) | 432＋2＝434 | 203,184,356 | 13,066,329 | `f6f45c7a99e3004d4e98b1a622a8b7c6f1e7c249f5a2fb47328a59d81c020719` |
-| [矩阵M03](evidence/clean-reproduction-v1/matrix-archive/archive-manifest.json) | 1377＋3＝1380 | 256,971,458 | 17,752,535 | `bc766760a098f5d775615a9ec8e383920914f502a10b480ccce1ad4b188092d7` |
-| [普通C C02](evidence/clean-reproduction-v1/c-archive/archive-manifest.json) | 115＋3＝118 | 16,928,444 | 1,111,872 | `5a54192270903ae155fa5d372088169f0b4547cce5674863d3401dabda7cf0f1` |
+| 整核（[存档](../../../docs/历史存档说明.md)） | 432＋2＝434 | 203,184,356 | 13,066,329 | `f6f45c7a99e3004d4e98b1a622a8b7c6f1e7c249f5a2fb47328a59d81c020719` |
+| 矩阵M03（[存档](../../../docs/历史存档说明.md)） | 1377＋3＝1380 | 256,971,458 | 17,752,535 | `bc766760a098f5d775615a9ec8e383920914f502a10b480ccce1ad4b188092d7` |
+| 普通C C02（[存档](../../../docs/历史存档说明.md)） | 115＋3＝118 | 16,928,444 | 1,111,872 | `5a54192270903ae155fa5d372088169f0b4547cce5674863d3401dabda7cf0f1` |
 
-原冻结打包器按“位于repo之下”分类工具，把本轮 `build/emu` 封入了 `tools/build/emu.gz`，多存71,178,528原始字节，与排除声明不符。M01在同目录及独立无build检出都可通过原审计，不能误记为运行失败；但原C归档的审计流程对全部tools文件逐一与当前repo比较，实际在独立检出因缺少 `build/constantin.txt` 拒绝，见[预期失败回执](evidence/clean-reproduction-v1/prior-attempts/c-staging-rejection-02.json)。
+原冻结打包器按“位于repo之下”分类工具，把本轮 `build/emu` 封入了 `tools/build/emu.gz`，多存71,178,528原始字节，与排除声明不符。M01在同目录及独立无build检出都可通过原审计，不能误记为运行失败；但原C归档的审计流程对全部tools文件逐一与当前repo比较，实际在独立检出因缺少 `build/constantin.txt` 拒绝，见预期失败回执（[存档](../../../docs/历史存档说明.md)）。
 
 新增传输工具保留冻结源码及原打包输出，只重封精确EMU和全局AUX位置。最终EMU仍由原SHA表示，C的两项全局AUX引用矩阵既有载荷；每个运行私有AUX不动。其他载荷在重封时逐文件验证原存储字节。新工具还阻止报告/归档写入源包、矩阵锚点或运行输入目录。补齐输出保护前的M02/C01仅作中间封存尝试保留，最终使用M03/C02；这些变更均未重跑EMU。
 
-最终[矩阵原文审计](evidence/clean-reproduction-v1/reports/matrix-archive-audit-03.json)、[C原文审计](evidence/clean-reproduction-v1/reports/c-archive-audit-02.json)、[整核原文审计](evidence/clean-reproduction-v1/reports/fullcore-detached-audit-01.json)与三个guard报告绑定各自输出SHA，均通过。探针能拒绝Python文件/目录读取和显式子进程原路径，但不是OS沙箱，也不监控子进程内部所有文件访问。已安装GNU工具和临时抽取目录仍可使用。
+最终矩阵原文审计（[存档](../../../docs/历史存档说明.md)）、C原文审计（[存档](../../../docs/历史存档说明.md)）、整核原文审计（[存档](../../../docs/历史存档说明.md)）与三个guard报告绑定各自输出SHA，均通过。探针能拒绝Python文件/目录读取和显式子进程原路径，但不是OS沙箱，也不监控子进程内部所有文件访问。已安装GNU工具和临时抽取目录仍可使用。
 
 Windows初次矩阵索引因普通路径长度限制失败，原始回执已保留；改用扩展路径后，1380个矩阵文件与118个C文件均通过原生Git索引检查，整核434文件此前已通过。未修改系统设置、归档或冻结检查器。
 
@@ -81,7 +81,7 @@ Windows初次矩阵索引因普通路径长度限制失败，原始回执已保�
 
 ## 5. 保留记录与边界
 
-初次源码准备因Linux Git扫描NTFS缓存产生不适用的工作树判断而失败；修正为只clone对象后使用全新clean-02。退役identity-01、早期支持来源审计、测试兼容版本、原矩阵封存、传输中间版及原C归档依赖失败均保持可定位，见[运行定位](evidence/clean-reproduction-v1/reports/runtime-locations.json)与 `prior-attempts/`。有效identity-02、原九份脚本、运行日志和最终整核包均保持其已验证身份。
+初次源码准备因Linux Git扫描NTFS缓存产生不适用的工作树判断而失败；修正为只clone对象后使用全新clean-02。退役identity-01、早期支持来源审计、测试兼容版本、原矩阵封存、传输中间版及原C归档依赖失败均保持可定位，见运行定位（[存档](../../../docs/历史存档说明.md)）与 `prior-attempts/`。有效identity-02、原九份脚本、运行日志和最终整核包均保持其已验证身份。
 
 这是同一主机、保留工具/下载缓存、独立源码与产物的Agent复现，未取得新机器安装资格或成员人工ACK。冻结官方权威判定器、旧运行证据和旧合同没有修改；正常NEMU使用既有团队扩展配方在新目录复现。本轮未改变RTL算法，未新增ASIC面积、时序、频率或功耗结论，也没有完成赛事材料或赛事提交。
 

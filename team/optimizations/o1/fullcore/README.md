@@ -30,7 +30,7 @@ F2v 的七项原控制覆盖和同拍交接共八项均由该程序自身触发�
 
 ## 证据与版本
 
-完整工程证据见 [密封归档](../evidence/20261018-fullcore-validation/README.md)；[文件映射](../evidence/20261018-fullcore-validation/file-map.json) 绑定原路径、原始字节摘要及压缩后摘要，[归档清单](../evidence/20261018-fullcore-validation/archive-manifest.json) 固定全部载荷。原始 stdout/stderr、检查器快照、运行回执及失败尝试均在其中；不包含 EMU、编译对象或波形。
+完整工程证据见 [密封归档](../evidence/20261018-fullcore-validation/README.md)；文件映射（[存档](../../../docs/历史存档说明.md)） 绑定原路径、原始字节摘要及压缩后摘要，归档清单（[存档](../../../docs/历史存档说明.md)） 固定全部载荷。原始 stdout/stderr、检查器快照、运行回执及失败尝试均在其中；不包含 EMU、编译对象或波形。
 
 | 层次 | 固定身份 |
 | --- | --- |

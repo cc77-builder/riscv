@@ -1,6 +1,6 @@
 # R4：可调用 GEMV 候选入口
 
-> James_Hotten 整合说明：以下 v1 命令绑定上游冻结源码。在当前加固分支，直接入口仍会因旧生成器 pins 不符而拒绝，不能改 pins 凑通过；请用 [replay_upstream.py](../fullcore/replay_upstream.py) 的固定 LF 检出复算历史证据并导出选中镜像。当前运行代码补充了显式环境和输出输入隔离，但尚未取得新 R4 全核运行资格。历史快照不用于新的 live 运行。
+> James_Hotten 整合说明：以下 v1 命令绑定上游冻结源码。在当前加固分支，直接入口仍会因旧生成器 pins 不符而拒绝，不能改 pins 凑通过；请用 replay_upstream.py（[存档](../../../docs/历史存档说明.md)） 的固定 LF 检出复算历史证据并导出选中镜像。当前运行代码补充了显式环境和输出输入隔离，但尚未取得新 R4 全核运行资格。历史快照不用于新的 live 运行。
 
 本入口把既有 S0/S1 GEMV body 导出为普通 RV64 C ABI 叶函数，并对真实调用成本重新测量。性能路径合同见 [ENTRY_CONTRACT.md](ENTRY_CONTRACT.md)，普通C应用功能补充见 [C_API_CONTRACT.md](C_API_CONTRACT.md)，实测采用结果、证据和遗留资格见 [ENTRY_RESULT.md](ENTRY_RESULT.md)。原 [R2-SELECT](README.md) 的原镜像查询/导出仍保持原来的语义。
 
@@ -42,7 +42,7 @@ python3 -B "$MOD/entry_c_api.py" --repo "$REPO" \
 
 ## 2. 固定硬件上的真实再构建与运行
 
-以下命令针对本次固定合并O2/H1硬件身份；不会重建或替换硬件。需要Linux/WSL、完整Git历史、GNU RISC-V工具链、固定AM源码及预构建库、EMU构建回执、正常NEMU及flash。运行参数示例见 [runtime.entry.example.json](runtime.entry.example.json)，其中所有绝对路径须替换为实际存在的输入；来源和哈希由运行器核验。此入口不适用于把其他EMU伪装成既定硬件身份。
+以下命令针对本次固定合并O2/H1硬件身份；不会重建或替换硬件。需要Linux/WSL、完整Git历史、GNU RISC-V工具链、固定AM源码及预构建库、EMU构建回执、正常NEMU及flash。运行参数示例见 runtime.entry.example.json（[存档](../../../docs/历史存档说明.md)），其中所有绝对路径须替换为实际存在的输入；来源和哈希由运行器核验。此入口不适用于把其他EMU伪装成既定硬件身份。
 
 先在新的输出目录构建最小8×32/dataset0探针并检查实际产物：
 

@@ -4,8 +4,8 @@ O1/O2同镜像GEMV，四尺寸、三数据集、两计时口径、两软件版�
 56项合格作业（46项原通过复用、10项恢复补跑，另2项中断尝试保留）、1280校验窗口、768正式性能窗口和4项代表重放通过Linux严格重审。
 
 - [工程结果及全部预定尺寸](files/runs/results-03/结果与工程记录.md)
-- [配对比较CSV](files/runs/results-03/comparison.csv)
-- [较快RVV对照](files/runs/results-03/best-rvv.csv)
+- 配对比较CSV（[存档](../../../../docs/历史存档说明.md)）
+- 较快RVV对照（[存档](../../../../docs/历史存档说明.md)）
 - [原始日志重审](files/runs/results-03/verification.json)
 - [测试合同](../../CONTRACT.md)
 

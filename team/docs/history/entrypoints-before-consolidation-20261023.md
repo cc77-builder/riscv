@@ -427,7 +427,7 @@ O0 113 项、O1 26 项主机检查通过。O1 接受 13626、响应 13212、取�
 
 本批在 `492db2d9e2a5041db5e0a7d1dec16555a7e1b205` 上续做，唯一目标仍为 `cc77-builder/riscv:zjhwork2`。
 
-新增 [归档重放入口与边界](../../optimizations/o0/ARCHIVE_REPLAY.md)、[来源校验脚本](../../optimizations/o0/replay_archive.py) 和 [固定 pilot](../../optimizations/o0/pilot-t14-batch128.json)。已实际核对一个 T14 batch128 原始程序流的 12 个窗口及归档身份；新增 52 项主机测试通过，包含真实 O0/T12 解析器的合成轨迹联测。证据见 [本批实际回执](../../optimizations/o0/evidence/20261017-archive-gate/verification.json)。
+新增 [归档重放入口与边界](../../optimizations/o0/ARCHIVE_REPLAY.md)、来源校验脚本（[存档](../历史存档说明.md)） 和 [固定 pilot](../../optimizations/o0/pilot-t14-batch128.json)。已实际核对一个 T14 batch128 原始程序流的 12 个窗口及归档身份；新增 52 项主机测试通过，包含真实 O0/T12 解析器的合成轨迹联测。证据见 [本批实际回执](../../optimizations/o0/evidence/20261017-archive-gate/verification.json)。
 
 **真实硬件 stderr 的完整搬运/逐拍重放仍待完成，O0 未关闭；O1 RTL 和新加速比尚未产生。** 默认严格模式缺日志就退出，不用程序 PASS 或已保存的 FU 汇总代替真实轨迹。旧 T14 的 `[465,464,464,464]` 周期样本不与新统一基准的 453.25 直接比较。本批不改生产 RTL、NEMU、ISA、旧检查器、黄金数据和旧封存记录。
 
@@ -438,8 +438,8 @@ O0 113 项、O1 26 项主机检查通过。O1 接受 13626、响应 13212、取�
 本轮唯一写入目标为 **cc77-builder/riscv:zjhwork2**。不推送 zjhwork/main/zufan/James_Hotten，不覆盖成员成果、不强推。旧 AGENTS/README 中的发布分支是历史约定；本页记录本次用户的新指示，不表示其他成员已 ACK。
 
 - [O0 使用与边界](../../optimizations/o0/README.md)
-- [轨迹分析器](../../optimizations/o0/analyze.py)：复用固定 T12 解析和时钟映射，生成事务时间线、接受间隔、响应延迟、反压与父级 busy 等待统计。
-- [主机测试](../../optimizations/o0/test_analyze.py)：合成轨迹正反例，不是硬件仿真证据。
+- 轨迹分析器（[存档](../历史存档说明.md)）：复用固定 T12 解析和时钟映射，生成事务时间线、接受间隔、响应延迟、反压与父级 busy 等待统计。
+- 主机测试（[存档](../历史存档说明.md)）：合成轨迹正反例，不是硬件仿真证据。
 - [首批验证记录](../../optimizations/o0/host-check.json)：绑定当时实际测试代码摘要、环境与未运行项。
 - [O1 接口变更约定草案](../../optimizations/o1/CONTRACT.md)：规定下一批硬件/父级/检查器必须共同改变的行为，尚不是实现。
 

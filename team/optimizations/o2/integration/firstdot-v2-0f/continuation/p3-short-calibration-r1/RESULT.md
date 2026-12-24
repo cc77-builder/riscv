@@ -15,7 +15,7 @@
 | 清理及顺序 | 需要继续验证 | 首原因保留，整组回收；负控失败不进入正常阶段，最多两项，不重试 |
 | 资源口径 | 整组4线程 | **仍为整组4线程**，shell/诊断辅助进程全部计入，未放宽为5或改成只统计EMU |
 
-冻结文件：[evidence/INPUT_FREEZE.json](evidence/INPUT_FREEZE.json)，SHA256 0d06a4f8b40ca402b6f378ca4d7f21098bc25d857ac65f9be1aefcdb2eee834a。
+冻结文件：evidence/INPUT_FREEZE.json（[存档](../../../../../../docs/历史存档说明.md)），SHA256 0d06a4f8b40ca402b6f378ca4d7f21098bc25d857ac65f9be1aefcdb2eee834a。
 本轮源集合为pc_context.py、bounded.py、calibrate.py、freeze.py、test_freeze.py、test_supervisor.py、host_fixture.cpp、CONTRACT.md。
 prepared-target-descriptors仅提供候选命令，不能启动目标；宿主轮明确target_launch_authorized=false。
 之后新增真正执行入口时，该入口也必须参与新的预冻结。
@@ -44,7 +44,7 @@ prepared-target-descriptors仅提供候选命令，不能启动目标；宿主�
 | CPU4，诊断第2次 | 1 | 3 | exit0，0.972371秒 |
 
 四核诊断的触发快照明确捕获：运行时宿主PID422有4个TID，另有其子进程 **PID426 / sh / 1个TID**，合计5。PID及出生标识只描述本次宿主夹具，历史EMU那次没有完整触发明细，**不能追溯证明历史第5个就是同一种进程**。
-证据：[trigger.json](evidence/host-tests/runtime4-diagnostic/trigger.json)。
+证据：trigger.json（[存档](../../../../../../docs/历史存档说明.md)）。
 
 固定VSimTop生成源码的threads()返回1；Verilator宿主运行时默认并行数依据可用CPU，宿主实验证明四核亲和会建立4个宿主线程。模型线程数与运行时池线程数必须分开记录。
 把亲和收窄到CPU4后，同一批原始运行时对象建立1个宿主线程，为shell和诊断助手留下余量；两次夹具总峰值3。

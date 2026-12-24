@@ -99,7 +99,7 @@
 
 ### 3.1 已有原文的附加锚点诊断
 
-[诊断结果](evidence/qualified-v1/anchor-diagnostic/result.json)只读取已接受的正常恢复原文，没有新增 EMU，也不改变 HOLD。固定原观察器确认全恢复运行 accepted-then-squashed 为 0；诊断排除了计时开始前尚未结束的事务，并在每个正式锚点内找到恰好 32×N 个请求和完成响应。48 个正式锚点合计 3,840 个 vdot 请求，观察到的 accept→response elapsed 均为 2 拍，writeback-stall 事件为 0。
+诊断结果（[存档](../../../../../docs/历史存档说明.md)）只读取已接受的正常恢复原文，没有新增 EMU，也不改变 HOLD。固定原观察器确认全恢复运行 accepted-then-squashed 为 0；诊断排除了计时开始前尚未结束的事务，并在每个正式锚点内找到恰好 32×N 个请求和完成响应。48 个正式锚点合计 3,840 个 vdot 请求，观察到的 accept→response elapsed 均为 2 拍，writeback-stall 事件为 0。
 
 将每窗严格分为“计时开始→首次 ACCEPT”“首次 ACCEPT→最后 RESPONSE”“最后 RESPONSE→计时结束”，三段相加等于原计数周期。下面是相同 N、dataset 和 order 的 start/end 锚点**两样本合计之差（start−end）**，范围覆盖该 N 的六格：
 
@@ -120,11 +120,11 @@
 | 固定 T17 父 identity SHA256 | `4a89872d0463163ea0be83f680843352e01354043f5709509d822353221258eb` |
 | 可选库 SHA256 | `d451384e155803b14c4a59ef038292ac501278cecffced46c4956ea118b4089b` |
 
-源码及公共接口在本目录和 `public/`；[位置清单](evidence/qualified-v1/locations.json) 保留原 Windows 发布树、Linux 原运行、阶段输出及共享依赖的历史定位；[接续回执](evidence/qualified-v1/recovery-1432/delivery.json) 记录本次独立快照、验证与交付方式。[交付清单](evidence/qualified-v1/delivery-manifest.json) 固定实际发布文件字节，承载提交由 Git 历史和协调 Issue 定位。
+源码及公共接口在本目录和 `public/`；位置清单（[存档](../../../../../docs/历史存档说明.md)） 保留原 Windows 发布树、Linux 原运行、阶段输出及共享依赖的历史定位；接续回执（[存档](../../../../../docs/历史存档说明.md)） 记录本次独立快照、验证与交付方式。交付清单（[存档](../../../../../docs/历史存档说明.md)） 固定实际发布文件字节，承载提交由 Git 历史和协调 Issue 定位。
 
-- [独立统计](evidence/qualified-v1/reports/statistics.json)、[原文审计](evidence/qualified-v1/runtime/original-audit.json) 和 [新目录复算](evidence/qualified-v1/reports/snapshot-audit.json)。
-- [可选库验收](evidence/qualified-v1/reports/library.json)、[主机判定检查](evidence/qualified-v1/reports/host.json)、[针对性反例](evidence/qualified-v1/reports/mutations.json)。
-- `runtime/` 保留原元数据、Git 对象包及主 ZIP 的三段原字节；重组后的主 ZIP 含成功与预期负控的原始命令、日志、回执和源快照。使用 [restore_archive.py](restore_archive.py) 按 [README](README.md) 重组，再运行冻结审计器；原 ZIP SHA256 为 `be35df3496988d083963762c407ed4387f839d183273507092c89f279d576669`。
+- 独立统计（[存档](../../../../../docs/历史存档说明.md)）、原文审计（[存档](../../../../../docs/历史存档说明.md)） 和 新目录复算（[存档](../../../../../docs/历史存档说明.md)）。
+- 可选库验收（[存档](../../../../../docs/历史存档说明.md)）、主机判定检查（[存档](../../../../../docs/历史存档说明.md)）、针对性反例（[存档](../../../../../docs/历史存档说明.md)）。
+- `runtime/` 保留原元数据、Git 对象包及主 ZIP 的三段原字节；重组后的主 ZIP 含成功与预期负控的原始命令、日志、回执和源快照。使用 restore_archive.py（[存档](../../../../../docs/历史存档说明.md)） 按 [README](README.md) 重组，再运行冻结审计器；原 ZIP SHA256 为 `be35df3496988d083963762c407ed4387f839d183273507092c89f279d576669`。
 - `independent-checks/`、`history-checks/` 和 `post-checks/` 保留原独立检查、准备失败、传输和后处理原件；`anchor-diagnostic/` 从已有辅助归档恢复原脚本与原 JSON，没有重写旧结果。
 
 ### 4.1 14:32 接续轮次的实际复核
@@ -140,7 +140,7 @@
 - 使用主机 `ar` 重新抽取实际公开库的四个成员；27 个函数合计 21,880 字节在成员、原对象、最终 consumer ELF 和已运行 ELF 中完全相同；运行 ELF 的加载映像也与 BIN 完全相同。这里没有进行新的 RISC-V GNU 构建或 ISA 运行。
 - 发布分片在**没有原 ZIP 的目录**中实际恢复为相同 17,287,829 字节 ZIP及五份原元数据；单字节损坏、错误片序和已有输出均被拒绝。原实验合同、压缩内容、原清单和冻结审计器没有变化。
 
-本轮早期恢复尝试因启动器缺少原 Git 对象、锚点恢复布局缺两份单独报告而停止；补入精确原件后通过。库的独立辅助检查初稿误把 BIN 哈希与 ELF 比较，纠正该辅助脚本并加入 ELF/BIN 映像核对后通过。所有这些失败和修正脚本/回执均保留在 [接续证据归档](evidence/qualified-v1/recovery-1432/manifest.json)，不计作原实验失败或改变判定标准。
+本轮早期恢复尝试因启动器缺少原 Git 对象、锚点恢复布局缺两份单独报告而停止；补入精确原件后通过。库的独立辅助检查初稿误把 BIN 哈希与 ELF 比较，纠正该辅助脚本并加入 ELF/BIN 映像核对后通过。所有这些失败和修正脚本/回执均保留在 接续证据归档（[存档](../../../../../docs/历史存档说明.md)），不计作原实验失败或改变判定标准。
 
 原封口 operation `.429447d901feafe738f0d173f4ef7a9e` 仍为未知交付，旧 context `.c73c6ba0c1dea087c32e6a76f614af5e` 仍存在清理不明保护。本次采用独立快照与 GitHub Git-data 发布，不冒称原 Windows Git 导出或封口成功，也不解除任何原锁。新增 EMU 为 0，没有新硬件、PPA 或应用性能资格。
 

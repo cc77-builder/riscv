@@ -8,10 +8,10 @@
 | 任务/分支 | T07-A，`zjhwork` |
 | 执行时间 | 2026-10-12 23:42:15 至 23:42:28，UTC+08:00 |
 | 执行前提交 | `ec7c2a4cc762fc6f616a9ebdb5ec0e37ea7187bf`，测试时包含本轮尚未提交的实现 |
-| 被测文件标识 | [source.sha256](source.sha256) 记录实际运行的生产源码、构建定义、测试器、脚本和输入摘要；以摘要识别未提交工作树 |
+| 被测文件标识 | source.sha256（[存档](../../docs/历史存档说明.md)） 记录实际运行的生产源码、构建定义、测试器、脚本和输入摘要；以摘要识别未提交工作树 |
 | DUT | `VDotDatapath`，连接 `VDotProducts` 和 `VDotReduce`，无时钟的组合逻辑 |
 | 工具 | GraalVM JDK 21.0.12；Mill 0.12.3；Scala 2.13.15；Chisel/插件 6.6.0；firtool 1.62.1；Verilator 5.052；clang++ 19.1.7；Python 3.10.12 |
-| 退出状态 | `exit_code=0`，见 [check.status](check.status) |
+| 退出状态 | `exit_code=0`，见 check.status（[存档](../../docs/历史存档说明.md)） |
 
 命令从完整 WSL 香山仓库运行：
 
@@ -34,19 +34,19 @@ FAULT_DETECTION_PASS bit=127 expected_exit=1
 VDOT_DATAPATH_CHECK_PASS (combinational RTL only; no FU protocol/CPU/NEMU validation)
 ```
 
-上面 VECTOR 行省略了摘要字段，原始完整输出保存在 [check.log](check.log)。两个故障自检在 D00 的 RTL 读回结果上分别翻转 bit 0、bit 127，均产生 `VDOT_DATAPATH_MISMATCH` 且返回 1；外层脚本把这种预期的拒错判为通过。它们不修改 RTL 或黄金数据，不计入 10,022 组正常算术通过数量。
+上面 VECTOR 行省略了摘要字段，原始完整输出保存在 check.log（[存档](../../docs/历史存档说明.md)）。两个故障自检在 D00 的 RTL 读回结果上分别翻转 bit 0、bit 127，均产生 `VDOT_DATAPATH_MISMATCH` 且返回 1；外层脚本把这种预期的拒错判为通过。它们不修改 RTL 或黄金数据，不计入 10,022 组正常算术通过数量。
 
 ## 归档内容
 
 | 文件 | 用途 |
 | --- | --- |
-| [check.log](check.log) | 版本、实际命令、输入摘要、全部步骤和最终状态标记 |
-| [results.log](results.log) | 正常比较结果计数，失败时测试器会输出完整 128 位源和结果 |
-| [inject-0.log](inject-0.log)、[inject-127.log](inject-127.log) | 低位和高位读回错误被拒绝的证据 |
-| [verilator-build.log](verilator-build.log) | 实际 C++ 编译/链接命令和 Verilator 构建报告 |
-| [source.sha256](source.sha256) | 构建/算术/测试/输入文件的准确摘要 |
-| [rtl.sha256](rtl.sha256) | 生成的 `VDotDatapath.sv` 摘要，生成文件本身保留在忽略的输出目录 |
-| [check.status](check.status) | 退出码和结束时间 |
+| check.log（[存档](../../docs/历史存档说明.md)） | 版本、实际命令、输入摘要、全部步骤和最终状态标记 |
+| results.log（[存档](../../docs/历史存档说明.md)） | 正常比较结果计数，失败时测试器会输出完整 128 位源和结果 |
+| inject-0.log（[存档](../../docs/历史存档说明.md)）、inject-127.log（[存档](../../docs/历史存档说明.md)） | 低位和高位读回错误被拒绝的证据 |
+| verilator-build.log（[存档](../../docs/历史存档说明.md)） | 实际 C++ 编译/链接命令和 Verilator 构建报告 |
+| source.sha256（[存档](../../docs/历史存档说明.md)） | 构建/算术/测试/输入文件的准确摘要 |
+| rtl.sha256（[存档](../../docs/历史存档说明.md)） | 生成的 `VDotDatapath.sv` 摘要，生成文件本身保留在忽略的输出目录 |
+| check.status（[存档](../../docs/历史存档说明.md)） | 退出码和结束时间 |
 
 从仓库根可检查归档摘要所对应的源码是否仍然一致：
 

@@ -25,7 +25,7 @@ caller_full(&context);
 
 `workspace` 的类型为 `struct caller_workspace`，其类型自带16字节对齐要求。`a`、`x`、`y` 由调用方分配；context本身不与写区重叠、调用期间字段稳定。切到RVV只需把入口设为 `config_reuse_gemv_8x32_reuse_rvv`。不允许输入、输出、工作区相互重叠，也不允许把任意其他函数当成同一输出合同的leaf。
 
-基础版本编译本目录的 `caller.c`。`hoisted/caller.c` 是另一个局部缓存指针实现，其新合同资格和采用边界以 [后续结果](hoisted/RESULT.md) 为准，不转借本页的144窗成绩。它们导出相同的 `caller_full/pack/core/extract` 名称，因此不能同时链接。把本目录加入头文件搜索路径，另链接上一级 [公共库](../evidence/runtime-v1/library/libconfig_reuse_gemv.a)或未改动的 [public/gemv.S](../public/gemv.S)。公共函数的完整平台/向量状态前置条件继续见 [RUNTIME_README.md](../RUNTIME_README.md)。
+基础版本编译本目录的 `caller.c`。`hoisted/caller.c` 是另一个局部缓存指针实现，其新合同资格和采用边界以 [后续结果](hoisted/RESULT.md) 为准，不转借本页的144窗成绩。它们导出相同的 `caller_full/pack/core/extract` 名称，因此不能同时链接。把本目录加入头文件搜索路径，另链接上一级 公共库（[存档](../../../../docs/历史存档说明.md)）或未改动的 [public/gemv.S](../public/gemv.S)。公共函数的完整平台/向量状态前置条件继续见 [RUNTIME_README.md](../RUNTIME_README.md)。
 
 `caller_full` 完成整个调用。其余三个入口只供分阶段诊断：`caller_pack` 只填充 packed；`caller_core` 要求 packed 已含完整 A/x 数据；`caller_extract` 要求 slots 中已有符合公共内核合同的八个完整结果槽。它们不独立替代 full。
 
@@ -84,7 +84,7 @@ python3 "$PPA_CALLER/evidence.py" --action audit-archive \
   --output /tmp/caller-baseline-audit-new.json
 ```
 
-基础 caller-v2 当时没有 hoisted 归档。后续 v2 归档见 [完整索引](hoisted/evidence/screen-v2/index.json)，使用 [整组复算命令](hoisted/README.md#优先复算已交付证据)；不要用旧 v1 `candidate.py` 读取它。输出路径也必须为新路径。审计重新解包、校验载荷、从原始日志复算全部窗口、核对负控/正常恢复/独立重放和完整输入/命令/时间线；**不会新增EMU，也不声称当前外部物理文件已重新验证**。
+基础 caller-v2 当时没有 hoisted 归档。后续 v2 归档见 完整索引（[存档](../../../../docs/历史存档说明.md)），使用 [整组复算命令](hoisted/README.md#优先复算已交付证据)；不要用旧 v1 `candidate.py` 读取它。输出路径也必须为新路径。审计重新解包、校验载荷、从原始日志复算全部窗口、核对负控/正常恢复/独立重放和完整输入/命令/时间线；**不会新增EMU，也不声称当前外部物理文件已重新验证**。
 
 ## 范围与回退
 

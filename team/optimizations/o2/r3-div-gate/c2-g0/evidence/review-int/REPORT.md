@@ -8,7 +8,7 @@
 
 - 主源码 HEAD：0f12df675378556670afd0dd2153f47fcb330610。
 - yunsuan 子模块 HEAD：cadd3c2f43096e253d61296b33ac697be8354e29。
-- 8 份源码身份在 [inputs.json](inputs.json)，6 份已存在生成 RTL 的身份在 [generated-inputs.json](generated-inputs.json)。主源码及 yunsuan 无本轮改动。
+- 8 份源码身份在 inputs.json（[存档](../../../../../../docs/历史存档说明.md)），6 份已存在生成 RTL 的身份在 generated-inputs.json（[存档](../../../../../../docs/历史存档说明.md)）。主源码及 yunsuan 无本轮改动。
 - 本模型检查前后复核 8 个输入 SHA256；生成 RTL 仅作只读交叉核查，不是本轮重新生成。
 
 以下路径相对固定源码仓库：
@@ -52,7 +52,7 @@ parent 的 divCancelled 是 B AND 相同 needFlush。整数 active 时旧 hold=1
 
 ## 4. 有效初始化之后的机器检查
 
-[prove_int.py](prove_int.py)手工转写上述控制转移，在每一个可达状态遍历 1152 组输入，直到状态集合不再增加。这是有限状态抽象的闭包检查，覆盖任意长执行序列，不是只跑有限拍日志。
+prove_int.py（[存档](../../../../../../docs/历史存档说明.md)）手工转写上述控制转移，在每一个可达状态遍历 1152 组输入，直到状态集合不再增加。这是有限状态抽象的闭包检查，覆盖任意长执行序列，不是只跑有限拍日志。
 
 输入包括 reset、TE、选择单位、无／无关／匹配 redirect、early_finish、iter_finish、其他子完成、外部反压及另一 DIV 的完成。early/iteration 完成允许任意等待和任意发生，不假定完成期限或公平性。这放宽了真实数据条件，因而安全性 PASS 不依赖特定除数、零、溢出等数据。
 
@@ -72,7 +72,7 @@ parent 的 divCancelled 是 B AND 相同 needFlush。整数 active 时旧 hold=1
 - top idle ⇒ 代表内部子 idle。
 - top output ⇒ 代表内部子为 output 或 idle。
 
-有效初始化提供基例；可达集合闭包逐步保持这些关系。9 类场景都有最短机器轨迹保存在 [proof.json](proof.json)：TE=0 活动中复位，divide 取消，output 反压取消，完成/取消重叠，output 反压时内部先清理，同拍父子释放，任意迭代等待，无关 redirect，以及另一 DIV 占用。
+有效初始化提供基例；可达集合闭包逐步保持这些关系。9 类场景都有最短机器轨迹保存在 proof.json（[存档](../../../../../../docs/历史存档说明.md)）：TE=0 活动中复位，divide 取消，output 反压取消，完成/取消重叠，output 反压时内部先清理，同拍父子释放，任意迭代等待，无关 redirect，以及另一 DIV 占用。
 
 该模型也证明：**已经有效初始化后**，TE=0 的正常动态 reset 不会凭空制造 busy/ready 脱节。活动整数旧 hold=1 会把 reset 送入；闲置整数已经 idle。这个结论不等于上电 bootstrap 自动有效。
 

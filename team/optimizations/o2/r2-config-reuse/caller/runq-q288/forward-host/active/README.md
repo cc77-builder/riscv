@@ -136,4 +136,4 @@ riscv64-linux-gnu-gcc -march=rv64gv -mabi=lp64d -mcmodel=medany \
 
 C 调用方还需 `-I"$module/target" -I"$q288" -I"$caller" -I"$caller/split"`，并沿用严格浮点和禁向量化编译条件。现有[普通 C 构建说明](../../fused/phased/README.md#导出与构建)给出完整基础参数。新目标 `main.c` 是实际编译运行的 C 消费者。
 
-本 README 的唯一 C 代码块另有[两变体实际 GNU 链接证明](evidence/ordinary-c-v1/result.json)：FR 只替换一次显式 kernel 选择；验证真实重定位、最终指针地址及调用前 `context.kernel` 写入，检查调用目标、384 B/16 B 对齐 slots、无未解符号与重复导出，并逐字节核对四个投影和两个新边界函数。完整命令、源码和 ELF 保存在同目录归档。这个链接产物没有完整应用启动与有效示例输入，不授予新的运行或性能资格。
+本 README 的唯一 C 代码块另有两变体实际 GNU 链接证明（[存档](../../../../../../../docs/历史存档说明.md)）：FR 只替换一次显式 kernel 选择；验证真实重定位、最终指针地址及调用前 `context.kernel` 写入，检查调用目标、384 B/16 B 对齐 slots、无未解符号与重复导出，并逐字节核对四个投影和两个新边界函数。完整命令、源码和 ELF 保存在同目录归档。这个链接产物没有完整应用启动与有效示例输入，不授予新的运行或性能资格。

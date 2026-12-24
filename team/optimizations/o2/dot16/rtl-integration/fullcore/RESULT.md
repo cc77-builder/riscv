@@ -6,7 +6,7 @@
 
 这份结果覆盖本镜像中的高半源贡献、有符号边界、选定源目的别名和完整 128 位写回。它不覆盖完整 G3、非法指令与异常矩阵、全部别名或随机组合，也不构成应用性能或 ASIC PPA 结论。候选在运行时是固定基底上的未提交源码；不能把基底 HEAD 单独当作已验证候选版本。
 
-完整源码、工具、输入和产物身份见 [result.json](result.json) 与 [证据清单](evidence-v1/manifest.json)。原 [冒烟合同](CONTRACT.md) 与 [原生续编合同](RESUME_NATIVE_CONTRACT.md) 保留各自冻结版本。
+完整源码、工具、输入和产物身份见 result.json（[存档](../../../../../docs/历史存档说明.md)） 与 证据清单（[存档](../../../../../docs/历史存档说明.md)）。原 [冒烟合同](CONTRACT.md) 与 [原生续编合同](RESUME_NATIVE_CONTRACT.md) 保留各自冻结版本。
 
 ## 实际运行链
 
@@ -45,6 +45,6 @@
 
 [evidence-v1](evidence-v1/README.md) 保存五次运行的原始记录、源码快照、失败日志、完整运行日志，以及绑定的 EMU、镜像、flash、reference 和 ABI 文件。归档共 **144 个成员、89,127,207 字节未压缩内容**；`raw.zip` 为 **23,182,665 字节**。归档逐成员验证大小与 SHA，随后复查原文件 SHA，Windows 与 WSL 副本一致。
 
-归档于 05:00:17.977—05:00:21.376 UTC 完成，退出 0、清理完成；归档本身没有重跑测试。其独立回执见 [archive-operation-receipt.json](evidence-v1/archive-operation-receipt.json)。大体积生成 C++、RTL、对象及缓存继续保存在原构建目录，完整身份在 `pre-native-freeze.json` 中；未为压缩交付删除中间件。
+归档于 05:00:17.977—05:00:21.376 UTC 完成，退出 0、清理完成；归档本身没有重跑测试。其独立回执见 archive-operation-receipt.json（[存档](../../../../../docs/历史存档说明.md)）。大体积生成 C++、RTL、对象及缓存继续保存在原构建目录，完整身份在 `pre-native-freeze.json` 中；未为压缩交付删除中间件。
 
 原始命令和运行时输入以 `raw.zip` 中各记录目录为准。若另行复现，应选择新的输出目录并按当前资源窗口执行；这次成功 smoke 使用 `native-02` 的构建记录，不能把失败的 `build-01` 替换成成功状态。保留较快合格 RVV 对照的应用比较与后续指令覆盖属于独立工程任务。

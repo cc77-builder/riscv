@@ -53,14 +53,14 @@ firstdot 已完成完整四形状、三数据集、同调用路径的性能矩�
 
 | 层级 | 本轮实际结果 | 证据入口 |
 | --- | --- | --- |
-| 变换 / 并发 / 身份 | 32个原探针对照、24串行与24并行精确再生；形状/输出/覆盖与产物篡改检查通过 | [host-03.json](evidence/firstdot-v1/reports/host-03.json) |
-| GNU / 编译后模型 / 布局 | 24个性能图通过；每个新 S1 BIN/内核/公共对象等于对应 T17 封存对照；变体槽外字节和全部 ALLOC 布局一致，两个 RVV 整槽不变 | [矩阵归档](evidence/firstdot-v1/matrix-archive/archive-manifest.json) |
+| 变换 / 并发 / 身份 | 32个原探针对照、24串行与24并行精确再生；形状/输出/覆盖与产物篡改检查通过 | host-03.json（[存档](../../../docs/历史存档说明.md)） |
+| GNU / 编译后模型 / 布局 | 24个性能图通过；每个新 S1 BIN/内核/公共对象等于对应 T17 封存对照；变体槽外字节和全部 ALLOC 布局一致，两个 RVV 整槽不变 | 矩阵归档（[存档](../../../docs/历史存档说明.md)） |
 | 负控与恢复 | 性能负控的实际指令 PC `0x8000230c`，word `0x0388000b`，vd0 / bit100，预期退出1；同 BIN 新进程正常恢复 | 同一矩阵归档的 probe 原文 |
-| 完整矩阵 | 24正式图、384正式窗口，数学、完整128位、CSR、真实退休路径、计数器标定和O2协议通过 | [matrix-audit-01.json](evidence/firstdot-v1/reports/matrix-audit-01.json) |
+| 完整矩阵 | 24正式图、384正式窗口，数学、完整128位、CSR、真实退休路径、计数器标定和O2协议通过 | matrix-audit-01.json（[存档](../../../docs/历史存档说明.md)） |
 | 独立进程重放 | 四形状dataset0 × 两变体，共8次；每次24个 first/warmup/measured 窗口，192项 cycles/instret 比较完全一致 | 同一原文审计报告 |
-| 证据拒错 | 对已重新计算归档哈希的4种语义篡改仍拒绝：缓存性能、正常退出、负控目的、伪完整矩阵 | [probe-evidence-tests-01.json](evidence/firstdot-v1/reports/probe-evidence-tests-01.json) |
-| 普通 C / 库 | 3次实际进程：1次新负控、正常恢复与重放；16函数、48不同case、96正常调用；完整库对象与链接叶函数一致 | [C审计](evidence/firstdot-v1/reports/c-audit-01.json) / [库检查](evidence/firstdot-v1/library/library-check.json) |
-| 独立来源目录审计 | 独立基点检出＋逐文件哈希候选快照；无build/out，限制访问原运行根，完整矩阵/C原文复算及库字节检查通过，C报告与原件完全一致 | [独立审计回执](evidence/firstdot-v1/reports/c-detached-guard.json) |
+| 证据拒错 | 对已重新计算归档哈希的4种语义篡改仍拒绝：缓存性能、正常退出、负控目的、伪完整矩阵 | probe-evidence-tests-01.json（[存档](../../../docs/历史存档说明.md)） |
+| 普通 C / 库 | 3次实际进程：1次新负控、正常恢复与重放；16函数、48不同case、96正常调用；完整库对象与链接叶函数一致 | C审计（[存档](../../../docs/历史存档说明.md)） / 库检查（[存档](../../../docs/历史存档说明.md)） |
+| 独立来源目录审计 | 独立基点检出＋逐文件哈希候选快照；无build/out，限制访问原运行根，完整矩阵/C原文复算及库字节检查通过，C报告与原件完全一致 | 独立审计回执（[存档](../../../docs/历史存档说明.md)） |
 
 性能部分共33个真实EMU进程：32正常、1预期负控。矩阵归档包含1467个载荷，原文253,252,835字节，存储17,634,226字节；manifest SHA256 `0c8d3159c91aa3c934c7bfb7f2640906844246e812c0b5bfc556cdfb86d0d3b4`。原文审计报告 SHA256 `bd515ccff25f1922b9ee7b6c83a853daf0edd95634ad51b244ae8a4ae6e9fd2e`。
 
@@ -87,9 +87,9 @@ basic 与 reuse 必须分别判断；不能用少指令数量代替周期证据�
 | 该指令 enqueue→accept 间隔 | 22 | 23 |
 | 该指令 accept | 109 | 103 |
 
-这里的 enqueue 指“序列中首个被接受的指令”的入队，不表示所有指令中最早的入队。该探针中 firstdot 第一次接受早6拍；first→last accept 间隔119→115，末响应到窗口末62.50→62.25。三段差值合计10.25周期，仅是可观测事件间隔的算术分解；不能分别命名为“加载节约”“配置节约”或“存储节约”。该诊断中的 `VFEX4_WAIT` 事件为0；已有协议诊断显示这些窗口响应2拍、无写回阻塞。证据见 [有序轨迹诊断](evidence/firstdot-v1/reports/probe-order-01.json) 和矩阵审计的 `fu_window_diagnostics`。
+这里的 enqueue 指“序列中首个被接受的指令”的入队，不表示所有指令中最早的入队。该探针中 firstdot 第一次接受早6拍；first→last accept 间隔119→115，末响应到窗口末62.50→62.25。三段差值合计10.25周期，仅是可观测事件间隔的算术分解；不能分别命名为“加载节约”“配置节约”或“存储节约”。该诊断中的 `VFEX4_WAIT` 事件为0；已有协议诊断显示这些窗口响应2拍、无写回阻塞。证据见 有序轨迹诊断（[存档](../../../docs/历史存档说明.md)） 和矩阵审计的 `fu_window_diagnostics`。
 
-源观察还发现 firstdot/reuse 的重复字面向量配置次数，在4×8、8×32、16×64、4×13分别为3、7、13、2；对应RVV分别为1、1、3、0。三数据集函数体相同，观察器绑定完整矩阵及其审计哈希。[configuration-observation-01.json](evidence/firstdot-v1/reports/configuration-observation-01.json)保留具体位置。
+源观察还发现 firstdot/reuse 的重复字面向量配置次数，在4×8、8×32、16×64、4×13分别为3、7、13、2；对应RVV分别为1、1、3、0。三数据集函数体相同，观察器绑定完整矩阵及其审计哈希。configuration-observation-01.json（[存档](../../../docs/历史存档说明.md)）保留具体位置。
 
 这只是“相同AVL/vtype、之间没有显式配置写”的源事实，不是已经证明可删除，更不是预测可节约若干周期。可选下一步是 R2-S3 的单一有界假设：同时检查 vdot 与 RVV 的重复配置，先证明正常完成/vstart和编译后状态不变，再做8×32/d0同入口强RVV配对；有收益才扩大。当前轨迹不足以优先支持改变FU乘加延迟、队列深度或写回宽度，故本轮没有开展新RTL。
 
@@ -101,9 +101,9 @@ C批次于08:18:12～08:41:37 UTC完成。运行结束state的 `active_pid`、`a
 
 实际导出后的 `gemv.S` SHA256 为 `1e1aa8ca665559efa6acab2648f4614c6121422aaf400d78c192e6accad5da47`，`gemv.h` 为 `8ff3e08d098f000962beeaf898730939ee83bd4ea8eaf9be1c03c80f93c9db83`。C归档含129个载荷，原文17,493,608字节、存储1,185,337字节；manifest为 `47859f1c12d5311ef554803c6976c8699ebafc164e2bdd876cfd0c6a6f2a2ec1`。其原文复算连带重新审核完整性能矩阵，报告SHA256为 `e178c590836330e9ed29b6b083527422c5d544e2dbde01b911c0e4978e2644cc`。
 
-独立 `libfirstdot_gemv.a` 的SHA256为 `9e12de07d363a2627d7d33cff401da257c30487d59b3a3f7029bb3a262fbd33e`；其中完整27,416字节对象为 `b65d4ca4faf3550ad2e95d3fb7d1d452923b71ae50776420bfcd679d098238af`，与合格普通C构建对象逐字节相同。真实GNU链接覆盖全部16函数，保留16项 `R_RISCV_64` 入口表引用，所有leaf机器码一致。[库拒错检查](evidence/firstdot-v1/reports/c-library-host-01.json)还拒绝了重新计算包装哈希后的四种坏产物：缺consumer、错成员、缺产物和错入口表引用。
+独立 `libfirstdot_gemv.a` 的SHA256为 `9e12de07d363a2627d7d33cff401da257c30487d59b3a3f7029bb3a262fbd33e`；其中完整27,416字节对象为 `b65d4ca4faf3550ad2e95d3fb7d1d452923b71ae50776420bfcd679d098238af`，与合格普通C构建对象逐字节相同。真实GNU链接覆盖全部16函数，保留16项 `R_RISCV_64` 入口表引用，所有leaf机器码一致。库拒错检查（[存档](../../../docs/历史存档说明.md)）还拒绝了重新计算包装哈希后的四种坏产物：缺consumer、错成员、缺产物和错入口表引用。
 
-[使用说明的实际编译检查](evidence/firstdot-v1/usage-check/report.json)从发布汇编重建出同一个完整对象，并编译文档内的 `gemv8` C11示例、用 `ld -r --no-relax` 链接静态库；16个leaf一致，无未解析强符号。该示例本身没有实跑，也没有新增应用性能测量。最初的示例提取步骤受跨Shell反引号展开影响，在GNU命令之前失败；已完成的C运行、导出、封存和库检查没有重跑，只在新 `usage-check-02` 输出中补齐剩余步骤，保留原失败回执。
+使用说明的实际编译检查（[存档](../../../docs/历史存档说明.md)）从发布汇编重建出同一个完整对象，并编译文档内的 `gemv8` C11示例、用 `ld -r --no-relax` 链接静态库；16个leaf一致，无未解析强符号。该示例本身没有实跑，也没有新增应用性能测量。最初的示例提取步骤受跨Shell反引号展开影响，在GNU命令之前失败；已完成的C运行、导出、封存和库检查没有重跑，只在新 `usage-check-02` 输出中补齐剩余步骤，保留原失败回执。
 
 公开接口均位于独立命名空间，四形状各basic/reuse × vdot/RVV，共16个函数。输入为紧接的行优先INT8矩阵和向量；每行输出占16字节，不能传紧密INT32数组。对齐、状态、打包例子、静态库链接、源重建和回退步骤见 [使用说明](FIRSTDOT_README.md)。库中的全符号consumer只作链接覆盖，不是可运行的多形状应用示例。
 
@@ -113,12 +113,12 @@ R5 默认及其回退继续可用；显式 `firstdot_gemv_*` 不受旧 `XS_GEMV_
 
 在独立Linux目录以 `--no-hardlinks` 建立完整历史检出，基点仍为 `137b44befb041439a018a1079577cc000df1ee03`，再传入逐文件哈希核对的新增源码和证据快照；这不是已经提交的干净候选，也不是新机器安装。检出内无 `build` / `out`。复用未修改的T17访问保护器，限制Python文件/枚举访问及显式子进程参数，拒绝访问本轮原运行根、T17原根和旧T12根，保护器自检通过，审计中没有命中禁止访问。
 
-该独立审计于08:53:57～08:54:36 UTC实际完成，重新读取已分发原文，完整性能矩阵和C资格通过；生成的C报告与原审计逐字节相同，SHA256仍为 `e178c590836330e9ed29b6b083527422c5d544e2dbde01b911c0e4978e2644cc`。随后在该目录执行库字节检查，结果也与原件一致。[快照清单](evidence/firstdot-v1/runtime/detached-source-snapshot.json)明确基点与未提交增量，[独立汇总](evidence/firstdot-v1/runtime/detached-detached-summary.json)保留实际范围。该访问保护不是操作系统沙箱，也没有重建硬件或增加EMU/NEMU运行。
+该独立审计于08:53:57～08:54:36 UTC实际完成，重新读取已分发原文，完整性能矩阵和C资格通过；生成的C报告与原审计逐字节相同，SHA256仍为 `e178c590836330e9ed29b6b083527422c5d544e2dbde01b911c0e4978e2644cc`。随后在该目录执行库字节检查，结果也与原件一致。快照清单（[存档](../../../docs/历史存档说明.md)）明确基点与未提交增量，独立汇总（[存档](../../../docs/历史存档说明.md)）保留实际范围。该访问保护不是操作系统沙箱，也没有重建硬件或增加EMU/NEMU运行。
 
-跨系统交付逐文件比较SHA256，NTFS工作树的索引检查使用Windows原生Git。[发布检查器](evidence/firstdot-v1/runtime/publication-check.ps1)要求本轮全部源码、公共源和证据的准确库存、stage-0索引与原始字节一致；唯一例外是原计分板已有的CRLF，单独证明其Git LF形式没有其他变化。校验原始工作文件字节数与已暂存字节数的含义不同，不混称两者。索引回执见 [publication-check-01.json](evidence/firstdot-v1/reports/publication-check-01.json)；回执自身不进入自己的库存，随后单独暂存并核对blob。发布提交及正常快进窗口以 [Issue #2](https://github.com/cc77-builder/riscv/issues/2) 的实际事件为准，不回填本提交自引用SHA。
+跨系统交付逐文件比较SHA256，NTFS工作树的索引检查使用Windows原生Git。发布检查器（[存档](../../../docs/历史存档说明.md)）要求本轮全部源码、公共源和证据的准确库存、stage-0索引与原始字节一致；唯一例外是原计分板已有的CRLF，单独证明其Git LF形式没有其他变化。校验原始工作文件字节数与已暂存字节数的含义不同，不混称两者。索引回执见 publication-check-01.json（[存档](../../../docs/历史存档说明.md)）；回执自身不进入自己的库存，随后单独暂存并核对blob。发布提交及正常快进窗口以 [Issue #2](https://github.com/cc77-builder/riscv/issues/2) 的实际事件为准，不回填本提交自引用SHA。
 
 收束阶段保留了两次快照准备失败：一项在启动WSL前超过Windows命令行长度，另一项因脚本拼接形成语法错误、只留下脚本副本。最终使用经过语法检查的明文脚本文件及短启动参数完成；没有重跑任何已合格EMU、C或库步骤。
 
-全部原生尝试、驱动、源码传输、物理路径及状态入口在 [runtime/locations.json](evidence/firstdot-v1/runtime/locations.json)；完整原文在模块既有 evidence 层级。未修改原来源工作区、旧冻结基线、官方权威程序、PPA配置或部署环境。
+全部原生尝试、驱动、源码传输、物理路径及状态入口在 runtime/locations.json（[存档](../../../docs/历史存档说明.md)）；完整原文在模块既有 evidence 层级。未修改原来源工作区、旧冻结基线、官方权威程序、PPA配置或部署环境。
 
 本轮闭合首块初始化子项和其独立C交付，不宣称全赛题技术要求全部完成。新机器安装、成员人工ACK、任意完整应用/LLM，以及新的ASIC面积/时序/功耗仍在各自原合同边界外。后续先复用本轮原文与独立接口，再根据实际收益决定推进 R2-S3 或单独更新稳定选择；不因本轮存在候选而重复已完成的33次性能仿真。

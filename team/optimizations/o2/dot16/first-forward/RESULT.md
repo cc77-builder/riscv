@@ -86,7 +86,7 @@
 | 输入与输出闭合 | 94项输入pin；80件generated文件读回一致；顶层无run.py/audit.py |
 | 原四臂profile | 前后仍为 `b650534b8c14fe3ecb813232be47decc3a550e279352859c7ec4a1d4d4046d0b` |
 
-原件位于 `runs/dot16-whole8-narrow-q288-20261107-main/` 的 `forward-source-01/`、`forward-controller-01/`、`forward-prepare-01/`。本次[原始准备归档](narrow-source-prepare-20261107.zip)包含87原始文件、91成员，474,080B，SHA `429e247cd150fdddf5bc0a41996db582b6ba36ef0ba9b80e0c6e90bc39e27130`；CRC、逐成员SHA、来源前后字节及独立文件读回通过。含原调用脚本、参数、终态回执、完整控制器与manifest；外部94项输入仍按binding指向原冻结实物，本ZIP不是自包含运行镜像。
+原件位于 `runs/dot16-whole8-narrow-q288-20261107-main/` 的 `forward-source-01/`、`forward-controller-01/`、`forward-prepare-01/`。本次原始准备归档（[存档](../../../../docs/历史存档说明.md)）包含87原始文件、91成员，474,080B，SHA `429e247cd150fdddf5bc0a41996db582b6ba36ef0ba9b80e0c6e90bc39e27130`；CRC、逐成员SHA、来源前后字节及独立文件读回通过。含原调用脚本、参数、终态回执、完整控制器与manifest；外部94项输入仍按binding指向原冻结实物，本ZIP不是自包含运行镜像。
 
 本次prepare核对了输入身份、控制器变换的逆向证明和Python语法，未执行 `derive.core/main`。生成的四个正常参考臂和DQ负例只是模板配置，不表示已运行或选定下一轮目标矩阵；D/DQ共用一个内核的现有接口也不自动提供同ELF的W/N比较。先取得原四臂终态，再确定固定量化的W/N比较或保留较快RVV的有限新实验。没有把N的Q局部6.90%收益、这次绑定结果或旧ELF周期升级为N完整应用结论。
 
@@ -115,7 +115,7 @@
 
 最终机器码中，四个正常 clone 的8处 kernel-pointer 调用均逐点核对。W2 selector 的76B实际指令片段对 FR、P、N、有效旧TA四个固定输入分别指向正确 K768 函数；并核 incoming a5 到callee-saved x20的唯一复制、支配关系、相关路径上的寄存器保留及外部跳转边界。检查依赖通常 RV64 调用约定，不宣称任意指针或全程序形式化证明，也不把静态8调用称作动态退休次数。
 
-参考阶段内部实际时间17:42:49.056044–17:43:17.465758 UTC，operation `49cbde030e5643f0cccfca5cec8a79c1.5a0ad3cf304ce8170048f04b75e921a1`；五例由原完整 reference/validate 检查，结果 `FIRST_FORWARD_W2NP_REFERENCE_CAMPAIGN_PASS`。原 reference.py 12,537B，SHA `586fdc74ccfdb640ec30703ec9efab048fc9a19048a679dd5d20dcdc3a363ad7`，逐字节未改。仅使用 [run_stage.py](w2-np/run_stage.py) 的有限命令/进程包装，CPU1、nice5、单worker，GNU总预算1200s、reference3600s。
+参考阶段内部实际时间17:42:49.056044–17:43:17.465758 UTC，operation `49cbde030e5643f0cccfca5cec8a79c1.5a0ad3cf304ce8170048f04b75e921a1`；五例由原完整 reference/validate 检查，结果 `FIRST_FORWARD_W2NP_REFERENCE_CAMPAIGN_PASS`。原 reference.py 12,537B，SHA `586fdc74ccfdb640ec30703ec9efab048fc9a19048a679dd5d20dcdc3a363ad7`，逐字节未改。仅使用 run_stage.py（[存档](../../../../docs/历史存档说明.md)） 的有限命令/进程包装，CPU1、nice5、单worker，GNU总预算1200s、reference3600s。
 
 四个正常臂完整3,691,424B state与同一gold相等，两侧共32B guards、96B TLS、errno=12345、flags/FCSR=1及六项完整模型/gold dump保持。正常 `guarded-state.bin` 均SHA `027e4200fcbbd6453806591c355b616df27acbd219d4008d24893ac685bd814a`。负例先运行，在预设byte152476处被原比较器拒绝，BAD TRAP94/PC0x80002a74；负例仍执行完整forward，不应说它在forward之前终止。正常均GOOD TRAP0/PC0x8000013c。
 
@@ -199,7 +199,7 @@ tar --use-compress-program='zstd -d --long=29' -xf raw.tar.zst -C /absolute/fres
 | 原campaign-results.json | 21,791B；`1b1a1532d74387f2b211a82e51ca1b872a074693f7172e1b875170afd354f1a8` |
 | 原resource profile | `b650534b8c14fe3ecb813232be47decc3a550e279352859c7ec4a1d4d4046d0b` |
 | 原目标EMU | `f14918658fcd2f19c9fb6c1d493025d98f727ac985ea73129edc58270fa6977d` |
-| [完整目标原件 raw.tar.zst](target-20261107/raw.tar.zst) | 26,365,231B；`809a93b5a44f899145b6833e34758c3bf0eb6ed235815c1ee8bb7b6bcaa9b8b8` |
+| 完整目标原件 raw.tar.zst（[存档](../../../../docs/历史存档说明.md)） | 26,365,231B；`809a93b5a44f899145b6833e34758c3bf0eb6ed235815c1ee8bb7b6bcaa9b8b8` |
 
 归档包含179个文件、310,807,901B原始内容，保留全部四份完整目标镜像、原stdout/stderr、验证结果、原owner/campaign/profile、执行回执、独立counter复核和归档控制器。没有省略文件，没有修改原目录，没有将原始数据替换为可重建差分。每个成员长度/SHA、源文件集合和前后字节、原完成/进程清理、镜像控制字与原日志均核验。
 
@@ -244,9 +244,9 @@ tar --use-compress-program='zstd -d --long=29' -xf raw.tar.zst -C /absolute/fres
 
 ### 终态摘要、原件与后续采用
 
-录制方于01:53 UTC明确解除临时避让后，已完成[完整原始目标归档](w2-np/target-20261108/raw.tar.zst)：**26,374,766 B**，SHA256 `cff9a569518a6437b5bb6f14f847b684debb6ded53b03159b7d7e142337fb66d`，179个文件、311,076,225 B原始内容，零省略。包含全部四份原image.bin、完整stdout/stderr、原campaign/owner/profile、归档源与原host回执。完整归档与下面的轻量终态摘要用途不同。
+录制方于01:53 UTC明确解除临时避让后，已完成完整原始目标归档（[存档](../../../../docs/历史存档说明.md)）：**26,374,766 B**，SHA256 `cff9a569518a6437b5bb6f14f847b684debb6ded53b03159b7d7e142337fb66d`，179个文件、311,076,225 B原始内容，零省略。包含全部四份原image.bin、完整stdout/stderr、原campaign/owner/profile、归档源与原host回执。完整归档与下面的轻量终态摘要用途不同。
 
-原归档host `0250d6044ba18f5fd71831ae3131d2ce.a0334be27653c6dc0d1ba03d406580ee` 于01:55:40.7393972–01:55:46.0261094Z闭合，exit0/cleanuptrue；内部create与流式verify两子进程均回收、组消失。CPU1/nice5、tar/zstd单线程、600秒总上限，实际3.508秒；源集合/前后SHA与每个归档成员均核验，所有原件保留，无新guest/build。此运输不增加目标功能或性能资格。[archive-audit.json](w2-np/target-20261108/archive-audit.json)保留实际回执；标准解包为 `tar --use-compress-program='zstd -d --long=29' -xf raw.tar.zst -C /absolute/fresh/restore`。
+原归档host `0250d6044ba18f5fd71831ae3131d2ce.a0334be27653c6dc0d1ba03d406580ee` 于01:55:40.7393972–01:55:46.0261094Z闭合，exit0/cleanuptrue；内部create与流式verify两子进程均回收、组消失。CPU1/nice5、tar/zstd单线程、600秒总上限，实际3.508秒；源集合/前后SHA与每个归档成员均核验，所有原件保留，无新guest/build。此运输不增加目标功能或性能资格。archive-audit.json（[存档](../../../../docs/历史存档说明.md)）保留实际回执；标准解包为 `tar --use-compress-program='zstd -d --long=29' -xf raw.tar.zst -C /absolute/fresh/restore`。
 
 | 实物 | 字节数 / SHA256 |
 | --- | --- |
@@ -255,7 +255,7 @@ tar --use-compress-program='zstd -d --long=29' -xf raw.tar.zst -C /absolute/fres
 | 原owner state.json | 5,403B；`0c179518076d6b23cbf4b77926a1a7f3161a63a1929fd05b47714be7ef5bab4c` |
 | 原profile | `5574eb19932197186f9ea587020bc6909a6142ad7169f886b7d93eb90d5d2575` |
 | 原目标EMU | `f14918658fcd2f19c9fb6c1d493025d98f727ac985ea73129edc58270fa6977d` |
-| [终态摘要 summary.zip](w2-np/target-20261108/summary.zip) | 23,290B；`011a48db16cb5a4656298bca724961e4a4f7b997ec1e9d5bee3002ad41ab23c1` |
+| 终态摘要 summary.zip（[存档](../../../../docs/历史存档说明.md)） | 23,290B；`011a48db16cb5a4656298bca724961e4a4f7b997ec1e9d5bee3002ad41ab23c1` |
 
 摘要包含16个成员、78,031B原始内容：原campaign/owner/host终态、四份完整stdout及validation、只读整数复核器和其结果、成员清单。所有成员逐字节读回，原results/state/owner的完整SHA与原owner/host相符。摘要不包含四份完整目标镜像、空stderr文件、原resource profile或全部环境，不称作完整运行归档。
 

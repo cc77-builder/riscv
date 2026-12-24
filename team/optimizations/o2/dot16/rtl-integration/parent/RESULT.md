@@ -50,7 +50,7 @@
 
 ## 可追溯证据
 
-完整机器记录见 [result.json](result.json)，包含实际 operation、时间、源身份、命令退出码、回放输出、生成物及二进制摘要。原始根目录为：
+完整机器记录见 result.json（[存档](../../../../../docs/历史存档说明.md)），包含实际 operation、时间、源身份、命令退出码、回放输出、生成物及二进制摘要。原始根目录为：
 
 `/home/lizufan/riscv-lab/r5-firstdot-20261026-0056/runs/dot16-production-20261106-0014-pro2/`
 

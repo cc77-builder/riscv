@@ -16,7 +16,7 @@ This is a production-FU-boundary, pre-layout estimate. It does not establish
 parent/core area, chip frequency, power, or application performance.
 
 The authoritative result is `raw/nominal-01/result.json` in
-[production-fu-common-nominal-20261107.zip](production-fu-common-nominal-20261107.zip).
+production-fu-common-nominal-20261107.zip（[存档](../../../../../docs/历史存档说明.md)）.
 Its SHA256 is
 `8c9a22771594565bfaa812309f68c84de4e8a213b02b9aba03440373f61e2e51`.
 The frozen procedure is [CONTRACT.md](CONTRACT.md); the separate elaboration
@@ -477,7 +477,7 @@ candidate. Production `src/main` remains unchanged. The candidate is published
 separately in [signed8/](signed8/) with its frozen procedure and evidence.
 
 The authoritative successful receipt is `raw/local-03/result.json` in
-[signed8/raw.zip](signed8/raw.zip), SHA256
+signed8/raw.zip（[存档](../../../../../docs/历史存档说明.md)）, SHA256
 `19f90c867022ba2259b83fb2600bb56ef7066eda54023cead03c6e35bf23b7d7`.
 Its status is `INLINE_SIGNED8_GENERATED_EQUIVALENT_FU_AND_COST_COMPLETE`.
 This grants the local-v3 arithmetic/FU/cost qualifications below. It grants
@@ -619,7 +619,7 @@ The source change alone does not establish the requested 50% application gain.
 
 The same actual Scala candidate `50522c0cd2700f7f852872049533bc31f79ce811ad2ed53da2c1d333cece45e2` now passes the real VFEX4/ClockGate/VDot/DIV/FPDIV parent with feature0 and feature1. The independent FU cost above is unchanged. This result adds parent functional qualification; it does not qualify decode, full-core execution, application speed, parent/core area, or operating frequency. Production `src/main` and the resident frozen core inputs were not replaced.
 
-Reproduction entry: [inline_parent.py](signed8/parent/inline_parent.py) and [PARENT_CONTRACT.md](signed8/parent/PARENT_CONTRACT.md), contract `dot16-inline-signed8-real-parent-v3`. Actual original outputs remain under WSL `runs/dot16-inline-signed8-20261107-main/parent-{01,02,03}`; each Windows `parent-source-*` version is retained.
+Reproduction entry: inline_parent.py（[存档](../../../../../docs/历史存档说明.md)） and [PARENT_CONTRACT.md](signed8/parent/PARENT_CONTRACT.md), contract `dot16-inline-signed8-real-parent-v3`. Actual original outputs remain under WSL `runs/dot16-inline-signed8-20261107-main/parent-{01,02,03}`; each Windows `parent-source-*` version is retained.
 
 | Attempt | Actual outcome | Original result SHA256 |
 | --- | --- | --- |
@@ -648,7 +648,7 @@ The original 59 checker tests, generated C++ byte identity, lint/build, complete
 
 ### Preserved evidence
 
-[raw.zip](signed8/parent/raw.zip): **10,482,736 B**, SHA256 `05f9ba6062f3bb61e2e18021330ca9f4c4affcc26fdc9d12e52a0f2d058bd303`. Its 467 members include all three original results and tool receipts, source/contract versions, generated RTL/resources, raw positive and negative logs, metadata, class manifests, actual parent binaries and an archive manifest. Only 102 reproducible Verilator object-cache files are omitted; their original files remain in place. The archive verifies 242 local snapshot/final-output pins, every member CRC/SHA and retained source bytes before/after packaging. External tool/classpath dependencies remain referenced by the original manifests; the package is not a standalone toolchain.
+raw.zip（[存档](../../../../../docs/历史存档说明.md)）: **10,482,736 B**, SHA256 `05f9ba6062f3bb61e2e18021330ca9f4c4affcc26fdc9d12e52a0f2d058bd303`. Its 467 members include all three original results and tool receipts, source/contract versions, generated RTL/resources, raw positive and negative logs, metadata, class manifests, actual parent binaries and an archive manifest. Only 102 reproducible Verilator object-cache files are omitted; their original files remain in place. The archive verifies 242 local snapshot/final-output pins, every member CRC/SHA and retained source bytes before/after packaging. External tool/classpath dependencies remain referenced by the original manifests; the package is not a standalone toolchain.
 
 Archive operation `.3803508ee874c2f3985c93c3604ffef5` (same host prefix) exited0 with cleanup complete at 17:56:34 UTC. It ran no checker, build or guest. The new qualification does not change the measured feature1 FU area **21,147.798**, the **1,147.798** gap above 20,000, or the failing nominal 1 ns timing result. Actual full-core validation of this signed8 source remains pending.
 
@@ -680,7 +680,7 @@ Archive operation `.3803508ee874c2f3985c93c3604ffef5` (same host prefix) exited0
 
 归档终态 `RWIDTH_RAW_ARCHIVE_VERIFIED` 证明运输完整性，不增加功能、父模块、整核或 PPA 资格。
 
-复现源码与合同见 [rwidth.py](signed8/rwidth/rwidth.py)、[RWIDTH_CONTRACT.md](signed8/rwidth/RWIDTH_CONTRACT.md)；同目录保留实际两份Scala和精确来源变换。归档发布为 [raw.zip](signed8/rwidth/raw.zip)。原执行host operation为 `49cbde030e5643f0cccfca5cec8a79c1.926cd84ea8935f7415fe78984c8987b8`，18:40:39.029003–18:43:29.133862 UTC、exit0/cleanuptrue。保持原源码作为可回退局部候选，面积收益不足以单独触发生产采用。
+复现源码与合同见 rwidth.py（[存档](../../../../../docs/历史存档说明.md)）、[RWIDTH_CONTRACT.md](signed8/rwidth/RWIDTH_CONTRACT.md)；同目录保留实际两份Scala和精确来源变换。归档发布为 raw.zip（[存档](../../../../../docs/历史存档说明.md)）。原执行host operation为 `49cbde030e5643f0cccfca5cec8a79c1.926cd84ea8935f7415fe78984c8987b8`，18:40:39.029003–18:43:29.133862 UTC、exit0/cleanuptrue。保持原源码作为可回退局部候选，面积收益不足以单独触发生产采用。
 
 ## 2026-11-07：CSA 与后 P 前缀候选完成局部算术、FU 和匹配成本验证
 
@@ -717,7 +717,7 @@ feature1 另有 20,124 次合法比较、40 次非法比较和 20,043 个混合 
 
 CSA 相对真实 R19/R20 基线的面积分别减少 **1,457.680（9.3383%）**、**3,178.700（15.1073%）**。prefix 相对 CSA 增加 **19.950（0.1410%）**、**103.208（0.5778%）**，DFF 数不变；feature1 的最坏 r2r/i2r arrival 分别下降 68.930ps / 82.744ps。相对本文件原始同 `CommonFuCostTop` 的 feature1 基线 **24,017.406**，prefix feature1 面积累计减少 **6,052.032（25.1985%）**。prefix feature0 的 i2r arrival 反而增加 2.883ps。其余 r2o/i2o/ready 类在这四点均有正 slack，完整五类报告和119个已核恒定端点保留在原证据中；所有 `nominal_setup_met` 仍为 false。
 
-**这些是各次映射后最坏路径类别的比较。** prefix feature0 的最坏 r2r 已迁到控制链：实际 mapped.v 的 `_12323_` / `_12838_` 分别为 `rPacket_ctrl_robIdx_value[4]` / `pPerf_renameTime[0]`，直接摘录与原文件SHA见 [endpoint-map.json](signed8/prefix/endpoint-map.json)。不能把 0.862744ns 当作原加法路径的新延迟。前 P 源码未变，i2r 最坏起点却从 feature0 src0[19] 迁到 src0[4]、feature1 src1[73] 迁到 src1[75]；综合映射和端点变化不能表述为同一前 P 算法路径获得等量加速。arrival 也不能直接取倒数作为芯片频率。
+**这些是各次映射后最坏路径类别的比较。** prefix feature0 的最坏 r2r 已迁到控制链：实际 mapped.v 的 `_12323_` / `_12838_` 分别为 `rPacket_ctrl_robIdx_value[4]` / `pPerf_renameTime[0]`，直接摘录与原文件SHA见 endpoint-map.json（[存档](../../../../../docs/历史存档说明.md)）。不能把 0.862744ns 当作原加法路径的新延迟。前 P 源码未变，i2r 最坏起点却从 feature0 src0[19] 迁到 src0[4]、feature1 src1[73] 迁到 src1[75]；综合映射和端点变化不能表述为同一前 P 算法路径获得等量加速。arrival 也不能直接取倒数作为芯片频率。
 
 ### 真实执行、失败保留与证据入口
 
@@ -730,12 +730,12 @@ CSA `local-01` 因结构 parser 不接受唯一 firtool 文件头而失败；`lo
 
 | 原始证据包 | 字节数 | 成员 / 已核本地 pin | SHA256 |
 | --- | ---: | ---: | --- |
-| [CSA raw.zip](signed8/csa/raw.zip) | 33,360,816 | 429 / 203 | `448c21c5ab692ade045ac21d0c15d5e4a3738a1aa9701b62360f80b1d33bcaa0` |
-| [prefix raw.zip](signed8/prefix/raw.zip) | 30,765,219 | 242 / 96 | `a711b159fdc6e92805f8c4760ee7d72fd1382691c8c797809382b8572391b0ab` |
+| CSA raw.zip（[存档](../../../../../docs/历史存档说明.md)） | 33,360,816 | 429 / 203 | `448c21c5ab692ade045ac21d0c15d5e4a3738a1aa9701b62360f80b1d33bcaa0` |
+| prefix raw.zip（[存档](../../../../../docs/历史存档说明.md)） | 30,765,219 | 242 / 96 | `a711b159fdc6e92805f8c4760ee7d72fd1382691c8c797809382b8572391b0ab` |
 
 两包均完成完整成员 CRC/SHA、原件前后 SHA 与库存一致性核验；各18份可重建 `.o/.a` 未重复入包，原件仍保留。CSA 包含 local-01/02 两次失败及 local-03 固定续接；prefix 保留原乘法 UNKNOWN 日志并指向对应 CSA 包。归档证明运输完整性，不增加功能或 PPA 资格；外部工具链和库依赖由固定清单定位，不宣称包可脱离环境独立运行。
 
-复现入口位于 [CSA](signed8/csa/) 的 `csa.py` / `CSA_CONTRACT.md`（固定续接使用 `--previous-local`）及 [prefix.py](signed8/prefix/controller/prefix.py) / [PREFIX_CONTRACT.md](signed8/prefix/controller/PREFIX_CONTRACT.md)（使用 `--csa-local`，保留 `controller/../source/` 布局）；恢复包内对应 source/controller 布局、匹配原依赖，并选择全新隔离输出。详细源逆变换保存在原包中：prefix 可恢复完整 CSA 父源码，CSA 可恢复 R19/R20 父源码。回退须恢复匹配的完整源码组合和输入身份，不把某一候选的 PASS 移给另一候选。
+复现入口位于 [CSA](signed8/csa/) 的 `csa.py` / `CSA_CONTRACT.md`（固定续接使用 `--previous-local`）及 prefix.py（[存档](../../../../../docs/历史存档说明.md)） / [PREFIX_CONTRACT.md](signed8/prefix/controller/PREFIX_CONTRACT.md)（使用 `--csa-local`，保留 `controller/../source/` 布局）；恢复包内对应 source/controller 布局、匹配原依赖，并选择全新隔离输出。详细源逆变换保存在原包中：prefix 可恢复完整 CSA 父源码，CSA 可恢复 R19/R20 父源码。回退须恢复匹配的完整源码组合和输入身份，不把某一候选的 PASS 移给另一候选。
 
 **当前选择：**保留 prefix 的局部结果及其较低的 feature1 最坏 r2r arrival，同时保留面积更小的 CSA 回退点；生产默认和原应用实验硬件保持原版本。本轮暂不追加 EDA 或新 parent，工程重心回到 packed-Ws 的真实 EMU 验证。这些库面积与时序结果尚不证明完整应用的50%改善。
 
@@ -777,9 +777,9 @@ extern仅增加两个精确模块注释；LogPerf沿用原v3三独立完整块�
 
 ### 原件与复现入口
 
-复现入口为 [prefix_parent.py](signed8/prefix/parent/prefix_parent.py)、[parent_binding.py](signed8/prefix/parent/parent_binding.py) 和冻结的 [PARENT_CONTRACT.md](signed8/prefix/parent/PARENT_CONTRACT.md)。合同仍保留运行前的准备状态；本节记录其实际执行结果。调用时沿合同提供既有repo/cost/parent根、对应prefix local-01和固定result SHA，输出必须为全新隔离目录；不能覆盖当前已闭合parent-01。
+复现入口为 prefix_parent.py（[存档](../../../../../docs/历史存档说明.md)）、parent_binding.py（[存档](../../../../../docs/历史存档说明.md)） 和冻结的 [PARENT_CONTRACT.md](signed8/prefix/parent/PARENT_CONTRACT.md)。合同仍保留运行前的准备状态；本节记录其实际执行结果。调用时沿合同提供既有repo/cost/parent根、对应prefix local-01和固定result SHA，输出必须为全新隔离目录；不能覆盖当前已闭合parent-01。
 
-完整 [parent/raw.zip](signed8/prefix/parent/raw.zip) 为 **43,659,939B**，SHA256 `b114b7eb83f4f08b855eb5cac0b0f16103b2620e04dc2cdb5df1c6534daeb2e4`；[audit.json](signed8/prefix/parent/audit.json) 为6,061B，SHA256 `9a9c08805178e98795394e19e7a4063f74eb0f8d12b416aeeb505ce2bf5dc74a`。400份文件、33个目录及1份manifest共434成员，保留192,505,681B原始内容，**零省略、原件零删除**。两份完整binary、生成RTL/C++、harness/classes/checker源、正常和全部观察失败日志、metadata、输入清单、原host回执、合同及审查均保留，`.o/.a`亦未省略。
+完整 parent/raw.zip（[存档](../../../../../docs/历史存档说明.md)） 为 **43,659,939B**，SHA256 `b114b7eb83f4f08b855eb5cac0b0f16103b2620e04dc2cdb5df1c6534daeb2e4`；audit.json（[存档](../../../../../docs/历史存档说明.md)） 为6,061B，SHA256 `9a9c08805178e98795394e19e7a4063f74eb0f8d12b416aeeb505ce2bf5dc74a`。400份文件、33个目录及1份manifest共434成员，保留192,505,681B原始内容，**零省略、原件零删除**。两份完整binary、生成RTL/C++、harness/classes/checker源、正常和全部观察失败日志、metadata、输入清单、原host回执、合同及审查均保留，`.o/.a`亦未省略。
 
 214个去重本地pin、231项完整长度、全成员CRC/SHA/readback及原树前后内容和库存一致性均核验通过。893项originals中3项是包内执行源，另890项外部依赖只保留原路径/SHA；基础classpath等清单原文完整入包，不重新展开缓存或外部工具链。该包不声明脱离原环境即可独立重建。
 
@@ -827,11 +827,11 @@ D800原host operation `0250d6044ba18f5fd71831ae3131d2ce.f29e7345c762e39ad12bf4fa
 
 | 完整原始包 | 字节数 | 原始文件 / 原始字节 | SHA256 |
 | --- | ---: | ---: | --- |
-| [Pgroup raw.zip](signed8/prefix/pgroup/raw.zip) | 32,287,296 | 244 / 79,632,916 | `a68751a9a188a2d3cdfc084b09a11470a2b75cbc9522370c7ef8cbc3bf267919` |
-| [D800 raw.zip](signed8/prefix/map800/raw.zip) | 651,174 | 34 / 9,462,839 | `6cc26a67697aa5ac02c2c99110e3850592a615e5f362d8e862c0fdb27c663892` |
+| Pgroup raw.zip（[存档](../../../../../docs/历史存档说明.md)） | 32,287,296 | 244 / 79,632,916 | `a68751a9a188a2d3cdfc084b09a11470a2b75cbc9522370c7ef8cbc3bf267919` |
+| D800 raw.zip（[存档](../../../../../docs/历史存档说明.md)） | 651,174 | 34 / 9,462,839 | `6cc26a67697aa5ac02c2c99110e3850592a615e5f362d8e862c0fdb27c663892` |
 
 两包均零省略、原件零删除；逐成员长度/SHA/CRC及原树前后库存和内容核验通过，记录的全部进程组不存在。Pgroup归档operation尾号 `.97eebcc1efc08d580921c5c4130e0b07`，D800为 `.fc1b60fde2ae4c8c92734d00cc62d581`，均exit0/cleanup=true，未重跑EDA或guest。归档只证明运输完整性，不增加功能资格。
 
-原件分别保存在resident的 `runs/dot16-prefix-pgroup-20261108-main/{input-01,local-01}` 与 `runs/dot16-prefix-map800-20261108-main/{input-01,local-01}`，Windows对应runs根保存archive、原host回执、启动/归档脚本和审查。Pgroup复现入口见 [pgroup.py](signed8/prefix/pgroup/controller/pgroup.py) 与 [PGROUP_CONTRACT.md](signed8/prefix/pgroup/controller/PGROUP_CONTRACT.md)，保留controller/../source布局；D800见 [map800.py](signed8/prefix/map800/map800.py) 与 [CONTRACT.md](signed8/prefix/map800/CONTRACT.md)。脚本保留实际执行时的固定身份和路径；再现必须使用新隔离输出及对应的新实验身份，不覆盖既有输出、不自动重放已经闭合的控制器。外部baseline、库、工具链和classpath仍由原清单绑定，不宣称脱离原环境独立重建。
+原件分别保存在resident的 `runs/dot16-prefix-pgroup-20261108-main/{input-01,local-01}` 与 `runs/dot16-prefix-map800-20261108-main/{input-01,local-01}`，Windows对应runs根保存archive、原host回执、启动/归档脚本和审查。Pgroup复现入口见 pgroup.py（[存档](../../../../../docs/历史存档说明.md)） 与 [PGROUP_CONTRACT.md](signed8/prefix/pgroup/controller/PGROUP_CONTRACT.md)，保留controller/../source布局；D800见 map800.py（[存档](../../../../../docs/历史存档说明.md)） 与 [CONTRACT.md](signed8/prefix/map800/CONTRACT.md)。脚本保留实际执行时的固定身份和路径；再现必须使用新隔离输出及对应的新实验身份，不覆盖既有输出、不自动重放已经闭合的控制器。外部baseline、库、工具链和classpath仍由原清单绑定，不宣称脱离原环境独立重建。
 
 原prefix源码、已取得的局部算术/FU/真实parent资格及CSA回退点保持。当前整核主线为单独的core-build-02；本节没有为在途构建或后继六用例预先赋予PASS，也不改变稳定生产默认或已交付的NQ/f149软件结果。

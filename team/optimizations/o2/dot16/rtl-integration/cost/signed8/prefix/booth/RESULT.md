@@ -10,7 +10,7 @@
 
 架构请求/结果接口保持128位，上升沿工作、同步高有效valid复位，数据寄存器仍由valid保护；P/R两弹性槽、E0接受/E1推进/E2最早响应、无阻塞II=1保持。**内部数据表示确有修改**：feature0的P行仍为19位，feature1的四条P行从19增至20位；R仍为19/20位。feature1的dot8在接受时保存高半有偏置零 `(2^19,0)`，不再把高半行简单置零。因此不能宣称wrapper或全部状态位宽原样不变。
 
-关键实际身份见 [result.json](result.json)：
+关键实际身份见 result.json（[存档](../../../../../../../../docs/历史存档说明.md)）：
 
 | 对象 | SHA-256 |
 | --- | --- |
@@ -39,7 +39,7 @@ Finish19/20的实际字节与原无约束输入加法SAT产物相同，按完整
 - **feature0**：面积减少410.704（2.898007%），DFF不变；R2R slack减少44.652 ps但仍为正，I2R slack恶化8.517 ps。
 - **feature1**：面积减少774.858（4.313064%），DFF实际增加4个；R2R slack改善37.030 ps，但更差的I2R slack恶化16.722 ps，仍有254.728 ps缺口。
 
-实际feature1 [I2R报告](timing-feature1/i2r.rpt) 与 [R2R报告](timing-feature1/r2r.rpt) 的起止点、arrival和slack与结果文件一致。I2R最坏输入由原prefix的src1[75]换成src1[21]，不是固定同一路径的变化。其余三类Booth路径的slack为：
+实际feature1 I2R报告（[存档](../../../../../../../../docs/历史存档说明.md)） 与 R2R报告（[存档](../../../../../../../../docs/历史存档说明.md)） 的起止点、arrival和slack与结果文件一致。I2R最坏输入由原prefix的src1[75]换成src1[21]，不是固定同一路径的变化。其余三类Booth路径的slack为：
 
 | feature | R2O | I2O | ready |
 | --- | ---: | ---: | ---: |
@@ -50,10 +50,10 @@ Finish19/20的实际字节与原无约束输入加法SAT产物相同，按完整
 
 ## 执行、归档与交付边界
 
-[run-host-final.json](run-journal-01/run-host-final.json) 记录host起止为 **05:28:23.8890997–05:29:12.6860998 UTC**，执行时长48,750 ms，exit0、cleanup完成，未超时或取消；内层result区间为05:28:25.093995–05:29:12.493030 UTC。使用CPU affinity `[2]`（单核）、nice5。宿主耗时不作为硬件性能指标。
+run-host-final.json（[存档](../../../../../../../../docs/历史存档说明.md)） 记录host起止为 **05:28:23.8890997–05:29:12.6860998 UTC**，执行时长48,750 ms，exit0、cleanup完成，未超时或取消；内层result区间为05:28:25.093995–05:29:12.493030 UTC。使用CPU affinity `[2]`（单核）、nice5。宿主耗时不作为硬件性能指标。
 
-[raw.zip](raw.zip) 精确为 **32,185,935 B**，SHA-256 `011cae5620e05a8110914c4cd2bb114c11c0bae0bb2f40a46179b4312068b58d`；包含 **263个原始payload文件 / 78,765,824 B**，省略文件数为0。
+raw.zip（[存档](../../../../../../../../docs/历史存档说明.md)） 精确为 **32,185,935 B**，SHA-256 `011cae5620e05a8110914c4cd2bb114c11c0bae0bb2f40a46179b4312068b58d`；包含 **263个原始payload文件 / 78,765,824 B**，省略文件数为0。
 
-[audit.json](audit.json)（1270 B，SHA `d12f96162bdf21e24519bf441a0c6d7017e4b14006b7d521d8b723c5e8c12665`）记录全部成员SHA/CRC通过、源未变、715项原始输入pins及35份准备输入核验通过、全部记录进程组不存在。归档阶段0新增EDA、0新增guest；归档成功不增加功能或性能资格。
+audit.json（[存档](../../../../../../../../docs/历史存档说明.md)）（1270 B，SHA `d12f96162bdf21e24519bf441a0c6d7017e4b14006b7d521d8b723c5e8c12665`）记录全部成员SHA/CRC通过、源未变、715项原始输入pins及35份准备输入核验通过、全部记录进程组不存在。归档阶段0新增EDA、0新增guest；归档成功不增加功能或性能资格。
 
 实际新增结论为 `arithmetic_equivalent=true`、`fu_qualified=true`、`local_cost_recorded=true`。`parent_qualified`、`fullcore_qualified`、`application_performance_qualified`、`core_cost_qualified`及 `production_default_changed` 均为false，新增整核构建/运行均为0。resident、原cache/classpath和生产默认未改，原始及失败证据保留。

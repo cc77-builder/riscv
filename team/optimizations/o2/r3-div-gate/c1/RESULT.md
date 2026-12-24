@@ -79,8 +79,8 @@ DFF 语义别名检查确认两个旧保持 DFF 删除、新 owner DFF 增加。
 
 ## 5. 复现入口、证据与失败保留
 
-- 本轮来源／命令／原始报告与压缩载荷：[封存清单](evidence/20261025-screen/manifest.json)。大文件按文件 gzip 保存，保留压缩前后 SHA256；不收 obj、构建缓存和仿真二进制，二进制哈希保留在 artifacts.json。
-- [归档字节核验](reviews/archive-linux.json)；[本地交付字节核验](reviews/delivery-windows.json)。
+- 本轮来源／命令／原始报告与压缩载荷：封存清单（[存档](../../../../docs/历史存档说明.md)）。大文件按文件 gzip 保存，保留压缩前后 SHA256；不收 obj、构建缓存和仿真二进制，二进制哈希保留在 artifacts.json。
+- 归档字节核验（[存档](../../../../docs/历史存档说明.md)）；本地交付字节核验（[存档](../../../../docs/历史存档说明.md)）。
 - 原始根：`/home/riscv/riscv-lab/o2-c1-owner-20261025`；候选检出为其 `repo/`。
 - 基线成本根：`/home/riscv/riscv-lab/o2-r3-div-gate-cost-20261025`；旧基线原文按原封存清单校验，不覆盖。
 - 运行脚本：run.py 首次依赖预检失败原样保留；resume.py 实际完成 FU／父级／综合／标准 STA；screen_after_ppa.py 等待完成后执行 screen.py，15 项退化导致 REJECT，过程退出码 0 表示筛选执行成功。

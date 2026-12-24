@@ -12,10 +12,10 @@
 
 基底是刚完成原始日志离线复核的完整 Q288 实际镜像源码归档：
 
-- [plain D证据ZIP](../../q288-consumer/evidence-v1/evidence-01.zip)：SHA-256 `9056f62f93718b2afbe1dcea103b15b64f70292ae27546b78f544bb2249915f9`。
+- plain D证据ZIP（[存档](../../../../../docs/历史存档说明.md)）：SHA-256 `9056f62f93718b2afbe1dcea103b15b64f70292ae27546b78f544bb2249915f9`。
 - 基底实际ELF：`216ed0418829bed5be00732670aed8d09532ca6f9615a68f9ea720fd05649fe5`。
 - 基底生成器image.py：`ddf9052875b9de67d8a93209a70a90a835fdeba8d91b11317c0b4e24f80b761e`。
-- [whole2原主机证据ZIP](../host-01-evidence.zip)：`4e1167fc4b1c635c56ef104201489c9f24e85af624ff0f0c73461e4b8fcbe05b`。
+- whole2原主机证据ZIP（[存档](../../../../../docs/历史存档说明.md)）：`4e1167fc4b1c635c56ef104201489c9f24e85af624ff0f0c73461e4b8fcbe05b`。
 - ZIP内完整生成汇编 `files/host-01/generated/whole2.S`：`df2983a21ab85d982b51e7faa0710d536d2bd4afe5bc9c2b91577dd3450972c8`。
 
 只取已生成汇编末尾完整 `q288_dot16_whole2`，不重新运行旧生成器或八正三负主机筛选。该函数完整412B SHA为 `b2b5b7fa44ecf9646a7c07fdaf971df8fad6430aec58161ffc3e2c3332d934a6`，包括正确的 `X += 32` 后缀。原主机筛选的事实与适用范围见 [whole2/RESULT.md](../RESULT.md)，不把它当成本次目标周期证据。

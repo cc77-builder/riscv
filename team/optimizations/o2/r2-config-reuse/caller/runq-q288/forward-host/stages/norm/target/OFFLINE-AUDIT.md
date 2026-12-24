@@ -52,8 +52,8 @@ taskset -c 3 python3 -B "$REPO/$NORM_SRC/target/offline_mechanism_check.py" \
 
 ## 完整归档实证（2026-10-28）
 
-本轮在2026-10-28 13:12:18（UTC+08:00）完成 [first-token/audit/result.json](../evidence/first-token/audit/result.json)，实际加载的工具仍为上述 `a4dcff0588ae8947a3c46df56506e8b4d9e27906082e3d14e7e15869ba5bb4b9`。全部1,646文件/15,071,206,214B已实际恢复，reference、四例target及可选profile的原文复算、五项派生字节、输入绑定、完整TA/replay及最终inventory均通过。target使用4个fork工人，CPU限制0–3；三个外层worker的owned进程组均已确定回收。实际完整审计输出为41文件/221,647字节，没有额外复制GB原始日志。
+本轮在2026-10-28 13:12:18（UTC+08:00）完成 first-token/audit/result.json（[存档](../../../../../../../../../docs/历史存档说明.md)），实际加载的工具仍为上述 `a4dcff0588ae8947a3c46df56506e8b4d9e27906082e3d14e7e15869ba5bb4b9`。全部1,646文件/15,071,206,214B已实际恢复，reference、四例target及可选profile的原文复算、五项派生字节、输入绑定、完整TA/replay及最终inventory均通过。target使用4个fork工人，CPU限制0–3；三个外层worker的owned进程组均已确定回收。实际完整审计输出为41文件/221,647字节，没有额外复制GB原始日志。
 
-这次真实归档结果独立于上述五项合成机制检查；二者都保留。完整审计不新增NEMU/EMU，且没有扩大首token工作负载、公平性能或普通退休窗口资格。归档/复算及分片重组的具体命令、收据和运行定位见[发布索引](../evidence/index.json)。
+这次真实归档结果独立于上述五项合成机制检查；二者都保留。完整审计不新增NEMU/EMU，且没有扩大首token工作负载、公平性能或普通退休窗口资格。归档/复算及分片重组的具体命令、收据和运行定位见发布索引（[存档](../../../../../../../../../docs/历史存档说明.md)）。
 
 当前seal入口要求四个case均已有真实启动记录及确定的终态、清理收据。`FAILED_OR_PARTIAL`允许这四例中的失败或部分成功，不承诺接受只启动了一部分case、未知进程归属或缺失收据的中断目录。此类原件仍需保留，不能补造记录来通过门禁。

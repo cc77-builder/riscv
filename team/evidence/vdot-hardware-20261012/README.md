@@ -4,14 +4,14 @@
 
 | 记录 | 实际结论 |
 | --- | --- |
-| [check.json](check.json) / [emit.log](emit.log) | 初次生成SV摘要；Scala2.13.15/Chisel6.6.0/firtool1.62.1。生成SV留team/out，按团队规则不入日常Git |
-| [lint.log](lint.log) / [commands.txt](commands.txt) | Verilator5.020 lint通过；记录实际生成/lint/测试命令 |
-| [vectors.tsv](vectors.tsv) / [vectors-manifest.json](vectors-manifest.json) | 独立Python模型产生3022项期望：2587合法、435拒绝；记录实际向量和源码摘要 |
-| [test.log](test.log) / [check.json](check.json) | 四项真实Verilator接口测试通过；完整结果/身份/异常/使能、12周期反压、同时替换、flush和occupied reset |
-| [test.log](test.log) | 4000周期scoreboard，2377接受=2189返回+188取消，737阻塞；flush期间pendingTag保持可见、未取消身份正常返回 |
-| [model-regression-windows.txt](model-regression-windows.txt) / [model-regression-linux.txt](model-regression-linux.txt) | 两平台各23个Python方法通过 |
-| [windows-fixture-before-fix.txt](windows-fixture-before-fix.txt) | 初次Windows检查暴露三个测试夹具错误：临时路径别名、Git换行及恢复源码字节；保留原失败，不计入当前通过 |
-| [reviewed-source.sha256](reviewed-source.sha256) | 生产模块、生成器、模型、构建、测试与入口源码及修复后的来源测试夹具摘要 |
+| check.json（[存档](../../docs/历史存档说明.md)） / emit.log（[存档](../../docs/历史存档说明.md)） | 初次生成SV摘要；Scala2.13.15/Chisel6.6.0/firtool1.62.1。生成SV留team/out，按团队规则不入日常Git |
+| lint.log（[存档](../../docs/历史存档说明.md)） / commands.txt（[存档](../../docs/历史存档说明.md)） | Verilator5.020 lint通过；记录实际生成/lint/测试命令 |
+| vectors.tsv（[存档](../../docs/历史存档说明.md)） / vectors-manifest.json（[存档](../../docs/历史存档说明.md)） | 独立Python模型产生3022项期望：2587合法、435拒绝；记录实际向量和源码摘要 |
+| test.log（[存档](../../docs/历史存档说明.md)） / check.json（[存档](../../docs/历史存档说明.md)） | 四项真实Verilator接口测试通过；完整结果/身份/异常/使能、12周期反压、同时替换、flush和occupied reset |
+| test.log（[存档](../../docs/历史存档说明.md)） | 4000周期scoreboard，2377接受=2189返回+188取消，737阻塞；flush期间pendingTag保持可见、未取消身份正常返回 |
+| model-regression-windows.txt（[存档](../../docs/历史存档说明.md)） / model-regression-linux.txt（[存档](../../docs/历史存档说明.md)） | 两平台各23个Python方法通过 |
+| windows-fixture-before-fix.txt（[存档](../../docs/历史存档说明.md)） | 初次Windows检查暴露三个测试夹具错误：临时路径别名、Git换行及恢复源码字节；保留原失败，不计入当前通过 |
+| reviewed-source.sha256（[存档](../../docs/历史存档说明.md)） | 生产模块、生成器、模型、构建、测试与入口源码及修复后的来源测试夹具摘要 |
 
 Windows来源测试夹具改为canonical路径、LF初始字节和局部core.autocrlf=false；恢复原源码使用同一LF字节。生产artifact_guard门禁没有放宽，旧软件补丁与归档未改变。
 

@@ -10,7 +10,7 @@
 
 最终判定遵循冻结合同，不按单一有利指标取舍。工具运行和独立审计通过，表示数据可用；是否采用由全部功能、成本及后继资格决定。此记录没有新增全核/NEMU或应用周期，不改变既有加速比，不代表功耗或整核Fmax改善。
 
-[冻结合同](CONTRACT.md)、[成本合同](cost/CONTRACT.md)、[精确生产补丁](c3-hf-production.patch)、[候选身份](candidate.json)。
+[冻结合同](CONTRACT.md)、[成本合同](cost/CONTRACT.md)、[精确生产补丁](c3-hf-production.patch)、候选身份（[存档](../../../../docs/历史存档说明.md)）。
 
 ## 2. 新局部功能结果
 

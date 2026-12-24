@@ -25,7 +25,7 @@ Nangate45 typical 25°C / 1.1V；Yosys 0.9 / ABC 1.01 / OpenSTA 2.0.17。相同�
 | i2o 到达时间 / ns | 0.636728 | 0.585440 | −8.05493% |
 | ready 到达时间 / ns | 0.253743 | 0.229774 | −9.44617% |
 
-[comparison.json](evidence/comparison.json) 保留所有数值、停止原因及端点；[paths.csv](evidence/paths.csv) 列出全部 25 组路径对照。nominal 为 1 ns / 5 fF；另有 0.5 ns、2 ns、1 fF、20 fF。五组是同一映射网表上的不同 STA 约束，**不是五次独立综合**。r2r、i2r 到达时间在这些配置下相同，周期变化主要改变 slack；20 fF 下 baseline r2r 的最坏终点有切换，原报告完整保留。
+comparison.json（[存档](../../../docs/历史存档说明.md)） 保留所有数值、停止原因及端点；paths.csv（[存档](../../../docs/历史存档说明.md)） 列出全部 25 组路径对照。nominal 为 1 ns / 5 fF；另有 0.5 ns、2 ns、1 fF、20 fF。五组是同一映射网表上的不同 STA 约束，**不是五次独立综合**。r2r、i2r 到达时间在这些配置下相同，周期变化主要改变 slack；20 fF 下 baseline r2r 的最坏终点有切换，原报告完整保留。
 
 nominal r2r slack 从 −0.240117 ns 到 −0.233016 ns，i2r 从 −0.268520 ns 到 −0.292491 ns；两者仍为负，不宣称 1 GHz 时序闭合。r2o/i2o/ready 改善不能抵消事前约定的面积和 i2r 门槛。
 
@@ -44,7 +44,7 @@ nominal r2r slack 从 −0.240117 ns 到 −0.233016 ns，i2r 从 −0.268520 ns
 
 ## 真实 RTL 算术证明
 
-成功方法是 [structural_proof.py](structural_proof.py) 生成/校验的**全输入域结构算术证书**，不是有限随机采样，也不是把手写模型当真实 RTL。
+成功方法是 structural_proof.py（[存档](../../../docs/历史存档说明.md)） 生成/校验的**全输入域结构算术证书**，不是有限随机采样，也不是把手写模型当真实 RTL。
 
 - 输入确认为 8 个独立 16 位产品，输出为完整 128 位；网表无状态、未知常量、环路或多驱动。baseline 的 7 个加法单元、符号扩展及范围通过逐项系数/区间核验，8 项恰好各使用一次，总和范围为 [−262144, 262136]。
 - candidate 从实际生成网表识别 6 个 3:2 压缩器及一个最终 19 位加法，核实每个 XOR/AND/OR 的连接与位宽、carry 左移、42 个压缩单元互不重叠。对单比特的 8 种输入验证恒等式，再沿实际网络反向守恒归约至 8 个符号扩展输入，证明模 2^19 的和相等。
@@ -70,11 +70,11 @@ O2_FU_PASS vectors=10022 cycles=31499 accepted=23311 responses=22460 cancelled=7
 
 原始 candidate 网表含 3 个合法的拼接赋值，OpenSTA 2.0.17 无法解析；第一次 candidate STA 失败保留。适配器仅把它们拆成等价标量赋值，baseline 为 0 处修改。两边都用同一 Yosys 重读，去除非逻辑属性后完整网表结构一致；映射 JSON 原字节相同，未重新映射、换库或改约束。这是针对本次无相关语义属性的映射网表核验，不是可任意去除属性的通用等价规则。
 
-原版 O4 原文审计器独立核验两组映射和全部 10 个 STA profile；封存后 [重检结果](evidence/recheck.json) 再次核验原文、证书、5 个算术反例、4 个 FU 故障及全部固定门槛，返回 `R3_SEALED_RECHECK_PASS / STOP_SCREEN`。全部辅助工具为团队新增，官方权威程序原样保留。
+原版 O4 原文审计器独立核验两组映射和全部 10 个 STA profile；封存后 重检结果（[存档](../../../docs/历史存档说明.md)） 再次核验原文、证书、5 个算术反例、4 个 FU 故障及全部固定门槛，返回 `R3_SEALED_RECHECK_PASS / STOP_SCREEN`。全部辅助工具为团队新增，官方权威程序原样保留。
 
 ## 证据与接续
 
-[归档](evidence/r3-evidence-v1.zip) 为 4824697 字节，SHA256 `a29aabaccbdbad2355e8b0b03c281c60dc16a48677db1d752f8e4b7be2c3c03d`；493 份原载荷总计 69867288 字节，外部省略清单为空。详细身份见 [archive.json](evidence/archive.json)、[handoff.json](evidence/handoff.json)，实际重检命令见 [README](README.md)。
+归档（[存档](../../../docs/历史存档说明.md)） 为 4824697 字节，SHA256 `a29aabaccbdbad2355e8b0b03c281c60dc16a48677db1d752f8e4b7be2c3c03d`；493 份原载荷总计 69867288 字节，外部省略清单为空。详细身份见 archive.json（[存档](../../../docs/历史存档说明.md)）、handoff.json（[存档](../../../docs/历史存档说明.md)），实际重检命令见 [README](README.md)。
 
 归档保留成功/失败的生成、SAT/CEC、FU、综合、STA、适配、原文审计，以及原始源码/依赖/工具与编译产物身份；源码 Git 检出与已安装的工具二进制不重复打包。完整原生目录继续保留，未删改冻结或其他 Agent 成果。
 

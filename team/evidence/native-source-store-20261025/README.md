@@ -18,7 +18,7 @@
 | 后继提交接续 | 工具提交 `a1da37e7cb69a192db3dcfff67c6adcb3685e37b`，树 `cbb06b591f87bad6549b1413bbb5045344fa3bce`；7,611 B 增量包经新检出 verify/fetch 后，完整提交／树、祖先关系、源码 SHA、干净状态、单供体、无默认远端和完整 fsck 均通过 |
 | 旧数据保全 | 七个原生仓库的 objects、HEAD/config/index/packed-refs/refs 共 128 个实际文件、563,574,012 B，文件集合和每项字节数／SHA-256 前后相同；这不是旧工作树全目录重新验收 |
 
-[evidence.json](evidence.json)保存合同、来源链、实际命令与 stdout/stderr、供体清单、原 Git 文件清单、后继接续及恢复回执。完整 bundle、物理供体和原始操作回执保存在下述运行根，不把大型对象包重复提交进团队仓库。
+evidence.json（[存档](../../docs/历史存档说明.md)）保存合同、来源链、实际命令与 stdout/stderr、供体清单、原 Git 文件清单、后继接续及恢复回执。完整 bundle、物理供体和原始操作回执保存在下述运行根，不把大型对象包重复提交进团队仓库。
 
 ## 为什么采用固定供体
 

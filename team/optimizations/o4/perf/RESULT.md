@@ -4,7 +4,7 @@
 
 **本子项完成：维持生产 577 位 PerfDebugInfo 及两槽事务身份，补齐真实 VFEX4 父级的完整元数据验证。** 固定源码中，部分返回字段确实没有活跃的最终语义消费者，或在下游被覆盖、由独立副本提供；但现有完整接口、O2 身份合同和配置相关观察约束仍然存在。本轮没有成立的直接裁剪方案，未改变生产 RTL。新增成果是更充分的正确性证据和可复核的消费者／成本判断，没有新增应用加速比、整核资格或 ASIC 成绩。
 
-[合同](CONTRACT.md) · [封存与离线复算](evidence/r3-parent-v2/README.md) · [完整载荷清单](evidence/r3-parent-v2/manifest.json) · [运行定位](evidence/r3-parent-v2/files/runtime/locations.json)
+[合同](CONTRACT.md) · [封存与离线复算](evidence/r3-parent-v2/README.md) · 完整载荷清单（[存档](../../../docs/历史存档说明.md)） · 运行定位（[存档](../../../docs/历史存档说明.md)）
 
 ## 1. 恢复的实际基点与修改范围
 
@@ -18,7 +18,7 @@
 | `build.sc` blob | `ef9478063bdc65d98234b7d388006de4d68212e5` |
 | `team/models/vdot/data` tree | `90843867e5464e6167aba0caae2dacf662ef356b` |
 
-依据：[生产对象与生成物](evidence/r3-parent-v2/files/runtime/consumer-generated-v1.json)、[本轮输入身份核验](evidence/r3-parent-v2/files/runtime/run-identity-v1.json)。T17 原源码有其先前保留的未跟踪团队脚本，本轮未动它们；新源码由 Git 对象检出，未复制这些未跟踪内容。
+依据：生产对象与生成物（[存档](../../../docs/历史存档说明.md)）、本轮输入身份核验（[存档](../../../docs/历史存档说明.md)）。T17 原源码有其先前保留的未跟踪团队脚本，本轮未动它们；新源码由 Git 对象检出，未复制这些未跟踪内容。
 
 ## 2. 发现的覆盖缺口与实现
 
@@ -32,7 +32,7 @@
 
 保留原 12 组控制／算术场景和 22＋10000 个唯一黄金向量，新增第 13 组：577 对 walking-one／walking-zero。每对占满 P/R，执行 1～3 拍背压、拒绝第三条噪声输入并排空。最高有效位为 bit576，高于它的 padding 必须为零。新增 1154 个传输事务不计作 1154 个新算术黄金向量。
 
-`metadata.log` 另存完整原始包：A 为接受时的外部期望及 child 输入，O 为每次可见的 child／parent 输出，E 为响应、取消或复位终结。独立 [audit.py](audit.py) 先调用严格逐拍控制重放，再按 cycle／seq 核对全部 A/O/E、完整位值、事务守恒及 walking 实际响应。它可直接读取原文或 gzip，分别记录传输字节和解压载荷哈希。合同标记 `perf_contract=2` 不代替源码身份。
+`metadata.log` 另存完整原始包：A 为接受时的外部期望及 child 输入，O 为每次可见的 child／parent 输出，E 为响应、取消或复位终结。独立 audit.py（[存档](../../../docs/历史存档说明.md)） 先调用严格逐拍控制重放，再按 cycle／seq 核对全部 A/O/E、完整位值、事务守恒及 walking 实际响应。它可直接读取原文或 gzip，分别记录传输字节和解压载荷哈希。合同标记 `perf_contract=2` 不代替源码身份。
 
 ## 3. 本轮真实验证结果
 
@@ -52,7 +52,7 @@
 | 检查器单测 | Linux 42 项通过；Windows 结果见交付回执 |
 | 旧合同兼容 | 真实旧 H1/G2 的 34,356 拍、12 组日志通过新版控制重放，仍标识 perf 合同 1，不授予新覆盖资格 |
 
-来源：[原始运行与退出码](evidence/r3-parent-v2/files/run-02/commands.json)、[原始控制日志](evidence/r3-parent-v2/files/run-02/result.log.gz)、[完整元数据日志](evidence/r3-parent-v2/files/run-02/metadata.log.gz)、[最终原文审计](evidence/r3-parent-v2/files/runtime/post-raw-audit.json)、[压缩原文审计](evidence/r3-parent-v2/files/runtime/post-gzip-audit.json)、[旧日志兼容与网表子集复核](evidence/r3-parent-v2/files/runtime/historical-reuse-v1.json)。
+来源：原始运行与退出码（[存档](../../../docs/历史存档说明.md)）、原始控制日志（[存档](../../../docs/历史存档说明.md)）、完整元数据日志（[存档](../../../docs/历史存档说明.md)）、最终原文审计（[存档](../../../docs/历史存档说明.md)）、压缩原文审计（[存档](../../../docs/历史存档说明.md)）、旧日志兼容与网表子集复核（[存档](../../../docs/历史存档说明.md)）。
 
 20 项负控属于 C++ **观察值**故障注入；8 类篡改检验离线证据拒收。两者都不称 RTL 硬件故障注入、形式等价或新 DiffTest 运行。控制重放不重新计算算术，算术正确性依据本次真实 C++ scoreboard 的完整结果比较。legacy DIV 取消当拍仍可能有原始可见输出，O 会核对其旧事务包，E 随后记录取消，不误计作响应。
 
@@ -83,7 +83,7 @@
 - BackendParams.debugEn 来自 EnableDifftest；WbArbiter 在该条件下对完整 WB bundle 施加 dontTouch。这是配置相关的结构观察约束，不等于 DiffTest 对这些位逐位作架构比较。
 - O2 trace 启用时观察完整接受／P／输出 perf，现有 O2 合同也要求元数据与 ROB、pdest 等身份一起保持。
 
-固定源码摘录与 SHA 见[消费者源码快照](evidence/r3-parent-v2/files/runtime/consumer-source-v1.json)。本轮据此关闭“在当前合同下直接删 perf 字段”的假设；保留完整接口，同时补足能发现错接的测试。
+固定源码摘录与 SHA 见消费者源码快照（[存档](../../../docs/历史存档说明.md)）。本轮据此关闭“在当前合同下直接删 perf 字段”的假设；保留完整接口，同时补足能发现错接的测试。
 
 ## 5. 生成 RTL 与成本边界
 
@@ -100,7 +100,7 @@
 
 原 O4 全接口和本轮测试出口都要求完整可观察；T17 又有 trace 条件。577 是包宽，1154 是上述两个历史映射边界中保存它的位数，二者都不是当前可以删除的面积／功耗。若将来研究不同观察配置或不同综合顶层，必须先明确新合同并重新测量实际存活逻辑与公平性能，不能把这张表当预估节省。
 
-依据：[T17 实物绑定](evidence/r3-parent-v2/files/runtime/t17-binding-v1.json)、[历史映射子集复核](evidence/r3-parent-v2/files/runtime/historical-reuse-v1.json)。
+依据：T17 实物绑定（[存档](../../../docs/历史存档说明.md)）、历史映射子集复核（[存档](../../../docs/历史存档说明.md)）。
 
 ## 6. 身份、失败与交付
 

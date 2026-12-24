@@ -98,7 +98,7 @@ python3 -B "$module/audit_probe.py" --probe "$work/probe" \
 
 `audit_probe.py` 是本次固定截断 profile 的复查器，要求真实 cycle limit、未完成 ROB、仅两个已退休的起始 CSR 读数，并要求原 complete checker 拒绝；它不会为完成的长运行授予完整资格。未来完整目标实验需另行闭合完整状态、终态、计数器链与公平重放。
 
-新的 [stream_audit.py](stream_audit.py) 按完整周期保存状态，检查每个原协议和 full128 算术条件；完整原日志仍是证据。它保留显式资源上限，超限拒绝，不截断数据。范围见 [STREAM-CONTRACT](STREAM-CONTRACT.md)。
+新的 stream_audit.py（[存档](../../../../../../../../docs/历史存档说明.md)） 按完整周期保存状态，检查每个原协议和 full128 算术条件；完整原日志仍是证据。它保留显式资源上限，超限拒绝，不截断数据。范围见 [STREAM-CONTRACT](STREAM-CONTRACT.md)。
 
 ```bash
 python3 -B "$module/check_stream.py" --output "$work/stream-controls"
@@ -113,7 +113,7 @@ python3 -B "$module/stream_audit.py" "$stderr_log" "$stdout_log" \
 
 ## 证据恢复与回退
 
-发布包、字节 SHA、根目录和实际恢复结果见 [证据索引](evidence/index.json)。复用上级 `restore.py` 和 `archive.py verify` 恢复原文件；`recheck.py` 在恢复目录调用各原 campaign 捕获的验证器，重新计算全部 21 个参考案例。它不启动参考或 EMU，不访问历史 PID；数值复算与物理运行环境的重新资格分开记录。完整命令见 RESULT 的恢复说明。
+发布包、字节 SHA、根目录和实际恢复结果见 证据索引（[存档](../../../../../../../../docs/历史存档说明.md)）。复用上级 `restore.py` 和 `archive.py verify` 恢复原文件；`recheck.py` 在恢复目录调用各原 campaign 捕获的验证器，重新计算全部 21 个参考案例。它不启动参考或 EMU，不访问历史 PID；数值复算与物理运行环境的重新资格分开记录。完整命令见 RESULT 的恢复说明。
 
 回退 TA+cache 时选 `R2_FR_CACHE`，保持相同缓存政策；需要排除缓存因素时选 `R2_FR` 或 `R2_SCALAR`。发生异常、状态不明或初始化失败后，修正输入并成功初始化，reset 或换一个独立状态，再从位置 0 重放相同前缀。R5 稳定默认及既有普通 C 库保持原有入口；此模块的显式方法选择不改变默认版本。
 

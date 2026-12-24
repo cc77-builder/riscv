@@ -67,7 +67,7 @@ FP64 的最小正 subnormal 与 9 交换两 lane，实际观察 lane_finish=1 �
 
 原严格schema1逐拍replay完整保留。补充checker只另行定义六组覆盖，不放宽ready、时钟、ROB、生命周期守恒；7种坏观察均被拒绝。payload由真实C++ scoreboard检查，离线控制replay不冒充第二次载荷计算。
 
-[check_generated_cone.py](check_generated_cone.py)跨模块追溯实际ICG.E至寄存器Q/顶层输入，遇到未解析、多驱动、组合环则失败。两DIV各41节点、13边界；历史寄存器D依赖不算当前周期组合锥。旧C1的同检查器负对照检出真实ready/fire路径。这是生成结构审查，不能替代映射后STA或完整RTL形式等价。
+check_generated_cone.py（[存档](../../../../docs/历史存档说明.md)）跨模块追溯实际ICG.E至寄存器Q/顶层输入，遇到未解析、多驱动、组合环则失败。两DIV各41节点、13边界；历史寄存器D依赖不算当前周期组合锥。旧C1的同检查器负对照检出真实ready/fire路径。这是生成结构审查，不能替代映射后STA或完整RTL形式等价。
 
 ## 4. 复现、失败与封存
 
@@ -90,7 +90,7 @@ python3 -B /absolute/materials/c2/check_generated_cone.py \
 
 本轮递归依赖126项均与Git pin一致。首轮FU在编译前因 src/main/resources/aia 未初始化而被预检拒绝；恢复遗漏的嵌套gitlink后，使用新fu-02输出通过，fu-01失败原样保留。补充脚本草稿的include路径语法检查失败、结构解析器首轮错误亦保留；不计为生产RTL失败，也不删掉失败记录。
 
-封存入口：[evidence/20261025-local/manifest.json](evidence/20261025-local/manifest.json)。保留原始命令/退出码、日志、源码与依赖身份、生成RTL、测试源码、gold向量、补丁、审查和失败。大型文本确定性gzip；obj、缓存与可执行文件不入材料，二进制SHA和大小保留。核验时同时复算压缩载荷及解压原文SHA。375份载荷共32,771,655原文字节，压缩后5,218,859字节；manifest SHA256为5fe7ea1cd978cf14ef371380a51e64d942673e1c62c7ac3748698418237b1428。Linux与Windows原生Python均已对封存原文重新执行严格父级replay、补充覆盖和7负控，全部通过；见[Linux回执](reviews/linux-archive-check.json)与[Windows回执](reviews/windows-archive-check.json)。版本数据另见[统一档案](../../../../docs/version-data-ledger.md)。
+封存入口：[evidence/20261025-local/manifest.json](evidence/20261025-local/manifest.json)。保留原始命令/退出码、日志、源码与依赖身份、生成RTL、测试源码、gold向量、补丁、审查和失败。大型文本确定性gzip；obj、缓存与可执行文件不入材料，二进制SHA和大小保留。核验时同时复算压缩载荷及解压原文SHA。375份载荷共32,771,655原文字节，压缩后5,218,859字节；manifest SHA256为5fe7ea1cd978cf14ef371380a51e64d942673e1c62c7ac3748698418237b1428。Linux与Windows原生Python均已对封存原文重新执行严格父级replay、补充覆盖和7负控，全部通过；见Linux回执（[存档](../../../../docs/历史存档说明.md)）与Windows回执（[存档](../../../../docs/历史存档说明.md)）。版本数据另见[统一档案](../../../../docs/version-data-ledger.md)。
 
 ## 5. 下一关卡与采用条件
 

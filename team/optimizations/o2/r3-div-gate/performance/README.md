@@ -4,9 +4,9 @@
 完整478个校验窗口包括first/warmup和重放，正式统计为192窗组成96对。
 
 - [实际结果](results/RESULT.md)
-- [逐窗差值](results/paired-windows.csv)
+- 逐窗差值（[存档](../../../../docs/历史存档说明.md)）
 - [全部样本](results/samples.csv)
-- [复算回执](results/verification.json)
+- 复算回执（[存档](../../../../docs/历史存档说明.md)）
 - [测量合同](CONTRACT.md)
 
 本轮before为原O2/H1，after为O2/H1加DIV取消关钟修复；不是旧B0/H1实验。

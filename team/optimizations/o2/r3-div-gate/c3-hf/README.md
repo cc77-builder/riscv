@@ -4,7 +4,7 @@
 
 - [完整结果与取舍](RESULT.md)
 - [冻结合同](CONTRACT.md)与[成本合同](cost/CONTRACT.md)
-- [固定候选身份](candidate.json)与[精确生产补丁](c3-hf-production.patch)
+- 固定候选身份（[存档](../../../../docs/历史存档说明.md)）与[精确生产补丁](c3-hf-production.patch)
 - [封存证据](evidence/20261025-trial/manifest.json)
 - [统一版本数据档案](../../../../docs/version-data-ledger.md)
 

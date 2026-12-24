@@ -4,7 +4,7 @@
 
 ## 基线与新候选边界
 
-本机基线证据共7,445份文件、501,818,607字节，工作区和提交Git blob全部通过清单SHA核验。见[清单](../evidence/o5-current-fullcore-20261021/manifest.json)与[复验记录](o5-current-fullcore-20261021.md)。正常core、补测、bit100负控、恢复及原证据完整性通过，但严格G3仍为INCOMPLETE：`PARTIAL_KILL` 缺失。显式seed=1补测仍为0，不修改判决或筛选seed。8GiB临时交换文件已移除。
+本机基线证据共7,445份文件、501,818,607字节，工作区和提交Git blob全部通过清单SHA核验。见清单（[存档](历史存档说明.md)）与[复验记录](o5-current-fullcore-20261021.md)。正常core、补测、bit100负控、恢复及原证据完整性通过，但严格G3仍为INCOMPLETE：`PARTIAL_KILL` 缺失。显式seed=1补测仍为0，不修改判决或筛选seed。8GiB临时交换文件已移除。
 
 受测基线构建提交0484f1feb，EMU为b2b8f01324613f44f5c2ab9b1f4948f1bbe7db15457383d450608014d5c1ece9。补测工具为afe589b、审计器和修正负控门禁为2b6c5d6。原生基线工作目录保持不动；H1另建 `/home/amesotten/.cache/codex-rvinno/h1-integration-20261021/repo`，准备126个同pin依赖及LF源码。
 

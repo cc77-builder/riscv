@@ -77,7 +77,7 @@ norm固定域目标正确性及组合参考可按原身份复用；其scalar跨�
 | 0f证据字节 | R3 local 167成员/26,078,547原字节PASS；acceptance已恢复155/184成员、52,805,627原字节相符，剩余29项明确BLOCKED。不是完整0f组合复算。 |
 | 导入/保护 | 5,176导入文件与上游原字节/index一致；生产RTL不变、默认O1/O2关闭；保留所有旧失败。 |
 
-[检查包](../evidence/progress-sync-20261028/checks.zip)、[55成员哈希清单](../evidence/progress-sync-20261028/manifest.json)保存命令、退出码、平台失败、恢复来源和复算结果。未重复已经闭合的firstdot/W2全批，不新增EMU/NEMU或EDA。
+检查包（[存档](历史存档说明.md)）、[55成员哈希清单](../evidence/progress-sync-20261028/manifest.json)保存命令、退出码、平台失败、恢复来源和复算结果。未重复已经闭合的firstdot/W2全批，不新增EMU/NEMU或EDA。
 
 ### 下一步
 
@@ -97,7 +97,7 @@ norm固定域目标正确性及组合参考可按原身份复用；其scalar跨�
 
 ### 实际复核
 
-执行命令、退出码、初始失败与复算输出封存在[检查包](../evidence/progress-sync-20261027/checks.zip)，[成员清单](../evidence/progress-sync-20261027/manifest.json)和[摘要](../evidence/progress-sync-20261027/summary.json)可核对。不复制上游已封存的大型原始证据。
+执行命令、退出码、初始失败与复算输出封存在检查包（[存档](历史存档说明.md)），[成员清单](../evidence/progress-sync-20261027/manifest.json)和[摘要](../evidence/progress-sync-20261027/summary.json)可核对。不复制上游已封存的大型原始证据。
 
 | 范围 | 本轮结果与边界 |
 | --- | --- |
@@ -213,7 +213,7 @@ firstdot当前推荐V2；上游8×32的282.25/292.50/300.75周期是T17完整C�
 
 从上述固定提交的归档按清单验证压缩及原始字节，再用本机严格观察器复算控制原流，得到 `O2_TRACE_PASS` 和一个真实部分取消窗口。周期 609217 中 P/seq1741、v24、PC `0x8000299c` 取消且没有退休；R/seq1740、v16、PC `0x80002978` 同拍响应，在 609283 退休。完整期望值为 `0x000000000000000000000000ffffe421`。反汇编定位到第 14 组，不能将该上游窗口计入本机覆盖。
 
-新增 [diagnose_kills.py](../optimizations/o2/fullcore/diagnose_kills.py)，先完整严格审计，再解释取消类型及分配身份。它不依据累计 KILL_P/KILL_R 推断部分取消；记录两槽、PC、预期全宽值、响应／取消终点与退休，并正确处理 ROB 回绕及同周期旧条目退休后复用。输出独占创建，日志按原字节解码，避免换行转换改变输入身份。按已排序的退休周期二分查找，避免对每条事务重复扫描该 ROB 的全部退休记录。
+新增 diagnose_kills.py（[存档](历史存档说明.md)），先完整严格审计，再解释取消类型及分配身份。它不依据累计 KILL_P/KILL_R 推断部分取消；记录两槽、PC、预期全宽值、响应／取消终点与退休，并正确处理 ROB 回绕及同周期旧条目退休后复用。输出独占创建，日志按原字节解码，避免换行转换改变输入身份。按已排序的退休周期二分查找，避免对每条事务重复扫描该 ROB 的全部退休记录。
 
 最终八项合成／拒错测试在 Windows、Linux 的 Python `-OO` 下各通过一次，涵盖两个槽位年龄顺序、回绕、同周期复用、双槽全取消、单槽取消、丢失退休、伪造 kill、CRLF 身份及禁止覆盖。复用边界测试曾暴露诊断工具将同周期旧退休归给新条目的问题，已修正；这是新增诊断器开发期间的问题，原严格观察器及 RTL 没有因此改动。合成测试不是硬件覆盖。
 
@@ -452,7 +452,7 @@ R4入口实现，不把上游默认GEMV符号选择误当O1/O2硬件开关启用
 新增2551个证据文件共44084381字节，与固定上游Git blob及本地索引逐字节一致。
 
 需求审查确认T17绑定34bae源码及ff840 EMU，和本机bc9/e66不同；其固定`entry_experiment.py`、
-`entry_c_api.py`也与本地加固版本不同。新增[独立复算入口](../optimizations/o2/repro/replay_t17_stable.py)
+`entry_c_api.py`也与本地加固版本不同。新增独立复算入口（[存档](历史存档说明.md)）
 在固定LF检出中恢复旧依赖，只复制十份T17新工具，保留本地修复和旧pins。
 首次/第二次稀疏准备漏带dense及control/parent输入，分别被拒绝；补齐后的第三次输出独立，失败保留。
 
@@ -509,7 +509,7 @@ O1/O2默认关闭，本机bc9/e66 G3资格保留，无新增性能/PPA/新机器
 
 ### firstdot 独立静态准入与审查
 
-新入口 [admit.py](../optimizations/o2/r2-first-dot/admit.py) 及[合同/接续条件](../optimizations/o2/r2-first-dot/README.md)只准入已有 `first-dot-probe-02` 的两份 8×32/dataset0/endtoend 镜像，未重建旧探针或重跑原完整矩阵。最终真实输出：
+新入口 admit.py（[存档](历史存档说明.md)） 及[合同/接续条件](../optimizations/o2/r2-first-dot/README.md)只准入已有 `first-dot-probe-02` 的两份 8×32/dataset0/endtoend 镜像，未重建旧探针或重跑原完整矩阵。最终真实输出：
 
 `/home/amesotten/.cache/codex-rvinno/firstdot-admission-20261024/run-02/state.json`
 

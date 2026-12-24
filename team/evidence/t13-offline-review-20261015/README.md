@@ -2,9 +2,9 @@
 
 2026-10-15：WSL Python 3.10 与原生 Windows Python 3.13 分别完成全包离线复算，均为 `T13_OFFLINE_REPLAY_PASS`，完整结果逐项一致。两平台各 18 项单元测试通过。命令和完整验收方法见 [主证据包](../t13-performance-20261015/README.md)。
 
-- [WSL 结果](wsl-receipt.json) 与 [执行输出](wsl-replay.log)。
-- [Windows 结果](windows-receipt.json)。Windows 命令使用 `python -X utf8 -B`；输出写入独立 Windows 目录。
-- [交付检查](delivery-check.json)：校验器源码摘要、平台、最终清单摘要及 Git 字节一致性。
+- WSL 结果（[存档](../../docs/历史存档说明.md)） 与 执行输出（[存档](../../docs/历史存档说明.md)）。
+- Windows 结果（[存档](../../docs/历史存档说明.md)）。Windows 命令使用 `python -X utf8 -B`；输出写入独立 Windows 目录。
+- 交付检查（[存档](../../docs/历史存档说明.md)）：校验器源码摘要、平台、最终清单摘要及 Git 字节一致性。
 
 首次原生 Windows 复算在源码再生成摘要检查中拒绝了平台自动产生的 CRLF。现只对临时再生成的两份文本转为 LF 再核对，归档源码、日志、ELF 和性能数据均不改写。此修复后的完整复算已在两平台通过。
 

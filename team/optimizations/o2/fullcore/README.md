@@ -1,4 +1,4 @@
-> 2026-10-24 本机bc9/e66已通过[G3独立补充验收](g3_supplement/README.md)：原14项与PARTIAL_KILL v5原流复算闭合六项覆盖，新增EMU为0。见[结果](../../../evidence/g3-supplement-20261024/result.json)；旧14项INCOMPLETE、旧0484和上游6d2各自边界保留，O1/O2默认关闭。上游六提交的旧 pins 与当前加固源码不同，必要离线复算使用 `replay_upstream.py --repo /native/git/repo --output /new/output --tool-bin /tool/bin`，固定 c9132b8d7 的 LF 闭包；不授予本机以外的硬件资格。
+> 2026-10-24 本机bc9/e66已通过[G3独立补充验收](g3_supplement/README.md)：原14项与PARTIAL_KILL v5原流复算闭合六项覆盖，新增EMU为0。见结果（[存档](../../../docs/历史存档说明.md)）；旧14项INCOMPLETE、旧0484和上游6d2各自边界保留，O1/O2默认关闭。上游六提交的旧 pins 与当前加固源码不同，必要离线复算使用 `replay_upstream.py --repo /native/git/repo --output /new/output --tool-bin /tool/bin`，固定 c9132b8d7 的 LF 闭包；不授予本机以外的硬件资格。
 
 > H1整合构建：`--recipe`选择编译流程，`--profile observe|cost`独立选择观察开关，`--firtool-dir`显式目录进入严格工具合同。G3需observe；cost不能冒充覆盖验证。见[整合记录](../../../docs/h1-integration-20261021.md)。
 

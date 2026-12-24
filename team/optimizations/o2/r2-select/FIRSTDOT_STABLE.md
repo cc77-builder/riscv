@@ -7,7 +7,7 @@ vdot，4×13 保留 RVV；全部形状均可显式回退到 RVV。
 现有 V1 调用者不会因为仓库新增 V2 自动改变。
 
 合同：[FIRSTDOT_STABLE_CONTRACT.md](FIRSTDOT_STABLE_CONTRACT.md)。
-机器可读选择与身份：[FIRSTDOT_STABLE_MANIFEST.json](FIRSTDOT_STABLE_MANIFEST.json)。
+机器可读选择与身份：FIRSTDOT_STABLE_MANIFEST.json（[存档](../../../docs/历史存档说明.md)）。
 本轮构建与原文复核结果：[结果入口](evidence/stable-firstdot-v2/README.md)。
 
 ## 1. 选用或回退

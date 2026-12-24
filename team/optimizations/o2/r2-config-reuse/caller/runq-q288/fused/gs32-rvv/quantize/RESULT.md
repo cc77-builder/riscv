@@ -68,8 +68,8 @@ D:\Projects\competitions\2026-10-CIE-RISCV-XiangShan\runs\quantize-gs32-20261106
 
 | 文件 | 字节数 | SHA256 |
 | --- | ---: | --- |
-| [quantize-pause-01.zip](evidence-v1/quantize-pause-01.zip) | 757,690 | `c0ed8f4a9a18fef09e89717e1a1b02da4fc728c717f754414e0e2a9b648fa524` |
-| [pause-01-manifest.json](evidence-v1/pause-01-manifest.json) | 16,131 | `1df5cfc2b03c7a261c92ac4951778ba74f6ae37d12ad303cbda6fc516c35191f` |
-| [quantize-attempt-02.zip](evidence-v1/quantize-attempt-02.zip) | 573,692 | `12baad29d9c3f723081eebae2ad3ca5929c594b18d0c1af427bb1e79c9a1dd37` |
-| [attempt-02-manifest.json](evidence-v1/attempt-02-manifest.json) | 22,090 | `5aded03bf7746a00de683223c53eaff1aa8bcfe49dbaa131442f769fecef5163` |
-| [attempt-02-summary.json](evidence-v1/attempt-02-summary.json) | 60,582 | `552f457d18b99c2c2d9d878a077a167eb7a8f59e136ec163aedc2c439dc44b33` |
+| quantize-pause-01.zip（[存档](../../../../../../../../docs/历史存档说明.md)） | 757,690 | `c0ed8f4a9a18fef09e89717e1a1b02da4fc728c717f754414e0e2a9b648fa524` |
+| pause-01-manifest.json（[存档](../../../../../../../../docs/历史存档说明.md)） | 16,131 | `1df5cfc2b03c7a261c92ac4951778ba74f6ae37d12ad303cbda6fc516c35191f` |
+| quantize-attempt-02.zip（[存档](../../../../../../../../docs/历史存档说明.md)） | 573,692 | `12baad29d9c3f723081eebae2ad3ca5929c594b18d0c1af427bb1e79c9a1dd37` |
+| attempt-02-manifest.json（[存档](../../../../../../../../docs/历史存档说明.md)） | 22,090 | `5aded03bf7746a00de683223c53eaff1aa8bcfe49dbaa131442f769fecef5163` |
+| attempt-02-summary.json（[存档](../../../../../../../../docs/历史存档说明.md)） | 60,582 | `552f457d18b99c2c2d9d878a077a167eb7a8f59e136ec163aedc2c439dc44b33` |

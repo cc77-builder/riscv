@@ -88,7 +88,7 @@ python3 -B "$module/recheck.py" --kind projection \
   --output "$work/projection-review"
 ```
 
-其他包的 SHA、相对根目录及实际恢复回执见 [交付索引](evidence/index.json)。宿主包已是单个 ZIP，直接执行 `archive.py verify`；不用先运行 `restore.py`。RoPE 与投影目标分别使用 `--kind rope` / `--kind boundary`、各自冻结 build/campaign 和新的输出目录。boundary 复算会在新 audit/work 中复制完整原始日志并重建协议、custom PC 与计数器链，需为原日志和派生文件留出空间。
+其他包的 SHA、相对根目录及实际恢复回执见 交付索引（[存档](../../../../../../../docs/历史存档说明.md)）。宿主包已是单个 ZIP，直接执行 `archive.py verify`；不用先运行 `restore.py`。RoPE 与投影目标分别使用 `--kind rope` / `--kind boundary`、各自冻结 build/campaign 和新的输出目录。boundary 复算会在新 audit/work 中复制完整原始日志并重建协议、custom PC 与计数器链，需为原日志和派生文件留出空间。
 
 RoPE 的后补计数器资格需显式带 `--counter-audit`。假设 `rope-v1` 已按其发布 SHA 恢复到 `$work/rope`：
 

@@ -59,11 +59,11 @@ Windows原operation `f6b0298dc0ef3f02061010e3c71e5c82.b5c1c5f46b67ebcb730d0e5cf5
 
 本目录四份可执行派生源为 `prepare.py`、`derive_extension.py`、`inspect_quantize.py` 和[合同](CONTRACT.md)。结构化结论与完整身份见[REFERENCE.json](REFERENCE.json)。
 
-[紧凑证据包](evidence/p-pq-consumer-reference-01.zip)包含源快照、controller、构建与参考元数据、三个完整guarded-state、独立gold、寄存器/CSR、失败脚本和原始回执；344个ZIP成员均已CRC及SHA256回读。包为5,870,479B：
+紧凑证据包（[存档](../../../../../../../../../docs/历史存档说明.md)）包含源快照、controller、构建与参考元数据、三个完整guarded-state、独立gold、寄存器/CSR、失败脚本和原始回执；344个ZIP成员均已CRC及SHA256回读。包为5,870,479B：
 
 `5e35395c107c4a5cb9fc8c76fa9f5d951a1c6b9b024ad61184a92264a17aabf2`
 
-原始5目录共351文件、781,081,272B。包内收录327份原始文件，另24份大镜像/模型/raw保持在原路径，完整大小和SHA在[manifest.json](evidence/manifest.json)。本包是紧凑审查包，仍依赖冻结父输入，不声明脱离这些输入即可独立复现。无原始文件删除。
+原始5目录共351文件、781,081,272B。包内收录327份原始文件，另24份大镜像/模型/raw保持在原路径，完整大小和SHA在manifest.json（[存档](../../../../../../../../../docs/历史存档说明.md)）。本包是紧凑审查包，仍依赖冻结父输入，不声明脱离这些输入即可独立复现。无原始文件删除。
 
 关键身份：
 

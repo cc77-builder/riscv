@@ -45,7 +45,7 @@
 - 95.18%是路径延迟分解，不是可保证消除的时间、功耗或独立因果比例；非BUF弧、负载和最差起点也发生变化。
 - 浮点保持D新增违例是真实参考STA代价，不能因为还短于全父级3.26ns就忽略。
 
-原文见[浮点保持寄存器路径](evidence/run-01/after/float_hold_regs.rpt)、[flush路径](evidence/run-01/after/float_hold_flush.rpt)。
+原文见浮点保持寄存器路径（[存档](../../../../docs/历史存档说明.md)）、flush路径（[存档](../../../../docs/历史存档说明.md)）。
 
 ## 4. 取消比较与ICG本身并不是这1.2ns增量的直接解释
 
@@ -103,7 +103,7 @@
 ## 7. 复现入口与证据
 
 原始根：/home/riscv/riscv-lab/o2-r3-div-gate-timing-review-20261025。
-[主运行命令](evidence/command.json)、[补充实际命令](evidence/cancel-path-01/run.json)、[固定语义端点](evidence/run-01/anchors.json)、[18项配对值](evidence/run-01/comparison.json)、[取消探针](evidence/cancel-path-01/results.json)、[离线审计](evidence/audit-01.json)。
+主运行命令（[存档](../../../../docs/历史存档说明.md)）、补充实际命令（[存档](../../../../docs/历史存档说明.md)）、固定语义端点（[存档](../../../../docs/历史存档说明.md)）、18项配对值（[存档](../../../../docs/历史存档说明.md)）、取消探针（[存档](../../../../docs/历史存档说明.md)）、[离线审计](evidence/audit-01.json)。
 
 review.py使用全新输出目录，原网表和库按输入哈希绑定；probe_cancel.py是本次新发现触发的单次修复版探针，个人路径和准备条件均在源码及原始记录中保留，不是通用一键部署脚本。audit.py可对本轮固定输入和原文重新复核，输出须使用新文件名。
 

@@ -27,9 +27,9 @@
 | 4×13 | 233.25 → 233.5 | 230.5 → 230.25 | 204.5 → 205.5 | 187 → 187.25 |
 
 
-未选择格的退化同样保留：4×13候选reuse/vdot更慢，不能将删了两条配置写成收益。16×64 basic/RVV、4×13两类RVV虽没有配置删除，其固定窗口也有小幅变化；[上下文观察](evidence/runtime-v1/runtime/control-context-observation-01.json)核对完整12窗、前序调用和未改变的完整8KiB槽。这些差异是可重放但尚未定位到具体微架构原因的上下文现象，不是RVV代码优化，也不能自行设置容差抹除。取舍继续使用实际最快RVV，且不把本固定计划结论推广为任意调用方性能。
+未选择格的退化同样保留：4×13候选reuse/vdot更慢，不能将删了两条配置写成收益。16×64 basic/RVV、4×13两类RVV虽没有配置删除，其固定窗口也有小幅变化；上下文观察（[存档](../../../docs/历史存档说明.md)）核对完整12窗、前序调用和未改变的完整8KiB槽。这些差异是可重放但尚未定位到具体微架构原因的上下文现象，不是RVV代码优化，也不能自行设置容差抹除。取舍继续使用实际最快RVV，且不把本固定计划结论推广为任意调用方性能。
 
-全部样本、范围、退休指令数与 FU 观测保存在 [matrix-audit-01.json](evidence/runtime-v1/reports/matrix-audit-01.json)。本轮采用结论不要求所有16函数都使用vdot；库保留全部候选，使用方按形状选择。
+全部样本、范围、退休指令数与 FU 观测保存在 matrix-audit-01.json（[存档](../../../docs/历史存档说明.md)）。本轮采用结论不要求所有16函数都使用vdot；库保留全部候选，使用方按形状选择。
 
 ## 2. 实际修改与公平比较
 
@@ -73,7 +73,7 @@ GNU 门禁在实际 ELF 上重新核验：完整加载布局、输入、24窗口
 
 普通 C 验证私有加载冻结 R4 程序，保留原 main、Makefile、48个不同用例、标量参考、输入不变性、边界 canary、完整128位、CSR和O2判定。两个正常进程共96次调用；旧解析器中的 R4 标签不是资格来源，外层合同、源码快照、矩阵锚及真实新运行共同标识本候选。
 
-已交付 [libconfig_reuse_gemv.a](evidence/runtime-v1/library/libconfig_reuse_gemv.a)。库唯一成员为完整合格对象，长27,160字节；不是抽取若干函数后重新冒充原对象。真实C consumer 的16个符号引用、链接后全部leaf、公开命名空间和库成员一致性均通过。
+已交付 libconfig_reuse_gemv.a（[存档](../../../docs/历史存档说明.md)）。库唯一成员为完整合格对象，长27,160字节；不是抽取若干函数后重新冒充原对象。真实C consumer 的16个符号引用、链接后全部leaf、公开命名空间和库成员一致性均通过。
 
 | 交付物 | SHA256 |
 | --- | --- |
@@ -81,7 +81,7 @@ GNU 门禁在实际 ELF 上重新核验：完整加载布局、输入、24窗口
 | 完整合格对象 | `f8bc13daeead98a414f313600a5778c96ac95a66b5bcb5c714ea3b98e0d25ab3` |
 | 公共头 | `d6cbdadb8ed601e1ccd4d308970111588c5fe7e10098b821625630e2b5360be9` |
 
-完整资格与逐函数清单见 [library.json](evidence/runtime-v1/library/library.json)，独立字节检查见 [library-check.json](evidence/runtime-v1/library/library-check.json)。
+完整资格与逐函数清单见 library.json（[存档](../../../docs/历史存档说明.md)），独立字节检查见 library-check.json（[存档](../../../docs/历史存档说明.md)）。
 
 [完整使用说明](RUNTIME_README.md)提供输入打包、16字节输出槽、显式函数选择、从源构建、离线复算与回退。文档中的完整C示例经真实GNU编译和可重定位链接；公共汇编重编后的整个对象等于合格对象，公共 header 与库 header 直接相同，链接后16个 leaf 字节不变且无未定义符号。**该示例只完成编译链接，没有实际执行或测量应用周期。**
 
@@ -91,13 +91,13 @@ GNU 门禁在实际 ELF 上重新核验：完整加载布局、输入、24窗口
 
 | 检查 | 实际结果与证据 |
 | --- | --- |
-| GNU运行门禁 | [12项检查](evidence/runtime-v1/reports/runtime-gate-tests-01.json)全部PASS，无新增编译或EMU |
-| 归档拒错 | [五种一致重哈希坏包](evidence/runtime-v1/reports/probe-evidence-tests-01.json)均被语义/覆盖/关联/顺序检查拒绝；归档内输出路径拒绝且不写入 |
-| C适配 | [原main/Makefile、确定性生成、16函数/48例及三类身份拒错](evidence/runtime-v1/reports/c-host-01.json)PASS |
-| 库消费者 | [四种一致重哈希坏库](evidence/runtime-v1/reports/c-library-host-01.json)均被拒绝：缺consumer、错误成员、缺载荷、错误函数表引用 |
-| 文档示例 | [真实GNU源重建、完整C示例编译与链接](evidence/runtime-v1/usage-check/report.json)PASS；不执行示例 |
-| 原始归档复算 | [完整matrix](evidence/runtime-v1/reports/matrix-audit-01.json)和[C＋matrix组合审计](evidence/runtime-v1/reports/c-audit-01.json)PASS |
-| 独立检出复算 | [受限访问原文审计](evidence/runtime-v1/reports/c-detached-audit.json)与[访问检查回执](evidence/runtime-v1/reports/c-detached-guard.json)PASS；[库字节检查与汇总](evidence/runtime-v1/runtime/detached-detached-summary.json)PASS |
+| GNU运行门禁 | 12项检查（[存档](../../../docs/历史存档说明.md)）全部PASS，无新增编译或EMU |
+| 归档拒错 | 五种一致重哈希坏包（[存档](../../../docs/历史存档说明.md)）均被语义/覆盖/关联/顺序检查拒绝；归档内输出路径拒绝且不写入 |
+| C适配 | 原main/Makefile、确定性生成、16函数/48例及三类身份拒错（[存档](../../../docs/历史存档说明.md)）PASS |
+| 库消费者 | 四种一致重哈希坏库（[存档](../../../docs/历史存档说明.md)）均被拒绝：缺consumer、错误成员、缺载荷、错误函数表引用 |
+| 文档示例 | 真实GNU源重建、完整C示例编译与链接（[存档](../../../docs/历史存档说明.md)）PASS；不执行示例 |
+| 原始归档复算 | 完整matrix（[存档](../../../docs/历史存档说明.md)）和C＋matrix组合审计（[存档](../../../docs/历史存档说明.md)）PASS |
+| 独立检出复算 | 受限访问原文审计（[存档](../../../docs/历史存档说明.md)）与访问检查回执（[存档](../../../docs/历史存档说明.md)）PASS；库字节检查与汇总（[存档](../../../docs/历史存档说明.md)）PASS |
 
 独立检出的C＋matrix报告与原报告不仅JSON内容一致，SHA256也同为`6c76ec251d539dfd7bfef24e12b709d6f9f5ea3015a58a461fddc497d5b452cd`。
 
@@ -107,15 +107,15 @@ GNU 门禁在实际 ELF 上重新核验：完整加载布局、输入、24窗口
 
 这证明同主机另一来源目录可以用封存证据重算；guard 是 Python 访问/显式命令检查，**不是操作系统安全沙箱，也不代表新机器安装或人工 ACK**。离线阶段没有重新读取大型物理EMU/NEMU/AM/flash实体，只保留其在实际运行中核验的封存身份。
 
-新证据目录具有独立 `-text` 属性，避免 Git 文本换行转换。最终 Windows 原生 Git 检查精确变更库存、每个100644/stage0 blob与原文件字节、三类归档全部载荷及清单闭包；检查回执自身再单独核验。最终文件数以 [publication-check-01.json](evidence/runtime-v1/reports/publication-check-01.json) 为准，初始快照计数不冒充最终发布库存。
+新证据目录具有独立 `-text` 属性，避免 Git 文本换行转换。最终 Windows 原生 Git 检查精确变更库存、每个100644/stage0 blob与原文件字节、三类归档全部载荷及清单闭包；检查回执自身再单独核验。最终文件数以 publication-check-01.json（[存档](../../../docs/历史存档说明.md)） 为准，初始快照计数不冒充最终发布库存。
 
-默认`git diff --cached --check`实际未通过：已封存的`test_c_api.py`第135行有一个EOF空行。保留该文件原SHA `3fd521655f776c752c5006551c544639ecab14aff85108f4965e0d60630552d7`；交付检查只接受这一完整诊断、退出码2、空stderr、对应暂存blob/原文件身份和恰好两个末尾LF，其他差异仍拒绝。这是明确的格式例外，不是默认whitespace PASS；没有修改Git全局设置、属性或任何运行输入。旧检查器和[失败/修复回执](evidence/runtime-v1/runtime/publication-recovery-01.json)保留，新检查器单独编号。较早的独立原文审计未执行这个后续发布检查器。
+默认`git diff --cached --check`实际未通过：已封存的`test_c_api.py`第135行有一个EOF空行。保留该文件原SHA `3fd521655f776c752c5006551c544639ecab14aff85108f4965e0d60630552d7`；交付检查只接受这一完整诊断、退出码2、空stderr、对应暂存blob/原文件身份和恰好两个末尾LF，其他差异仍拒绝。这是明确的格式例外，不是默认whitespace PASS；没有修改Git全局设置、属性或任何运行输入。旧检查器和失败/修复回执（[存档](../../../docs/历史存档说明.md)）保留，新检查器单独编号。较早的独立原文审计未执行这个后续发布检查器。
 
 | 归档 | 载荷数 | 原始字节 | 存储字节 | manifest SHA256 |
 | --- | ---: | ---: | ---: | --- |
-| [8×32探针](evidence/runtime-v1/probe-archive/archive-manifest.json) | 236 | 38,789,918 | 5,073,145 | `281c16eed98ba5306932dfa24150703ba335d290bc106594c3b25a1c0b01fc9f` |
-| [完整矩阵](evidence/runtime-v1/matrix-archive/archive-manifest.json) | 1,616 | 256,851,979 | 18,531,089 | `0310fa0f2b3edc2851bb4e16d95b4ee994822ac911c2e448c905d194f9406be2` |
-| [普通C](evidence/runtime-v1/c-archive/archive-manifest.json) | 137 | 17,542,224 | 1,226,531 | `4e872d8aeb752145127fa8221a60098de6be1b7f110a858402ec0b428e776604` |
+| 8×32探针（[存档](../../../docs/历史存档说明.md)） | 236 | 38,789,918 | 5,073,145 | `281c16eed98ba5306932dfa24150703ba335d290bc106594c3b25a1c0b01fc9f` |
+| 完整矩阵（[存档](../../../docs/历史存档说明.md)） | 1,616 | 256,851,979 | 18,531,089 | `0310fa0f2b3edc2851bb4e16d95b4ee994822ac911c2e448c905d194f9406be2` |
+| 普通C（[存档](../../../docs/历史存档说明.md)） | 137 | 17,542,224 | 1,226,531 | `4e872d8aeb752145127fa8221a60098de6be1b7f110a858402ec0b428e776604` |
 
 载荷数不包含各包三个固定元数据文件。完整矩阵包已经包含探针输入和执行证据，不能将三个包的载荷数相加当作独立覆盖数。
 
@@ -130,7 +130,7 @@ GNU 门禁在实际 ELF 上重新核验：完整加载布局、输入、24窗口
 | 本轮运行合同 | `r2-s3-config-reuse-runtime-v1` |
 | 本轮C合同 | `r2-s3-config-reuse-c-application-v1` |
 
-原指定 Windows 来源入口实际为 `ff58e519091f273c4bc177f5e82cfbbfaf102cc5` 的干净检出，本轮使用独立 `working-r2s3-runtime-20261024-1818` 与 WSL 原生 `/home/lizufan/riscv-lab/r2s3-runtime-20261024-1818`。详细源码差异、实际命令、工具回执、状态和独立检出位置见 [locations.json](evidence/runtime-v1/runtime/locations.json)。
+原指定 Windows 来源入口实际为 `ff58e519091f273c4bc177f5e82cfbbfaf102cc5` 的干净检出，本轮使用独立 `working-r2s3-runtime-20261024-1818` 与 WSL 原生 `/home/lizufan/riscv-lab/r2s3-runtime-20261024-1818`。详细源码差异、实际命令、工具回执、状态和独立检出位置见 locations.json（[存档](../../../docs/历史存档说明.md)）。
 
 本轮起点为2026-10-24 10:18:11 UTC（18:18:11 UTC+08:00）。下面为实际运行/验证时间；提交及发布收束时间见协调Issue，不将后续发布耗时填入处理器周期。
 

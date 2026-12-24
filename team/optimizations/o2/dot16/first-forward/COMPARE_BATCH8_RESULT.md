@@ -6,7 +6,7 @@
 
 这是团队自有 `main.c/complete_compare()` 的窗外工程效率候选。原官方程序、NEMU/DiffTest、现行四臂 `r3-dot16-first-forward-v1` 及其冻结输入均未改变。新 ELF 只供这次静态检查，仍保留原报告标识，**不能作为原 v1 合同的可运行替代镜像**。现行四臂仍按自己的原 operation 接续。
 
-权威实现为 [compare_batch8.py](compare_batch8.py)，本文件集中记录合同、结果和采用边界；不另建通用比较框架。
+权威实现为 compare_batch8.py（[存档](../../../../docs/历史存档说明.md)），本文件集中记录合同、结果和采用边界；不另建通用比较框架。
 
 ## 输入和精确变换
 
@@ -72,8 +72,8 @@ difference = OR(k=0..7, actual[i+k] XOR gold[i+k])
 
 | 归档 | 内容 | SHA256 |
 | --- | --- | --- |
-| [compare-batch8-host-20261107.zip](compare-batch8-host-20261107.zip) | 17成员：两次host原始源、程序、命令、stdout/stderr、成功结果、测试时派生器和清单；失败一并保留 | `8709f6e5955970481dbf42e064b12cab0d24cab0698304c03686105d2a9ef0e1` |
-| [compare-batch8-gnu-20261107.zip](compare-batch8-gnu-20261107.zip) | 24成员：测试时派生器、原/新函数和main、GNU命令/输入、main.o、map、全部日志、原main反汇编和清单 | `63b3c15403fe759a0d0db2416aef95359e6432d72b8ed730e67c99e13d60d7a2` |
+| compare-batch8-host-20261107.zip（[存档](../../../../docs/历史存档说明.md)） | 17成员：两次host原始源、程序、命令、stdout/stderr、成功结果、测试时派生器和清单；失败一并保留 | `8709f6e5955970481dbf42e064b12cab0d24cab0698304c03686105d2a9ef0e1` |
+| compare-batch8-gnu-20261107.zip（[存档](../../../../docs/历史存档说明.md)） | 24成员：测试时派生器、原/新函数和main、GNU命令/输入、main.o、map、全部日志、原main反汇编和清单 | `63b3c15403fe759a0d0db2416aef95359e6432d72b8ed730e67c99e13d60d7a2` |
 
 GNU原件与完整原型ELF保留于：
 

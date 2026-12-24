@@ -43,13 +43,13 @@
 
 原S1机器模型及ELF读取器保持原字节。GNU锚对象SHA256为`b65d4ca4faf3550ad2e95d3fb7d1d452923b71ae50776420bfcd679d098238af`；基线身份相同不将其历史整核PASS转移给新候选。
 
-最终 [result.json](evidence/host-v1/result.json) SHA256：`dffcbb95483df77a3581ee148b8a078034d954d7113c0a93102cf053696a10a9`。它明确记录`live_difftest=false`、`new_emu_runs=0`、`new_nemu_runs=0`、`executable_link_test=false`、`performance_measured=false`。
+最终 result.json（[存档](../../../docs/历史存档说明.md)） SHA256：`dffcbb95483df77a3581ee148b8a078034d954d7113c0a93102cf053696a10a9`。它明确记录`live_difftest=false`、`new_emu_runs=0`、`new_nemu_runs=0`、`executable_link_test=false`、`performance_measured=false`。
 
 ## 4. 修正、封存与限制
 
 初轮`config-host-01`已通过模型检查，随后只读审查发现验证器主入口在拒绝旧输出/来源目录后仍可能写`failure.txt`。该问题不改变候选算术，但违反输出保护，已修正为仅在本次通过边界验证且成功创建的目录中、以不覆盖方式保存失败。真实CLI反例验证来源根、既有证据和来源子目录拒绝后原库存与字节不变；最终host-02在修复后的源码上重新完成检查，并增加wrapper槽外机器码对照。初轮原输出全部保留，不视为最终版本回执。
 
-[原文归档](evidence/host-v1/host-evidence.tar.gz)含1006载荷，原文26,757,661字节，压缩2,081,426字节；SHA256为`85558c3670289b74d544cfa6da38fa4f825f0fa56e1e7e7bfbf218fc8eba93a9`。封存核对精确库存与逐载荷字节，包括原始生成源、对象、命令/退出、模型输入及两个阶段报告；没有将封存检查写成新增模型或整核执行。
+原文归档（[存档](../../../docs/历史存档说明.md)）含1006载荷，原文26,757,661字节，压缩2,081,426字节；SHA256为`85558c3670289b74d544cfa6da38fa4f825f0fa56e1e7e7bfbf218fc8eba93a9`。封存核对精确库存与逐载荷字节，包括原始生成源、对象、命令/退出、模型输入及两个阶段报告；没有将封存检查写成新增模型或整核执行。
 
 当前云端没有RISC-V GNU命令，但系统已有LLVM20后端，故通过其C API完成真实汇编，没有安装工具或实现替代汇编器。LLVM产物是可重定位对象，不是可启动的nexus-AM镜像，也未检查最终可执行镜像的完整加载布局。
 

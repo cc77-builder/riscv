@@ -28,7 +28,7 @@
 单位均为DUT全局cycles。每场景三组数据×四轮，vdot和RVV分别配对；192正式窗口形成96对，每对差值均为0，退休指令与工作量相同。
 共478个校验窗口，保留first/warmup；四次额外batch重放完全一致，不加入正式样本。36项实际EMU均通过完整128位结果、DiffTest、GOOD TRAP、窗口计数和O2生命周期/排空检查。
 加速比为本轮各场景sum(RVV cycles)/sum(vdot cycles)，不扣计时开销，不用宿主时间。**本修复没有提高cycles加速比，也没有使这些固定微基准退化。**
-详见[逐窗差值](performance/results/paired-windows.csv)、[全部样本](performance/results/samples.csv)、[复算回执](performance/results/verification.json)。
+详见逐窗差值（[存档](../../../docs/历史存档说明.md)）、[全部样本](performance/results/samples.csv)、复算回执（[存档](../../../docs/历史存档说明.md)）。
 
 ## 3. 同约束综合与面积
 

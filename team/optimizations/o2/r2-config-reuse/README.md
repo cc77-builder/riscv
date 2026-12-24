@@ -47,15 +47,15 @@ python3 -m unittest discover \
 
 ## 已封存证据
 
-- [最终结果](evidence/host-v1/result.json)、[源清单](evidence/host-v1/source-identity.json)、[逐函数编译比较](evidence/host-v1/compiled-pairs.json)。
-- [全部原始输出](evidence/host-v1/host-evidence.tar.gz)、[逐载荷清单](evidence/host-v1/archive-manifest.json)、[封存字节核验](evidence/host-v1/archive-check.json)。
-- [独立只读审查与本机访问阻断](evidence/host-v1/review-and-runtime.json)。
+- 最终结果（[存档](../../../docs/历史存档说明.md)）、源清单（[存档](../../../docs/历史存档说明.md)）、逐函数编译比较（[存档](../../../docs/历史存档说明.md)）。
+- 全部原始输出（[存档](../../../docs/历史存档说明.md)）、逐载荷清单（[存档](../../../docs/历史存档说明.md)）、封存字节核验（[存档](../../../docs/历史存档说明.md)）。
+- 独立只读审查与本机访问阻断（[存档](../../../docs/历史存档说明.md)）。
 
 归档包含`config-host-01`初轮输出、`config-host-02`最终输出、最终源快照及输出保护反例；最终资格只取`config-host-02`。两轮都不是EMU执行。解包到新目录后按清单核对载荷SHA；封存核验只证明字节完整性，不代替重新执行编译/模型或整核。
 
 ## 接续与回退
 
-原主机阶段、GNU适配、固定布局性能矩阵和普通C交付的证据分开保存，不将历史主机PASS当作实跑资格。当前源码/工作区/真实进程与发布状态见 [运行定位](evidence/runtime-v1/runtime/locations.json) 和 [Issue #2](https://github.com/cc77-builder/riscv/issues/2)。
+原主机阶段、GNU适配、固定布局性能矩阵和普通C交付的证据分开保存，不将历史主机PASS当作实跑资格。当前源码/工作区/真实进程与发布状态见 运行定位（[存档](../../../docs/历史存档说明.md)） 和 [Issue #2](https://github.com/cc77-builder/riscv/issues/2)。
 
 已完成的探针和矩阵不需要重复启动。新caller、布局、工具链或应用需要按变化影响验证；继续优化时先提出有数据依据的假设，以最快合格RVV走相同调用路径进行有界比较。不能把固定GEMV函数窗口的收益当作完整应用或硬件PPA收益。
 

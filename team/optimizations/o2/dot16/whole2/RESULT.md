@@ -6,9 +6,9 @@
 
 > **2026-11-07 接续：** 同一 412B whole2 函数已完成[固定 Q288 整核筛选](q288-consumer/RESULT.md)，29 次 Q / 8,352 个输出、DiffTest、判错控制及 GOOD TRAP 通过；相对同镜像 plain dot16 两窗平均少 15.7665% 周期，相对同镜像 P 少 35.2684%。已选择 whole2 进入[新的 P/PQ/D/DQ 完整 first-forward](../first-forward/RESULT.md)；后者参考已通过，目标运行仍在进行，尚无完整应用周期结论。下文保留 2026-11-06 主机合同的历史边界。
 >
-> 新增[whole8 源级候选](WHOLE8_CONTRACT.md)与[窄派生器](whole8.py)：仅合并两批连续 W 加载，源级账本为 43→30 条核心指令、21,090→16,878 条完整函数动态指令。实际生成及可逆/字节映射检查已完成，保留源 SHA 为 `df2983a2…`、新组合源 SHA 为 `c0c5a99561500894453b1fd04d310195ab0f0cea29f89dbf1a394b3be410fdce`。目前 **SOURCE_DERIVED_UNBUILT**，没有 GNU、参考、整核或性能资格，不替换当前运行的 whole2。
+> 新增[whole8 源级候选](WHOLE8_CONTRACT.md)与窄派生器（[存档](../../../../docs/历史存档说明.md)）：仅合并两批连续 W 加载，源级账本为 43→30 条核心指令、21,090→16,878 条完整函数动态指令。实际生成及可逆/字节映射检查已完成，保留源 SHA 为 `df2983a2…`、新组合源 SHA 为 `c0c5a99561500894453b1fd04d310195ab0f0cea29f89dbf1a394b3be410fdce`。目前 **SOURCE_DERIVED_UNBUILT**，没有 GNU、参考、整核或性能资格，不替换当前运行的 whole2。
 
-> **2026-11-07 N 组合候选：** whole8+narrow 已完成新的[完整 Q288 整核筛选](NARROW_Q288_RESULT.md)：同镜像 W=28,430/28,015、N=26,385/26,165 cycles，两序均改善，均值少 **6.9005%**；29Q/8,352 输出、满幅、CSR/guards、五项共享判错控制、DiffTest/GOOD TRAP、85 pins 和回收通过。保留 N 为后续完整 forward 候选，先等已在途四臂的完整结果；没有新的应用性能或完整退休资格，也没有将 N 的通过赋给独立 whole8-only H。原始[87 成员证据](narrow-evidence-v1/raw.zip)与新代码、合同均保留。
+> **2026-11-07 N 组合候选：** whole8+narrow 已完成新的[完整 Q288 整核筛选](NARROW_Q288_RESULT.md)：同镜像 W=28,430/28,015、N=26,385/26,165 cycles，两序均改善，均值少 **6.9005%**；29Q/8,352 输出、满幅、CSR/guards、五项共享判错控制、DiffTest/GOOD TRAP、85 pins 和回收通过。保留 N 为后续完整 forward 候选，先等已在途四臂的完整结果；没有新的应用性能或完整退休资格，也没有将 N 的通过赋给独立 whole8-only H。原始87 成员证据（[存档](../../../../docs/历史存档说明.md)）与新代码、合同均保留。
 
 2026-11-06 UTC；合同 [CONTRACT.md](CONTRACT.md) 为 `r3-dot16-whole2-host-v1`；工作包 `20261106-LiZufan001-paired16-rvv-pro6`，范围登记及回读见 [Issue #2 / 6674886539](https://github.com/cc77-builder/riscv/issues/2#issuecomment-6674886539)。
 
@@ -26,14 +26,14 @@ Windows源工作树在运行前后均为 `zufan / c981529dc6e493fb7deee8429b9ce0
 
 | 项目 | SHA-256 |
 | --- | --- |
-| 本轮 [generate.py](generate.py) | `553459635da18319493f1027329da23e0aeb94ee560861e34abdc512a295f9e9` |
-| 本轮 [screen.py](screen.py) | `c5d12b55a7b835d605d175977ebb24ecf9c05b92ce101edb9096f7db3bdd2f7f` |
+| 本轮 generate.py（[存档](../../../../docs/历史存档说明.md)） | `553459635da18319493f1027329da23e0aeb94ee560861e34abdc512a295f9e9` |
+| 本轮 screen.py（[存档](../../../../docs/历史存档说明.md)） | `c5d12b55a7b835d605d175977ebb24ecf9c05b92ce101edb9096f7db3bdd2f7f` |
 | 冻结合同 | `25dcbe2a65474c74fc55f49a14bcc3e0ec37551b84b2e0fe4496e98d633640ac` |
 | 实际GNU ELF，10712B | `0ea09990c578faccab105afd1942d66a3f6f9905876b2e5462ae7e0f7a0e2adc` |
 | `q288_dot16_whole2`完整412B函数 | `b2b5b7fa44ecf9646a7c07fdaf971df8fad6430aec58161ffc3e2c3332d934a6` |
 | 实际43条整数核心，172B | `c1bcdde5973fe83db38abf028123200d254b6bce82c62e79b283bc09a8a7aabd` |
 | 独立构建的旧集合ELF | `8dca229c81b13adab7191341c0be46d355663ef386c85651227c33b5dc3881d3` |
-| 原始主机结果，[host-result.json](host-result.json)，10895B | `ec013889562ac589db9ae3e94288d54db82a8e5e524670922c44f986e5635001` |
+| 原始主机结果，host-result.json（[存档](../../../../docs/历史存档说明.md)），10895B | `ec013889562ac589db9ae3e94288d54db82a8e5e524670922c44f986e5635001` |
 
 实际运行根为 `/home/lizufan/riscv-lab/r5-firstdot-20261026-0056/runs/dot16-whole2-20261106-pro6`。`inputs-01/source` 保留18文件完整依赖，`host-01` 保留生成汇编、两份GNU ELF/对象、原/新机器字证书、C oracle、八组检查、三个损坏ELF及命令日志。新符号是软件候选，运行它的目标必须另行具备已验证的dot16支持。
 
@@ -96,7 +96,7 @@ Windows源工作树在运行前后均为 `zufan / c981529dc6e493fb7deee8429b9ce0
 
 ## 原始证据与复现
 
-[host-01-evidence.zip](host-01-evidence.zip) 已封存79个原始文件，共620357B，另含manifest与原执行回执；压缩文件170498B，SHA `4e1167fc4b1c635c56ef104201489c9f24e85af624ff0f0c73461e4b8fcbe05b`。所有归档原始成员及源文件重新计算SHA一致。归档操作 `d9b025210fdcd3c1fd06c2f645cfad75.bc77dcf10f417c43dde1602299ad4f8f` 于02:23:42.060–02:23:44.545Z完成，2420毫秒、exit0/cleanup=true；只做保存和字节核验，没有重跑GNU或模型。
+host-01-evidence.zip（[存档](../../../../docs/历史存档说明.md)） 已封存79个原始文件，共620357B，另含manifest与原执行回执；压缩文件170498B，SHA `4e1167fc4b1c635c56ef104201489c9f24e85af624ff0f0c73461e4b8fcbe05b`。所有归档原始成员及源文件重新计算SHA一致。归档操作 `d9b025210fdcd3c1fd06c2f645cfad75.bc77dcf10f417c43dde1602299ad4f8f` 于02:23:42.060–02:23:44.545Z完成，2420毫秒、exit0/cleanup=true；只做保存和字节核验，没有重跑GNU或模型。
 
 解压后使用包内完整薄视图及新的外部输出目录；不要直接从另一个scratch目录运行screen.py再指定不包含该脚本的repo。`screen.py`会将实际使用源按repo相对路径保存，并拒绝复用已有输出。
 
@@ -117,7 +117,7 @@ M=288、K=768、GS=32，并完成新的真实 GNU 构建及四例 NEMU 参考验
 这两份函数可以作为后续完整 consumer 的明确候选；本次没有新目标核运行，
 不把 Q288 周期、NEMU 指令计数或本次墙钟当作 K768/完整应用加速。
 
-权威入口为 [w2-np/raw.zip](w2-np/raw.zip) 内
+权威入口为 w2-np/raw.zip（[存档](../../../../docs/历史存档说明.md)） 内
 `raw/reference-01/result.json`，SHA256
 `7d46f70b4cb105bd468577815e21c97fe9fa249fb447eeec3c977d9236e3b8c1`；
 状态 `K768_N_P_REAL_FIXTURE_AND_EDGE_REFERENCE_PASS`。
@@ -197,8 +197,8 @@ GNU operation `.df141f7a5b1b778de1ac9a42d89bf24b` 于
   全部CRC、长度、SHA和原件字节逐一核验；165个合并输入/生成pins再次检查，
   15个原子进程组均不存在。只省略可重建reference对象/依赖中间件；
   原始运行目录不删改。
-- [derive_w2.py](w2-np/derive_w2.py) 与
-  [qualify_np.py](w2-np/qualify_np.py) 保留实际执行版本及合同。
+- derive_w2.py（[存档](../../../../docs/历史存档说明.md)） 与
+  qualify_np.py（[存档](../../../../docs/历史存档说明.md)） 保留实际执行版本及合同。
   在新隔离输出中按各自 `--help` 与固定输入身份复现；
   不直接覆盖冻结gnu-01/reference-01目录。
 
@@ -236,7 +236,7 @@ packed[(tile*G + group)*8 + lane] = bits(Ws[(tile*8 + lane)*G + group])
 | K768 N | 312 | 43、50、56 | `99db793d14f8691a20444523402814569d287b71f493d5d432459252219fcf34` |
 | K768 P | 1096 | 91、98、104、239、246、252 | `2e0c4920dfd8777c74f3a7aceaa3b748428065e3da0c90baf24193a14f20a816` |
 
-GNU阶段10条命令均exit0，实际RV64编译通过typed ABI断言；原输入、快照和完整机器体保持身份。另有独立host位复制检查：实际未改的pack.c以ASan/UBSan及poisoned guards验证10组位模式，全部47,520 words / 190,080B一致。首次LeakSanitizer因ptrace环境限制失败；第二次仅关闭leak检测，ASan/UBSan保留。两次完整源码、binary、退出与日志均收入 [cloud-reviews.zip](packed-ws/cloud-reviews.zip)，不把host测试当作RV64运行。
+GNU阶段10条命令均exit0，实际RV64编译通过typed ABI断言；原输入、快照和完整机器体保持身份。另有独立host位复制检查：实际未改的pack.c以ASan/UBSan及poisoned guards验证10组位模式，全部47,520 words / 190,080B一致。首次LeakSanitizer因ptrace环境限制失败；第二次仅关闭leak检测，ASan/UBSan保留。两次完整源码、binary、退出与日志均收入 cloud-reviews.zip（[存档](../../../../docs/历史存档说明.md)），不把host测试当作RV64运行。
 
 ### 两代固定参考及缩减理由
 
@@ -272,17 +272,17 @@ GNU阶段10条命令均exit0，实际RV64编译通过typed ABI断言；原输入
 | 九窗参考 | `.972f8367a36e9cd4d393ae1dae2d4f82` | 21:03:10.467–21:03:30.717 | `cec287cff44cdda1070539515a3d426fd81e6a4025e0a84ac6bcb632ef7f1f5a` |
 | 八窗参考 | `.61f2f6c1d821afda6e1f2489cb063d3c` | 21:12:56.948–21:13:12.620 | `65de4aca20b86d7faaed7c11863297930d571ee2c97b2ad54bb15bdd4c72e4d0` |
 
-[reference-raw.zip](packed-ws/reference-raw.zip) 为11,059,275B，SHA256 `20598d3ee465ce7fab91180d1172efc7d83680b04a6ac75c39dbefe3ee77a0b1`。归档operation `.614e4cd47435bdbff612f4d2654e3a21` 于21:36:03.990–21:36:25.144 UTC闭合：1047文件、94目录、1142成员，完整原始字节41,495,393B；753个执行pin、380份完整raw dump、全成员CRC/长度/SHA及原件after-scan均通过，没有省略文件。使用最终result的snapshots/generated_inputs，而非只用早期inputs.json；两代原件、负控、GNU对象和所有日志均保留。137项外部依赖按原path/SHA记录，未重新打包工具链或旧工程，不宣称证据包能脱离环境运行。
+reference-raw.zip（[存档](../../../../docs/历史存档说明.md)） 为11,059,275B，SHA256 `20598d3ee465ce7fab91180d1172efc7d83680b04a6ac75c39dbefe3ee77a0b1`。归档operation `.614e4cd47435bdbff612f4d2654e3a21` 于21:36:03.990–21:36:25.144 UTC闭合：1047文件、94目录、1142成员，完整原始字节41,495,393B；753个执行pin、380份完整raw dump、全成员CRC/长度/SHA及原件after-scan均通过，没有省略文件。使用最终result的snapshots/generated_inputs，而非只用早期inputs.json；两代原件、负控、GNU对象和所有日志均保留。137项外部依赖按原path/SHA记录，未重新打包工具链或旧工程，不宣称证据包能脱离环境运行。
 
-归档命名空间为 `wsl/{source-01,gnu-01,q288-fixtures-01,reference-01,reference-02}` 与 `windows/{source-01,fixture-source-01,screen-source-01,screen-source-02,archive-source-01}`。源级派生、原程序和全部构建输入均可从对应snapshot定位；GNU用 [check_gnu.py](packed-ws/check_gnu.py)，新参考用 [screen.py](packed-ws/reference/screen.py) 及 [REFERENCE_CONTRACT.md](packed-ws/reference/REFERENCE_CONTRACT.md)。旧 result/profile 含原绝对路径及其 pins，改CLI根目录或ZIP解压位置不会自动重定位这些依赖；应恢复对应环境和原固定身份。恢复匹配依赖后按CLI传入原固定输入、全新的隔离输出；不要覆盖原运行目录，也不要把固定记录SHA替换成无关版本以绕过身份检查。
+归档命名空间为 `wsl/{source-01,gnu-01,q288-fixtures-01,reference-01,reference-02}` 与 `windows/{source-01,fixture-source-01,screen-source-01,screen-source-02,archive-source-01}`。源级派生、原程序和全部构建输入均可从对应snapshot定位；GNU用 check_gnu.py（[存档](../../../../docs/历史存档说明.md)），新参考用 screen.py（[存档](../../../../docs/历史存档说明.md)） 及 [REFERENCE_CONTRACT.md](packed-ws/reference/REFERENCE_CONTRACT.md)。旧 result/profile 含原绝对路径及其 pins，改CLI根目录或ZIP解压位置不会自动重定位这些依赖；应恢复对应环境和原固定身份。恢复匹配依赖后按CLI传入原固定输入、全新的隔离输出；不要覆盖原运行目录，也不要把固定记录SHA替换成无关版本以绕过身份检查。
 
 ### K288目标小试：截至21:38 UTC为已启动、未闭合
 
-启动前operation `.c4f2c397c1ac74d03b657b3c41297f78` 于21:31:42.290–21:31:45.698 UTC完成，重新核对432个实际输入；没有新build、ABI probe或guest。profile 88,784B、SHA256 `b48e4dfd3f6d1bc13c741f6cacc00b9097c946844abeb24c3ffd52d0a1100181`。运行器 [run.py](packed-ws/target/run.py) SHA `df95f6a05dbf3ffdf4314de38ecd8bce13ff3a7b63ef2583bb99d00f77e29655`，复用原完整Q288进程组、deadline、TERM/KILL/reap及最终pins检查；独立审查发现并修正了cycles=UINT32_MAX的单点边界。合成parser检查保存在cloud-reviews，不算实际target运行。
+启动前operation `.c4f2c397c1ac74d03b657b3c41297f78` 于21:31:42.290–21:31:45.698 UTC完成，重新核对432个实际输入；没有新build、ABI probe或guest。profile 88,784B、SHA256 `b48e4dfd3f6d1bc13c741f6cacc00b9097c946844abeb24c3ffd52d0a1100181`。运行器 run.py（[存档](../../../../docs/历史存档说明.md)） SHA `df95f6a05dbf3ffdf4314de38ecd8bce13ff3a7b63ef2583bb99d00f77e29655`，复用原完整Q288进程组、deadline、TERM/KILL/reap及最终pins检查；独立审查发现并修正了cycles=UINT32_MAX的单点边界。合成parser检查保存在cloud-reviews，不算实际target运行。
 
 实际target host operation `.be44a4d254afc57af4be96e78c6f3a08` 于 **21:37:33.146 UTC** 启动，原回执记录EMU PID/PGID=8067、CPU1。新K288 ELF为 `7b164fd3a6e08840f1bcc5824f48295e310e4d19544d41000740a8742fd58426`，BIN为 `5efdb3f53786490fd2752b44e0ec48053bbfab98ce829a82ec7fcc8b5db2a756`；使用已固定EMU `f1491865…`、reference `cc768488…`、1400B ABI、D16/O2/T14=1及TRACE0，未应用新CSA/prefix硬件。正常目标BIN与已跑reference image仅UART控制字不同，完整ELF/BIN及全部机器体再次核对。
 
-合同见 [TARGET_CONTRACT.md](packed-ws/target/TARGET_CONTRACT.md)：CPU1、绝对nice5、单额外worker，4M guest cycles / 9000s内层 / 16MiB每流 / 9600s外层；只跑normal-0，不自动重试、延期或扩跑K768。原四臂N/P完整应用operation与输入保护保持；新保护记录为Issue #2 comment6713336725。启动/profile副本见 [target-launch.json](packed-ws/target-launch.json) 与 [target-profile.json](packed-ws/target-profile.json)，活跃输出仍归原operation所有。
+合同见 [TARGET_CONTRACT.md](packed-ws/target/TARGET_CONTRACT.md)：CPU1、绝对nice5、单额外worker，4M guest cycles / 9000s内层 / 16MiB每流 / 9600s外层；只跑normal-0，不自动重试、延期或扩跑K768。原四臂N/P完整应用operation与输入保护保持；新保护记录为Issue #2 comment6713336725。启动/profile副本见 target-launch.json（[存档](../../../../docs/历史存档说明.md)） 与 target-profile.json（[存档](../../../../docs/历史存档说明.md)），活跃输出仍归原operation所有。
 
 只有完整八窗协议、精确flags/hash/instret、唯一GOOD PC、原DiffTest、正常退出与全部回收/输入复核通过后，才能授予这次固定完整调用的target资格。窗口排除prepare，保留原P与packedP中实际较快的合格RVV，并分别比较P→packedP、N→packedN；不能跨ELF拼分母、合并历史百分比或把超时/截断解释成某臂较慢。target内存完整dump、target replay/negative及完整退休审计未列为本小试已完成事项，正式performance/application资格仍为false。K768须依据本次实际结果和剩余资源另作决策。
 
@@ -328,7 +328,7 @@ GNU阶段10条命令均exit0，实际RV64编译通过typed ABI断言；原输入
 | `stdout.log` | 1,733 | `166e024ec76c515e39cc2b6910a101ca8b686a6dce446fd441133470433094b0` |
 | `stderr.log` | 3,065,676 | `9af09d53a803fcfb1788ab2fd77339645f13d24f346099ac1ac04381ac24020f` |
 
-原始运行根为常驻WSL `runs/dot16-packed-ws-20261107-main/target-k288-01`。闭合原件、preflight、源/启动包和原host回执已经归档为 [target-raw.zip](packed-ws/target-raw.zip)：**246,616B**，SHA256 `6438bdd51e0d5422858b4bbe58cbd3ab7c9fc0593409c9070557fcd8524ce07e`；独立 [target-audit.json](packed-ws/target-audit.json) 为14,071B，SHA256 `eec50a29d868fec5269593a45b84ed90d0394542cbb9799b75de634d186494d1`。
+原始运行根为常驻WSL `runs/dot16-packed-ws-20261107-main/target-k288-01`。闭合原件、preflight、源/启动包和原host回执已经归档为 target-raw.zip（[存档](../../../../docs/历史存档说明.md)）：**246,616B**，SHA256 `6438bdd51e0d5422858b4bbe58cbd3ab7c9fc0593409c9070557fcd8524ce07e`；独立 target-audit.json（[存档](../../../../docs/历史存档说明.md)） 为14,071B，SHA256 `eec50a29d868fec5269593a45b84ed90d0394542cbb9799b75de634d186494d1`。
 
 归档原host `0250d6044ba18f5fd71831ae3131d2ce.858f7dd7b3c88c114c5aa789c4e1eb28` 的回执started_at / updated_at为23:42:54.4696681 / 23:43:06.5469128 UTC，记录执行耗时12.016秒，exit0/cleanup=true。34份文件、12个目录和1份manifest合计47成员，保留3,446,217B原始内容，零省略。25个本地pin和10项大小检查、完整成员CRC/SHA/readback及原件前后SHA/库存一致性均通过。profile的7个包内依赖已核，425个外部依赖只保留原身份记录；ELF/BIN仍由前述reference归档保存，未重复打包或重扫外部依赖。这次运输没有运行guest、构建或原checker，不增加功能或性能资格。
 

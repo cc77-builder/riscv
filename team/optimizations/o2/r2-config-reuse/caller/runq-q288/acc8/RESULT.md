@@ -21,7 +21,7 @@
 | acc8 BIN | `ee19bba14a0b28967581473d444fa362eb874fef522f796a166f8b279d8d2ce9` |
 | 复用整数库参考对象 | `f8bc13daeead98a414f313600a5778c96ac95a66b5bcb5c714ea3b98e0d25ab3` |
 
-构建时HEAD为`ff873a0e043fcebea0617d08b452d92c64804650`，acc8当时是未提交候选；该SHA不是acc8提交身份。实际80个源/依赖由[build.json](evidence/screen-v1/build.json)逐文件哈希与源码快照绑定，打包时再次与工作树核对。最终承载提交由Git历史定位，不重写原始构建记录。host正样本、独立GNU源和当前候选C逐字节相同。
+构建时HEAD为`ff873a0e043fcebea0617d08b452d92c64804650`，acc8当时是未提交候选；该SHA不是acc8提交身份。实际80个源/依赖由build.json（[存档](../../../../../../docs/历史存档说明.md)）逐文件哈希与源码快照绑定，打包时再次与工作树核对。最终承载提交由Git历史定位，不重写原始构建记录。host正样本、独立GNU源和当前候选C逐字节相同。
 
 ## 2. 六种完整Q路径的静态结果
 
@@ -50,7 +50,7 @@
 | signed转换/FP乘/FP加 | 2,592 / 5,184 / 2,592 | 相同 |
 | 完整整数叶调用 | 324 | 324 |
 
-FP栈字节是指令地址访问量，不是DRAM或cache事务。profile中的`load/store`包含`fload/fstore`，不能把父类和子类相加。192 B从计时窗入口SP向下统计；timer在窗外已分配的48 B不包含在此数中，不称为完整应用最大栈。代码增加168 B与潜在I-cache代价必须由后续目标执行判断。原始全部访问类别、opcode、各函数计数和每行地址证据见[comparison.json](evidence/screen-v1/comparison.json)。
+FP栈字节是指令地址访问量，不是DRAM或cache事务。profile中的`load/store`包含`fload/fstore`，不能把父类和子类相加。192 B从计时窗入口SP向下统计；timer在窗外已分配的48 B不包含在此数中，不称为完整应用最大栈。代码增加168 B与潜在I-cache代价必须由后续目标执行判断。原始全部访问类别、opcode、各函数计数和每行地址证据见comparison.json（[存档](../../../../../../docs/历史存档说明.md)）。
 
 ## 3. 实际验证与负控
 
@@ -68,9 +68,9 @@ FP栈字节是指令地址访问量，不是DRAM或cache事务。profile中的`l
 
 ## 4. 证据与复现
 
-[归档清单](evidence/screen-v1/manifest.json)、[原始ZIP](evidence/screen-v1/raw.zip)、[主机结果](evidence/screen-v1/host.json)、[ELF拒错](evidence/screen-v1/elf-rejections.json)、[最终作业回执](evidence/screen-v1/checks.json)。ZIP SHA-256：`b3fc245f9f2f5a63e6ce1e65cf984ca44c5df15910d995f6f65d7e3add247cac`。
+归档清单（[存档](../../../../../../docs/历史存档说明.md)）、原始ZIP（[存档](../../../../../../docs/历史存档说明.md)）、主机结果（[存档](../../../../../../docs/历史存档说明.md)）、ELF拒错（[存档](../../../../../../docs/历史存档说明.md)）、最终作业回执（[存档](../../../../../../docs/历史存档说明.md)）。ZIP SHA-256：`b3fc245f9f2f5a63e6ce1e65cf984ca44c5df15910d995f6f65d7e3add247cac`。
 
-发布前发现根目录 team/** text 规则使首次本地Git入库将ZIP的CRLF字节规范化，blob由857,730变成857,720 B。已新增模块级 *.zip binary，按未变化的原件重新入库，并从Git index读回全部172成员核对原始哈希；[字节检查回执](evidence/screen-v1/git-byte-check.json)保留前后身份。最初本地提交 a3a2151acd42f2196fa1dd39f3528a56337c7b42 是中间检查点，正确归档由后续修复提交承载；原件、清单和验证结果未改。Git bundle格式通过不能代替载荷字节检查。
+发布前发现根目录 team/** text 规则使首次本地Git入库将ZIP的CRLF字节规范化，blob由857,730变成857,720 B。已新增模块级 *.zip binary，按未变化的原件重新入库，并从Git index读回全部172成员核对原始哈希；字节检查回执（[存档](../../../../../../docs/历史存档说明.md)）保留前后身份。最初本地提交 a3a2151acd42f2196fa1dd39f3528a56337c7b42 是中间检查点，正确归档由后续修复提交承载；原件、清单和验证结果未改。Git bundle格式通过不能代替载荷字节检查。
 
 ZIP包含原/新ELF与BIN、原构建记录、完整新源码快照、对象、实际命令/stdout/stderr、单对象探索、正/负host动态库及源码、逐叶路径比较和封存脚本。ELF负控在内存中施加，记录完整基准ELF和修改坐标/word/哈希，可确定性重建，不伪称保留了未落盘的mutant文件。Python缓存不属于证据载荷。
 

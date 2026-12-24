@@ -63,7 +63,7 @@
 - B BIN：5116fe3ebb813fe8555b46b79cc5e5b8c43981514169d36643b2e54e16a03178。
 - 新运行冻结清单：d86aa15f62e92d6f3557862f37fc1391a1ff477c75038be9d9712b2210e498f0，5298项；完毕复核通过。
 - 原候选及源码保护926文件未变。没有RTL修改、新核构建、综合、STA、Git提交或上传。
-- [完整JSON](RESULT.json)、[证据manifest](evidence/manifest.json)，manifest SHA256 c94290a60dcf121420ab0e59cd2b9b67ddf561c6ecf7012a5625ab9f009db834，119个完整归档条目。
+- 完整JSON（[存档](../../../../../../docs/历史存档说明.md)）、证据manifest（[存档](../../../../../../docs/历史存档说明.md)），manifest SHA256 c94290a60dcf121420ab0e59cd2b9b67ddf561c6ecf7012a5625ab9f009db834，119个完整归档条目。
 - 原始目录：/home/riscv/riscv-lab/software-import-20261026/c8-deferred-d0-20261030-01。
 
 ## 6. 下一轮

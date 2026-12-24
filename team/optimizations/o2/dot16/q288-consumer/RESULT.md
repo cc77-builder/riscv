@@ -1,6 +1,6 @@
 # Dot16 完整 Q288：目标证据与离线复核
 
-合同：[CONTRACT.md](CONTRACT.md)，`r3-dot16-q288-consumer-v1`。本页是 2026-11-06 UTC 的实际结果；合同保留启动前冻结版本。机器可读索引见 [REFERENCE.json](REFERENCE.json)，原始记录见 [evidence-v1/README.md](evidence-v1/README.md)。
+合同：[CONTRACT.md](CONTRACT.md)，`r3-dot16-q288-consumer-v1`。本页是 2026-11-06 UTC 的实际结果；合同保留启动前冻结版本。机器可读索引见 REFERENCE.json（[存档](../../../../docs/历史存档说明.md)），原始记录见 [evidence-v1/README.md](evidence-v1/README.md)。
 
 **固定完整 Q288 的正确性经离线复核通过。唯一目标 EMU 正常退出并产生 GOOD TRAP；原主机检查因协议行筛选错误返回失败，原失败记录完整保留。** 使用修正后的解析器对同一份原始输出复核，未增加 guest。D 的两个周期窗口为 33,505 和 33,504；与同镜像 P 的全部窗口均值相比，周期下降约 **22.91%**。这里只成立完整预打包 Q288 调用的正确性与 CSR 观测，尚无完整 forward、正式性能稳定性、完整退休窗口或 ASIC PPA 结论。
 
@@ -97,9 +97,9 @@ controller-01和preflight-01原件保留。controller-02在目标启动前完成
 
 ## 交付、回退与范围
 
-[evidence-v1/evidence-01.zip](evidence-v1/evidence-01.zip) 共1495216B，SHA-256 `9056f62f93718b2afbe1dcea103b15b64f70292ae27546b78f544bb2249915f9`，保存111个原文件（9918838B）及内部manifest，包括实际镜像、源码派生、前置检查、原失败、原stdout/stderr、主机回执、离线复核和三个负例。全成员CRC/SHA及归档前后原件身份已验证；外部EMU/NEMU/compiler/AM依赖保留原profile路径及完整SHA，不重复收纳大型二进制。
+evidence-v1/evidence-01.zip（[存档](../../../../docs/历史存档说明.md)） 共1495216B，SHA-256 `9056f62f93718b2afbe1dcea103b15b64f70292ae27546b78f544bb2249915f9`，保存111个原文件（9918838B）及内部manifest，包括实际镜像、源码派生、前置检查、原失败、原stdout/stderr、主机回执、离线复核和三个负例。全成员CRC/SHA及归档前后原件身份已验证；外部EMU/NEMU/compiler/AM依赖保留原profile路径及完整SHA，不重复收纳大型二进制。
 
-WSL原件根为 `/home/lizufan/riscv-lab/r5-firstdot-20261026-0056/runs/dot16-q288-20261106-pro3/`。Windows审阅入口为 `D:\Projects\competitions\2026-10-CIE-RISCV-XiangShan\runs\dot16-q288-20261106-pro3\review-03\`；其offline-audit-01/original保存原raw，controller-03保存新解析器及原失败主机回执。具体成员映射见 [manifest.json](evidence-v1/manifest.json)。
+WSL原件根为 `/home/lizufan/riscv-lab/r5-firstdot-20261026-0056/runs/dot16-q288-20261106-pro3/`。Windows审阅入口为 `D:\Projects\competitions\2026-10-CIE-RISCV-XiangShan\runs\dot16-q288-20261106-pro3\review-03\`；其offline-audit-01/original保存原raw，controller-03保存新解析器及原失败主机回执。具体成员映射见 manifest.json（[存档](../../../../docs/历史存档说明.md)）。
 
 [RUN END 6688977013](https://github.com/cc77-builder/riscv/issues/2#issuecomment-6688977013) 已发布并全文回读，释放本次CPU1运行资源；WORK6670578319 / UPDATE6670959414和冻结成果仍保留，其他运行不受此RUN关闭影响。
 

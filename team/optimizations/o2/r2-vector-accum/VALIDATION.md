@@ -156,7 +156,7 @@ basic 的 core/endtoend、S0/S1 所有相邻接受间隔均为16周期，尽管 
 
 ### 首块直接初始化的后续子项
 
-静态账本与内部 vdot 全128位覆盖合同支持一个更小的后续假设：每个行组的首个 dot 直接写最终输出，去掉开头的输出清零和首块相加；其余块仍按 S1 累加，RVV 不变。为检验可实现性，本轮继续在独立输出执行了 [first_dot_probe.py](first_dot_probe.py)，最终源码 SHA-256 `0bb3de513d8a542829be8ca11f19b55b477ca3dff63949469fefe6978f1042d8`。它只在进程内为冻结生成器替换经过精确匹配的内核体，原 candidate／gate／experiment 文件均不改，并以 `r2-s1-first-dot-initialization-probe-v1` 单独标识 manifest 和收据。
+静态账本与内部 vdot 全128位覆盖合同支持一个更小的后续假设：每个行组的首个 dot 直接写最终输出，去掉开头的输出清零和首块相加；其余块仍按 S1 累加，RVV 不变。为检验可实现性，本轮继续在独立输出执行了 first_dot_probe.py（[存档](../../../docs/历史存档说明.md)），最终源码 SHA-256 `0bb3de513d8a542829be8ca11f19b55b477ca3dff63949469fefe6978f1042d8`。它只在进程内为冻结生成器替换经过精确匹配的内核体，原 candidate／gate／experiment 文件均不改，并以 `r2-s1-first-dot-initialization-probe-v1` 单独标识 manifest 和收据。
 
 最终 `first-dot-probe-02` 的实际执行时间为 **2026-10-23T15:09:55.287051～15:09:58.148756+00:00**。四形状、core/endtoend、S1/firstdot 共 **16份真实 AM ELF、8对完整布局检查、64个内核体各9组模型输入 PASS**。八份探针 S1 对照 BIN 与 `build-02` 对应 dataset0 规范镜像完全相同；配对 cases.h、非内核加载字节和 RVV 两个完整槽均相同。全128位结果、带毒初值、行边界、CSR、实际 GNU 编码和指令差额检查均通过。
 
@@ -183,7 +183,7 @@ basic 的 core/endtoend、S0/S1 所有相邻接受间隔均为16周期，尽管 
 
 ## 验证状态与封存交付
 
-本轮封存为 [evidence/merged-v2](evidence/merged-v2/archive-manifest.json)，manifest SHA-256 **`a1af4314c83b29d97b58b7ae9fe65dbc96bb3d050530d2fe7378c022b9415d73`**。2794份载荷的原始大小为529,841,527字节、压缩后存储32,371,267字节；另有三份根元数据。主批和补充保持各自合同及计数，全部原始／存储字节都有SHA-256。支持附件包含失败定位、预检失败及修订后的真实收据、静态探针和本轮运行完成证明。
+本轮封存为 evidence/merged-v2（[存档](../../../docs/历史存档说明.md)），manifest SHA-256 **`a1af4314c83b29d97b58b7ae9fe65dbc96bb3d050530d2fe7378c022b9415d73`**。2794份载荷的原始大小为529,841,527字节、压缩后存储32,371,267字节；另有三份根元数据。主批和补充保持各自合同及计数，全部原始／存储字节都有SHA-256。支持附件包含失败定位、预检失败及修订后的真实收据、静态探针和本轮运行完成证明。
 
 | 层级 | 实际状态 | 证据与适用范围 |
 | --- | --- | --- |
@@ -192,25 +192,25 @@ basic 的 core/endtoend、S0/S1 所有相邻接受间隔均为16周期，尽管 
 | 合并EMU上的R2主矩阵／DiffTest | PASS | 57次进程：56正常＋1预期负控；768正式窗口及4次原计划重放，新负控后同镜像正常恢复 |
 | 小尺寸补充进程重放 | PASS | 4正常、96个完整签名匹配、0新增正式窗口；dataset0的4×8／8×32 endtoend，S0/S1各一次 |
 | O2 FU事务观测 | PASS，限所测整核窗口 | 原始接受／响应／排空和提交门禁通过；主审计重算384个正式vdot诊断窗口。没有新增独立FU或真实父级硬件回归 |
-| 主批跨检出原文重算 | PASS | [Linux主审计](evidence/merged-v2-audit-linux.json)：52 ELF、104构建命令、3夹具命令、57原始进程、负控恢复、统计及768个退休诊断窗口 |
-| 补充跨检出原文重算 | PASS | [Linux补充审计](evidence/merged-v2-small-replay-audit-linux.json)：4原始运行、严格身份和96签名；与主审计绑定同一manifest |
-| 原生Windows归档字节 | PASS，architecture_recomputed=false | [字节结果](evidence/merged-v2-bytes-windows.json)，使用未改变的检查器和扩展路径，未重新运行EMU |
-| 实际Git暂存库存与字节 | PASS，限封存目录 | [index结果](evidence/merged-v2-index-windows.json)：2797普通stage-0文件，全为100644，missing=0、extra=0；读取实际blob并与存储字节一致 |
+| 主批跨检出原文重算 | PASS | Linux主审计（[存档](../../../docs/历史存档说明.md)）：52 ELF、104构建命令、3夹具命令、57原始进程、负控恢复、统计及768个退休诊断窗口 |
+| 补充跨检出原文重算 | PASS | Linux补充审计（[存档](../../../docs/历史存档说明.md)）：4原始运行、严格身份和96签名；与主审计绑定同一manifest |
+| 原生Windows归档字节 | PASS，architecture_recomputed=false | 字节结果（[存档](../../../docs/历史存档说明.md)），使用未改变的检查器和扩展路径，未重新运行EMU |
+| 实际Git暂存库存与字节 | PASS，限封存目录 | index结果（[存档](../../../docs/历史存档说明.md)）：2797普通stage-0文件，全为100644，missing=0、extra=0；读取实际blob并与存储字节一致 |
 | 归档外报告与命令日志交付 | PASS，字节与库存层级 | [外置交付检查](evidence/merged-v2-publication-check.json)：31份已有外置报告／日志的普通stage-0 blob与工作树逐字节一致，检查回执自身另行暂存核对 |
 | Git whitespace检查 | FAIL，已定位且保留 | `git diff --cached --check`只报candidate.py:143、experiment.py:318、gate.py:172三个EOF空行；八份实测Python源码保持原哈希，没有为格式整理改写源码或关闭检查 |
 | 历史B0/H1固定合同 | BLOCKED，原边界保留 | 没有用合并EMU替换旧固定对照，也未重跑未变化的缺项 |
 | firstdot及S2布局修复探针 | PASS，仅编译／模型／布局 | 分别16与4份AM ELF；无新运行采用或周期结论，不并入本批性能候选 |
 | MERGE-REG、R4、T17、PPA | NOT_TESTED，本轮未接管／未执行 | 不转移上述子集PASS；没有完整干净硬件复现、面积／时序／功耗或成员人工ACK |
 
-封存实际执行时间为 **16:11:55.941594～16:14:42.119004+00:00**。随后将整份归档复制到独立完整Linux检出，从其最终源码执行主审计 **16:15:05.170162～16:16:06.722193+00:00** 和补充审计 **16:16:06.743348～16:16:11.037193+00:00**，三个命令均exit0。完整命令、PID、原始stdout/stderr哈希及外层cleanup收据在 [Linux验证收据](evidence/merged-v2-verification-linux/result.json)。主审计报告SHA为 `b035c4b400a7d8cfbca6c45cf41c8582ee965fff1dede5cf59320199912d33be`，补充报告为 `2165d95cda3282b6c81c0ce9164a42997bec9c0b4bd69d4ef469d505264e4d0c`。
+封存实际执行时间为 **16:11:55.941594～16:14:42.119004+00:00**。随后将整份归档复制到独立完整Linux检出，从其最终源码执行主审计 **16:15:05.170162～16:16:06.722193+00:00** 和补充审计 **16:16:06.743348～16:16:11.037193+00:00**，三个命令均exit0。完整命令、PID、原始stdout/stderr哈希及外层cleanup收据在 Linux验证收据（[存档](../../../docs/历史存档说明.md)）。主审计报告SHA为 `b035c4b400a7d8cfbca6c45cf41c8582ee965fff1dede5cf59320199912d33be`，补充报告为 `2165d95cda3282b6c81c0ce9164a42997bec9c0b4bd69d4ef469d505264e4d0c`。
 
 归档重算使用提取后的规范镜像、精确再生、原始日志、数学／CSR／退休及事务检查，不只接受缓存PASS。它只对普通support附件做字节核验；补充运行由独立helper再次做架构重算，其余探针不声称离线重新执行。EMU、正常NEMU、flash、硬件／依赖树、AM库和原GNU工具实体没有随归档分发，独立审计不重新验证这些物理输入，不等同于T17。运行阶段的前后实体身份检查则保留在原始批次中。
 
 ### Windows长路径的实际定位与修复方式
 
-首次原生Windows字节命令exit1，报292字符深层附件路径不存在；原失败命令及日志在 [普通路径失败收据](evidence/merged-v2-verification-windows/command.json)。同一文件用普通路径再次读取仍失败，用 `\\?\` 扩展路径则得到与manifest完全一致的SHA `014841c334ad962ded17a96edef030acb0e621944a1f827dda49b271d4f10055`。在同一Python 3.13.13、Windows 11环境中，用扩展repo／archive／output路径调用原 `evidence.py --action bytes`，于 **16:20:09.708155～16:20:11.870152+00:00** 完成全部2794载荷校验；没有删附件、改清单、改检查器或修改系统注册表。诊断及完整命令见 [扩展路径成功收据](evidence/merged-v2-verification-windows-longpath/command.json)。
+首次原生Windows字节命令exit1，报292字符深层附件路径不存在；原失败命令及日志在 普通路径失败收据（[存档](../../../docs/历史存档说明.md)）。同一文件用普通路径再次读取仍失败，用 `\\?\` 扩展路径则得到与manifest完全一致的SHA `014841c334ad962ded17a96edef030acb0e621944a1f827dda49b271d4f10055`。在同一Python 3.13.13、Windows 11环境中，用扩展repo／archive／output路径调用原 `evidence.py --action bytes`，于 **16:20:09.708155～16:20:11.870152+00:00** 完成全部2794载荷校验；没有删附件、改清单、改检查器或修改系统注册表。诊断及完整命令见 扩展路径成功收据（[存档](../../../docs/历史存档说明.md)）。
 
-实际暂存使用命令级 `git -c core.longpaths=true`，仅对本模块属性文件及明确封存目录操作；随后原index入口使用相同扩展repo路径，实际Git根仍为原独立工作区。**16:22:53.904425～16:23:02.438410+00:00** 完成暂存及全部2797 blob核验，报告SHA `8b61359f1d3c0e1c49a0b95168e88ac5aee75abaa1b9db515a1f7b6394b01f46`；[index命令收据](evidence/merged-v2-verification-index/result.json)保留实际过程。归档外报告及日志另随成果暂存，不能用封存目录的index PASS替代它们的交付检查。
+实际暂存使用命令级 `git -c core.longpaths=true`，仅对本模块属性文件及明确封存目录操作；随后原index入口使用相同扩展repo路径，实际Git根仍为原独立工作区。**16:22:53.904425～16:23:02.438410+00:00** 完成暂存及全部2797 blob核验，报告SHA `8b61359f1d3c0e1c49a0b95168e88ac5aee75abaa1b9db515a1f7b6394b01f46`；index命令收据（[存档](../../../docs/历史存档说明.md)）保留实际过程。归档外报告及日志另随成果暂存，不能用封存目录的index PASS替代它们的交付检查。
 
 封存后的README补充了这次发现的Windows长路径及外置日志暂存说明；归档中的README保留导出时的58d32dc9…版本。全部八份Python源码与验证时字节保持一致，已封存的manifest及载荷不改。
 

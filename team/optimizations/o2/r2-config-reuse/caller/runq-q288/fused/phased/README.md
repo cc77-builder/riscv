@@ -103,6 +103,6 @@ python3 -B "$module/c_api_check.py" --repo "$repo" --variant tail \
     --output /absolute/path/to/new-api-check-output
 ```
 
-`--build` 指向已封存的对应 build；输出必须是输入和仓库之外的全新目录。也支持 `--variant phased`，使用原 phased build，并仅对原证书 `mode_phases` 字段内四个 tuple 应用已封存的 JSON 表示适配，完整结果严格比较不变。实际本轮检查见 [C API 核验摘要](evidence/ordinary-c-v1/summary.json) 与同目录原始证据包。
+`--build` 指向已封存的对应 build；输出必须是输入和仓库之外的全新目录。也支持 `--variant phased`，使用原 phased build，并仅对原证书 `mode_phases` 字段内四个 tuple 应用已封存的 JSON 表示适配，完整结果严格比较不变。实际本轮检查见 C API 核验摘要（[存档](../../../../../../../docs/历史存档说明.md)） 与同目录原始证据包。
 
 生成的 `consumer.elf` 是链接核验产物，没有由此新增应用运行或性能资格。函数体相同不保证新 ELF 的地址、调用上下文、缓存状态或周期相同。运行和性能结论继续由各自负控→恢复→回放及原文封存/隔离源码复算给出。

@@ -1,6 +1,6 @@
 # T12 zufan 离线整合复核证据
 
-结论和完整来源见[整合报告](../../docs/t12-zufan-integration-20261014.md)，机器摘要见[summary.json](summary.json)。本次新增DUT运行0；107项Python、35项模型、C judge普通/UBSan、固定NEMU短参考与既有original190/lean199工件复核均通过。生产代码保持最终受测版本，硬件候选没有启用。
+结论和完整来源见[整合报告](../../docs/t12-zufan-integration-20261014.md)，机器摘要见summary.json（[存档](../../docs/历史存档说明.md)）。本次新增DUT运行0；107项Python、35项模型、C judge普通/UBSan、固定NEMU短参考与既有original190/lean199工件复核均通过。生产代码保持最终受测版本，硬件候选没有启用。
 
 两类失败没有删除或改成PASS：e5d继承压缩包的SHA失败已通过恢复原清单匹配字节解决；Windows来源`.git/index`原始字节变化仍保留严格exit1。后一项未影响1145个索引条目、原文件、refs或未跟踪工件，变更执行者未观察。原工作区8372个文件内容全部一致，详见归档内`original-trees-complete-audit.json`和`windows-index-investigation.json`。
 

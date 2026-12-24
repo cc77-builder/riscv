@@ -73,7 +73,7 @@ T17 C++ 曾尝试用固定工具和原 Verilator 命令、仅改变输出目录�
 | source-07 | `t17-clean-20261024-0854/portable-audit/source` | T17 最终封存证据独立审计 | 860,803,072 |
 | 合计 | 七个 source／replay-checkout 本体 | 父级与其他实验目录不包含 | **6,182,318,080（5.7577 GiB）** |
 
-`source-06` 的身份由 [MERGE-REG locations](../../optimizations/o2/fullcore/evidence/merged-regression-v1/locations.json) 和 [最终审计回执](../../optimizations/o2/fullcore/evidence/merged-regression-v1/final-audit-receipt.json) 明确绑定；本轮又读取父目录原 `archive-audit-02.json` 核对最终工具身份。不能把 T17 portable PASS 转给 MERGE-REG，二者各有原始证明。
+`source-06` 的身份由 [MERGE-REG locations](../../optimizations/o2/fullcore/evidence/merged-regression-v1/locations.json) 和 最终审计回执（[存档](../../docs/历史存档说明.md)） 明确绑定；本轮又读取父目录原 `archive-audit-02.json` 核对最终工具身份。不能把 T17 portable PASS 转给 MERGE-REG，二者各有原始证明。
 
 最终结果 `audit-backup-preparation-result-03.json`（SHA `e8d07843ef3c22f268aa954e5547bb7b329c4e6f676b98d6681c303815e8c687`）为 `READY_FOR_RETIREMENT_REVIEW_NOT_EXECUTED`。最终 v3 运行从 22:52:57 至 22:55:47 UTC，exit 0、宿主 cleanup complete；这不表示原始目录已经退役。
 
@@ -180,7 +180,7 @@ Windows 原生 Git 的工作树与 cached 属性均核对为 `text: unset`；两
 
 ## 交付、复核与接续
 
-[manifest.json](manifest.json) 对 [payload.zip](payload.zip) 及其中每份原件固定大小和 SHA。包内保存本轮检查／清理／保全脚本、阶段原文、失败记录、关键宿主回执及外部审查依据；外部大恢复载荷不重复塞入 Git，具体位置及 pin 见上述恢复入口和 manifest 的外部依赖。
+manifest.json（[存档](../../docs/历史存档说明.md)） 对 payload.zip（[存档](../../docs/历史存档说明.md)） 及其中每份原件固定大小和 SHA。包内保存本轮检查／清理／保全脚本、阶段原文、失败记录、关键宿主回执及外部审查依据；外部大恢复载荷不重复塞入 Git，具体位置及 pin 见上述恢复入口和 manifest 的外部依赖。
 
 复核应先验证 ZIP 与逐成员 SHA，再读取相应阶段结果；只有访问实际物理恢复根，才能重做恢复检查。仓库小包本身不包含七棵源码与生成 C++ 的全部恢复载荷，不能声称仅靠本页就已离线恢复它们。
 
@@ -188,7 +188,7 @@ Windows 原生 Git 的工作树与 cached 属性均核对为 `text: unset`；两
 
 工程反馈：重复复制完整 `team` 和历史 Git 库已成为主要空间成本。以后新的独立审计应在其合同允许范围内，预先规定所需固定源、证据输入及任务结束后的保全形式，继续使用独立恢复验证；不要在每轮之后临时判断能否删除。此建议不自动追溯修改冻结合同，也不新增自动清理任务。
 
-此前 R3 首次传输的未知 worker 回执及旧锁继续按 [R3 handoff](../../optimizations/o4/reduce/evidence/handoff.json) 保护，本轮没有重放未知操作或删除对应目录。最终推送采用正常快进；认领与集成窗口以 Issue 的 END/DONE 为准。
+此前 R3 首次传输的未知 worker 回执及旧锁继续按 R3 handoff（[存档](../../docs/历史存档说明.md)） 保护，本轮没有重放未知操作或删除对应目录。最终推送采用正常快进；认领与集成窗口以 Issue 的 END/DONE 为准。
 
 
 ## 2026-10-26：本账号本机工作区收拢结果
@@ -197,7 +197,7 @@ Windows 原生 Git 的工作树与 cached 属性均核对为 `text: unset`；两
 将指定 Windows 主仓正常快进至 926b2e2a3a2f2f6a5eb6208e00efd8e79e3ddd05。
 按实际占用、对象借用和原件保全检查，退役 4 个近期原生重复检出、
 7 个旧 Windows 检出/工作树和 3 个传输裸仓，本轮未新建完整源码检出。
-详细身份、逐项回执、保留项与原路径见[本次证据](workspace-reuse-20261026.json)。
+详细身份、逐项回执、保留项与原路径见本次证据（[存档](../../docs/历史存档说明.md)）。
 
 原生分配空间减少 3,420,065,792 B；Windows 被移除文件逻辑量
 4,736,351,951 B。D 盘从本轮开始的 76,488,978,432 B 可用变为
