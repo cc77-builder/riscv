@@ -13,7 +13,7 @@ import yunsuan.VialuFixType
 import yunsuan.encoding.Opcode.VimacOpcode
 import yunsuan.encoding.{VdType, Vs1IntType, Vs2IntType}
 import yunsuan.{OpType, VimacType}
-import yunsuan.vector.mac.VIMac64b
+import xiangshan.backend.fu.vector.Bundles.VLmul
 
 class VIMacSrcTypeModule extends VecSrcTypeModule {
 
@@ -61,7 +61,8 @@ class VIMacU(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(cfg
   private val vs2Split = Module(new VecDataSplitModule(dataWidth, dataWidthOfDataModule))
   private val vs1Split = Module(new VecDataSplitModule(dataWidth, dataWidthOfDataModule))
   private val oldVdSplit  = Module(new VecDataSplitModule(dataWidth, dataWidthOfDataModule))
-  private val vimacs = Seq.fill(numVecModule)(Module(new VIMac64b))
+  require(dataWidth == 128 && numVecModule == 2 && VLEN == 128 && latency == 2)
+  private val vimacs = Seq.fill(numVecModule)(Module(new VDotMacSlice))
   private val mgu = Module(new Mgu(dataWidth))
 
   /**
@@ -145,7 +146,20 @@ class VIMacU(cfg: FuConfig)(implicit p: Parameters) extends VecPipedFuncUnit(cfg
   mgu.io.in.info.dstMask := 0.B
   mgu.io.in.isIndexedVls := false.B
 
-  io.out.bits.res.data := mgu.io.out.vd
-  io.out.bits.res.vxsat.get := (outVxsat & mgu.io.out.active).orR
-  io.out.bits.ctrl.exceptionVec.get(ExceptionNO.illegalInstr) := mgu.io.out.illegal
+  // The scheduled operation, VL source and write enables all come from the
+  // output stage. No live decoder inputs are allowed to steer a prior result.
+  private val wide = if (VDotMac.extended) outCtrl.fuOpType === VDotMac.sixteen else false.B
+  private val dot = (outCtrl.fuOpType === VDotMac.eight) || wide
+  private val bad = outVecCtrl.vill || outVecCtrl.vsew =/= VSew.e8 ||
+    outVlmul =/= VLmul.m1 || !outVm || outVstart =/= 0.U || outVl =/= Mux(wide,16.U,8.U)
+  private val fold = Module(new VDotFold(if (VDotMac.extended) 16 else 8))
+  fold.products := (if (VDotMac.extended) Cat(vimacs.reverse.map(_.fullProducts))
+                    else vimacs.head.fullProducts)
+  fold.wide := wide
+  private val value = Cat(0.U(96.W), Mux(bad, 0.U(32.W), fold.word))
+  io.out.bits.res.data := Mux(dot, value, mgu.io.out.vd)
+  io.out.bits.res.vxsat.get := !dot && (outVxsat & mgu.io.out.active).orR
+  io.out.bits.ctrl.vecWen.get := outCtrl.vecWen.get && !(dot && bad)
+  io.out.bits.ctrl.v0Wen.get := outCtrl.v0Wen.get && !(dot && bad)
+  io.out.bits.ctrl.exceptionVec.get(ExceptionNO.illegalInstr) := Mux(dot, bad, mgu.io.out.illegal)
 }

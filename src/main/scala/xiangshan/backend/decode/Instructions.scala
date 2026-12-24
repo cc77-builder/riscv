@@ -6,6 +6,7 @@ object VDotInstructions {
   // vdot-s8x8-r32-v0.1: MATCH=0x0200000b, MASK=0xfe00707f.
   // Keep custom-0 neighbours on their existing/default decode paths.
   def VDOT_VV = BitPat("b0000001??????????000?????0001011")
+  def VDOT16_VV = BitPat("b0000111??????????000?????0001011")
 }
 
 object Zvbb {
