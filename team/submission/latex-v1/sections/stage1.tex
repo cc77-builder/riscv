@@ -29,7 +29,7 @@ NEMU参考库 & 提供架构状态参考 & 固定源码、构建配置、实际�
 
 图\ref{fig:S1-01}给出这一协同验证框架的整体结构。上半区为WSL2中的三条编译链：香山工程经JDK、Mill、firtool和Verilator生成EMU，AM程序与启动代码经RISC-V GCC生成共同的程序BIN和boot-flash，NEMU源码由宿主编译器构建为参考动态库。下半区为差分运行：EMU与NEMU加载同一镜像，DUT按架构提交推进参考模型，两端状态送入DiffTest比较，串口输出、波形、比较结果和退出状态统一归档。
 
-\reportfigure{S1-01}{开发环境与软硬件协同验证框架}{10cm}{上半区展示WSL2中的三条编译链，下半区展示共同程序与启动输入驱动的差分运行。紫色虚线表示按架构提交推进参考模型；DUT与参考端的状态进入DiffTest，日志、波形和退出状态统一归档。}{2026-10-09历史环境的结构重绘；共同启动flash与程序BIN为分别记录的输入，固定版本见本章。}
+\reportfigure{S1-01}{开发环境与软硬件协同验证框架}{10.3cm}{上半区展示WSL2中的三条编译链，下半区展示共同程序与启动输入驱动的差分运行。紫色虚线表示按架构提交推进参考模型；DUT与参考端的状态进入DiffTest，日志、波形和退出状态统一归档。}{2026-10-09历史环境的结构重绘；共同启动flash与程序BIN为分别记录的输入，固定版本见本章。}
 
 10月9日实验在Windows下的WSL2 Ubuntu 22.04.5运行，宿主处理器为Ryzen 7 7840H，可用物理内存约27.7GiB。WSL配置20GB内存和16GB swap，构建与仿真放在WSL原生文件系统。DUT为MinimalConfig、单核、VLEN128，原波形构建采用\seqsplit{EMU\_THREADS=1}和\seqsplit{EMU\_TRACE=fst}。运行时显式指定128MB RAM、共同flash和固定参考库。
 
@@ -107,7 +107,7 @@ bash team/scripts/stage1.sh run
 
 图\ref{fig:S1-02}展示上述命令对应的执行流程。环境准备、按序构建和DiffTest运行依次进行，验证通过后确认结果并归档证据；检查、构建或运行未通过时，分别定位配置与依赖、构建日志或运行差分的原因，修正后返回对应环节重新执行。每一步无论成功或失败，都保留命令、日志、退出码和SHA-256。
 
-\reportfigure{S1-02}{环境部署与验证执行流程}{11cm}{依次完成环境准备、NEMU与EMU及程序构建、DiffTest运行和证据归档。检查、构建或运行失败时，按原因定位后返回对应环节；成功与失败记录均保留命令、退出码和摘要。}{2026-10-09部署记录与共同flash恢复过程的流程重绘。}
+\reportfigure{S1-02}{环境部署与验证执行流程}{6.6cm}{依次完成环境准备、NEMU与EMU及程序构建、DiffTest运行和证据归档。检查、构建或运行失败时，按原因定位后返回对应环节；成功与失败记录均保留命令、退出码和摘要。}{2026-10-09部署记录与共同flash恢复过程的流程重绘。}
 
 表\ref{tab:s1-operations}摘录10月9日构建后半段的主要操作及结果，时间为UTC+8。20:42时根据实际资源中断C++编译，把并行度调整为4后继续，已完成的目标文件全部保留。
 {\small\setlength{\tabcolsep}{3pt}\begin{longtable}{>{\raggedright\arraybackslash}p{0.20\linewidth}>{\raggedright\arraybackslash}p{0.72\linewidth}}
@@ -129,9 +129,9 @@ bash team/scripts/stage1.sh run
 
 初次运行在PC\seqsplit{0x10000004}出现t0寄存器差异，记录的instrCnt为2，尚处于启动代码。比较默认flash和反汇编后发现，两端分别使用了3条与6条启动指令。修复由同一份\seqsplit{boot-flash.S}生成12字节\seqsplit{boot-flash.bin}，并通过运行参数显式提供给DUT与NEMU。随后两端以共同启动输入进入同一工作负载，在DiffTest启用的条件下完成hello/vadd检查。
 
-\reportfigure{S1-07}{共同启动镜像与差分恢复}{12.1cm}{首次差异位于PC 0x10000004、instrCnt=2。共同启动文件由三条机器指令组成，图中0--3、4--7和8--11标示文件字节偏移。显式加载同一12字节flash后，三类共24个元素完成比较，并以GOOD TRAP、exit 0结束。}{2026-10-09原始失败和恢复日志、\seqsplit{boot-flash-disassembly.txt}、\seqsplit{hello-vadd-summary.log}；出处与摘要见\seqsplit{figures/evidence-20261105/figure-data.json}。}
+\reportfigure{S1-07}{共同启动镜像与差分恢复}{9.9cm}{首次差异位于PC 0x10000004、instrCnt=2。共同启动文件由三条机器指令组成，图中0--3、4--7和8--11标示文件字节偏移。显式加载同一12字节flash后，三类共24个元素完成比较，并以GOOD TRAP、exit 0结束。}{2026-10-09原始失败和恢复日志、\seqsplit{boot-flash-disassembly.txt}、\seqsplit{hello-vadd-summary.log}；出处与摘要见\seqsplit{figures/evidence-20261105/figure-data.json}。}
 
-图\ref{fig:S1-07}对照了修正前后的情况。上部表格逐字节列出共同启动文件：三条指令依次令t0=1、将其左移为0x80000000并跳转至该地址，0--3、4--7和8--11为文件内的字节偏移。下部左侧为修正前两端各用默认启动序列时的首次差异，右侧为两端显式加载同一文件后的结果：三类共24个元素通过比较，程序以GOOD TRAP和exit 0结束。
+图\ref{fig:S1-07}对照了修正前后的情况。(a)逐字节列出共同启动文件：三条指令依次令t0=1、将其左移为0x80000000并跳转至该地址，0--3、4--7和8--11为文件内的字节偏移。(b)为修正前两端各用默认启动序列时的首次差异，(c)为两端显式加载同一文件后的结果：三类共24个元素通过比较，程序以GOOD TRAP和exit 0结束。
 
 \section{hello输出与三类vadd结果}
 
@@ -204,7 +204,7 @@ FST波形模型复用已有构建的1807个生成文件单独编译；用发布�
 
 图\ref{fig:S1-06}把表\ref{tab:s1-original-events}的坐标画成时间线。三类用例都在输入后1个周期给出结果，再经5个周期完成ROB提交；每个用例的三个事件都属于同一条vadd指令。
 
-\reportfigure{S1-06}{vadd输入、输出与提交事件时间线}{8.2cm}{三类用例按指令身份关联执行端输入、结果输出和ROB提交；数值沿用事件CSV坐标。}{\seqsplit{evidence/vadd-commit-events.csv}与\seqsplit{evidence/vector-fix-alu-events.csv}；2026-10-09事件重绘，生成数据见\seqsplit{figures/evidence-20261105}。}
+\reportfigure{S1-06}{vadd输入、输出与提交事件时间线}{6.2cm}{三类用例按指令身份关联执行端输入、结果输出和ROB提交；数值沿用事件CSV坐标。}{\seqsplit{evidence/vadd-commit-events.csv}与\seqsplit{evidence/vector-fix-alu-events.csv}；2026-10-09事件重绘，生成数据见\seqsplit{figures/evidence-20261105}。}
 
 图\ref{fig:S1-04}是正数用例的原始GTKWave截图：子图（a）的游标位于19626处的输出事件，三个事件的位置同时可见；子图（b）、（c）分别给出19625输入游标和19631提交游标处的信号值。图\ref{fig:S1-05}为负数与边界用例的输出波形，两者的输出低64位分别为\seqsplit{F0F2F4F6F8FAFCFE}和\seqsplit{FEFE000000007F80}，与表\ref{tab:s1-vadd-values}一致。
 

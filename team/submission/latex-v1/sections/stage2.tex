@@ -15,23 +15,7 @@
 
 图\ref{fig:S2-PIPE}给出vdot在流水线中的位置。译码器识别custom-0编码后，把点积当作一种特殊的向量乘法派发到VFEX0；取指、重命名、调度、写回和提交全部沿用原有机制。
 
-\begin{figure}[!htbp]\centering\small
-\begin{tikzpicture}[x=1mm,y=1mm,>={Stealth[length=2mm]},
- b/.style={draw,rounded corners=.6mm,minimum height=8mm,minimum width=17mm,align=center,font=\footnotesize},
- n/.style={b,fill=reportorange!15,draw=reportorange,thick}]
-\node[b] (f) at (0,0) {取指};\node[n] (d) at (22,0) {译码};\node[b] (r) at (44,0) {重命名};
-\node[b] (s) at (66,0) {派发};\node[b] (w) at (120,0) {写回};\node[b] (c) at (142,0) {提交};
-\node[n,minimum width=27mm] (e) at (93,0) {VFEX0\\[-1pt]向量乘法单元};
-\node[b,minimum width=27mm] (e1) at (93,13) {其他执行单元};
-\node[n,minimum width=27mm] (e4) at (93,-13) {VFEX4\\[-1pt]整数/浮点除法};
-\draw[->] (f)--(d);\draw[->] (d)--(r);\draw[->] (r)--(s);\draw[->] (s)--(e);\draw[->] (e)--(w);\draw[->] (w)--(c);
-\draw[->] (s.east) -- ++(3,0) |- (e1);\draw[->] (s.east) -- ++(3,0) |- (e4);
-\draw[->] (e1.east) -- ++(3,0) |- (w);\draw[->] (e4.east) -- ++(3,0) |- (w);
-\node[font=\scriptsize,text=reportorange] at (22,7) {识别vdot编码};
-\node[font=\scriptsize,text=reportorange,align=center] at (93,-21) {移走选拔赛版的独立点积单元};
-\end{tikzpicture}
-\caption{vdot在昆明湖V2流水线中的位置（橙色为改动部分）}\label{fig:S2-PIPE}
-\end{figure}
+\reportfigure{S2-PIPE}{vdot在昆明湖V2流水线中的位置}{8.6cm}{}{译码与执行单元源码。}
 
 表\ref{tab:s2-decisions}汇总了主要设计决策。
 
@@ -63,7 +47,7 @@ S=\sum_{i=0}^{7}\mathrm{int8}(vs1[8i+7:8i])\,
 
 图\ref{fig:S2-01}汇总了dot8的指令字段、源操作数取位和结果布局。以$S=-8$为例，完整结果为\seqsplit{0x00000000\_00000000\_00000000\_FFFFFFF8}。
 
-\reportfigure{S2-01}{dot8指令字段与完整结果布局}{9cm}{custom-0编码选择源、目的寄存器；两源各取低64位的8个有符号字节求点积。目的低32位保存结果补码，高96位写零。}{指令规格与实际译码字段的设计示意。}
+\reportfigure{S2-01}{dot8指令字段与完整结果布局}{9.1cm}{custom-0编码选择源、目的寄存器；两源各取低64位的8个有符号字节求点积。目的低32位保存结果补码，高96位写零。}{指令规格与实际译码字段的设计示意。}
 
 \subsection{数值范围与中间位宽}
 单个INT8乘积的范围为$[-16256,16384]$。dot8的和在$[-130048,131072]$之间，其中正端点131072比18位有符号数的最大值大1，因此至少需要19位；dot16的和在$[-260096,262144]$之间，至少需要20位。归约网络按19位和20位设计，再符号扩展到32位。两条指令的正、负端点都列入了基础测试。
@@ -97,29 +81,7 @@ MASK & 31:0 & \texttt{0xfe00707f} & \texttt{0xfe00707f}\\
 \subsection{总体结构}
 VFEX0中的向量整数乘法单元VIMacU由两个64位乘法切片组成，每个切片一次能算出8个$8\times8$乘积，两拍得到结果。普通乘法指令随后还要经过截断、舍入和饱和处理；点积则在这些处理之前取出完整的16位乘积，送入新增的归约网络。图\ref{fig:S2-DP}给出这条通路。
 
-\begin{figure}[!htbp]\centering\small
-\begin{tikzpicture}[x=1mm,y=1mm,>={Stealth[length=2mm]},
- b/.style={draw,rounded corners=.6mm,minimum height=9mm,align=center,font=\footnotesize},
- n/.style={b,fill=reportorange!15,draw=reportorange,thick},
- g/.style={b,fill=black!12,minimum height=4.5mm,minimum width=108mm}]
-\node[b,minimum width=108mm] (s) at (0,0) {vs1、vs2（各128位，16个INT8）};
-\node[b,minimum width=50mm] (m0) at (-29,-15) {乘法切片0\\[-1pt]低8对，Booth编码与压缩};
-\node[b,minimum width=50mm] (m1) at (29,-15) {乘法切片1\\[-1pt]高8对，Booth编码与压缩};
-\node[g] (r1) at (0,-26) {第1级寄存器：每个切片剩两行（和、进位）};
-\node[n,minimum width=108mm] (a) at (0,-37) {分段加法器：一次135位加法完成8段求和（重做进位）};
-\node[g] (r2) at (0,-48) {第2级寄存器：16个16位乘积};
-\node[b,minimum width=44mm] (o) at (-32,-61) {原有处理\\[-1pt]截断、舍入、饱和、掩码};
-\node[n,minimum width=44mm] (fo) at (32,-61) {归约网络VDotFold\\[-1pt]8项或16项，得到32位和};
-\node[n,minimum width=108mm] (mx) at (0,-75) {结果选择：普通指令取左侧；点积取\{96位零, 32位和\}};
-\node[b,minimum width=108mm] (wb) at (0,-88) {原有写回通路};
-\draw[->] (s.south -| m0)--(m0);\draw[->] (s.south -| m1)--(m1);
-\draw[->] (m0)--(r1.north -| m0);\draw[->] (m1)--(r1.north -| m1);
-\draw[->] (r1)--(a);\draw[->] (a)--(r2);
-\draw[->] (r2.south -| o)--(o);\draw[->] (r2.south -| fo)--(fo);
-\draw[->] (o)--(mx.north -| o);\draw[->] (fo)--(mx.north -| fo);\draw[->] (mx)--(wb);
-\end{tikzpicture}
-\caption{复用VFEX0乘法阵列的点积数据通路（橙色为新增或重做部分）}\label{fig:S2-DP}
-\end{figure}
+\reportfigure{S2-DP}{复用VFEX0乘法阵列的点积数据通路（橙色为新增或重做部分）}{14.3cm}{}{VDotMac.scala。}
 
 译码后，点积使用乘法单元操作码中空闲的两个高位作标记，低7位与有符号\texttt{vmul}完全相同。乘法阵列因此不需要任何新的控制信号：它按普通乘法工作，只有末端的结果选择知道这是一条点积。dot8只使用切片0的8个乘积；归约网络把高8项换成零，所以源寄存器高半部分无论是什么内容都不会影响结果。
 
@@ -147,17 +109,7 @@ word := Cat(Fill(33-width, sign), sum(width-2, 0))
 \subsection{时序与连续执行}
 点积沿用乘法单元的定长流水线。请求在E0被接收，E1进入第1级寄存器，E2进入第2级寄存器，随后的组合逻辑完成归约并写回。流水线每拍可以接收一条新指令，因此相互独立的点积能够连续发出，见图\ref{fig:S2-TIME}。
 
-\begin{figure}[!htbp]\centering\small
-\begin{tikzpicture}[x=1mm,y=1mm,c/.style={draw,minimum width=24mm,minimum height=7mm,font=\footnotesize,inner sep=0pt}]
-\foreach \i in {0,...,4} \node[font=\footnotesize] at (24*\i,8) {第\i 拍};
-\foreach \k in {0,1,2} {
- \node[anchor=east,font=\footnotesize] at (-15+0,-8*\k) {点积\k};
- \node[c] at (24*\k,-8*\k) {乘法与压缩};
- \node[c,fill=black!8] at (24*\k+24,-8*\k) {分段加法};
- \node[c,fill=reportorange!18] at (24*\k+48,-8*\k) {归约与写回};}
-\end{tikzpicture}
-\caption{连续三条独立点积的执行过程}\label{fig:S2-TIME}
-\end{figure}
+\reportfigure{S2-TIME}{连续三条独立点积的执行过程}{4.7cm}{}{第2.3.3节。}
 
 定长执行带来一个好处：写回时间在发射时就能确定，沿用调度器已有的预约机制即可。选拔赛版与除法器共用一个延迟不固定的出口，必须自己保存结果并处理反压；决赛版不再需要这部分控制逻辑。
 
@@ -252,7 +204,7 @@ VFEX0整体 & 选拔赛版 & 327,427.912 & 14,836 & $-0.659$\\
 \subsection{从独立单元到共享乘法器}\label{subsec:2-tradeoff}
 点积的硬件实现经历了三个阶段。最早的版本一次只处理一条点积，结构简单，但连续点积要等前一条完成。选拔赛版改为弹性两槽结构，如图\ref{fig:S2-02}所示：乘积槽保存8个乘积，结果槽保存32位和，相邻两条点积的乘法与归约重叠执行，每拍可以接收一条，独立批量场景由362.5周期降到221周期。
 
-\reportfigure{S2-02}{选拔赛版的独立点积单元：乘积槽、归约网络和结果槽}{8cm}{选拔赛版的结构，保留用于说明设计演进。}{固定八项两槽FU及32位结果保存结构的设计示意。}
+\reportfigure{S2-02}{选拔赛版的独立点积单元：乘积槽、归约网络和结果槽}{8.1cm}{选拔赛版的结构，保留用于说明设计演进。}{固定八项两槽FU及32位结果保存结构的设计示意。}
 
 这一版达到了性能目标，但代价是8个专用乘法器和1352个触发器，它们只在执行点积时有用。同时，处理器中已有的乘法阵列完全能够算出同样的乘积。决赛版因此改为共享，表\ref{tab:s2-evolution}给出两版对比。
 
