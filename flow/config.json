@@ -54,9 +54,11 @@
   "func": ["basic", "exceptions", "functional", "mixed", "vecmix"],
   "micro": ["performance"],
   "kernels": ["c8", "stream", "gemv", "ports"],
-  "app": ["llm-dot8", "llm-dot16"]
+  "app": ["llm-dot8", "llm-dot16"],
+  "stage1": ["hello"]
  },
  "suites": {
+  "hello": {"title": "第一阶段：hello xiangshan 与向量加法", "kind": "golden", "guest": "hello", "max_cycles": 1000000, "cases": ["hello"]},
   "basic": {"title": "赛题三类基础测试：正数、负数、边界值", "kind": "golden", "guest": "basic", "max_cycles": 1000000, "cases": ["dot8", "dot16"], "requires": {"dot16": ["dot16"]}},
   "smoke-micro": {"title": "微基准自检", "kind": "micro", "guest": "micro", "max_cycles": 2000000, "cases": ["smoke-d0-s00"]},
   "smoke-mixed": {"title": "点积与标准指令交错", "kind": "selector", "guest": "mixed", "max_cycles": 3000000, "cases": ["mix8"]},

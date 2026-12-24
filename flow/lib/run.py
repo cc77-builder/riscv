@@ -153,8 +153,14 @@ def judge_micro(text, stderr, home):
 
 def judge_golden(text, expected):
     want = expected.read_text().splitlines()
-    prefix = re.match(r"[A-Z]+", want[0]).group(0)
-    got = [l for l in (l.strip() for l in text.splitlines()) if l.startswith(prefix)]
+    lines = [l for l in (l.strip() for l in text.splitlines()) if l]
+    prefix = re.match(r"[A-Z]+", want[0])
+    if prefix:                                     # 程序的每行输出都带同一前缀
+        got = [l for l in lines if l.startswith(prefix.group(0))]
+    else:                                          # 否则从首行起连续比较
+        need(want[0] in lines, "程序没有输出预期的首行")
+        start = lines.index(want[0])
+        got = lines[start:start + len(want)]
     need(got == want, "程序输出与预期文本不一致")
     return []
 
