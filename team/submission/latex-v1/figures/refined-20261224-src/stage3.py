@@ -59,12 +59,12 @@ def window():
 
 def micro():
     """来源：表 tab:3-micro-results。"""
-    f = Fig("S3-05", 68, "四类微基准的归一化性能与周期数"); X, W, Y0, P, h = 35, 88, 14, 11, 6; g, t = "gray", "teal"; x = lambda v: X + v / 100 * W; B = Y0 + 4 * P - 1.6
-    f.legend(2, [("teal*", "dot8 平均周期"), ("gray*", "标准 RVV 平均周期 = 100%")], cx=X + W / 2)
+    f = Fig("S3-05", 68, "四类微基准的归一化性能与周期数"); X, W, Y0, P, h = 35, 88, 14, 11, 6; g, t = "blue", "mint"; x = lambda v: X + v / 100 * W; B = Y0 + 4 * P - 1.6
+    f.legend(2, [("mint*", "dot8 平均周期"), ("blue", "标准 RVV 平均周期 = 100%")], cx=X + W / 2)
     for v in (0, 25, 50, 75, 100): f.line((x(v), 9.6), (x(v), B), c=SOFT, sw=.2, head=False, chk=False); f.text(x(v), B + 2.8, f"{v}%", S, c=SUB)
     f.text(X + W / 2, B + 8, "相对标准 RVV 的周期数，越短越好", S, c=SUB); f.text(133.6, 7.2, "RVV 周期", S, c=SUB); f.text(151.4, 7.2, "加速比", S, c=SUB); f.poly([(125.6, 9.6), (159.6, 9.6)], c=MID, close=False)
-    for i, (n, s, v, r) in enumerate((("单次点积", "1 次", 71, 85.25), ("依赖链", "256 次", 1857, 5440.5), ("独立批量", "128 次", 221, 678), ("流式访存", "64 次", 1127.5, 1133))):
-        y = Y0 + i * P; c = y + h / 2; z = lambda q: f"{q:,.2f}".rstrip("0").rstrip("."); f.text(0, c, n, a="start"); f.text(X - 2.4, c, s, S, c=SUB, a="end"); f.rect(X, y, W, h, g, r=0, solid=True, edge=False); f.rect(X, y, W * v / r, h, t, r=0, solid=True); f.text(X + 2, c, z(v), S, a="start")
+    for i, (n, s, v, r) in enumerate((("单次", "1 次", 71, 85.25), ("依赖链", "256 次", 1857, 5440.5), ("独立批量", "128 次", 221, 678), ("数据流", "64 次", 1127.5, 1133))):
+        y = Y0 + i * P; c = y + h / 2; z = lambda q: f"{q:,.2f}".rstrip("0").rstrip("."); f.text(0, c, n, a="start"); f.text(X - 2.4, c, s, S, c=SUB, a="end"); f.rect(X, y, W, h, g, r=0); f.rect(X, y, W * v / r, h, t, r=0, solid=True); f.text(X + 2, c, z(v), S, a="start")
         f.text(x(100 * v / r) - 1.6, c, f"{100 * v / r:.2f}%", S, a="end") if v / r > .5 else f.text(x(100 * v / r) + 1.6, c, f"{100 * v / r:.2f}%", S, a="start"); f.text(140, c, z(r), S, c=SUB, a="end"); f.text(151.4, c, f"{r / v:.3f}×", c=C[t][3])
     f.poly([(125.6, B), (159.6, B)], c=MID, close=False); return f
 
@@ -72,7 +72,7 @@ def micro():
 def gemv():
     """来源：表 tab:3-gemv。"""
     f = Fig("S3-GEMV", 65, "真实权重矩阵上相对最快 RVV 的性能"); W, Y0, P, h = 56, 9.8, 6.9, 4.9; B = Y0 + 6 * P + 3.4; U = W / 1.6
-    L = (("RVV", "逐行", "gray"), ("RVV", "成对分块", "gray"), ("RVV", "同布局", "gray"), ("dot8", "选拔赛版", "teal"), ("dot8", "优化后", "teal"), ("dot16", "优化后", "orange")); ys = [Y0 + i * P + 1.7 * ((i > 2) + (i > 4)) for i in range(6)]
+    L = (("RVV", "逐行", "gray"), ("RVV", "每次两行", "gray"), ("RVV", "同布局", "gray"), ("dot8", "选拔赛版", "teal"), ("dot8", "优化后", "teal"), ("dot16", "优化后", "orange")); ys = [Y0 + i * P + 1.7 * ((i > 2) + (i > 4)) for i in range(6)]
     for y, (a, b, k) in zip(ys, L): f.text(28.2, y + h / 2, b, S, c=SUB, a="end")
     for i, j, s in ((0, 2, "RVV"), (3, 4, "dot8"), (5, 5, "dot16")): f.text(0, (ys[i] + ys[j] + h) / 2, s, a="start"); i < j and f.poly([(11, ys[i] + .4), (11, ys[j] + h - .4)], c=MID, close=False)
     for X, t, V in ((31, "(a) 每行 288 列", (.707, 1, .988, .814, .885, 1.464)), (99, "(b) 每行 768 列", (.717, .992, 1, .799, .876, 1.44))):

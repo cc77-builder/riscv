@@ -1,268 +1,297 @@
 \renewcommand{\stagefigureprefix}{2}\setcounter{figure}{0}
 \reporttitle{第二阶段：指令设计与基础测试}
 
-\section{设计目标与实施范围}
-点积把两组数据逐项相乘，再将乘积求和，是量化矩阵运算的核心计算。本设计在昆明湖V2的向量路径中增加8对INT8点积指令\texttt{vdot.vv}，并提供一条可选的16对INT8扩展指令，下文分别简称dot8和dot16。赛题要求的是dot8；dot16是团队自定义的扩展，元素位宽仍为8位，只是一次多算8对。
+\section{任务与结果}\label{sec:2-intro}
+点积把两组数据逐项相乘再求和，是量化神经网络中矩阵运算的核心计算。本阶段在香山昆明湖 V2 中增加自定义指令 \texttt{vdot.vv}：一条指令完成 8 对有符号 8 位整数（INT8）的点积。团队另外实现了一条一次处理 16 对的扩展指令。下文把两者分别简称为 dot8 和 dot16；赛题要求的是 dot8。
 
-决赛版的核心思路是\textbf{复用处理器已有的向量乘法阵列}。香山的向量整数乘法单元本来就能在两拍内算出16个16位乘积，点积只需要把这些乘积加起来。因此，本设计没有另建乘法器，只在乘法单元末端增加一个归约网络，结果沿用原有的写回通路。这与选拔赛版（与2026年11月8日提交的预赛版相同）不同：那一版在另一个执行单元中放置了独立的点积单元。两版的对比和演进过程见第\ref{subsec:2-tradeoff}节。
+\textbf{决赛版的做法是复用处理器已有的向量乘法阵列。}香山的向量乘法单元本来就能在 2 个周期内算出 16 个 $8\times8$ 乘积，点积只差最后一步求和，所以只需要在乘法单元末端增加一个\textbf{归约网络}（把多个乘积加成一个数的电路），不必另建乘法器。表~\ref{tab:s2-summary} 对照赛题要求列出结果。
 
-本章依次介绍指令语义、数据通路、处理器接入和基础测试，分别对应赛题2.1的设计说明、2.2的RTL实现和2.3的三类基础测试。主要结果如下：
-\begin{itemize}\setlength{\itemsep}{0pt}
-\item 指令按赛题语义实现，正数、负数和边界值三类测试的完整128位结果均与期望一致；
-\item 指令固定2拍完成，每拍可以接收一条，规定微基准的周期与选拔赛版完全相同；
-\item 相对选拔赛版，两个相关执行单元的面积合计减少1.80\%，触发器减少1341个，并增加了dot16指令。
-\end{itemize}
-
-图\ref{fig:S2-PIPE}给出vdot在流水线中的位置。译码器识别custom-0编码后，把点积当作一种特殊的向量乘法派发到VFEX0；取指、重命名、调度、写回和提交全部沿用原有机制。
-
-\reportfigure{S2-PIPE}{vdot在昆明湖V2流水线中的位置}{8.6cm}{}{译码与执行单元源码。}
-
-表\ref{tab:s2-decisions}汇总了主要设计决策。
-
-\begin{table}[!htbp]\centering
-\small
-\caption{主要设计决策}\label{tab:s2-decisions}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.30\linewidth}>{\raggedright\arraybackslash}p{0.48\linewidth}}
+\begin{table}[!htbp]\centering\small
+\caption{第二阶段要求与完成情况}\label{tab:s2-summary}
+\begin{tabular}{L{0.19\linewidth}L{0.58\linewidth}L{0.13\linewidth}}
 \toprule
-决策 & 做法 & 理由与效果\\
+赛题要求 & 结果 & 位置\\
 \midrule
-指令编码 & custom-0编码，译码为单个微操作 & 使用RISC-V为自定义扩展保留的编码空间，不占用标准RVV编码\\
-乘法器 & 复用VFEX0中两个64位乘法切片 & 不新增乘法器、发射端口和写回端口；省去独立点积单元的1352个触发器\\
-归约方式 & 乘积转成偏置码后逐层压缩，只做一次进位传播 & 避免复制16份符号位；最高位取反即可还原符号\\
-流水级数 & 沿用乘法单元固定2拍、每拍1条 & 复用原有的定长写回预约，不需要新的握手和缓存\\
-进位链 & 重做乘法末级、整数加法和浮点乘加中的三处加法 & 流水级数不变，VFEX0在4\,ns约束下由不满足变为满足\\
-dot16 & 由构建开关\texttt{VDOT\_DOT16}选择 & 关闭时只保留赛题指令，新编码按非法指令处理\\
+2.1 设计说明 & 指令使用 RISC-V 留给自定义扩展的 custom-0 编码；固定 2 个周期得到结果，每个周期可以接收一条新指令 & 第~\ref{sec:2-isa}--\ref{sec:2-datapath} 节\\
+2.2 RTL 实现 & 接入译码、调度、执行、写回和异常处理的完整流程；两个相关执行单元的面积合计比选拔赛版少 1.80\%，触发器少 1,341 个 & 第~\ref{sec:2-pipeline}、\ref{sec:2-adders} 节\\
+2.3 基础测试 & 正数、负数、边界值（最大、最小、零）的 128 位结果全部正确；另有 1,341 个用例覆盖随机数据和非法配置，全部通过 & 第~\ref{sec:2-verify} 节\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\section{指令语义与编码}
-\subsection{有符号点积与结果布局}
-指令采用128位向量寄存器（VLEN=128）、8位元素（SEW=8）和单寄存器分组（LMUL=1），起始执行索引为0（vstart=0）。dot8要求VL=8，读取两个源寄存器的低8个字节，把每个字节解释为有符号整数，计算
+文中的\textbf{选拔赛版}指 2026 年 11 月提交的版本（与 11 月 8 日提交的预赛版相同），\textbf{决赛版}指本次提交的版本。
+
+\section{指令定义}\label{sec:2-isa}
+\subsection{运算与结果格式}
+向量寄存器长 128 位，可放 16 个 INT8。dot8 读取两个源寄存器的低 8 个字节，按有符号数相乘并求和：
 \[
-S=\sum_{i=0}^{7}\mathrm{int8}(vs1[8i+7:8i])\,
-                    \mathrm{int8}(vs2[8i+7:8i]).
+S=\sum_{i=0}^{7} a_i\,b_i,\qquad a_i,\,b_i\in[-128,127].
 \]
-目的寄存器的低32位保存$S$的二补码，高96位写零。运算从零开始累加，读取的是指令执行前的源值，因此目的寄存器可以与源寄存器相同，也可以使用v0作为普通的源或目的。dot16要求VL=16，把求和范围扩大到全部16个字节，结果布局相同。
+目的寄存器的低 32 位保存 $S$ 的补码，高 96 位清零。图~\ref{fig:S2-01} 给出指令字段、取数位置和结果格式。例如 $S=-8$ 时，完整结果为 \texttt{0x00000000\_00000000\_00000000\_fffffff8}。dot16 的求和范围扩大到全部 16 个字节，结果格式相同。
 
-图\ref{fig:S2-01}汇总了dot8的指令字段、源操作数取位和结果布局。以$S=-8$为例，完整结果为\seqsplit{0x00000000\_00000000\_00000000\_FFFFFFF8}。
+\reportfigure{S2-01}{dot8 的指令字段与结果格式}{9.1cm}{custom-0编码选择源、目的寄存器；两源各取低64位的8个有符号字节求点积。目的低32位保存结果补码，高96位写零。}{指令规格与实际译码字段的设计示意。}
 
-\reportfigure{S2-01}{dot8指令字段与完整结果布局}{9.1cm}{custom-0编码选择源、目的寄存器；两源各取低64位的8个有符号字节求点积。目的低32位保存结果补码，高96位写零。}{指令规格与实际译码字段的设计示意。}
+指令每次从零开始求和，不累加目的寄存器原来的值；计算用的是执行前的源数据，所以目的寄存器可以和源寄存器相同。
 
-\subsection{数值范围与中间位宽}
-单个INT8乘积的范围为$[-16256,16384]$。dot8的和在$[-130048,131072]$之间，其中正端点131072比18位有符号数的最大值大1，因此至少需要19位；dot16的和在$[-260096,262144]$之间，至少需要20位。归约网络按19位和20位设计，再符号扩展到32位。两条指令的正、负端点都列入了基础测试。
+\subsection{结果需要多少位}\label{sec:2-width}
+两个 INT8 的乘积在 $[-16256,16384]$ 之间。8 个乘积之和在 $[-130048,131072]$ 之间，最大值 131072 比 18 位有符号数能表示的最大值还大 1，因此至少要 19 位；16 个乘积之和在 $[-260096,262144]$ 之间，至少要 20 位。归约网络按 20 位设计，再符号扩展到 32 位，不会溢出。这几个最大值和最小值都列入了基础测试。
 
-\subsection{编码与合法执行状态}
-两条指令的编码见表\ref{tab:s2-encoding}，只有funct6不同。汇编记法为\texttt{vdot.vv vd, vs2, vs1}，例如\texttt{vdot.vv v10,v9,v8}的机器字为\texttt{0x0294050b}。标准汇编器不认识自定义指令，程序中使用\texttt{.insn}或直接写入机器字。
+\subsection{编码与合法条件}
+表~\ref{tab:s2-encoding} 列出两条指令的编码，它们只有 funct6 字段不同。汇编写法为 \texttt{vdot.vv vd, vs2, vs1}，例如 \texttt{vdot.vv v10,v9,v8} 的机器字是 \texttt{0x0294050b}。标准汇编器不认识自定义指令，程序中用 \texttt{.insn} 或直接写机器字。
 
-\begin{table}[!htbp]\centering
-\small
+\begin{table}[!htbp]\centering\small
 \caption{两条点积指令的编码}\label{tab:s2-encoding}
 \begin{tabular}{llll}
 \toprule
-字段 & 位段 & dot8（赛题指令） & dot16（扩展）\\
+字段 & 位段 & dot8（赛题指令） & dot16（扩展指令）\\
 \midrule
 funct6 & 31:26 & \texttt{000000} & \texttt{000011}\\
 vm & 25 & \texttt{1} & \texttt{1}\\
 vs2、vs1 & 24:20、19:15 & 向量源寄存器 & 向量源寄存器\\
 funct3 & 14:12 & \texttt{000} & \texttt{000}\\
 vd & 11:7 & 向量目的寄存器 & 向量目的寄存器\\
-opcode & 6:0 & custom-0，\texttt{0x0b} & custom-0，\texttt{0x0b}\\
+opcode & 6:0 & \texttt{0x0b}（custom-0） & \texttt{0x0b}（custom-0）\\
 \midrule
-MATCH & 31:0 & \texttt{0x0200000b} & \texttt{0x0e00000b}\\
-MASK & 31:0 & \texttt{0xfe00707f} & \texttt{0xfe00707f}\\
+匹配值 & 31:0 & \texttt{0x0200000b} & \texttt{0x0e00000b}\\
+匹配掩码 & 31:0 & \texttt{0xfe00707f} & \texttt{0xfe00707f}\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-合法执行需要同时满足：向量功能已启用、vill=0、vm=1、SEW=8、LMUL=1、vstart=0，并且VL等于8（dot8）或16（dot16）。四种vta/vma组合都允许。合法执行只改写目的寄存器，VL、vtype、vxrm、vxsat等状态保持不变。不满足条件时产生非法指令异常，同时关闭向量寄存器和v0的写使能，由处理器的精确异常机制处理。
+执行前需要设置好向量状态，条件见表~\ref{tab:s2-legal}。任何一条不满足都产生非法指令异常，目的寄存器保持原值。合法执行只改写目的寄存器，不改变其他向量状态。
 
-\section{数据通路：复用向量乘法阵列}\label{sec:2-datapath}
-\subsection{总体结构}
-VFEX0中的向量整数乘法单元VIMacU由两个64位乘法切片组成，每个切片一次能算出8个$8\times8$乘积，两拍得到结果。普通乘法指令随后还要经过截断、舍入和饱和处理；点积则在这些处理之前取出完整的16位乘积，送入新增的归约网络。图\ref{fig:S2-DP}给出这条通路。
-
-\reportfigure{S2-DP}{复用VFEX0乘法阵列的点积数据通路（橙色为新增或重做部分）}{14.3cm}{}{VDotMac.scala。}
-
-译码后，点积使用乘法单元操作码中空闲的两个高位作标记，低7位与有符号\texttt{vmul}完全相同。乘法阵列因此不需要任何新的控制信号：它按普通乘法工作，只有末端的结果选择知道这是一条点积。dot8只使用切片0的8个乘积；归约网络把高8项换成零，所以源寄存器高半部分无论是什么内容都不会影响结果。
-
-\subsection{归约网络}\label{subsec:2-fold}
-直接相加16个有符号数，需要把每个数的符号位复制到最高位，既增加扇出，也增加压缩器。归约网络改用偏置码：把每个16位乘积的符号位取反，相当于加上$2^{15}$，于是所有加数都变成无符号数。$N=2^k$项相加后，总偏置$N\cdot2^{15}=2^{15+k}$恰好落在结果的最高位，把这一位再取反就得到正确的符号：
-\[
-S=\sum_{i=0}^{N-1}p_i,\qquad
-\sum_{i=0}^{N-1}(p_i+2^{15})=S+2^{15+k}.
-\]
-dot8时$k=3$，结果19位；dot16时$k=4$，结果20位。双模式硬件按20位实现，dot8的高8项以零参与运算，总偏置不变，因此一套网络可以同时服务两条指令。
-
-加数逐层做三变二压缩，每层只看同一位的三个输入，不产生跨位的进位传播；压缩到两行后只做一次加法。核心代码如下，完整实现在\seqsplit{src/main/scala/xiangshan/backend/fu/wrapper/VDotMac.scala}。
-\begin{Verbatim}[fontsize=\small,breaklines=true]
-private val terms = (0 until lanes).map { i =>
-  val raw = products(16*i+15, 16*i)
-  val x = if (i < 8) raw else Mux(wide, raw, 0.U(16.W))
-  Cat(!x(15), x(14,0)).pad(width)      // 符号位取反，转成偏置码
-}
-private val rows = compress(terms)     // 逐层三变二压缩到两行
-private val sum  = rows.head +% rows.last
-private val sign = !sum(width-1)       // 最高位取反，还原符号
-word := Cat(Fill(33-width, sign), sum(width-2, 0))
-\end{Verbatim}
-
-\subsection{时序与连续执行}
-点积沿用乘法单元的定长流水线。请求在E0被接收，E1进入第1级寄存器，E2进入第2级寄存器，随后的组合逻辑完成归约并写回。流水线每拍可以接收一条新指令，因此相互独立的点积能够连续发出，见图\ref{fig:S2-TIME}。
-
-\reportfigure{S2-TIME}{连续三条独立点积的执行过程}{4.7cm}{}{第2.3.3节。}
-
-定长执行带来一个好处：写回时间在发射时就能确定，沿用调度器已有的预约机制即可。选拔赛版与除法器共用一个延迟不固定的出口，必须自己保存结果并处理反压；决赛版不再需要这部分控制逻辑。
-
-\section{处理器接入}
-\subsection{译码与依赖}
-精确编码匹配后，译码器生成单个微操作，功能类型为向量整数乘加，操作码为带标记的有符号乘法。点积不参考目的寄存器的旧值，译码时取消了对旧目的值的依赖。VL作为第5个源操作数随重命名后的依赖传递，SEW、LMUL等配置随指令保存，所以多条\texttt{vsetvli}与点积交错时，每条点积使用的都是自己对应的配置。
-
-关闭\texttt{VDOT\_DOT16}后，dot16的译码项和高8项归约逻辑都不会生成，该编码恢复为非法指令。
-
-\subsection{合法性检查与异常}
-编码、vtype和vstart是否合法在译码阶段就能判断；VL可能来自前面尚未完成的指令，需要到执行时才知道。执行单元在输出级再检查一次全部条件，所用的操作类型、VL和写使能都取自与结果同一级的寄存器，后续指令的译码信号不会影响前一条结果。条件不满足时，输出非法指令异常，并关闭向量寄存器和v0的写使能：
-\begin{Verbatim}[fontsize=\small,breaklines=true]
-private val bad = outVecCtrl.vill || outVecCtrl.vsew =/= VSew.e8 ||
-  outVlmul =/= VLmul.m1 || !outVm || outVstart =/= 0.U ||
-  outVl =/= Mux(wide, 16.U, 8.U)
-io.out.bits.res.data := Mux(dot, value, mgu.io.out.vd)
-io.out.bits.ctrl.vecWen.get := outCtrl.vecWen.get && !(dot && bad)
-io.out.bits.ctrl.v0Wen.get  := outCtrl.v0Wen.get  && !(dot && bad)
-\end{Verbatim}
-
-\subsection{VFEX4的清理}\label{subsec:2-vfex4}
-选拔赛版的独立点积单元从VFEX4移走后，该执行单元只剩整数除法和浮点除法/开方，派发、互斥和写回选择随之简化。选拔赛版中修复的除法取消问题予以保留：除法请求被取消后不再占住时钟，执行单元能够进入空闲并关闭时钟。
-
-\section{关键路径上的三处加法器}\label{sec:2-adders}
-只把点积接到乘法阵列上并不够。首次综合显示，VFEX0在4\,ns约束下仍不满足时序，而且香山原有的逻辑本来就不满足。逐条追踪最慢路径后，团队重做了三处加法，流水级数和运算结果都不变，见表\ref{tab:s2-adders}。
-
-\begin{table}[!htbp]\centering
-\small
-\caption{重做的三处加法器}\label{tab:s2-adders}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.23\linewidth}>{\raggedright\arraybackslash}p{0.32\linewidth}>{\raggedright\arraybackslash}p{0.36\linewidth}}
+\begin{table}[!htbp]\centering\small
+\caption{合法执行的条件}\label{tab:s2-legal}
+\begin{tabular}{lll}
 \toprule
-位置 & 原来的问题 & 改法\\
+状态 & 要求 & 检查位置\\
 \midrule
-乘法末级\newline{\footnotesize\texttt{VDotSegmentAdder}} & 8个16位加法器串接，进位是否跨段还要由元素宽度决定 & 在7处分界各插入一位，用一次135位加法完成；插入位决定进位能否通过\\
-整数加法\newline{\footnotesize\texttt{VDotByteAdder}} & 8个8位加法器逐级传递进位 & 分组预先计算进位的产生与传播，再并行合并\\
-浮点乘加\newline{\footnotesize\texttt{VDotWideSum}} & 一次107位加法后还要选择符号 & 分14组并行计算进位，分组边界对齐各浮点格式的取位点\\
+向量功能（mstatus.VS） & 已启用 & 译码\\
+元素宽度 SEW & 8 位 & 译码\\
+寄存器分组 LMUL & 1，即只用一个寄存器 & 译码\\
+配置非法标志 vill & 0，即配置有效 & 译码\\
+起始位置 vstart & 0 & 译码\\
+掩码 vm & 1，即不使用掩码 & 译码\\
+向量长度 VL & dot8 为 8，dot16 为 16 & 执行\\
 \bottomrule
 \end{tabular}
+\tablenote{指令总是写满 128 位，结果与 vta、vma（尾部和掩码元素的处理方式）无关，所以它们的四种组合都允许。}
 \end{table}
 
-表\ref{tab:s2-ablation}是12月优化过程中的逐步对照，用来区分各项改动的作用。单独共享乘法器不会改善时序，正裕量来自重做的加法器；而且三处都做完，VFEX0整体才满足约束。这些加法器同时服务普通乘法、整数加法和浮点乘加指令，因此改动的是整个执行单元，不只是点积。
+\section{方案选择：从独立单元到共用乘法器}\label{sec:2-choice}
+点积硬件先后有过三个方案。
 
-\begin{table}[!htbp]\centering
-\small
-\caption{各步改动的面积与最差setup裕量（Nangate45，4\,ns，布局前）}\label{tab:s2-ablation}
-\begin{tabular}{llrrr}
-\toprule
-范围 & 版本 & 面积（$\mu\mathrm{m}^2$） & 触发器 & 最差裕量（ns）\\
-\midrule
-乘法单元 & 香山原有乘法单元 & 80,436.804 & 2,994 & $-0.602$\\
- & 只共享乘法器，dot8+dot16 & 82,186.552 & 2,994 & $-0.617$\\
- & 再重做乘法末级加法 & 82,112.338 & 2,994 & $+1.060$\\
- & 对照：选拔赛版独立点积单元 & 14,646.492 & 1,352 & $+2.572$\\
-\midrule
-VFEX0整体 & 选拔赛版 & 327,427.912 & 14,836 & $-0.659$\\
- & 共享，重做乘法与整数加法 & 329,480.368 & 14,845 & $-0.545$\\
- & 再重做浮点求和 & 329,612.038 & 14,845 & $+0.649$\\
-\bottomrule
-\end{tabular}
-\par\smallskip
-\begin{minipage}{0.96\linewidth}\footnotesize
-注：本表来自12月的优化实验，用于说明各步作用。决赛版整核RTL重新综合的结果见第三阶段，两组综合的输入顺序不同，具体裕量会有浮动。
-\end{minipage}
-\end{table}
+\textbf{一次处理一条。}最早的版本结构简单，但必须等前一条点积完成才能接收下一条。连续执行 128 条互不依赖的点积需要 362.5 个周期。
 
-\section{基础功能与分层验证}\label{sec:2-verify}
-\subsection{验证层次}
-验证按照从算术到整核的顺序进行，每一层检查不同的问题，见表\ref{tab:s2-layers}。
+\textbf{独立的两级流水单元（选拔赛版）。}第一级末尾的寄存器保存 8 个乘积，第二级末尾的寄存器保存 32 位的和，图~\ref{fig:S2-02} 中分别记为乘积槽 P 和结果槽 R。前一条点积求和时，后一条可以同时做乘法，上面的 128 条降到 221 个周期。
 
-\begin{table}[!htbp]\centering
-\small
-\caption{分层验证内容与结果}\label{tab:s2-layers}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.13\linewidth}>{\raggedright\arraybackslash}p{0.52\linewidth}>{\raggedright\arraybackslash}p{0.26\linewidth}}
-\toprule
-层次 & 检查内容 & 结果\\
-\midrule
-形式验证 & 三处新加法器与原加法逻辑等价；乘法切片的全部输出和下一拍状态与原设计等价；归约网络等于数学求和 & 均证明成立；故意改错的对照均被检出\\
-乘法阵列 & 逐通道枚举全部65,536对有符号字节，8个通道 & 524,288次全部正确\\
-浮点乘加 & 替换加法前后，逐拍比较3种格式的结果与异常标志 & 196,621拍一致\\
-执行单元 & 真实VFEX0：全部字节对、随机向量、非法配置、v0、饱和和流水线冲刷，与普通乘加指令混合 & 发出189,640次，其中冲刷7,681次，其余181,959次输出正确\\
-整核 & 在决赛版整核上运行，与NEMU逐条比对 & 22条功能用例全部通过，见第三阶段\\
-\bottomrule
-\end{tabular}
-\end{table}
+\reportfigure{S2-02}{选拔赛版的独立点积单元}{8.1cm}{选拔赛版的结构，保留用于说明设计演进。}{固定八项两槽FU及32位结果保存结构的设计示意。}
 
-前四层在12月的独立实验中完成。为确认它们适用于决赛版，团队把当时验证的RTL与决赛版整核生成的RTL逐模块比较：全部算术模块的可综合逻辑相同，外壳模块除性能调试字段外，只有寄存器复位方式不同（实验中为同步复位，整核为异步复位）。整核一层使用的就是决赛版RTL本身。
+\textbf{共用乘法阵列（决赛版）。}选拔赛版达到了性能目标，但它的 8 个乘法器和 1,352 个触发器只在执行点积时有用，而处理器原有的乘法阵列本来就能算出同样的乘积。决赛版因此改为共用，两版的对比见表~\ref{tab:s2-evolution}。
 
-以下三类测试对应赛题2.3.1至2.3.3。
-\input{sections/stage2-required-tests.tex}
-
-\section{设计取舍与扩展}
-\subsection{从独立单元到共享乘法器}\label{subsec:2-tradeoff}
-点积的硬件实现经历了三个阶段。最早的版本一次只处理一条点积，结构简单，但连续点积要等前一条完成。选拔赛版改为弹性两槽结构，如图\ref{fig:S2-02}所示：乘积槽保存8个乘积，结果槽保存32位和，相邻两条点积的乘法与归约重叠执行，每拍可以接收一条，独立批量场景由362.5周期降到221周期。
-
-\reportfigure{S2-02}{选拔赛版的独立点积单元：乘积槽、归约网络和结果槽}{8.1cm}{选拔赛版的结构，保留用于说明设计演进。}{固定八项两槽FU及32位结果保存结构的设计示意。}
-
-这一版达到了性能目标，但代价是8个专用乘法器和1352个触发器，它们只在执行点积时有用。同时，处理器中已有的乘法阵列完全能够算出同样的乘积。决赛版因此改为共享，表\ref{tab:s2-evolution}给出两版对比。
-
-\begin{table}[!htbp]\centering
-\small
+\begin{table}[!htbp]\centering\small
 \caption{选拔赛版与决赛版的对比}\label{tab:s2-evolution}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.31\linewidth}>{\raggedright\arraybackslash}p{0.27\linewidth}>{\raggedright\arraybackslash}p{0.33\linewidth}}
+\begin{tabular}{L{0.33\linewidth}L{0.26\linewidth}L{0.31\linewidth}}
 \toprule
 项目 & 选拔赛版 & 决赛版\\
 \midrule
-点积位置 & VFEX4，独立点积单元 & VFEX0，共享乘法阵列\\
-专用乘法器 & 8个$8\times8$ & 无\\
-延迟与发起间隔 & 最早2拍，每拍1条 & 固定2拍，每拍1条\\
-支持的指令 & dot8 & dot8，可选dot16\\
-规定微基准周期 & 71 / 1857 / 221 / 1127.5 & 完全相同\\
-VFEX0+VFEX4面积（$\mu\mathrm{m}^2$） & 614,348.812 & 603,289.596（$-1.80\%$）\\
-VFEX0+VFEX4触发器 & 32,009 & 30,668（$-4.19\%$）\\
-4\,ns下VFEX0最差裕量 & $-1.080$\,ns，不满足 & $+0.126$\,ns，满足\\
+点积所在位置 & VFEX4，独立单元 & VFEX0，共用乘法阵列\\
+专用乘法器 & 8 个 & 无\\
+从输入到结果 & 最快 2 个周期 & 固定 2 个周期\\
+接收速度 & 每周期 1 条 & 每周期 1 条\\
+支持的指令 & dot8 & dot8，可选 dot16\\
+规定微基准的周期 & 71 / 1,857 / 221 / 1,127.5 & 完全相同\\
+VFEX0 与 VFEX4 面积合计 & 614,348.812\,$\mu\mathrm{m}^2$ & 603,289.596\,$\mu\mathrm{m}^2$（$-1.80\%$）\\
+VFEX0 与 VFEX4 触发器合计 & 32,009 & 30,668（$-4.19\%$）\\
+VFEX0 在 4\,ns 约束下的裕量 & $-1.080$\,ns，不满足 & $+0.126$\,ns，满足\\
 \bottomrule
 \end{tabular}
-\par\smallskip
-\begin{minipage}{0.96\linewidth}\footnotesize
-注：微基准依次为单次、依赖链、独立批量、流式。面积与时序的条件和局限见第三阶段。选拔赛版VFEX0中不满足约束的是香山原有的运算逻辑，当时点积所在的VFEX4满足约束。
-\end{minipage}
+\tablenote{四个微基准依次为单次、依赖链、独立批量和数据流。面积与时序的测量条件见第三阶段。}
 \end{table}
 
-共享也有代价：点积与普通乘法使用同一个执行端口。端口混跑测试（第三阶段）显示，两者交替、分段或按1:3、3:1混合时，512条指令都是583周期，与选拔赛版相同，没有观察到额外冲突。相对12月试验过的独立dot16单元，决赛版在大矩阵上慢4\%至5\%，这是用少量dot16性能换取面积和时序的结果。
+\textbf{共用的代价。}点积现在与普通乘法、向量加法共用 VFEX0 的执行端口。第三阶段的混合测试中，点积与普通乘法按各种比例混合的周期都与选拔赛版相同，与向量加法逐条交替时多 0.3\%。
 
-团队还评估过把乘法和归约压缩到一拍的SP1方案。它能缩短串行依赖链，但会使关键路径变长，因此没有采用，对比数据见第三阶段。
+\textbf{没有采用的方案。}团队还评估过在一个周期内完成乘法和求和。它能加快前后依赖的点积，但会明显拉长关键路径，数据见第三阶段的方案取舍一节。
 
-\subsection{dot16扩展的必要性}\label{sec:2-dot16}
-标准RVV一条指令可以处理16个INT8，而赛题的dot8每条只处理8对。在长向量计算中，dot8需要两倍的指令条数，这一差距会抵消专用指令的优势。第三阶段的测量证实了这一点：在真实模型权重的大矩阵上，优化后的dot8仍比较快的标准RVV多用约13\%至14\%的周期，而dot16达到它的1.44至1.46倍速度。
+\section{数据通路}\label{sec:2-datapath}
+\subsection{总体结构}
+VFEX0 中的向量乘法单元 \texttt{VIMacU} 由两个 64 位的乘法切片组成，每个切片一次算出 8 个 $8\times8$ 乘积。普通乘法随后还要做截断、舍入和饱和；点积在这些处理之前取出完整的 16 位乘积，送入新增的归约网络，如图~\ref{fig:S2-DP} 所示。
 
-共享乘法阵列后，增加dot16的硬件成本很小：16个乘积本来就全部算出，只需要扩大归约网络。12月的综合显示，在共享设计上打开dot16只增加两个执行单元合计面积的0.24\%，不增加触发器。
+\reportfigure{S2-DP}{共用乘法阵列的点积数据通路（橙色为新增或重做的部分）}{14.3cm}{}{VDotMac.scala。}
 
-\subsection{元素位宽的参数化验证}\label{sec:2-int16}
-另一组独立模块实验把输入元素扩展为INT16，计算8项点积，使用低64位结果字段、高64位清零的布局。该配置的最大正和为$2^{33}$，精确累加至少需要35位。参数化的乘法与归约模块通过了94项定向输入和10000项随机输入的完整128位检查。这组实验说明，改变元素位宽时，可以按同样的方法重新确定中间位宽、结果字段和测试向量。它没有接入决赛版整核。
+乘法阵列不需要新的控制信号。译码器给点积分配的内部操作码（送往执行单元，不同于指令编码中的 opcode）中，低 7 位与有符号乘法 \texttt{vmul} 完全相同，只用两个空闲的高位标记“这是点积”。阵列照常做乘法，到末端才根据标记选择输出乘积还是点积。
 
-% 本节标题、说明和表格放在同一页，排不下时整体移到下一页顶部。
-\needspace{0.42\textheight}
-\section{源码与证据入口}
-表\ref{tab:s2-entries}列出本章涉及的源码与证据，路径均相对于仓库根目录。
-\begin{center}
-\small\captionsetup{type=table}
-\caption{第二阶段源码与证据入口}\label{tab:s2-entries}
-\begin{tabular}{>{\raggedright\arraybackslash}p{0.25\linewidth}>{\raggedright\arraybackslash}p{0.66\linewidth}}
+dot8 只使用低 8 个字节的乘积。高 8 个字节的乘积虽然也被算出，但求和前会换成零，所以源寄存器高半部分放什么内容都不影响结果。
+
+\subsection{归约网络}\label{subsec:2-fold}
+直接相加 16 个有符号数，需要把每个数的符号位向高位复制多份，增加连线和加法器。归约网络换了一种表示：把每个 16 位乘积的符号位取反，相当于给它加上 $2^{15}$，所有加数就都变成了非负数。16 个数总共多加了
+\[
+16\times2^{15}=2^{19},
+\]
+恰好是 20 位结果的最高位（第 19 位）的权值。所以加完以后，只要把最高位再取反一次，就去掉了多加的部分，得到正确的有符号结果。dot8 时，高 8 项先换成零，再与其他项一样取反符号位，多加的总量仍是 $2^{19}$，因此同一个网络可以计算两条指令。
+
+16 个数逐层压缩：每三个数压成两个数，各位之间互不等待进位，压到只剩两个数时，再做一次完整的加法。核心代码如下，完整实现在 \fpath{src/main/scala/xiangshan/backend/fu/wrapper/VDotMac.scala}。
+\begin{Verbatim}
+private val terms = (0 until lanes).map { i =>
+  val raw = products(16*i+15, 16*i)
+  val x = if (i < 8) raw else Mux(wide, raw, 0.U(16.W))   // dot8 时高 8 项换成零
+  Cat(!x(15), x(14,0)).pad(width)                         // 符号位取反
+}
+private val rows = compress(terms)        // 逐层三压二，剩两个数
+private val sum  = rows.head +% rows.last // 唯一一次完整加法
+private val sign = !sum(width-1)          // 最高位取反，还原符号
+word := Cat(Fill(33-width, sign), sum(width-2, 0))
+\end{Verbatim}
+
+\subsection{时序}
+点积沿用乘法单元的两级流水线。图~\ref{fig:S2-TIME} 是三条互不依赖的点积：每个周期进入一条，各自在 2 个周期后得到结果，图中的“拍”就是时钟周期。
+
+\reportfigure{S2-TIME}{连续三条互不依赖的点积}{4.7cm}{}{第2.4.3节。}
+
+延迟固定还简化了控制。结果哪个周期写回，在发射时就已确定，直接使用调度器原有的写回预约即可。选拔赛版与除法器共用一个写回出口，除法所需的时间不固定，点积结果可能要等待，所以必须自己保存结果；决赛版不再需要这部分逻辑。
+
+\section{接入处理器}\label{sec:2-pipeline}
+\subsection{在流水线中的位置}
+图~\ref{fig:S2-PIPE} 给出点积在处理器中的位置。译码器识别编码后，把点积当作一种特殊的向量乘法送往 VFEX0；取指、重命名、调度、写回和提交都沿用原有机制。
+
+\reportfigure{S2-PIPE}{点积在昆明湖 V2 流水线中的位置}{8.6cm}{}{译码与执行单元源码。}
+
+\subsection{译码与依赖}
+译码器为每条点积生成一个微操作：
+\begin{Verbatim}
+VDOT_VV -> OPIVV(FuType.vimac, VDotMac.eight, T, F, F,
+  uopSplitType = UopSplitType.VEC_VDOT, src3 = SrcType.no)
+\end{Verbatim}
+\texttt{FuType.vimac} 表示交给向量乘法单元执行。\texttt{src3 = SrcType.no} 表示不读取目的寄存器的旧值，否则点积会无谓地等待上一条写同一寄存器的指令。
+
+VL 由前面的 \texttt{vsetvli} 类指令产生，与向量数据一样经过重命名，作为一个源操作数随点积送到执行单元。因此多条 \texttt{vsetvli} 与点积交错时，每条点积用的都是自己对应的 VL。
+
+dot16 由构建选项 \texttt{VDOT\_DOT16} 控制。关闭后不会生成它的译码项和高 8 项的求和逻辑，该编码恢复为非法指令，处理器只保留赛题要求的 dot8。
+
+\subsection{合法性检查与异常}
+表~\ref{tab:s2-legal} 中的大部分条件在译码时就能判断。但 VL 可能由一条还没有执行完的指令产生，要到执行时才知道，所以由执行单元在输出级检查 VL，并一并复核其他条件。条件不满足时报告非法指令异常，并关闭向量寄存器的写使能：
+\begin{Verbatim}
+private val bad = outVecCtrl.vill || outVecCtrl.vsew =/= VSew.e8 ||
+  outVlmul =/= VLmul.m1 || !outVm || outVstart =/= 0.U ||
+  outVl =/= Mux(wide, 16.U, 8.U)
+io.out.bits.res.data        := Mux(dot, value, mgu.io.out.vd)
+io.out.bits.ctrl.vecWen.get := outCtrl.vecWen.get && !(dot && bad)
+io.out.bits.ctrl.v0Wen.get  := outCtrl.v0Wen.get  && !(dot && bad)
+\end{Verbatim}
+检查使用的操作类型和向量状态都与结果取自同一级寄存器，后一条指令不会影响前一条的判断。异常随后由处理器原有的精确异常机制处理。
+
+\subsection{简化 VFEX4}\label{subsec:2-vfex4}
+独立点积单元移走后，VFEX4 只剩整数除法和浮点除法、开方，派发和写回选择的逻辑随之简化。选拔赛版修复过一个除法问题：除法被取消后仍占用时钟，使执行单元无法进入空闲。这项修复予以保留。
+
+\section{重做三处加法器}\label{sec:2-adders}
+仅仅把点积接到乘法阵列上还不够。首次综合显示，VFEX0 在 4\,ns 约束下不满足时序，而且问题来自香山原有的逻辑，与点积无关。点积既然放进 VFEX0，就要先解决这个问题。逐条分析最慢的路径后，团队重做了三处加法，见表~\ref{tab:s2-adders}。流水级数和运算结果都不变。
+
+\begin{table}[!htbp]\centering\small
+\caption{重做的三处加法器}\label{tab:s2-adders}
+\begin{tabular}{L{0.21\linewidth}L{0.31\linewidth}L{0.38\linewidth}}
+\toprule
+位置 & 原来为什么慢 & 改法\\
+\midrule
+乘法的最后一步加法\newline\texttt{VDotSegmentAdder} & 8 个 16 位加法器首尾相接，进位要逐个通过 & 合并成一次 135 位加法；在 7 个分界处各插入一位，用它决定进位能否通过\\
+整数加法\newline\texttt{VDotByteAdder} & 8 个 8 位加法器首尾相接，进位要逐个通过 & 各字节同时算出“是否产生进位”和“是否传递进位”，再合并得到所有进位\\
+浮点乘加中的加法\newline\texttt{VDotWideSum} & 107 位加法完成后，还要根据符号选择结果 & 分成 14 组同时计算进位，分组边界与各浮点格式的取数位置对齐\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+表~\ref{tab:s2-ablation} 逐步加入各项改动，用来区分它们的作用。结论有两条：
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item 共用乘法器节省面积，但不改善时序，裕量仍为负（$-0.617$\,ns）；时序的改善来自重做的加法器。
+\item 三处加法器都要改。只改前两处，VFEX0 仍差 0.545\,ns；加上浮点乘加后才满足约束。
+\end{itemize}
+
+\begin{table}[!htbp]\centering\small
+\caption{各步改动后的面积与裕量（Nangate45 工艺库，4\,ns 约束，布局布线前）}\label{tab:s2-ablation}
+\begin{tabular}{llrrr}
+\toprule
+范围 & 版本 & 面积（$\mu\mathrm{m}^2$） & 触发器 & 裕量（ns）\\
+\midrule
+乘法单元 & 香山原有乘法单元 & 80,436.804 & 2,994 & $-0.602$\\
+ & 加入点积，共用乘法器 & 82,186.552 & 2,994 & $-0.617$\\
+ & 再重做乘法的最后一步加法 & 82,112.338 & 2,994 & $+1.060$\\
+ & 对照：选拔赛版的独立点积单元 & 14,646.492 & 1,352 & $+2.572$\\
+\midrule
+VFEX0 整体 & 选拔赛版 & 327,427.912 & 14,836 & $-0.659$\\
+ & 共用乘法器，重做乘法与整数加法 & 329,480.368 & 14,845 & $-0.545$\\
+ & 再重做浮点乘加中的加法 & 329,612.038 & 14,845 & $+0.649$\\
+\bottomrule
+\end{tabular}
+\tablenote{裕量为正表示满足约束。本表是 12 月优化过程中的实验，用来比较各步的作用；决赛版 RTL 的正式综合结果见第三阶段。两次综合读入文件的顺序不同，寄存器的复位方式也不同，所以裕量数值有差别。}
+\end{table}
+
+这三处加法器同时用于普通乘法、整数加法和浮点乘加指令，所以这些指令也要重新验证，见下一节。
+
+\section{功能验证}\label{sec:2-verify}
+\input{sections/stage2-required-tests.tex}
+
+\subsection{分层验证}
+整核仿真较慢，不可能覆盖所有输入，因此算术部分先在模块级做充分验证。表~\ref{tab:s2-layers} 列出各层的内容。
+
+\begin{table}[!htbp]\centering\small
+\caption{分层验证的内容与结果}\label{tab:s2-layers}
+\begin{tabular}{L{0.12\linewidth}L{0.50\linewidth}L{0.28\linewidth}}
+\toprule
+层次 & 检查内容 & 结果\\
+\midrule
+形式验证 & 用 Yosys 的 SAT 求解器证明：三处新加法器与原来的加法等价；乘法切片的输出和下一周期状态与原设计等价；归约网络等于数学上的求和 & 全部证明成立；故意改错的对照电路都被检出\\
+乘法阵列 & 8 个通道各自遍历全部 65,536 种 INT8 输入 & 524,288 次全部正确\\
+浮点乘加 & 逐周期比较改动前后三种浮点格式的结果和异常标志 & 196,621 个周期全部一致\\
+执行单元 & 对 VFEX0 发出全部字节组合、随机数据、非法配置和流水线冲刷，并与普通乘加指令混合 & 共 189,640 次操作，其中 7,681 次按要求冲刷，其余 181,959 次输出正确\\
+整核 & 在决赛版整核上运行，与参考模型逐条比较 & 22 个测试程序全部通过，见第三阶段\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+前四层在 12 月优化时完成。为确认结论适用于决赛版，团队逐个模块比较了当时验证的 RTL 与决赛版整核的 RTL：算术模块的逻辑全部相同；外层模块除性能调试字段外，只有寄存器的复位方式不同（实验中为同步复位，整核中为异步复位）。
+
+\input{sections/stage2-raw-output.tex}
+
+\section{扩展能力}\label{sec:2-extend}
+\subsection{为什么增加 dot16}\label{sec:2-dot16}
+标准向量指令一次能处理 16 个 INT8，赛题的 dot8 一次只处理 8 对。计算长向量时，dot8 的指令条数要多一倍，专用指令的优势因此被抵消。第三阶段的测量证实了这一点：在真实模型的大矩阵上，优化后的 dot8 仍比最快的标准向量写法多用 13\% 至 14\% 的周期，dot16 的速度则是它的 1.44 至 1.46 倍。
+
+共用乘法阵列使 dot16 的成本很低：16 个乘积本来就全部算出，只需要扩大归约网络。12 月的综合显示，打开 dot16 只使 VFEX0 与 VFEX4 的面积合计增加 0.24\%，不增加触发器。
+
+\subsection{更宽的元素与更长的向量}\label{sec:2-int16}
+同样的结构可以推广到其他规格。设求和 $2^k$ 项、每项乘积 $w$ 位，偏置总量为 $2^{w-1+k}$，仍恰好落在结果的最高位，所以归约网络只需要改变项数和位宽，结果至少需要 $w+k$ 位。表~\ref{tab:s2-extend} 列出几种规格的情况。
+
+\begin{table}[!htbp]\centering\small
+\caption{扩展规格与当前状态}\label{tab:s2-extend}
+\begin{tabular}{lrrL{0.43\linewidth}}
+\toprule
+规格 & 乘积位数 & 结果位数 & 状态\\
+\midrule
+INT8，8 项（dot8） & 16 & 19 & 已接入整核并完成测试\\
+INT8，16 项（dot16） & 16 & 20 & 已接入整核并完成测试\\
+INT16，8 项 & 32 & 35 & 独立模块通过 94 项定向输入和 10,000 项随机输入，未接入整核；结果使用低 64 位\\
+INT8，32 项（向量长 256 位） & 16 & 21 & 按公式推算，未实现\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{源码位置}\label{sec:2-index}
+表~\ref{tab:s2-entries} 的路径都相对于仓库根目录。
+
+\begin{heretable}[0.4]
+\caption{第二阶段的源码与记录}\label{tab:s2-entries}
+\begin{tabular}{L{0.23\linewidth}L{0.67\linewidth}}
 \toprule
 内容 & 位置\\
 \midrule
-指令规格 & \seqsplit{team/spec/vdot.md}\\
-点积归约与乘法切片 & \seqsplit{src/main/scala/xiangshan/backend/fu/wrapper/VDotMac.scala}\\
-乘法单元接入与合法性检查 & \seqsplit{src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala}\\
-乘法末级分段加法 & \seqsplit{src/main/scala/xiangshan/backend/fu/wrapper/VDotSegmentAdder.scala}\\
-整数与浮点加法改动 & \seqsplit{flow/patches/yunsuan.patch}\\
-译码 & \seqsplit{src/main/scala/xiangshan/backend/decode/}中的\texttt{Instructions.scala}与\texttt{VecDecoder.scala}\\
-三类基础测试程序 & \seqsplit{flow/tests/basic/main.c}\\
-形式验证与执行单元测试 & \seqsplit{team/optimizations/o2/dot16/lab/}中的\texttt{共享乘法器.md}、\texttt{双进位路径.md}与\texttt{FMA归约.md}\\
-复现步骤 & \seqsplit{flow/README.md}\\
+指令规格 & \fpath{team/spec/vdot.md}\\
+归约网络与乘法切片 & \fpath{src/main/scala/xiangshan/backend/fu/wrapper/VDotMac.scala}\\
+乘法单元接入与合法性检查 & \fpath{src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala}\\
+乘法的最后一步加法 & \fpath{src/main/scala/xiangshan/backend/fu/wrapper/VDotSegmentAdder.scala}\\
+整数加法与浮点乘加的改动 & \fpath{flow/patches/yunsuan.patch}\\
+译码 & \fpath{src/main/scala/xiangshan/backend/decode/} 中的 \texttt{Instructions.scala} 和 \texttt{VecDecoder.scala}\\
+三类基础测试程序 & \fpath{flow/tests/basic/main.c}\\
+模块级验证记录 & \fpath{team/optimizations/o2/dot16/lab/} 中的 \cfile{共享乘法器.md}、\cfile{双进位路径.md} 和 \cfile{FMA归约.md}\\
+复现步骤 & \fpath{flow/README.md}\\
 \bottomrule
 \end{tabular}
-\end{center}
+\end{heretable}

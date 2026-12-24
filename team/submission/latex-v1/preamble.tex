@@ -4,20 +4,30 @@
 % Open fonts distributed with TeX Live keep the source portable.
 \setmainfont{texgyretermes-regular.otf}[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,BoldItalicFont=texgyretermes-bolditalic.otf]
 \setsansfont{texgyreheros-regular.otf}[BoldFont=texgyreheros-bold.otf]
-\setmonofont{texgyrecursor-regular.otf}[Scale=MatchLowercase]
+% 代码、命令、路径统一用一种等宽字体；关闭连字，避免 config、flow 里的 fi、fl 连成一个字形。
+\setmonofont{lmmono10-regular.otf}[BoldFont=lmmonolt10-bold.otf,ItalicFont=lmmono10-italic.otf,Scale=MatchLowercase,Ligatures=CommonOff]
 \setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf,ItalicFont=FandolKai-Regular.otf]
 \setCJKsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]
-\setCJKmonofont{FandolFang-Regular.otf}
+\setCJKmonofont{FandolSong-Regular.otf}
 \usepackage{amsmath,amssymb,booktabs,longtable,array,seqsplit}
 \usepackage{xcolor,graphicx,tikz,caption}
 \usetikzlibrary{arrows.meta,positioning}
 \usepackage{fvextra,needspace}
-\fvset{fontsize=\footnotesize,baselinestretch=1,breaklines,breakanywhere,breaksymbolleft={},breaksymbolright={},breakanywheresymbolpre={}}
+\fvset{fontsize=\footnotesize,baselinestretch=1,breaklines,breakanywhere,breaksymbolleft={},breaksymbolright={},breakanywheresymbolpre={},formatcom=\xeCJKsetup{CJKecglue={}}}
 \definecolor{reportblue}{HTML}{173B57}
 \definecolor{reportorange}{HTML}{BF671A}
 \usepackage{hyperref}
 \hypersetup{colorlinks=true,urlcolor=reportblue,linkcolor=black,unicode=true,hypertexnames=false,pdftitle={香山昆明湖V2自定义向量点积指令技术报告},pdfsubject={设计、验证与性能评估},pdfauthor={啊对对对对}}
 \urlstyle{same}
+% 三个排版命令：\texttt 用于短代码；\fpath 用于文件路径，在 / 和 . 处换行；\hash 用于提交号和摘要，可在任意处换行。
+\DeclareUrlCommand\fpath{\def\UrlFont{\ttfamily}}
+\newcommand{\hash}[1]{{\ttfamily\seqsplit{#1}}}
+\newcommand{\cfile}[1]{{\xeCJKsetup{CJKecglue={}}\texttt{#1}}}% 含中文的文件名，中英文之间不加空
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcommand{\tablenote}[1]{\par\smallskip\begin{minipage}{0.96\linewidth}\footnotesize 注：#1\end{minipage}}
+% 不浮动的表格：用于各阶段末尾的索引，标题与表格保持在同一页。
+\newenvironment{heretable}[1][0.3]{\par\needspace{#1\textheight}\begin{center}\small\captionsetup{type=table}}{\end{center}}
+\newif\ifcombined
 \usepackage{fancyhdr}
 \pagestyle{fancy}\fancyhf{}
 \fancyhead[L]{\small 香山昆明湖 V2 · 自定义向量点积指令}

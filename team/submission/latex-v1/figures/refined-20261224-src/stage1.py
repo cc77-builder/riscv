@@ -27,8 +27,8 @@ def flow():
 
 
 def boot():
-    f = Fig("S1-07", 97, "共同启动镜像与差分恢复"); X, U = 17, 11.9; b, o, t, g = "blue", "orange", "teal", "gray"
-    f.text(0, 2.4, "(a) 共同启动文件", c=C[b][3], a="start"); f.text(159.8, 2.4, "boot-flash.bin，12 字节，小端存放", S, c=SUB, a="end"); f.text(X - 2, 13.4, "字节", S, c=SUB, a="end"); f.text(X - 2, 26.4, "指令", S, c=SUB, a="end"); f.text(X - 2, 33.8, "效果", S, c=SUB, a="end")
+    f = Fig("S1-07", 97, "共用启动代码与修复结果"); X, U = 17, 11.9; b, o, t, g = "blue", "orange", "teal", "gray"
+    f.text(0, 2.4, "(a) 共用的启动代码", c=C[b][3], a="start"); f.text(159.8, 2.4, "boot-flash.bin，12 字节，小端存放", S, c=SUB, a="end"); f.text(X - 2, 13.4, "字节", S, c=SUB, a="end"); f.text(X - 2, 26.4, "指令", S, c=SUB, a="end"); f.text(X - 2, 33.8, "效果", S, c=SUB, a="end")
     for i, h in enumerate("9b 02 10 00 93 92 f2 01 67 80 02 00".split()): f.rect(X + i * U, 10, U, 6.8, b if i // 4 % 2 == 0 else "white", r=0); f.text(X + (i + .5) * U, 13.4, h)
     for i in range(3):
         x = X + i * 4 * U; c = x + 2 * U; f.text(x + .8, 7.6, str(4 * i), S, c=SUB, a="start"); f.text(x + 4 * U - .8, 7.6, str(4 * i + 3), S, c=SUB, a="end"); f.poly([(x + 1, 17.8), (x + 1, 19), (x + 4 * U - 1, 19), (x + 4 * U - 1, 17.8)], c=MID, close=False); f.line((c, 19), (c, 22.6))

@@ -16,7 +16,7 @@ T, S = 10.0, 9.0
 INK, SUB, LINE, MID, SOFT = "#22384A", "#526775", "#46627A", "#8194A3", "#DAE3EB"
 # 名称: (底色, 边框, 实色, 文字)，均取自原版
 C = dict(white=("#FFFFFF", "#BFCCD7", "#FFFFFF", INK), panel=("#F7F9FB", "#D5DEE6", "#E9EFF4", SUB), gray=("#F4F6F8", "#BFCCD7", "#DCE4EB", SUB), blue=("#F2F7FC", "#7CA1C4", "#A9C9E4", "#2B6189"),
-         teal=("#EFF8F6", "#6CA8A4", "#A9D6D0", "#13827F"), orange=("#FFF7EF", "#BD8C4C", "#F6CF9F", "#AD641F"), purple=("#F6F2FA", "#9C86BC", "#D5C9E6", "#6A4C93"))
+         teal=("#EFF8F6", "#6CA8A4", "#A9D6D0", "#13827F"), orange=("#FFF7EF", "#BD8C4C", "#F6CF9F", "#AD641F"), mint=("#EFF8F6", "#6CA8A4", "#D3EBE8", "#13827F"), purple=("#F6F2FA", "#9C86BC", "#D5C9E6", "#6A4C93"))
 
 
 def _tex(name): return subprocess.run(["kpsewhich", name], capture_output=True, text=True, check=True).stdout.strip()

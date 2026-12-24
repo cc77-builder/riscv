@@ -1,27 +1,29 @@
 \section{整核波形中的点积}\label{sec:3-wave}
-功能测试说明结果正确，波形则能看到点积在处理器内部实际经过的步骤。团队用同一份决赛版源码构建了可输出波形的整核，运行第二阶段的基础测试程序，截取两条指令：图\ref{fig:S3-WAVE-DOT8}是正数用例的dot8，图\ref{fig:S3-WAVE-DOT16}是正数用例的dot16。两次运行都打开了DiffTest并正常结束。波形中一个时间单位等于一个时钟周期，图中的ns只是波形工具的显示单位。
+功能测试说明结果正确，波形则能看到点积在处理器内部经过的步骤。团队用决赛版源码构建了可以输出波形的仿真器，运行第二阶段的基础测试程序，截取 dot8 和 dot16 的正数用例各一条。两次运行都打开了 DiffTest，并正常结束。
 
-\reportfigure{S3-WAVE-DOT8}{dot8从输入到提交的整核波形}{8.2cm}{上半部分为乘法单元，下半部分为DiffTest提交观察口。}{final-wave变体运行basic/dot8，flow/results/wave/basic-dot8.vcd。}
+图~\ref{fig:S3-WAVE-DOT8} 是 dot8 的波形，上半部分为乘法单元的信号，下半部分为 DiffTest 提交接口的信号。图中一个时间单位等于一个时钟周期，ns 只是波形工具的显示单位。
 
-表\ref{tab:3-wave-events}列出三个关键时刻。两条指令都在接受输入后的第2个周期给出结果，与第二阶段的设计一致。
+\reportfigure{S3-WAVE-DOT8}{dot8 从输入到提交的整核波形}{8.2cm}{上半部分为乘法单元，下半部分为DiffTest提交接口。}{final-wave变体运行basic/dot8，flow/results/wave/basic-dot8.vcd。}
+
+表~\ref{tab:3-wave-events} 列出三个关键时刻。两条指令都在输入后的第 2 个周期给出结果，与设计一致。提交接口在仿真模型中带有 3 个周期的延迟，实际提交比表中早 3 个周期。
 
 \begin{table}[!htbp]\centering\small
 \caption{两条点积指令的关键时刻（周期）}\label{tab:3-wave-events}
 \begin{tabular}{lrrl}
 \toprule
-事件 & dot8 & dot16 & 观察到的信号\\
+时刻 & dot8 & dot16 & 观察到的信号\\
 \midrule
-乘法单元接受输入 & 14434 & 22124 & \texttt{io\_in\_valid}为1，两个源同时有效\\
-得到乘积与点积结果 & 14436 & 22126 & \texttt{io\_out\_valid}为1，结果为204和1496\\
-提交观察口显示提交 & 14441 & 22133 & \texttt{io\_valid}和\texttt{io\_vecwen}为1\\
+乘法单元接收输入 & 14,434 & 22,124 & \texttt{io\_in\_valid} 为 1，两个源操作数同时有效\\
+得到乘积与点积结果 & 14,436 & 22,126 & \texttt{io\_out\_valid} 为 1，结果为 204 和 1496\\
+提交接口显示提交 & 14,441 & 22,133 & \texttt{io\_valid} 和 \texttt{io\_vecwen} 为 1\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\textbf{乘积。}两行\texttt{fullProducts}依次是低、高两个乘法切片，每行包含8个16位乘积。低切片从右到左为\texttt{0001}、\texttt{0004}、\texttt{0009}直到\texttt{0040}，正是1至8的平方。dot8的源寄存器高半部分填入了\texttt{A5}，高切片也照常算出了乘积\texttt{2059}，但最终结果仍是\texttt{CC}（204），说明归约网络没有计入这8项。dot16的高切片是9至16的平方，全部计入，结果为\texttt{5D8}（1496）。
+\textbf{乘积。}两行 \texttt{fullProducts} 分别是低、高两个乘法切片，每行包含 8 个 16 位乘积。低切片从右到左为 \texttt{0001}、\texttt{0004}、\texttt{0009}，直到 \texttt{0040}，正是 1 至 8 的平方。测试程序在源寄存器高半部分填入 \texttt{0xA5}（即 $-91$），所以高切片算出的乘积都是 \texttt{0x2059}（即 8281）；最终结果仍为 \texttt{0xCC}（204），说明 dot8 没有计入这 8 项。图~\ref{fig:S3-WAVE-DOT16} 中，dot16 的高切片是 9 至 16 的平方，全部计入，结果为 \texttt{0x5D8}（1496）。
 
-\textbf{对应同一条指令。}dot8提交时的机器字为\texttt{0294050B}，PC为\texttt{8000043A}；提交时的ROB编号（00）、物理目的寄存器（35）与乘法单元输出时一致，架构目的寄存器为0A，即v10。dot16的机器字为\texttt{0E94050B}，ROB编号为22，同样一致。因此图中的输入、结果和提交属于同一条指令。
+\textbf{确认是同一条指令。}dot8 提交时的机器字为 \texttt{0x0294050b}，PC 为 \texttt{0x8000043a}，与反汇编一致；重排序缓冲区（ROB）编号和物理目的寄存器号也与乘法单元输出时一致，结果写入 v10。dot16 的机器字为 \texttt{0x0e94050b}，用同样的方法核对。
 
-\reportfigure{S3-WAVE-DOT16}{dot16从输入到提交的整核波形}{8.2cm}{信号与上图相同。}{final-wave变体运行basic/dot16，flow/results/wave/basic-dot16.vcd。}
+\reportfigure{S3-WAVE-DOT16}{dot16 从输入到提交的整核波形}{8.2cm}{信号与上图相同。}{final-wave变体运行basic/dot16，flow/results/wave/basic-dot16.vcd。}
 
-完整波形每份超过500\,MB，不放入仓库。图中信号截取成的小文件保存在\seqsplit{flow/results/wave/}，可直接用GTKWave打开；完整波形可用\texttt{flow/vdot wave basic/dot8}重新生成。
+完整波形每份超过 500\,MB，没有放入仓库。图中的信号保存在 \fpath{flow/results/wave/} 的小文件里，可以直接用 GTKWave 打开；完整波形用 \texttt{flow/vdot wave basic/dot8} 重新生成。
