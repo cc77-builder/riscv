@@ -1,0 +1,105 @@
+{
+ "default_core": "final",
+ "cores": {
+  "final": {
+   "title": "决赛版：点积复用 VFEX0 乘法阵列，支持 dot8 与 dot16",
+   "flags": {"VDOT_DOT16": "1", "VDOT_O2_ELASTIC": "0", "VDOT_O2_TRACE": "0", "VDOT_T13_TRACE": "1", "VDOT_T14_FUSED_INPUT": "0"},
+   "patches": [{"file": "yunsuan.patch", "in": "yunsuan", "sha256": "570cf8dd436101c9eb7d54e8f9b520fe0eedb8f7d3d873311a7f7a842888ed84"}],
+   "reference": "dot16",
+   "features": ["dot8", "dot16"]
+  },
+  "final-dot8": {
+   "title": "决赛版硬件，只开放赛题规定的 dot8",
+   "flags": {"VDOT_DOT16": "0", "VDOT_O2_ELASTIC": "0", "VDOT_O2_TRACE": "0", "VDOT_T13_TRACE": "1", "VDOT_T14_FUSED_INPUT": "0"},
+   "patches": [{"file": "yunsuan.patch", "in": "yunsuan", "sha256": "570cf8dd436101c9eb7d54e8f9b520fe0eedb8f7d3d873311a7f7a842888ed84"}],
+   "reference": "dot8",
+   "features": ["dot8"]
+  },
+  "final-wave": {
+   "title": "与决赛版源码相同，仿真器可输出 FST 波形",
+   "flags": {"VDOT_DOT16": "1", "VDOT_O2_ELASTIC": "0", "VDOT_O2_TRACE": "0", "VDOT_T13_TRACE": "1", "VDOT_T14_FUSED_INPUT": "0"},
+   "make": {"EMU_TRACE": "fst"},
+   "patches": [{"file": "yunsuan.patch", "in": "yunsuan", "sha256": "570cf8dd436101c9eb7d54e8f9b520fe0eedb8f7d3d873311a7f7a842888ed84"}],
+   "reference": "dot16",
+   "features": ["dot8", "dot16"]
+  },
+  "contest": {
+   "title": "11 月比赛版 0f，作为对照",
+   "src_from": "c0d0a892a8315d34812810445b8d17e32d6050bf",
+   "flags": {"VDOT_DOT16": "0", "VDOT_O2_ELASTIC": "1", "VDOT_O2_TRACE": "1", "VDOT_T13_TRACE": "1", "VDOT_T14_FUSED_INPUT": "1"},
+   "cost_flags": {"VDOT_O2_TRACE": "0", "VDOT_T13_TRACE": "0"},
+   "patches": [],
+   "reference": "dot8",
+   "features": ["dot8"]
+  }
+ },
+ "references": {
+  "dot8": {
+   "patches": [{"file": "nemu-dot8.patch", "sha256": "6c165bf5f94ef0bfb4f894a5f06eb6d620d4a7e0e12f3b1400fa72811f5d24db"}],
+   "config": {"CUSTOM_VDOT": true, "CUSTOM_VDOT_XS_TVAL": true, "TVAL_EX_II": true, "NMIE_INIT": true, "MDT_INIT": false}
+  },
+  "dot16": {
+   "patches": [{"file": "nemu-dot8.patch", "sha256": "6c165bf5f94ef0bfb4f894a5f06eb6d620d4a7e0e12f3b1400fa72811f5d24db"},
+               {"file": "nemu-dot16.patch", "sha256": "d803d7bd6c6c89ae759e76477b63e50e680dc6ce56e9e3898259f4e428b91966"}],
+   "config": {"CUSTOM_VDOT": true, "CUSTOM_VDOT_XS_TVAL": true, "CUSTOM_VDOT16": true, "CUSTOM_VDOT16_XS_TVAL": true, "TVAL_EX_II": true, "NMIE_INIT": true, "MDT_INIT": false}
+  }
+ },
+ "build": {
+  "base_flags": {"VDOT_O1_HANDOFF": "0", "VDOT_O1_TRACE": "0", "VDOT_T12_TRACE": "0"},
+  "make": {"CONFIG": "MinimalConfig", "NUM_CORES": "1", "EMU_THREADS": "1", "OPT_FAST": "-O3", "OPT_SLOW": "-O0"}
+ },
+ "cost": {"library_sha256": "8d540a4d4cf6d09d27c87ad067857a9c0c2eeb023ab7a56e058cd3113db4e9b1"},
+ "groups": {
+  "smoke": ["basic", "smoke-micro", "smoke-mixed", "smoke-kernel"],
+  "func": ["basic", "exceptions", "functional", "mixed", "vecmix"],
+  "micro": ["performance"],
+  "kernels": ["c8", "stream", "gemv", "ports"],
+  "app": ["llm-dot8", "llm-dot16"]
+ },
+ "suites": {
+  "basic": {"title": "赛题三类基础测试：正数、负数、边界值", "kind": "golden", "guest": "basic", "max_cycles": 1000000, "cases": ["dot8", "dot16"], "requires": {"dot16": ["dot16"]}},
+  "smoke-micro": {"title": "微基准自检", "kind": "micro", "guest": "micro", "max_cycles": 2000000, "cases": ["smoke-d0-s00"]},
+  "smoke-mixed": {"title": "点积与标准指令交错", "kind": "selector", "guest": "mixed", "max_cycles": 3000000, "cases": ["mix8"]},
+  "smoke-kernel": {"title": "8×32 矩阵调用", "kind": "selector", "guest": "c8", "cases": ["offset"]},
+  "exceptions": {"title": "算术边界、非法配置与异常恢复", "kind": "golden", "guest": "exceptions", "max_cycles": 20000000, "weight": 9,
+   "cases": ["s00", "s01", "s02", "s03", "s04", "s05", "s06", "s07", "s08", "s09", "s10", "s11"]},
+  "functional": {"title": "规定程序的功能镜像", "kind": "micro", "guest": "micro", "max_cycles": 2000000, "weight": 3, "cases": ["functional-d0-s00", "functional-d0-s01", "functional-d0-s02"]},
+  "mixed": {"title": "点积与标准指令交错、非法场景", "kind": "selector", "guest": "mixed", "max_cycles": 3000000, "cases": ["mix8", "mix16"], "requires": {"mix16": ["dot16"]}},
+  "vecmix": {"title": "标准 RVV 随机回归", "kind": "golden", "guest": "vecmix", "max_cycles": 5000000, "weight": 2, "cases": ["seed1", "seed2", "seed3"]},
+  "performance": {"title": "规定微基准", "kind": "micro", "guest": "micro", "max_cycles": 2000000, "weight": 3,
+   "cases": ["performance-d0-s00", "performance-d0-s01", "performance-d0-s02", "performance-d0-s03", "performance-d1-s00", "performance-d1-s01", "performance-d1-s02", "performance-d1-s03", "performance-d2-s00", "performance-d2-s01", "performance-d2-s02", "performance-d2-s03"]},
+  "c8": {"title": "8×32 矩阵调用", "kind": "selector", "guest": "c8", "weight": 2, "cases": ["rvv", "dot8", "offset", "dot16"], "requires": {"dot16": ["dot16"]}},
+  "stream": {"title": "64 对流式点积", "kind": "selector", "guest": "stream", "cases": ["rvv", "dot8", "rvvequal", "flat", "rvvflat"]},
+  "gemv": {"title": "TinyStories 真实权重矩阵", "kind": "selector", "guest": "gemv", "cases": ["fr288", "ta288", "stock8288", "packed288", "pq288", "rvv288", "fr768", "ta768", "stock8768", "packed768", "pq768", "rvv768"], "requires": {"packed288": ["dot16"], "packed768": ["dot16"]}},
+  "ports": {"title": "执行端口混跑", "kind": "selector", "guest": "ports", "cases": ["issue"]},
+  "llm-dot8": {"title": "TinyStories 15M 首词，只用规定 dot8", "kind": "selector", "guest": "llm-dot8", "index": "llm-dot8.json", "weight": 100, "cases": ["ta", "fr", "stock8"]},
+  "llm-dot16": {"title": "TinyStories 15M 首词，加 dot16 扩展", "kind": "selector", "guest": "llm-dot16", "index": "llm-dot16.json", "weight": 100, "cases": ["next_logits", "next_greedy", "pq"], "requires": {"next_logits": ["dot16"], "next_greedy": ["dot16"]}}
+ },
+ "submodules": ["rocket-chip", "difftest", "ready-to-run", "huancun", "fudian", "utility", "yunsuan", "coupledL2", "openLLC", "src/main/resources/aia", "rocket-chip/cde", "rocket-chip/hardfloat", "openLLC/openNCB"],
+ "submodule_groups": [
+  [".", ["rocket-chip", "difftest", "ready-to-run", "huancun", "fudian", "utility", "yunsuan", "coupledL2", "openLLC", "src/main/resources/aia"]],
+  ["rocket-chip", ["cde", "hardfloat"]],
+  ["openLLC", ["openNCB"]]
+ ],
+ "dependencies": {
+  "NEMU": {"url": "https://github.com/OpenXiangShan/NEMU.git", "rev": "a48a11f208ff81ad765591d83271d1b339fb3861"},
+  "nemu-softfloat": {"url": "https://github.com/ucb-bar/berkeley-softfloat-3.git", "rev": "a0c6494cdc11865811dec815d5c0049fba9d82a8", "into": "NEMU/resource/softfloat/repo"},
+  "nemu-nanopb": {"url": "https://github.com/nanopb/nanopb.git", "rev": "26e4b21317f88a66fb351f5aa3d8cc0083622b25", "into": "NEMU/resource/nanopb"},
+  "nemu-libcheckpoint": {"url": "https://github.com/OpenXiangShan/LibCheckpoint.git", "rev": "1d8905cc2803c242ef257569128c2e68bf4272aa", "into": "NEMU/resource/LibCheckpoint"},
+  "nemu-gcpt": {"url": "https://github.com/OpenXiangShan/LibCheckpointAlpha.git", "rev": "5169da768d18f4682a489eaabe7c071df6d6ef88", "into": "NEMU/resource/gcpt_restore"},
+  "nexus-am": {"url": "https://github.com/OpenXiangShan/nexus-am.git", "rev": "086a238062fdfb3281b745a537b361983d0154b5"}
+ },
+ "tools": {
+  "java": {"version": "21.0", "regex": "\\d+\\.\\d+\\.\\d+", "hint": "flow/vdot setup --tools"},
+  "firtool": {"version": "1.62.1", "regex": "firtool-[\\d.]+", "strict": true, "hint": "flow/vdot setup --tools"},
+  "verilator": {"version": "5.052", "regex": "Verilator [\\d.]+", "strict": true, "hint": "flow/vdot setup --tools"},
+  "clang": {"version": "19.1", "hint": "sudo bash flow/install-packages.sh"},
+  "riscv-gcc": {"version": "11.4", "hint": "sudo bash flow/install-packages.sh"}
+ },
+ "downloads": {
+  "jdk": {"url": "https://download.oracle.com/graalvm/21/archive/graalvm-jdk-21.0.12_linux-x64_bin.tar.gz", "sha256": "b007ff64c425f85bbe0e686107044fba6ca5054a7e89271a473767f546aaddc1"},
+  "firtool": {"url": "https://github.com/llvm/circt/releases/download/firtool-1.62.1/firrtl-bin-linux-x64.tar.gz", "sha256": "c38815850e636af9e25b31e519709a519ef4af9717dd1c7b73edbac240e72370"},
+  "mill": {"url": "https://github.com/com-lihaoyi/mill/releases/download/0.12.3/0.12.3", "sha256": "1654e14459ac8838603a9ed22220f1a25c85329f12be6da30bcee3e22f9be7f4"},
+  "verilator": {"url": "https://github.com/verilator/verilator.git", "rev": "ea338be98e1e838d3518809ce8899f85a009963c"}
+ }
+}

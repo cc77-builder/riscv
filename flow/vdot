@@ -1,0 +1,89 @@
+#!/usr/bin/env python3
+"""香山 vdot 决赛版：构建、测试、测量和出报告的统一入口。
+
+典型用法（在仓库根目录）：
+  flow/vdot doctor                 检查本机工具、内存、磁盘
+  flow/vdot setup [--tools]        拉取固定版本的依赖；--tools 同时下载构建工具
+  flow/vdot build [core]           编译整核仿真器和对应的 NEMU 参考模型
+  flow/vdot run smoke              几分钟内确认整条链路可用
+  flow/vdot run func micro kernels 功能回归、规定微基准、计算核
+  flow/vdot run app                TinyStories 首词前向（每条数小时）
+  flow/vdot cost final contest     执行单元面积与时序（可选，需要综合工具）
+  flow/vdot report                 汇总为 Markdown / CSV / JSON
+  flow/vdot demo                   录屏用的短流程
+默认最多占用 80% 的 CPU 和内存（VDOT_SHARE 可调）。
+全部产物写入 work/（可用 VDOT_WORK 改到别处），不改动源码和子模块。
+"""
+import argparse
+import sys
+from pathlib import Path
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent / "lib"))
+import build
+import common
+import cost
+import env
+import report
+import run
+
+
+def main():
+    config = common.config()
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    s = p.add_subparsers(dest="cmd", required=True, metavar="命令")
+    cores = list(config["cores"])
+
+    def add(name, text, core=False):
+        q = s.add_parser(name, help=text, description=text)
+        if core:
+            q.add_argument("--core", choices=cores, default=config["default_core"],
+                           help="硬件变体，见 flow/config.json（默认 %(default)s）")
+        return q
+
+    add("doctor", "检查本机环境")
+    q = add("setup", "准备依赖源码")
+    q.add_argument("--tools", action="store_true", help="把 JDK、mill、firtool、Verilator 安装到 work/tools")
+    q = add("build", "编译整核仿真器与参考模型")
+    q.add_argument("core", nargs="?", choices=cores, default=config["default_core"])
+    q.add_argument("--jobs", type=int, help="并行编译数，默认按 CPU 和内存估算")
+    q.add_argument("--force", action="store_true", help="源码没变也重新编译")
+    q = add("run", "运行测试套件", core=True)
+    q.add_argument("suites", nargs="+", choices=[*config["suites"], *config["groups"]], metavar="套件",
+                   help="、".join([*config["groups"], *config["suites"]]))
+    q.add_argument("--jobs", type=int, help="同时运行的仿真器数，默认按 CPU 和内存估算")
+    q.add_argument("--fresh", action="store_true", help="忽略已有结果，全部重跑")
+    q.add_argument("--only", metavar="子串", help="只跑名称包含该子串的用例")
+    q = add("cost", "综合执行单元，估算面积与时序")
+    q.add_argument("cores", nargs="+", choices=cores)
+    q.add_argument("--jobs", type=int, default=2, help="并行综合数，每个约需 1–3 GB 内存")
+    q = add("report", "汇总已有结果")
+    q.add_argument("--out", type=Path, help="输出目录，默认 work/report")
+    q.add_argument("--check", action="store_true", help="与 flow/expected.json 比对，不一致则返回非零")
+    q = add("demo", "录屏演示", core=True)
+    q.add_argument("--pause", action="store_true", help="每一步等待回车")
+    q = add("wave", "重跑一条用例并输出 FST 波形，需先编译 final-wave")
+    q.add_argument("case", help="套件/用例，例如 basic/dot8")
+    q.add_argument("--core", choices=cores, default="final-wave", help="带波形功能的硬件变体（默认 %(default)s）")
+    q.add_argument("--out", help="波形文件，默认 work/wave/套件-用例.fst")
+    q = add("env", "输出环境变量，可用 eval 载入当前终端")
+    a = p.parse_args()
+    actions = {"doctor": lambda: env.doctor(), "setup": lambda: env.setup(a.tools),
+               "build": lambda: build.build(a.core, a.jobs, a.force),
+               "run": lambda: run.run(a.core, a.suites, a.jobs, a.fresh, a.only),
+               "cost": lambda: cost.cost(a.cores, a.jobs),
+               "report": lambda: report.report(a.out, a.check),
+               "demo": lambda: run.demo(a.core, a.pause), "env": lambda: env.show(),
+               "wave": lambda: run.wave(a.core, a.case, a.out)}
+    common.polite()
+    return actions[a.cmd]()
+
+
+if __name__ == "__main__":
+    try:
+        sys.exit(main())
+    except common.Failure as exc:
+        print(f"\n失败：{exc}", file=sys.stderr)
+        sys.exit(1)
+    except KeyboardInterrupt:
+        sys.exit(130)
