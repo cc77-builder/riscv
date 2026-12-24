@@ -14,6 +14,14 @@ class Failure(Exception):
     """预期内的错误：直接向用户说明原因，不打印调用栈。"""
 
 
+def tidy(path):
+    """显示用路径：仓库内写相对路径，其余用 ~ 代替个人目录。"""
+    path = Path(path).resolve()
+    if path.is_relative_to(ROOT):
+        return str(path.relative_to(ROOT))
+    return "~/" + str(path.relative_to(Path.home())) if path.is_relative_to(Path.home()) else str(path)
+
+
 def need(ok, message):
     if not ok:
         raise Failure(message)

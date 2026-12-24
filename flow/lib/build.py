@@ -7,7 +7,7 @@ import tarfile
 import io
 import time
 
-from common import FLOW, ROOT, WORK, config, cpus, git, load, logged, memory_budget, memory_gb, need, save, sha
+from common import FLOW, ROOT, WORK, config, cpus, git, load, logged, memory_budget, memory_gb, need, save, sha, tidy
 from env import DEPS, environment
 
 
@@ -166,7 +166,7 @@ def build(core, jobs=None, force=False):
         old = load(out / "build.json")
         if old["identity"] == identity and sha(out / "emu") == old["sha256"]:
             shutil.rmtree(stage)
-            print("源码与选项没有变化，沿用已有仿真器 " + str(out / "emu"))
+            print("源码与选项没有变化，沿用已有仿真器 " + tidy(out / "emu"))
             return 0
     # 保留 mill 的增量缓存，其余全部换成新导出的源码。
     if (tree / "out").exists() and not force:
@@ -186,5 +186,5 @@ def build(core, jobs=None, force=False):
     save(out / "build.json", dict(core=core, identity=identity, sha256=sha(out / "emu"),
                                   commit=git("rev-parse", "HEAD"), dirty=bool(git("status", "--porcelain", "--ignore-submodules", "--", "src", "build.sc", "Makefile")),
                                   seconds=round(time.time() - began), finished=time.strftime("%Y-%m-%d %H:%M:%S")))
-    print(f"完成：{out/'emu'}（{(time.time()-began)/60:.0f} 分钟）")
+    print(f"完成：{tidy(out/'emu')}（{(time.time()-began)/60:.0f} 分钟）")
     return 0

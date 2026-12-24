@@ -10,7 +10,7 @@ import subprocess
 import tarfile
 import urllib.request
 
-from common import ROOT, WORK, FLOW, Failure, config, cpus, git, logged, memory_budget, memory_gb, need, sha
+from common import ROOT, WORK, FLOW, Failure, config, cpus, git, logged, memory_budget, memory_gb, need, sha, tidy
 
 TOOLS = WORK / "tools"
 DEPS = WORK / "deps"
@@ -101,7 +101,7 @@ def doctor():
         if not good:
             bad.append("verilator 编译器")
     if (shutil.which("mill", path=e["PATH"])):
-        row("通过", "mill", f"{shutil.which('mill', path=e['PATH'])}（版本由 .mill-version 固定为 {(ROOT/'.mill-version').read_text().strip()}）")
+        row("通过", "mill", f"{tidy(shutil.which('mill', path=e['PATH']))}（版本由 .mill-version 固定为 {(ROOT/'.mill-version').read_text().strip()}）")
     else:
         row("缺少", "mill", "flow/vdot setup --tools")
         bad.append("mill")
@@ -110,7 +110,7 @@ def doctor():
     row("通过" if mem >= 15 else "提示", "内存", f"{mem:.1f} GB，编译整核建议至少 16 GB（含交换区 20 GB）")
     WORK.mkdir(parents=True, exist_ok=True)
     free = shutil.disk_usage(WORK).free / 2**30
-    row("通过" if free > 25 else "不符", "磁盘", f"{WORK} 可用 {free:.0f} GB，至少需要 25 GB")
+    row("通过" if free > 25 else "不符", "磁盘", f"{tidy(WORK)} 可用 {free:.0f} GB，至少需要 25 GB")
     row("通过", "CPU", f"默认使用 {cpus()} 个线程（80%，用 VDOT_SHARE 调整）")
     if str(WORK).startswith("/mnt/"):
         row("提示", "文件系统", "工作目录在 Windows 盘上，编译会很慢；请放到 WSL 的 home 目录")
@@ -119,7 +119,7 @@ def doctor():
     row("通过" if not missing else "缺少", "子模块", "齐全" if not missing else "flow/vdot setup")
     for name in ("NEMU", "nexus-am"):
         ok = (DEPS / name / ".git").exists()
-        row("通过" if ok else "缺少", name, str(DEPS / name) if ok else "flow/vdot setup")
+        row("通过" if ok else "缺少", name, tidy(DEPS / name) if ok else "flow/vdot setup")
     if bad:
         print("\n缺少或版本不符：" + "、".join(bad))
         print("系统软件包：sudo bash flow/install-packages.sh ；其余工具：flow/vdot setup --tools")

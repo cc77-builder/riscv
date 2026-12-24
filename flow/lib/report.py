@@ -6,7 +6,7 @@ from pathlib import Path
 import platform
 import statistics
 
-from common import FLOW, WORK, config, load, need, save
+from common import FLOW, WORK, config, load, need, save, tidy
 
 SCENARIOS = {"single": "单次点积", "chain": "256 次依赖链", "batch": "128 次独立点积", "stream": "64 对流式"}
 CASES = {
@@ -223,7 +223,7 @@ def report(out, check):
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["metric", "cycles"])
         w.writerows(sorted(values.items()))
-    print(f"报告：{out/'RESULTS.md'}\n数据：{out/'results.csv'}、{out/'results.json'}")
+    print(f"报告：{tidy(out/'RESULTS.md')}\n数据：{tidy(out/'results.csv')}、{tidy(out/'results.json')}")
     bad = [f"{s['core']}: {n}" for s in cores for n in s["failed"]]
     if check:
         expected = load(FLOW / "expected.json")["cycles"]

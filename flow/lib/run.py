@@ -17,7 +17,7 @@ import tarfile
 import threading
 import time
 
-from common import FLOW, ROOT, WORK, Failure, config, cpus, git, load, memory_budget, need, save, sha
+from common import FLOW, ROOT, WORK, Failure, config, cpus, git, load, memory_budget, need, save, sha, tidy
 
 GUESTS = WORK / "guests"
 BAD = re.compile(r"HIT BAD TRAP|ABORT|DIFFTEST FAIL|different at pc|Assertion.*failed|Difftest disabled")
@@ -260,7 +260,7 @@ def run(core, names, jobs=None, fresh=False, only=None):
     unpack_guests(dict.fromkeys(x["guest"] for x in cases))
     digests = dict(emu=sha(emu), reference=sha(ref), flash=sha(FLOW / "guests/boot.bin"))
     jobs = jobs or max(1, min(cpus(), int(memory_budget() // 0.5), len(cases)))
-    print(f"{core}：{len(cases)} 条用例，同时运行 {jobs} 个，结果写入 {WORK/'results'/core}", flush=True)
+    print(f"{core}：{len(cases)} 条用例，同时运行 {jobs} 个，结果写入 {tidy(WORK/'results'/core)}", flush=True)
     cases.sort(key=lambda x: -x.get("weight", 1))
     previous = signal.signal(signal.SIGTERM, stop)
     failed, began = 0, time.time()
