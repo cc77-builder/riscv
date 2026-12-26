@@ -57,7 +57,7 @@ flow/vdot run app
 flow/vdot report --check
 ```
 
-用一份全新的 Ubuntu 22.04 按以上步骤做过完整检查：56 条用例全部通过，41 项周期与仓库记录完全一致。测试部分用时约 1 小时 50 分（20 线程的笔记本，占用受限）。
+用一份全新的 Ubuntu 22.04 按以上步骤做过完整检查：功能测试、微基准和计算核共 56 条用例全部通过，41 项周期与仓库记录完全一致。测试部分用时约 1 小时 50 分（20 线程的笔记本，占用受限）。
 
 运行可以随时中断。再次执行同一条命令时，已经通过且输入没有变化的用例会直接沿用。
 
@@ -132,7 +132,7 @@ export NANGATE45_LIB=/路径/NangateOpenCellLibrary_typical.lib   # 摘要见 co
 flow/vdot build contest && flow/vdot cost final contest
 ```
 
-sv2v 的可执行文件放进 `PATH` 或 `work/tools/bin`。
+sv2v 用 [v0.0.13](https://github.com/zachjs/sv2v/releases/download/v0.0.13/sv2v-Linux.zip)，可执行文件放进 `PATH` 或 `work/tools/bin`。工艺库从 [OpenROAD-flow-scripts](https://raw.githubusercontent.com/The-OpenROAD-Project/OpenROAD-flow-scripts/bf3f9b344bf7d9d999f199778a722833bccbd33c/flow/platforms/nangate45/lib/NangateOpenCellLibrary_typical.lib) 下载，脚本会核对它的 SHA-256。
 
 ## 常见问题
 

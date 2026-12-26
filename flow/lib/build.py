@@ -123,7 +123,8 @@ def nemu(kind, c, force=False):
 
 def make_env(tree, flags):
     e = {**environment(), **flags, "NOOP_HOME": str(tree), "NEMU_HOME": str(DEPS / "NEMU")}
-    e["JAVA_TOOL_OPTIONS"] = "-XX:ActiveProcessorCount=4 -XX:+UseSerialGC" if memory_gb() < 24 else ""
+    # 保留用户自己的设置（例如代理）。
+    e["JAVA_TOOL_OPTIONS"] = " ".join(filter(None, [os.environ.get("JAVA_TOOL_OPTIONS"), "-XX:ActiveProcessorCount=4 -XX:+UseSerialGC" if memory_gb() < 24 else ""]))
     return e, max(8, min(24, int(memory_budget() * 0.5)))
 
 

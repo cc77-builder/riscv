@@ -129,11 +129,12 @@ def doctor():
 
 
 def checkout(target, url, rev):
-    """得到恰好处于指定提交的浅克隆；已有目录只核对，不覆盖。"""
-    if (target / ".git").exists():
+    """得到恰好处于指定提交的浅克隆；已有目录只核对，不覆盖。上次下载中断的目录还没有任何提交，继续下载。"""
+    partial = (target / ".git").exists() and subprocess.run(["git", "rev-parse", "-q", "--verify", "HEAD"], cwd=target, capture_output=True).returncode != 0
+    if (target / ".git").exists() and not partial:
         need(git("rev-parse", "HEAD", cwd=target) == rev, f"{target} 不在固定提交 {rev[:12]}，请移走后重试")
         return
-    need(not target.exists() or not any(target.iterdir()), f"{target} 非空但不是 Git 仓库")
+    need(partial or not target.exists() or not any(target.iterdir()), f"{target} 非空但不是 Git 仓库")
     target.mkdir(parents=True, exist_ok=True)
     print(f"  {target.name} @ {rev[:12]}", flush=True)
     git("init", "-q", cwd=target)
