@@ -77,7 +77,7 @@ make -j2 && sudo make install
 其中 \texttt{setup-tools.sh} 来自香山官方的 \href{https://github.com/OpenXiangShan/xs-env/blob/b0b506481e839a5df8a580e76f5aa246dc60fe7c/setup-tools.sh}{xs-env}。它原本安装“最新版”JDK，实际版本会随时间变化，所以改为固定安装 21.0.12（\href{https://docs.oracle.com/en/graalvm/jdk/21/docs/getting-started/installation-linux/}{安装说明}、\href{https://download.oracle.com/graalvm/21/archive/graalvm-jdk-21.0.12_linux-x64_bin.tar.gz}{安装包}、\href{https://download.oracle.com/graalvm/21/archive/graalvm-jdk-21.0.12_linux-x64_bin.tar.gz.sha256}{校验值}）。
 
 \subsection{构建与运行}\label{sec:1-build}
-工具装好后，在仓库根目录依次检查环境、构建参考模型、整核仿真器和测试程序，最后运行。以下是 10 月部署时的命令；决赛版改用统一入口 \texttt{flow/vdot}，步骤见第三阶段的复现方法。
+工具装好后，在仓库根目录依次检查环境、构建参考模型、整核仿真器和测试程序，最后运行。以下是首次部署后整理成脚本的 10 月版命令，适用于当时的源码和子模块，首次运行的原始日志见第~\ref{sec:1-logs} 节；决赛版改用统一入口 \texttt{flow/vdot}，步骤见第三阶段的复现方法。
 \begin{Verbatim}
 source team/scripts/activate.sh
 bash team/scripts/check-environment.sh
