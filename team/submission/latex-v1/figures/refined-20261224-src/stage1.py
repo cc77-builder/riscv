@@ -48,13 +48,13 @@ def vadd():
     mk = {t: lambda a, y: f.circ(a, y, 1.35, t, solid=True), b: lambda a, y: f.shape([(a - 1.7, y), (a, y - 1.7), (a + 1.7, y), (a, y + 1.7)], b, solid=True), p: lambda a, y: f.rect(a - 1.25, y - 1.25, 2.5, 2.5, p, r=0, solid=True)}
     for c in range(7): f.line((x(c), 10), (x(c), 49), c=SOFT, sw=.2, head=False, chk=False); f.text(x(c), 51.4, str(c), S, c=SUB)
     f.line((x(0) - 3, 49), (x(6) + 7, 49), c=MID); f.text(x(6) + 8.4, 49, "相对周期", S, c=SUB, a="start")
-    for a, c, s in ((0, 1, "1 拍执行"), (1, 6, "5 拍后提交")): f.line((x(a) + .3, 6.6), (x(c) - .3, 6.6), c=MID, tail=True); f.text((x(a) + x(c)) / 2, 3.6, s, S)
+    for a, c, s in ((0, 1, "1 拍执行"), (1, 6, "5 拍后在提交接口看到")): f.line((x(a) + .3, 6.6), (x(c) - .3, 6.6), c=MID, tail=True); f.text((x(a) + x(c)) / 2, 3.6, s, S)
     for i, (n, v) in enumerate((("正数", (19625, 19626, 19631)), ("负数", (25460, 25461, 25466)), ("边界", (33009, 33010, 33015)))):
         y = 14.4 + i * 12.4; f.text(3, y, n, a="start"); f.line((x(0), y), (x(6), y), c=C[b][1], sw=.3, head=False, chk=False)
         for c, k, w in zip((0, 1, 6), (t, b, p), v): mk[k](x(c), y); f.blank(x(c) - 5, y + 2.7, 10, 3.5); f.text(x(c), y + 4.4, str(w), S, c=SUB)
         i and f.line((0, y - 4.8), (160, y - 4.8), c=SOFT, sw=.18, head=False, chk=False)
     q = x(3) - 43.5
-    for k, s in ((t, "执行输入"), (b, "结果输出"), (p, "ROB 提交")): mk[k](q, 57.8); f.text(q + 3, 57.8, s, S, c=SUB, a="start"); q += 32
+    for k, s in ((t, "执行输入"), (b, "结果输出"), (p, "提交接口")): mk[k](q, 57.8); f.text(q + 3, 57.8, s, S, c=SUB, a="start"); q += 32
     return f
 
 

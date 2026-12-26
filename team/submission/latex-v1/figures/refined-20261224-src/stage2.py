@@ -28,19 +28,20 @@ def pipe():
 def dp():
     f = Fig("S2-DP", 140, "复用 VFEX0 乘法阵列的点积数据通路")
     # 流水级
-    for y, t in ((8.4, "E0"), (41.6, "E1"), (74.4, "E2")): f.line((8, y), (160, y), c=MID, dash="1 .9", sw=.2, head=False, chk=False); f.text(0, y, t, S, c=C["purple"][3], a="start")
-    for y, t in ((25, "第 0 拍"), (58, "第 1 拍"), (108, "第 2 拍")): f.text(0, y, t, S, c=SUB, a="start")
+    for y, t in ((8.4, "E0"), (36, "E1"), (74.4, "E2")): f.line((8, y), (160, y), c=MID, dash="1 .9", sw=.2, head=False, chk=False); f.text(0, y, t, S, c=C["purple"][3], a="start")
+    for y, t in ((22, "第 0 拍"), (55, "第 1 拍"), (108, "第 2 拍")): f.text(0, y, t, S, c=SUB, a="start")
     for x0, n, hi in ((14, 1, True), (89, 0, False)):
         r = "[127:64]" if hi else "[63:0]"; w = 71; m = x0 + w / 2; f.grp(x0, 11, w, 68, "panel", f"乘法切片 {n}", "高 8 对" if hi else "低 8 对", c=C["blue"][3])
         for i, v in enumerate(("vs2", "vs1")): c = m + (i * 2 - 1) * 12; f.box(c - 12, .3, 24, 5.8, "white", (v + r, S)); f.bus((c, 6.1), (c, 19), n="64", at=.62, side=1)
         f.shape([(m - 30, 19), (m + 30, 19), (m + 24, 28), (m - 24, 28)], "blue"); f.text(m, 23.5, "Booth 编码与部分积压缩", c=C["blue"][3])
-        for i in (-1, 1): f.bus((m + i * 15, 28), (m + i * 15, 39), n="128", at=.45, side=i); f.line((m + i * 15, 44.2), (m + i * 15, 50))
-        f.reg(m - 30, 39, 60, 5.2, L=["和", "进位"])
-        f.rect(m - 32, 50, 64, 13.6, "orange"); f.text(m - 30, 53.5, "135 位分段加法", c=C["orange"][3], a="start"); f.text(m + 30, 53.5, "8 段，7 个分界位", S, c=SUB, a="end")
-        for i in range(8): f.rect(m - 30 + i * 7.6, 56.6, 6.8, 5, "white", r=0, edge=False); i < 7 and f.rect(m - 30 + i * 7.6 + 6.8, 56.6, .8, 5, "orange", r=0, solid=True, edge=False)
-        f.poly([(m - 30, 56.6), (m + 30, 56.6), (m + 30, 61.6), (m - 30, 61.6)], c=C["orange"][1], sw=.2)
-        for i in range(8): f.text(m - 30 + i * 7.6 + 3.4, 59.1, "16", S, c=SUB)
-        f.bus((m, 63.6), (m, 71.8), n="128", at=.42); f.reg(m - 32, 71.8, 64, 5.2, L=[f"$p_{{{i + 8 * hi}}}$" for i in range(7, -1, -1)])
+        f.bus((m, 28), (m, 33.4), n="6×128", at=.45); f.reg(m - 30, 33.4, 60, 5.2, L=["6 行中间结果"]); f.line((m, 38.6), (m, 42))
+        f.shape([(m - 30, 42), (m + 30, 42), (m + 24, 48.6), (m - 24, 48.6)], "blue"); f.text(m, 45.3, "末三级压缩，6→2 行", c=C["blue"][3])
+        for i in (-1, 1): f.line((m + i * 15, 48.6), (m + i * 15, 52.2))
+        f.rect(m - 32, 52.2, 64, 13.6, "orange"); f.text(m - 30, 55.7, "135 位分段加法", c=C["orange"][3], a="start"); f.text(m + 30, 55.7, "8 段，7 个分界位", S, c=SUB, a="end")
+        for i in range(8): f.rect(m - 30 + i * 7.6, 58.8, 6.8, 5, "white", r=0, edge=False); i < 7 and f.rect(m - 30 + i * 7.6 + 6.8, 58.8, .8, 5, "orange", r=0, solid=True, edge=False)
+        f.poly([(m - 30, 58.8), (m + 30, 58.8), (m + 30, 63.8), (m - 30, 63.8)], c=C["orange"][1], sw=.2)
+        for i in range(8): f.text(m - 30 + i * 7.6 + 3.4, 61.3, "16", S, c=SUB)
+        f.bus((m, 65.8), (m, 71.8), n="128", at=.42); f.reg(m - 32, 71.8, 64, 5.2, L=[f"$p_{{{i + 8 * hi}}}$" for i in range(7, -1, -1)])
     a, b = 49.5, 124.5; Y = 84
     f.bus((a, 77), (a, Y), n="128", at=.56, head=False); f.bus((b, 77), (b, Y), n="128", at=.56, head=False); f.line((a, Y), (b, Y), head=False); f.bus((87, Y), (87, Y + 5), n="256", head=False); Y += 5; f.line((87, Y), (34, Y), (34, 95)); f.dot(72, Y)
     # 原有处理
@@ -106,7 +107,7 @@ def time():
     f.poly(p, c=C["purple"][1], sw=.28, close=False); f.text(X - 8, 11.3, "时钟", a="end")
     for k in range(3):
         y = 17 + k * 9.8; f.text(X - 8, y + h / 2, f"点积 {k}", a="end")
-        for c, (t, q) in enumerate((("乘法与压缩", "blue"), ("分段加法", "orange"), ("归约与写回", "orange"))): f.rect(x(k + c), y, U, h, q, r=0); f.text(x(k + c + .5), y + h / 2, t)
+        for c, (t, q) in enumerate((("乘法与压缩", "blue"), ("压缩与加法", "orange"), ("归约与输出", "orange"))): f.rect(x(k + c), y, U, h, q, r=0); f.text(x(k + c + .5), y + h / 2, t)
         for c in (1, 2): f.rect(x(k + c) - .7, y, 1.4, h, "gray", r=0, solid=True)
     return f
 

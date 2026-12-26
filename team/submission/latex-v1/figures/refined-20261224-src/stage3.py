@@ -3,7 +3,7 @@ from paper import *
 
 
 def cosim():
-    """来源：stage3 3.2.1 节。香山每提交一条，DiffTest 推进 NEMU 一条，再比较两端状态。"""
+    """来源：stage3 3.2.1 节。香山每提交一组指令，DiffTest 让 NEMU 依次执行这一组，再比较两端状态。"""
     f = Fig("S3-01", 92, "RTL 与独立参考模型的协同仿真"); b, t, p = "blue", "teal", "purple"; W = 63; R = 97; Y = [30.6 + i * 8.2 for i in range(5)]
     f.mod(57, .3, 46, 7.6, "white", "同一程序与启动文件"); f.line((57, 4.1), (31.5, 4.1), (31.5, 13)); f.line((103, 4.1), (128.5, 4.1), (128.5, 13))
     f.grp(.2, 13, W, 58, "panel", "香山整核（DUT）", c=C[b][3]); f.grp(R - .2, 13, W, 58, "panel"); f.text(157.4, 16.6, "NEMU（参考模型）", c=C[t][3], a="end"); f.grp(69, 13, 22, 58, p); f.text(80, 16.6, "DiffTest", c=C[p][3])
@@ -12,7 +12,7 @@ def cosim():
         n = len(L); h = 8; g = (47.4 - n * h) / (n - 1)
         for i, s in enumerate(L): y = 20.6 + i * (h + g); f.box(x, y, 25, h, k if "执行" in s else "white", (s, T if len(s) < 7 else S)); i and f.line((x + 12.5, y - g), (x + 12.5, y))
     # 架构状态
-    for x in (34.4, 98.2): f.text(x + 13.7, 22.4, "提交一条指令" if x < 80 else "单步执行一条", S, c=C[p][3])
+    for x in (34.4, 98.2): f.text(x + 13.7, 22.4, "提交一组指令" if x < 80 else "依次执行这一组", S, c=C[p][3])
     f.line((61.8, 22.4), (98.2, 22.4), c=C[p][1], dash="1 .8")
     for y, s in zip(Y, ("PC", "通用寄存器", "128 位向量寄存器", "向量配置", "异常状态")):
         for x, k in ((34.4, b), (98.2, t)): f.box(x, y - 3.1, 27.4, 6.2, k, (s, S), r=0)
@@ -72,7 +72,7 @@ def micro():
 def gemv():
     """来源：表 tab:3-gemv。"""
     f = Fig("S3-GEMV", 65, "真实权重矩阵上相对最快 RVV 的性能"); W, Y0, P, h = 56, 9.8, 6.9, 4.9; B = Y0 + 6 * P + 3.4; U = W / 1.6
-    L = (("RVV", "逐行", "gray"), ("RVV", "每次两行", "gray"), ("RVV", "同布局", "gray"), ("dot8", "选拔赛版", "teal"), ("dot8", "优化后", "teal"), ("dot16", "优化后", "orange")); ys = [Y0 + i * P + 1.7 * ((i > 2) + (i > 4)) for i in range(6)]
+    L = (("RVV", "逐段归约", "gray"), ("RVV", "两段合并", "gray"), ("RVV", "同布局", "gray"), ("dot8", "选拔赛版", "teal"), ("dot8", "优化后", "teal"), ("dot16", "优化后", "orange")); ys = [Y0 + i * P + 1.7 * ((i > 2) + (i > 4)) for i in range(6)]
     for y, (a, b, k) in zip(ys, L): f.text(28.2, y + h / 2, b, S, c=SUB, a="end")
     for i, j, s in ((0, 2, "RVV"), (3, 4, "dot8"), (5, 5, "dot16")): f.text(0, (ys[i] + ys[j] + h) / 2, s, a="start"); i < j and f.poly([(11, ys[i] + .4), (11, ys[j] + h - .4)], c=MID, close=False)
     for X, t, V in ((31, "(a) 每行 288 列", (.707, 1, .988, .814, .885, 1.464)), (99, "(b) 每行 768 列", (.717, .992, 1, .799, .876, 1.44))):

@@ -13,8 +13,8 @@ CASES = {
     "c8": {"rvv": "标准 RVV", "dot8": "选拔赛版 dot8", "offset": "优化后 dot8", "dot16": "dot16 扩展"},
     "stream": {"rvv": "标准 RVV", "dot8": "选拔赛版 dot8", "rvvflat": "RVV 八对展开", "rvvequal": "RVV 八对，访存次数相同",
                "flat": "dot8 八对展开"},
-    "gemv": {"rvv": "标准 RVV，与 dot16 相同布局", "pq": "标准 RVV，成对分块", "fr": "标准 RVV，逐行（选拔赛版写法）", "ta": "选拔赛版 dot8", "stock8": "优化后 dot8", "packed": "dot16 扩展"},
-    "llm": {"pq": "标准 RVV，成对分块", "fr": "标准 RVV，逐行（选拔赛版写法）", "ta": "选拔赛版 dot8", "stock8": "优化后 dot8", "next_logits": "dot16 扩展，完整分数",
+    "gemv": {"rvv": "标准 RVV，与 dot16 相同布局", "pq": "标准 RVV，两段合并归约", "fr": "标准 RVV，逐段归约（选拔赛版写法）", "ta": "选拔赛版 dot8", "stock8": "优化后 dot8", "packed": "dot16 扩展"},
+    "llm": {"pq": "标准 RVV，两段合并归约", "fr": "标准 RVV，逐段归约（选拔赛版写法）", "ta": "选拔赛版 dot8", "stock8": "优化后 dot8", "next_logits": "dot16 扩展，完整分数",
             "next_greedy": "dot16 扩展，贪心解码"}}
 PORTS = ["空调用", "全部 dot8", "全部 VMUL", "全部 VADD", "dot8 与 VMUL 1:3", "dot8 与 VMUL 3:1", "dot8 与 VMUL 交替",
          "dot8 与 VMUL 分段", "dot8 与 VADD 交替", "dot8 与 VADD 分段", "VMUL 与 VADD 交替", "VMUL 与 VADD 分段"]
