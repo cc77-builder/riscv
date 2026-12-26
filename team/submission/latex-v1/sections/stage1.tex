@@ -12,12 +12,12 @@
 \midrule
 环境部署验证 & 仿真器按规定格式输出 \texttt{hello xiangshan}、队伍标识和 IP 地址；三组向量加法全部正确，与参考模型逐条比对一致 & 第~\ref{sec:1-result} 节\\
 操作日志 & 记录安装、构建和运行的命令与结果，包括一次启动代码不一致导致的比对失败及其修复 & 第~\ref{sec:1-deploy}、\ref{sec:1-boot}、\ref{sec:1-logs} 节\\
-向量加法执行过程 & 说明 \texttt{vadd.vv} 从译码到提交的六个步骤，并在波形中逐一对应；从进入执行单元到得出结果用 1 个周期 & 第~\ref{sec:1-vadd} 节\\
+向量加法执行过程 & 说明 \texttt{vadd.vv} 从译码到提交的六个步骤，并用波形核对输入、输出和提交三个时刻；从进入执行单元到得出结果用 1 个周期 & 第~\ref{sec:1-vadd} 节\\
 \bottomrule
 \end{tabular}
 \end{table}
 
-同一个测试程序先后运行了三次：10 月 9 日首次部署；10 月 25 日改用正式标识，并用带时钟的波形复核；12 月 24 日在决赛版整核上重新运行。三次的计算结果一致。此后团队把环境安装、构建和测试整理成统一的命令 \texttt{flow/vdot}，决赛版的复现步骤见 \fpath{flow/README.md}。自定义点积指令的设计见第二阶段。
+同一个测试程序在三个日期运行：10 月 9 日首次部署；10 月 25 日改用正式标识，并用带时钟的波形复核；12 月 24 日在决赛版整核上重新运行。各次的计算结果一致。此后团队把环境安装、构建和测试整理成统一的命令 \texttt{flow/vdot}，决赛版的复现步骤见 \fpath{flow/README.md}。自定义点积指令的设计见第二阶段。
 
 \section{协同仿真环境}\label{sec:1-env}
 \subsection{环境组成}
@@ -35,7 +35,7 @@
 宿主机为 Ryzen 7 7840H，在 Windows 下的 WSL2（Ubuntu 22.04.5）中运行，可用内存约 27.7\,GiB。被测处理器为香山昆明湖 V2 的 MinimalConfig，即缩小了缓存和各类队列的精简配置，单核，向量寄存器长度 VLEN 为 128 位。仿真器使用单线程（\texttt{EMU\_THREADS=1}），波形格式为 FST，仿真内存为 128\,MB。源码、工具和产物的版本集中列在第~\ref{sec:1-index} 节。
 
 \section{部署与构建过程}\label{sec:1-deploy}
-\subsection{准备 WSL2}
+\subsection{WSL2 环境配置}
 编译整核需要较多内存。先在 Windows 用户目录的 \texttt{.wslconfig} 中设置内存和交换空间，再在 PowerShell 执行 \texttt{wsl -{}-shutdown} 使其生效：
 \begin{Verbatim}
 [wsl2]
@@ -44,7 +44,7 @@ swap=16GB
 \end{Verbatim}
 源码和构建目录都放在 WSL 的 Linux 文件系统中，因为从 WSL 访问 Windows 目录会明显变慢。
 
-\subsection{安装工具}
+\subsection{工具链安装}
 所有依赖源码固定到指定的提交，工具固定到指定的版本，使不同电脑得到相同的结果。安装命令如下：
 \begin{Verbatim}
 # 1. 按固定版本取回 xs-env、NEMU、nexus-am、DRAMsim3 及其子模块
@@ -104,24 +104,24 @@ bash team/scripts/stage1.sh run
 \end{tabular}
 \end{table}
 
-\section{问题定位：两端启动代码不一致}\label{sec:1-boot}
+\section{启动代码不一致的定位与修复}\label{sec:1-boot}
 首次运行时，DiffTest 在第 2 条指令处报告差异：PC 为 \texttt{0x10000004}，寄存器 t0 的值不同，此时还没有进入测试程序。对照反汇编发现，香山和 NEMU 各自使用内置的启动代码，一个有 3 条指令，另一个有 6 条，执行到第 2 条时自然不同。
 
 修复办法是让两端使用同一份启动代码：由 \texttt{boot-flash.S} 生成 12 字节的 \texttt{boot-flash.bin}，运行时同时指定给香山和 NEMU。图~\ref{fig:S1-07} 对照了修复前后的情况。(a) 是共用的启动代码，三条指令依次把 t0 设为 1、左移成 \texttt{0x80000000}、跳转到该地址，也就是测试程序的入口；(b) 是修复前的第一处差异；(c) 是修复后的结果，三组加法共 24 个元素全部通过比较，程序正常结束。
 
-\reportfigure{S1-07}{启动代码不一致的定位与修复}{9.9cm}{首次差异位于PC 0x10000004、instrCnt=2。共用启动代码由三条机器指令组成，图中0--3、4--7和8--11为文件字节偏移。}{2026-10-09原始失败和恢复日志、boot-flash-disassembly.txt、hello-vadd-summary.log。}
+\reportfigure{S1-07}{修复前后的启动代码与比较结果}{9.9cm}{首次差异位于PC 0x10000004、instrCnt=2。共用启动代码由三条机器指令组成，图中0--3、4--7和8--11为文件字节偏移。}{2026-10-09原始失败和恢复日志、boot-flash-disassembly.txt、hello-vadd-summary.log。}
 
 \section{运行结果}\label{sec:1-result}
-\subsection{hello 输出}
+\subsection{环境部署验证输出}
 赛题要求输出 \texttt{hello xiangshan, I am xxx, IP address}。10 月 25 日的实际输出如下，IP 地址取自构建程序的主机：
 \begin{Verbatim}
 hello xiangshan, I am LiZufan001, IP address=172.27.184.54
 identity_status=configured; IP address is build-host IPv4
 \end{Verbatim}
-表~\ref{tab:s1-runs} 列出三次运行。每次都打开 DiffTest，并以 \texttt{HIT GOOD TRAP} 和退出码 0 正常结束。三次输出的文字不同，所以指令数略有差别；周期数还包含启动和串口输出，不代表加法本身的快慢。
+表~\ref{tab:s1-runs} 列出三个日期的运行结果。每次都打开 DiffTest，并以 \texttt{HIT GOOD TRAP} 和退出码 0 正常结束。各日期输出的文字不同，所以指令数略有差别；周期数还包含启动和串口输出，不代表加法本身的快慢。
 
 \begin{table}[!htbp]\centering\small
-\caption{hello 与向量加法程序的三次运行}\label{tab:s1-runs}
+\caption{hello 与向量加法程序的运行结果}\label{tab:s1-runs}
 \begin{tabular}{llllrr}
 \toprule
 日期 & 整核 & 输出的标识 & 向量加法 & 指令数 & 周期数\\
@@ -157,7 +157,7 @@ identity_status=configured; IP address is build-host IPv4
 两列是同一结果的两种写法。程序从元素 0 开始逐个输出，并把每个字节当作无符号数，所以 $-2$ 显示为 254（十六进制 FE）；波形把 8 个字节合成一个数，元素 0 在最右边。
 
 \section{向量加法指令的执行过程}\label{sec:1-vadd}
-\subsection{从译码到提交}
+\subsection{流水线执行步骤}
 测试程序的核心是五条指令：
 \begin{Verbatim}
 vsetivli t0, 8, e8, m1, ta, ma    # 设置向量长度：8 个 8 位元素
@@ -172,7 +172,7 @@ vse8.v   v3, (a2)                 # 存回内存
 \caption{一条 \texttt{vadd.vv} 的执行步骤（正数用例）}\label{tab:s1-steps}
 \begin{tabular}{L{0.11\linewidth}L{0.44\linewidth}L{0.35\linewidth}}
 \toprule
-步骤 & 处理器做的事 & 波形或日志中的对应信息\\
+步骤 & 处理器内部操作 & 波形或日志中的对应信息\\
 \midrule
 译码 & 识别为向量整数加法；向量只占一个寄存器（LMUL=1），因此只产生一个微操作 & PC 为 \texttt{0x80000138}，机器字为 \texttt{0x021101d7}\\
 重命名 & 把 v1、v2 等源寄存器对应到物理寄存器，并给结果 v3 分配一个新的物理寄存器 & 目的物理寄存器号（见表~\ref{tab:s1-events}）\\
@@ -186,11 +186,11 @@ vse8.v   v3, (a2)                 # 存回内存
 
 香山有两个 \texttt{VIAluFix}，分别位于向量执行单元 VFEX0 和 VFEX2。本例的三条加法都由 VFEX2 执行，波形中的实例名为 \texttt{exus\_2}。
 
-\subsection{波形中的关键时刻}\label{sec:1-events}
+\subsection{关键时序事件}\label{sec:1-events}
 表~\ref{tab:s1-events} 汇总两次波形中三个关键时刻的周期。两次运行的程序版本不同，绝对周期也不同，但间隔完全一致：从输入到输出是 1 个周期，从输出到在提交接口上看到提交是 5 个周期。图~\ref{fig:S1-06} 把 10 月 9 日的数据画成时间线，图中的“拍”就是时钟周期。
 
 \begin{table}[!htbp]\centering\small
-\caption{三条 \texttt{vadd.vv} 的关键时刻（周期）}\label{tab:s1-events}
+\caption{三条 \texttt{vadd.vv} 的输入、输出与提交周期}\label{tab:s1-events}
 \begin{tabular}{lrrr@{\hspace{2em}}rrrcc}
 \toprule
 & \multicolumn{3}{c}{10 月 9 日} & \multicolumn{5}{c}{10 月 25 日}\\
@@ -210,14 +210,14 @@ vse8.v   v3, (a2)                 # 存回内存
 
 \reportfigure{S1-06}{三条 \texttt{vadd.vv} 的输入、输出与提交时间线}{6.2cm}{三类用例按指令身份关联执行端输入、结果输出和ROB提交。}{evidence/vadd-commit-events.csv与evidence/vector-fix-alu-events.csv；2026-10-09事件重绘。}
 
-\subsection{波形截图}
+\subsection{仿真波形}
 图~\ref{fig:S1-04} 是正数用例的 GTKWave 截图。(a) 的游标位于第 19,626 周期的输出，同时能看到三个时刻的位置；(b) 和 (c) 分别是第 19,625 周期的输入和第 19,631 周期的提交。图~\ref{fig:S1-05} 是另外两组的输出，低 64 位分别为 \texttt{F0F2F4F6F8FAFCFE} 和 \texttt{FEFE000000007F80}，与表~\ref{tab:s1-vadd-values} 一致。截图中的 ps 只是波形工具的显示单位，一个单位对应一个仿真周期。
 
 \reportfigure{S1-04}{正数用例的执行与提交波形}{16.0cm}{(a)输出事件及相关位置；(b)输入游标处信号值；(c)提交游标处信号值。}{用户上传的截图；2026-10-09波形，保留原始图并裁剪外部空白。}
 
 \reportfigure{S1-05}{负数与边界用例的输出波形}{10.0cm}{负数和溢出用例输出低64位分别为F0F2F4F6F8FAFCFE与FEFE000000007F80。}{用户上传msrdc\_yWBpPeYM8q.png与msrdc\_6cIzJ9aIVJ.png；同一2026-10-09波形。}
 
-\section{版本与记录位置}\label{sec:1-index}
+\section{版本信息与记录索引}\label{sec:1-index}
 \subsection{源码与工具版本}
 表~\ref{tab:s1-source-lock} 和表~\ref{tab:s1-tools} 列出 10 月 9 日部署时的源码和工具版本。10 月 25 日整核的源码提交为 \hash{34bae6d4acceac939f958199dae53c14bc1f6183}。
 
@@ -254,11 +254,11 @@ Verilator & 5.052 & GTKWave & 3.3.104\\
 \end{tabular}
 \end{table}
 
-\subsection{记录位置}
+\subsection{原始记录索引}
 表~\ref{tab:s1-evidence-index} 列出原始记录在仓库中的位置。记录中保存了仿真器、参考模型、测试程序和启动代码的 SHA-256，可以确认日志对应哪一份文件。完整波形体积较大，没有放入仓库；只保留所选信号的小文件可直接用 GTKWave 打开。
 
 \begin{table}[!htbp]\centering\small
-\caption{第一阶段的记录位置}\label{tab:s1-evidence-index}
+\caption{第一阶段原始记录索引}\label{tab:s1-evidence-index}
 \begin{tabular}{L{0.52\linewidth}L{0.38\linewidth}}
 \toprule
 位置 & 内容\\
@@ -273,18 +273,18 @@ Verilator & 5.052 & GTKWave & 3.3.104\\
 \end{table}
 
 \section{操作日志摘录}\label{sec:1-logs}
-\subsection{10 月 9 日：构建测试程序}
+\subsection{测试程序构建（10 月 9 日）}
 \VerbatimInput[firstline=5,lastline=17]{evidence/workload-build.log}
 \VerbatimInput[firstline=22,lastline=26]{evidence/workload-build.log}
 
-\subsection{10 月 9 日：首次成功运行}
+\subsection{首次成功运行（10 月 9 日）}
 \VerbatimInput{evidence/hello-vadd-summary.log}
 
-\subsection{10 月 25 日：不带波形的仿真器}
+\subsection{无波形仿真器运行（10 月 25 日）}
 \VerbatimInput{evidence/rendered/hello-vadd-production-20261025.txt}
 
-\subsection{10 月 25 日：带波形的仿真器}
+\subsection{带波形仿真器运行（10 月 25 日）}
 \VerbatimInput[firstline=11,lastline=21]{evidence/rendered/hello-vadd-trace-20261025.txt}
 
-\subsection{12 月 24 日：决赛版整核}
+\subsection{决赛版整核运行（12 月 24 日）}
 \VerbatimInput{evidence/final-20261224/hello.txt}
