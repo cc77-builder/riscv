@@ -34,7 +34,7 @@
 \subsection{实验条件}
 10 月 9 日的部署在一台 Ryzen 7 7840H 电脑上完成，内存约 27.7\,GiB；后两次运行在另一台 Core Ultra 7 255HX 电脑上完成。两台都使用 Windows 下的 WSL2（Ubuntu 22.04.5）。源码、程序和仿真参数相同时，仿真得到的周期数与使用哪台电脑无关。
 
-被测处理器为香山昆明湖 V2 的 MinimalConfig，即缩小了缓存和各类队列的精简配置，个人电脑也能编译和仿真整核。处理器为单核，向量寄存器长度 VLEN 为 128 位。仿真器使用单线程（\texttt{EMU\_THREADS=1}），波形格式为 FST，仿真内存为 128\,MB。源码、工具和产物的版本集中列在第~\ref{sec:1-index} 节。
+被测处理器为香山昆明湖 V2 的 MinimalConfig，即缩小了缓存和各类队列的精简配置，个人电脑也能编译和仿真整核。处理器为单核，向量寄存器长度 VLEN 为 128 位。仿真器使用单线程（\texttt{EMU\_THREADS=1}），波形格式为 FST，仿真内存为 128\,MB（只有首次失败的那次运行用了默认值）。源码、工具和产物的版本集中列在第~\ref{sec:1-index} 节。
 
 \section{部署与构建过程}\label{sec:1-deploy}
 \subsection{WSL2 环境配置}
@@ -49,7 +49,8 @@ swap=16GB
 \subsection{工具链安装}
 依赖源码固定到指定的提交，JDK、Verilator 等主要工具固定到指定的版本，其余系统软件包记录实际安装的版本。安装命令如下：
 \begin{Verbatim}
-# 1. 按固定版本取回 xs-env、NEMU、nexus-am、DRAMsim3 及其子模块
+# 1. 取回香山自身的子模块，再按固定版本取回 xs-env、NEMU、nexus-am、DRAMsim3
+git submodule update --init --recursive
 bash team/scripts/prepare-dependencies.sh
 
 # 2. 安装基础工具、LLVM 和 Mill
