@@ -19,14 +19,14 @@
 - **第二阶段**：指令定义、三个硬件方案的取舍、数据通路、接入流水线、加法器优化、功能验证和扩展能力。
 - **第三阶段**：NEMU 扩展与协同仿真、功能测试、波形、四项微基准、矩阵、语言模型首词、面积与时序。选拔赛版与决赛版用相同程序逐项对照，标准 RVV 以实测最快的写法为基准。
 
-第三阶段的数字来自 `flow/results/`；VFEX2 的综合结果和决赛版的错误检出日志在 `evidence/final-20261224/`。
+第三阶段的数字来自 `flow/results/`；VFEX2 的综合结果、依赖链的指令提交间隔和决赛版的错误检出日志在 `evidence/final-20261224/`。
 
 ## 编译
 
 **环境**
 
 - Python 3.9 或更新版本，只用标准库。
-- 完整的 TeX Live（推荐 2026），需要包含 `xelatex`、ctex，以及 Fandol、TeX Gyre、Latin Modern 字体，以及 fvextra、needspace、seqsplit、placeins 等常用宏包。安装 scheme-full 即可。
+- 完整的 TeX Live（推荐 2026），需要包含 `xelatex`、ctex，以及 Fandol、TeX Gyre、Latin Modern 字体，以及 fvextra、float、needspace、seqsplit、placeins 等常用宏包。安装 scheme-full 即可。
 - 所用字体都随 TeX Live 提供，不依赖 Windows 字体，Windows、Linux、macOS 都能编译。
 - 全部图片都是预先生成好的 PDF 或 PNG，编译时不需要 Inkscape，也不需要联网。
 

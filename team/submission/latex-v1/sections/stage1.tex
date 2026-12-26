@@ -10,7 +10,7 @@
 \toprule
 赛题要求 & 结果 & 位置\\
 \midrule
-环境部署验证 & 仿真器按规定格式输出 \texttt{hello xiangshan}、队伍标识和 IP 地址；三组向量加法全部正确，与参考模型逐条比对一致 & 第~\ref{sec:1-result} 节\\
+环境部署验证 & 仿真器按规定格式输出 \texttt{hello xiangshan}、队伍标识和 IP 地址；三组向量加法全部正确，与参考模型比对一致 & 第~\ref{sec:1-result} 节\\
 操作日志 & 记录安装、构建和运行的命令与结果，包括一次启动代码不一致导致的比对失败及其修复 & 第~\ref{sec:1-deploy}、\ref{sec:1-boot}、\ref{sec:1-logs} 节\\
 向量加法执行过程 & 说明 \texttt{vadd.vv} 从译码到提交的六个步骤，并用波形核对输入、输出和提交三个时刻；从进入执行单元到得出结果用 1 个周期 & 第~\ref{sec:1-vadd} 节\\
 \bottomrule
@@ -27,12 +27,14 @@
 \item \textbf{参考模型 NEMU}：用软件按指令语义逐条执行，不模拟流水线。
 \item \textbf{测试程序}：直接在处理器上运行，不依赖操作系统。
 \end{itemize}
-运行时，香山每提交一条指令，NEMU 也执行一条，DiffTest 随即比较两边的寄存器和控制状态，发现差异就停止并报告。因此两边必须从完全相同的启动代码和程序开始，否则一开始就会出现差异，第~\ref{sec:1-boot} 节就是这样一个例子。
+运行时，NEMU 按香山提交指令的顺序执行同样的指令。香山在一个周期内可能提交多条指令，DiffTest 在每组指令提交后比较两边的寄存器和控制状态，发现差异就停止并报告。因此两边必须从完全相同的启动代码和程序开始，否则一开始就会出现差异，第~\ref{sec:1-boot} 节就是这样一个例子。
 
 \reportfigure{S1-01}{第一阶段的构建流程与协同仿真框架}{9.6cm}{WSL2中三条编译链分别产生EMU、测试程序和NEMU参考库，差分运行时加载同一程序和启动代码。}{2026-10-09部署记录。}
 
 \subsection{实验条件}
-宿主机为 Ryzen 7 7840H，在 Windows 下的 WSL2（Ubuntu 22.04.5）中运行，可用内存约 27.7\,GiB。被测处理器为香山昆明湖 V2 的 MinimalConfig，即缩小了缓存和各类队列的精简配置，单核，向量寄存器长度 VLEN 为 128 位。仿真器使用单线程（\texttt{EMU\_THREADS=1}），波形格式为 FST，仿真内存为 128\,MB。源码、工具和产物的版本集中列在第~\ref{sec:1-index} 节。
+10 月 9 日的部署在一台 Ryzen 7 7840H 电脑上完成，内存约 27.7\,GiB；后两次运行在另一台 Core Ultra 7 255HX 电脑上完成。两台都使用 Windows 下的 WSL2（Ubuntu 22.04.5）。仿真结果由源码决定，与使用哪台电脑无关。
+
+被测处理器为香山昆明湖 V2 的 MinimalConfig，即缩小了缓存和各类队列的精简配置，个人电脑也能编译和仿真整核。处理器为单核，向量寄存器长度 VLEN 为 128 位。仿真器使用单线程（\texttt{EMU\_THREADS=1}），波形格式为 FST，仿真内存为 128\,MB。源码、工具和产物的版本集中列在第~\ref{sec:1-index} 节。
 
 \section{部署与构建过程}\label{sec:1-deploy}
 \subsection{WSL2 环境配置}
@@ -257,16 +259,16 @@ Verilator & 5.052 & GTKWave & 3.3.104\\
 \subsection{原始记录索引}
 表~\ref{tab:s1-evidence-index} 列出原始记录在仓库中的位置。记录中保存了仿真器、参考模型、测试程序和启动代码的 SHA-256，可以确认日志对应哪一份文件。完整波形体积较大，没有放入仓库；只保留所选信号的小文件可直接用 GTKWave 打开。
 
-\begin{table}[!htbp]\centering\small
+\begin{table}[H]\centering\small
 \caption{第一阶段原始记录索引}\label{tab:s1-evidence-index}
-\begin{tabular}{L{0.52\linewidth}L{0.38\linewidth}}
+\begin{tabular}{L{0.46\linewidth}L{0.46\linewidth}}
 \toprule
 位置 & 内容\\
 \midrule
 \fpath{team/workloads/hello-vadd/} & 测试程序源码\\
-\fpath{team/evidence/stage1-20261009/} & 10 月 9 日的工具版本、依赖提交号和波形事件\\
-\fpath{team/evidence/stage1-current-20261025/} & 10 月 25 日两次运行的命令、文件摘要、日志和波形事件\\
-\fpath{team/submission/latex-v1/evidence/} & 第~\ref{sec:1-logs} 节摘录的日志，以及 12 月 24 日决赛版的运行日志\\
+\fpath{team/evidence/stage1-20261009/} & 10 月 9 日的工具版本、源码版本和波形事件\\
+\fpath{team/evidence/stage1-current-20261025/} & 10 月 25 日两次运行的命令、日志和波形事件\\
+\fpath{team/submission/latex-v1/evidence/} & 第~\ref{sec:1-logs} 节摘录的日志，含决赛版的运行日志\\
 \fpath{team/docs/environment.md} & 环境部署说明\\
 \bottomrule
 \end{tabular}

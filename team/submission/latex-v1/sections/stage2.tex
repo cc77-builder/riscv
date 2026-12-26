@@ -144,7 +144,7 @@ word := Cat(Fill(33-width, sign), sum(width-2, 0))
 \end{Verbatim}
 
 \subsection{流水线时序}
-点积沿用乘法单元的两级流水线。图~\ref{fig:S2-TIME} 是三条互不依赖的点积：每个周期进入一条，各自在 2 个周期后得到结果，图中的“拍”就是时钟周期。
+点积沿用乘法单元的两级流水线。图~\ref{fig:S2-TIME} 是三条互不依赖的点积：每个周期进入一条，图中的“拍”就是时钟周期。点积 0 在第 0 拍输入，在第 2 拍输出，相差 2 个周期；最后一段“归约与写回”在输出的这一拍内完成，不需要再加一级寄存器。
 
 \reportfigure{S2-TIME}{三条独立点积指令的流水线时序}{4.7cm}{}{第2.4.3节。}
 
@@ -240,11 +240,11 @@ VFEX0 整体 & 选拔赛版 & 327,427.912 & 14,836 & $-0.659$\\
 \toprule
 层次 & 检查内容 & 结果\\
 \midrule
-形式验证 & 用 Yosys 的 SAT 求解器证明：三处新加法器与原来的加法等价；乘法切片的输出和下一周期状态与原设计等价；归约网络等于数学上的求和 & 全部证明成立；故意改错的对照电路都被检出\\
+形式验证 & 用 SAT 求解器证明：三处新加法器、乘法切片都与原设计等价；用多项式化简证明：归约网络等于数学上的求和 & 全部证明成立；故意改错的对照电路都被检出\\
 乘法阵列 & 8 个通道各自遍历全部 65,536 种 INT8 输入 & 524,288 次全部正确\\
 浮点乘加 & 逐周期比较改动前后三种浮点格式的结果和异常标志 & 196,621 个周期全部一致\\
 执行单元 & 对 VFEX0 发出全部字节组合、随机数据、非法配置和流水线冲刷，并与普通乘加指令混合 & 共 189,640 次操作，其中 7,681 次按要求冲刷，其余 181,959 次输出正确\\
-整核 & 在决赛版整核上运行，与参考模型逐条比较 & 22 个测试程序全部通过，见第三阶段\\
+整核 & 在决赛版整核上运行，与参考模型比对 & 22 个测试程序全部通过，见第三阶段\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -271,7 +271,7 @@ VFEX0 整体 & 选拔赛版 & 327,427.912 & 14,836 & $-0.659$\\
 INT8，8 项（dot8） & 16 & 19 & 已接入整核并完成测试\\
 INT8，16 项（dot16） & 16 & 20 & 已接入整核并完成测试\\
 INT16，8 项 & 32 & 35 & 独立模块通过 94 项定向输入和 10,000 项随机输入，未接入整核；结果使用低 64 位\\
-INT8，32 项（向量长 256 位） & 16 & 21 & 按公式推算，未实现\\
+INT8，32 项（向量长 256 位） & 16 & 21 & 独立归约模块已完成形式证明、仿真和综合，未接入整核\\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -286,14 +286,14 @@ INT8，32 项（向量长 256 位） & 16 & 21 & 按公式推算，未实现\\
 \toprule
 内容 & 位置\\
 \midrule
-指令规格 & \fpath{team/spec/vdot.md}\\
+早期规格（dot8） & \fpath{team/spec/vdot.md}\\
 归约网络与乘法切片 & \fpath{src/main/scala/xiangshan/backend/fu/wrapper/VDotMac.scala}\\
 乘法单元接入与合法性检查 & \fpath{src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala}\\
 乘法的最后一步加法 & \fpath{src/main/scala/xiangshan/backend/fu/wrapper/VDotSegmentAdder.scala}\\
 整数加法与浮点乘加的改动 & \fpath{flow/patches/yunsuan.patch}\\
 译码 & \fpath{src/main/scala/xiangshan/backend/decode/} 中的 \texttt{Instructions.scala} 和 \texttt{VecDecoder.scala}\\
 三类基础测试程序 & \fpath{flow/tests/basic/main.c}\\
-模块级验证记录 & \fpath{team/optimizations/o2/dot16/lab/} 中的 \cfile{共享乘法器.md}、\cfile{双进位路径.md} 和 \cfile{FMA归约.md}\\
+模块级验证记录 & \fpath{team/optimizations/o2/dot16/lab/} 中的 \cfile{共享乘法器.md}、\cfile{双进位路径.md}、\cfile{FMA归约.md} 和 \cfile{多位宽归约.md}\\
 复现步骤 & \fpath{flow/README.md}\\
 \bottomrule
 \end{tabular}

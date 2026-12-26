@@ -9,7 +9,7 @@ def env():
         c = cx[i]; f.mod(X[i], 7.4, W, 10, "white", s, u, gap=.7); f.line((c, 17.4), (c, 28.4)); [f.text(c + 2, 22.9 + (j - (len(tool) - 1) / 2) * 3.9, q, S, c=SUB, a="start") for j, q in enumerate(tool)]
         f.mod(X[i], 28.4, W, 10, k, d, e, gap=.7); f.line((c, 38.4), (c, 55.4))
     f.mod(X[0], 55.4, W, 11.4, b, "香山整核（DUT）", "单核，VLEN = 128"); f.mod(X[2], 55.4, W, 11.4, t, "NEMU（参考模型）", "独立的指令语义实现"); f.mod(61, 55.4, 38, 11.4, "white", "共同输入", "启动文件、程序镜像")
-    f.line((61, 61.1), (52, 61.1)); f.line((99, 61.1), (108, 61.1)); f.mod(56, 73.4, W, 11.4, p, "DiffTest", "逐条比较架构状态")
+    f.line((61, 61.1), (52, 61.1)); f.line((99, 61.1), (108, 61.1)); f.mod(56, 73.4, W, 11.4, p, "DiffTest", "比较架构状态")
     f.line((28, 66.8), (28, 79.1), (56, 79.1)); f.text(42, 76.6, "提交状态", S, c=SUB); f.line((104, 76), (124, 76), (124, 66.8), c=C[p][1], dash="1 .8"); f.text(114, 73.6, "推进", S, c=C[p][3]); f.line((140, 66.8), (140, 82), (104, 82)); f.text(122, 84.6, "对应状态", S, c=SUB)
     f.line((80, 84.8), (80, 90.6)); f.line((14, 66.8), (14, 94.1), (48, 94.1)); f.text(31, 91.6, "串口、波形", S, c=SUB); f.box(48, 90.6, 64, 7, "white", ("日志、波形、退出状态、文件校验值", S)); return f
 
@@ -19,7 +19,7 @@ def flow():
     f.grp(.2, .3, 31, 40.6, "panel", "环境准备", c=C[b][3]); f.grp(41, .3, 34, 40.6, "panel", "按序构建", c=C[b][3])
     for i, (y, s) in enumerate(zip(Y, ("配置 WSL2", "锁定仓库版本", "检查工具链"))): f.box(3, y, 25.4, h, "white", s); i and f.line((15.7, y - 2.8), (15.7, y))
     for i, (y, s, k) in enumerate(zip(Y, ("NEMU 参考库", "香山 EMU", "hello、vadd"), (t, b, "white"))): f.box(45, y, 26.4, h, k, s); i and f.line((58.2, y - 2.8), (58.2, y)); f.line((71.4, y + h / 2), (79.5, y + h / 2), head=False)
-    f.line((79.5, Y[0] + h / 2), (79.5, Y[2] + h / 2), head=False); f.dot(79.5, m, .45); f.line((31.2, m), (41, m)); f.line((79.5, m), (85, m)); f.mod(85, m - 8, 24, 16, p, "DiffTest", "逐条比较"); f.line((109, m), (113.5, m)); f.dia(125.5, m, 24, 16, "white", "通过？"); f.line((137.5, m), (143.6, m)); f.text(140.2, m - 2.8, "是", S, c=SUB)
+    f.line((79.5, Y[0] + h / 2), (79.5, Y[2] + h / 2), head=False); f.dot(79.5, m, .45); f.line((31.2, m), (41, m)); f.line((79.5, m), (85, m)); f.mod(85, m - 8, 24, 16, p, "DiffTest", "状态比较"); f.line((109, m), (113.5, m)); f.dia(125.5, m, 24, 16, "white", "通过？"); f.line((137.5, m), (143.6, m)); f.text(140.2, m - 2.8, "是", S, c=SUB)
     f.rect(143.6, m - 13, 16.2, 26, "white"); f.text(151.7, m - 9, "归档", T); f.poly([(145.6, m - 5.6), (157.8, m - 5.6)], c=SOFT, close=False); [f.text(151.7, m - 2 + i * 5, s, S, c=SUB) for i, s in enumerate(("日志", "波形", "校验值"))]
     for x, w, s, d, u, y0 in ((.2, 31, "核对路径与依赖", 9, 22.4, 40.9), (41, 34, "查看构建日志", 51, 65, 40.9), (85, 52.5, "定位首次差异", 125.5, 97, m + 8)):
         f.box(x, 55, w, 8.6, o, (s, T)); f.line((d, y0), (d, 55), c=C[o][1], dash="1 .8"); f.line((u, 55), (u, y0), c=C[o][1], dash="1 .8"); f.text(d - 1.4, 48, "失败", S, c=C[o][3], a="end"); f.text(u + 1.4, 48, "修正", S, c=C[o][3], a="start")
