@@ -51,8 +51,9 @@ def window():
     for a, b_, y, k, s in ((31, 170, 4.6, p, "instret 差 = 12"), (65, 136, 11.4, t, "cycle 差 = 136 − 65 = 71")):
         for u in (a, b_): f.line((x(u), y), (x(u), L[1] - 1), c=C[k][1], sw=.2, dash="1 .8", head=False, chk=False)
         f.line((x(a), y), (x(b_), y), c=C[k][3], tail=True); f.text((x(a) + x(b_)) / 2, y - 2.6, s, c=C[k][3])
-    for i in range(5): f.rect(x(103.5) - 5.6 + i * 2.3, L[2] - 1.5, 1.8, 3, o if i == 1 else "white", r=.2, solid=i == 1)
-    f.text(x(103.5), L[2] - 5, "被测 5 条指令", S); f.text((X + 158) / 2, Z + 7.6, "相对开始时刻的周期", S, c=SUB); q = 14; y = 63.4
+    f.rect(x(101) - .9, L[2] - .85, 1.8, 1.7, "white", r=.2)   # li 在第 101 周期退休，其余 4 条同在第 105 周期
+    for i in range(4): f.rect(x(105) - .9, L[2] - 3.93 + i * 2.05, 1.8, 1.7, "white" if i else o, r=.2, solid=i == 0)
+    f.text(x(103.5), L[2] - 6.6, "被测 5 条指令", S); f.text((X + 158) / 2, Z + 7.6, "相对开始时刻的周期", S, c=SUB); q = 14; y = 63.4
     for w, s, d in ((1.1, "fence", lambda q: f.rect(q, y - 1.9, 1.1, 3.8, "gray", r=.2, solid=True)), (1.9, "读计数器指令，实心为采样时刻", lambda q: f.circ(q + .9, y, .95, p, solid=True, sw=.3)), (1.8, "点积", lambda q: f.rect(q, y - 1.5, 1.8, 3, o, r=.2, solid=True)), (1.8, "其他被测指令", lambda q: f.rect(q, y - 1.5, 1.8, 3, "white", r=.2))): d(q); f.text(q + w + 1.6, y, s, S, c=SUB, a="start"); q += w + 9 + width(s, S)
     return f
 

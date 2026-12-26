@@ -27,7 +27,7 @@
 \item \textbf{参考模型 NEMU}：用软件按指令语义逐条执行，不模拟流水线。
 \item \textbf{测试程序}：直接在处理器上运行，不依赖操作系统。
 \end{itemize}
-运行时，NEMU 按香山提交指令的顺序执行同样的指令；读取外设等无法重复的操作，由 DiffTest 把香山的结果同步给 NEMU。香山在一个周期内可能提交多条指令，DiffTest 在每组指令提交后比较两边的寄存器和控制状态，发现差异就停止并报告。因此两边必须从完全相同的启动代码和程序开始，否则一开始就会出现差异，第~\ref{sec:1-boot} 节就是这样一个例子。
+运行时，NEMU 按香山提交指令的顺序执行同样的指令；读取外设和性能计数器等操作，由 DiffTest 把香山的结果直接同步给 NEMU。香山在一个周期内可能提交多条指令，DiffTest 在每组指令提交后比较两边的寄存器和控制状态，发现差异就停止并报告。因此两边必须从完全相同的启动代码和程序开始，否则一开始就会出现差异，第~\ref{sec:1-boot} 节就是这样一个例子。
 
 \reportfigure{S1-01}{第一阶段的构建流程与协同仿真框架}{9.6cm}{WSL2中三条编译链分别产生EMU、测试程序和NEMU参考库，差分运行时加载同一程序和启动代码。}{2026-10-09部署记录。}
 
@@ -86,7 +86,7 @@ bash team/scripts/stage1.sh emu
 TEAM_ID=your-team bash team/scripts/stage1.sh workload
 bash team/scripts/stage1.sh run
 \end{Verbatim}
-图~\ref{fig:S1-02} 是对应的流程。脚本保存每一步的日志和退出码，不覆盖已有记录；某一步失败时，查看日志并修正后，用 \texttt{TEAM\_EVIDENCE\_DIR} 指定新的记录目录，再从这一步继续。
+图~\ref{fig:S1-02} 是对应的流程。\texttt{stage1.sh} 保存每一步的日志和退出码，不覆盖已有记录；某一步失败时，查看日志并修正后换一个记录目录重试，做法见 \fpath{team/docs/stage1.md}。
 
 \reportfigure{S1-02}{环境部署与验证流程}{6.6cm}{依次完成环境准备、NEMU与EMU及程序构建、DiffTest运行和归档。}{2026-10-09部署记录与启动代码修复过程的流程重绘。}
 
@@ -257,7 +257,7 @@ Verilator & 5.052 & GTKWave & 3.3.104\\
 \end{table}
 
 \subsection{原始记录索引}
-表~\ref{tab:s1-evidence-index} 列出原始记录在仓库中的位置。记录中保存了仿真器、参考模型、测试程序和启动代码的 SHA-256，可以确认日志对应哪一份文件。完整波形体积较大，没有放入仓库；只保留所选信号的小文件可直接用 GTKWave 打开。
+表~\ref{tab:s1-evidence-index} 列出原始记录在仓库中的位置。10 月 25 日的记录保存了仿真器、参考模型、测试程序和启动代码的 SHA-256，可以确认日志对应哪一份文件。10 月的波形体积较大，没有放入仓库；提交材料中的 \texttt{vadd.vcd} 截取自决赛版的波形，可直接用 GTKWave 打开，周期编号与表~\ref{tab:s1-events} 不同。
 
 \begin{table}[H]\centering\small
 \caption{第一阶段原始记录索引}\label{tab:s1-evidence-index}

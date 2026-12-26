@@ -169,7 +169,7 @@ VL 由前面的 \texttt{vsetvli} 类指令产生，与向量数据一样经过�
 dot16 由构建选项 \texttt{VDOT\_DOT16} 控制。关闭后不会生成它的译码项和高 8 项的求和逻辑，该编码恢复为非法指令，处理器只保留赛题要求的 dot8。
 
 \subsection{合法性检查与异常}
-表~\ref{tab:s2-legal} 中的大部分条件在译码时就能判断。但 VL 可能由一条还没有执行完的指令产生，要到执行时才知道，所以由执行单元在输出级检查 VL，并一并复核其他条件。条件不满足时报告非法指令异常，并关闭向量寄存器的写使能：
+表~\ref{tab:s2-legal} 中的大部分条件在译码时就能判断。但 VL 可能由一条还没有执行完的指令产生，要到执行时才知道，所以由执行单元在输出级检查 VL，并一并复核 SEW、LMUL 等随指令传来的配置。条件不满足时报告非法指令异常，并关闭向量寄存器的写使能：
 \begin{Verbatim}
 private val bad = outVecCtrl.vill || outVecCtrl.vsew =/= VSew.e8 ||
   outVlmul =/= VLmul.m1 || !outVm || outVstart =/= 0.U ||

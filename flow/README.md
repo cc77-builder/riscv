@@ -1,6 +1,6 @@
 # 在一台新电脑上复现决赛版
 
-`flow/vdot` 是构建、测试、测量和出报告的唯一入口。它只用 Python 标准库，不含任何个人路径。所有产物写入 `work/`，仓库源码和子模块不会被改动。
+`flow/vdot` 是构建、测试、测量和出报告的唯一入口。它只用 Python 标准库，不含任何个人路径。构建和测试产物都写入 `work/`，仓库源码不会被改动；`setup` 会把子模块切换到仓库记录的提交，补丁只应用在导出的副本上。
 
 实测数字见 [results/RESULTS.md](results/RESULTS.md)，录屏步骤见 [录屏步骤.md](录屏步骤.md)。
 
@@ -57,9 +57,9 @@ flow/vdot run app
 flow/vdot report --check
 ```
 
-用一份全新的 Ubuntu 22.04 按以上步骤做过完整检查：功能测试、微基准和计算核共 56 条用例全部通过，41 项周期与仓库记录完全一致。测试部分用时约 1 小时 50 分（20 线程的笔记本，占用受限）。
+12 月 23 日至 24 日在一份全新的 Ubuntu 22.04 中按以上命令完整做过一遍（源码从本地镜像克隆，硬件源码和补丁与现在相同）：功能测试、微基准和计算核共 56 条用例全部通过，41 项周期与仓库记录完全一致。测试部分用时约 1 小时 50 分（20 线程的笔记本，占用受限）。
 
-运行可以随时中断。再次执行同一条命令时，已经通过且输入没有变化的用例会直接沿用。
+运行可以随时中断。再次执行同一条命令时，已经通过且仿真器、参考模型、程序镜像和启动代码都没有变化的用例会直接沿用；要强制重跑，加 `--fresh`。
 
 ## 命令
 
@@ -112,13 +112,13 @@ flow/
 work/                本机产物，不进版本库，可整体删除
 ```
 
-香山主体的硬件修改直接在 `src/`。Yunsuan 是第三方子模块，修改以补丁形式放在 `flow/patches/yunsuan.patch`，由 `build` 在导出的副本上应用。**因此不要在仓库根目录直接执行 `make emu`**，那样会缺少 Yunsuan 的修改而编译失败。
+香山主体的硬件修改直接在 `src/`。Yunsuan 是第三方子模块，修改以补丁形式放在 `flow/patches/yunsuan.patch`，由 `build` 在导出的副本上应用。**因此不要在仓库根目录直接执行 `make emu`**，那样不会应用对 Yunsuan 的修改，也不会采用决赛版的配置，得到的不是决赛版。
 
 ## 扩展
 
-- **增加硬件变体**：在 `config.json` 的 `cores` 加一项，写明编译开关、补丁和参考模型。改了 `src/` 后直接 `build` 即可，会重新导出工作区内容。
-- **增加测试程序**：准备一个 `image.bin` 和它应当打印的 `expected.txt`，打包放进 `guests/`，在 `index.json` 登记摘要，再到 `config.json` 的 `suites` 加一项，`kind` 写 `golden`。
-- **控制占用**：默认最多使用 80% 的 CPU 和内存，并以低优先级运行。设置 `VDOT_SHARE=0.5` 可以再减，也可以用 `--jobs` 直接指定并行数。整核编译在生成 Verilog 时有约 13 GB 的瞬时内存高峰，这一步不受并行数控制。
+- **增加硬件变体**：在 `config.json` 的 `cores` 加一项，写明编译开关、补丁和参考模型。改了 `src/` 后直接 `build` 即可，会重新导出工作区内容；新增的文件要先 `git add`。
+- **增加测试程序**：参照 `guests/basic.tar.xz`，每个用例一个子目录，里面放 `image.bin` 和它应当打印的 `expected.txt`，打包放进 `guests/` 并在 `index.json` 登记摘要，再到 `config.json` 的 `suites` 加一项，写明 `kind`（填 `golden`）、`guest` 和 `cases`。只改 `expected.txt` 时要用 `--fresh` 重跑。
+- **控制占用**：默认按 80% 的 CPU 和内存安排并行任务数，并以低优先级运行。设置 `VDOT_SHARE=0.5` 可以再减，也可以用 `--jobs` 直接指定并行数。整核编译在生成 Verilog 时有约 13 GB 的瞬时内存高峰，这一步不受并行数控制。
 - **换工作目录**：设置环境变量 `VDOT_WORK`。
 - **用自己的工具**：不加 `--tools`，设置好 `JAVA_HOME`、`CHISEL_FIRTOOL_PATH`、`VERILATOR_ROOT` 和 `PATH`。
 
@@ -138,7 +138,7 @@ sv2v 用 [v0.0.13](https://github.com/zachjs/sv2v/releases/download/v0.0.13/sv2v
 
 | 现象 | 处理 |
 |---|---|
-| 编译整核要几个小时 | Verilator 在用 g++。执行 `flow/vdot doctor` 查看，再用 `flow/vdot setup --tools` 重装 |
+| 编译整核要几个小时 | 先执行 `flow/vdot doctor`。Verilator 在用 g++ 时，用 `flow/vdot setup --tools` 重装；已经是 clang++ 时，多半是内存不足、并行任务数少，实测 3 个并行任务用了 154 分钟 |
 | 编译被系统终止 | 内存不足。关掉其他程序，或用 `build --jobs 2` |
 | `setup` 下载中断 | 重新执行，已完成的部分不会重来 |
 | 需要代理 | 设置 `https_proxy`，git 和下载都会使用；mill 需要另设 `JAVA_TOOL_OPTIONS=-Dhttps.proxyHost=… -Dhttps.proxyPort=…` |
