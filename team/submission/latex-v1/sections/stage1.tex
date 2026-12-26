@@ -112,7 +112,7 @@ bash team/scripts/stage1.sh run
 \reportfigure{S1-07}{修复前后的启动代码与比较结果}{9.9cm}{首次差异位于PC 0x10000004、instrCnt=2。共用启动代码由三条机器指令组成，图中0--3、4--7和8--11为文件字节偏移。}{2026-10-09原始失败和恢复日志、boot-flash-disassembly.txt、hello-vadd-summary.log。}
 
 \section{运行结果}\label{sec:1-result}
-\subsection{环境部署验证输出}
+\subsection{部署验证输出}
 赛题要求输出 \texttt{hello xiangshan, I am xxx, IP address}。10 月 25 日的实际输出如下，IP 地址取自构建程序的主机：
 \begin{Verbatim}
 hello xiangshan, I am LiZufan001, IP address=172.27.184.54
@@ -172,7 +172,7 @@ vse8.v   v3, (a2)                 # 存回内存
 \caption{一条 \texttt{vadd.vv} 的执行步骤（正数用例）}\label{tab:s1-steps}
 \begin{tabular}{L{0.11\linewidth}L{0.44\linewidth}L{0.35\linewidth}}
 \toprule
-步骤 & 处理器内部操作 & 波形或日志中的对应信息\\
+步骤 & 处理器中的操作 & 波形或日志中的对应信息\\
 \midrule
 译码 & 识别为向量整数加法；向量只占一个寄存器（LMUL=1），因此只产生一个微操作 & PC 为 \texttt{0x80000138}，机器字为 \texttt{0x021101d7}\\
 重命名 & 把 v1、v2 等源寄存器对应到物理寄存器，并给结果 v3 分配一个新的物理寄存器 & 目的物理寄存器号（见表~\ref{tab:s1-events}）\\
@@ -186,7 +186,7 @@ vse8.v   v3, (a2)                 # 存回内存
 
 香山有两个 \texttt{VIAluFix}，分别位于向量执行单元 VFEX0 和 VFEX2。本例的三条加法都由 VFEX2 执行，波形中的实例名为 \texttt{exus\_2}。
 
-\subsection{关键时序事件}\label{sec:1-events}
+\subsection{波形中的关键时刻}\label{sec:1-events}
 表~\ref{tab:s1-events} 汇总两次波形中三个关键时刻的周期。两次运行的程序版本不同，绝对周期也不同，但间隔完全一致：从输入到输出是 1 个周期，从输出到在提交接口上看到提交是 5 个周期。图~\ref{fig:S1-06} 把 10 月 9 日的数据画成时间线，图中的“拍”就是时钟周期。
 
 \begin{table}[!htbp]\centering\small

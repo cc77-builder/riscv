@@ -22,7 +22,7 @@
 
 \textbf{乘积。}两行 \texttt{fullProducts} 分别是低、高两个乘法切片，每行包含 8 个 16 位乘积。低切片从右到左为 \texttt{0001}、\texttt{0004}、\texttt{0009}，直到 \texttt{0040}，正是 1 至 8 的平方。测试程序在源寄存器高半部分填入 \texttt{0xA5}（即 $-91$），所以高切片算出的乘积都是 \texttt{0x2059}（即 8281）；最终结果仍为 \texttt{0xCC}（204），说明 dot8 没有计入这 8 项。图~\ref{fig:S3-WAVE-DOT16} 中，dot16 的高切片是 9 至 16 的平方，全部计入，结果为 \texttt{0x5D8}（1496）。
 
-\textbf{指令身份核对。}dot8 提交时的机器字为 \texttt{0x0294050b}，PC 为 \texttt{0x8000043a}，与反汇编一致；重排序缓冲区（ROB）编号和物理目的寄存器号也与乘法单元输出时一致，结果写入 v10。dot16 的机器字为 \texttt{0x0e94050b}，用同样的方法核对。
+\textbf{确认是同一条指令。}dot8 提交时的机器字为 \texttt{0x0294050b}，PC 为 \texttt{0x8000043a}，与反汇编一致；重排序缓冲区（ROB）编号和物理目的寄存器号也与乘法单元输出时一致，结果写入 v10。dot16 的机器字为 \texttt{0x0e94050b}，用同样的方法核对。
 
 \reportfigure{S3-WAVE-DOT16}{dot16 从输入到提交的整核波形}{8.2cm}{信号与上图相同。}{final-wave变体运行basic/dot16，flow/results/wave/basic-dot16.vcd。}
 
