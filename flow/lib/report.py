@@ -148,7 +148,7 @@ def markdown(cores, c, area):
             lines += [f"**{s['core']} 失败用例：**" + "、".join(s["failed"]), ""]
     have = [s for s in cores if s["micro"]]
     if have:
-        lines += ["## 规定微基准", "", "每格为 3 组数据 × 4 个正式窗口的平均周期。", ""]
+        lines += ["## 四项微基准", "", "每格为 3 组数据 × 4 个正式窗口的平均周期。", ""]
         rows = []
         for sc in dict.fromkeys(k.split("/")[0] for s in have for k in s["micro"]):
             for s in have:

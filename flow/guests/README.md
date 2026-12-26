@@ -5,7 +5,7 @@
 | 文件 | 内容 |
 |---|---|
 | `basic` | 三类基础测试，源码在 [../tests/basic/](../tests/basic) |
-| `micro` | 规定微基准及其功能检查 |
+| `micro` | 四项微基准及其功能检查 |
 | `exceptions`、`mixed`、`vecmix` | 算术边界与非法配置、混合指令、标准 RVV 随机回归 |
 | `c8`、`stream`、`gemv`、`ports` | 8×32 矩阵、流式点积、真实权重矩阵、端口混跑 |
 | `llm-dot8`、`llm-dot16` | TinyStories 15M 首词，只用规定指令和加入 dot16 扩展各一份 |
