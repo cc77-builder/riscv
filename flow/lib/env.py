@@ -110,19 +110,24 @@ def doctor():
     row("通过" if mem >= 15 else "提示", "内存", f"{mem:.1f} GB，编译整核建议至少 16 GB（含交换区 20 GB）")
     WORK.mkdir(parents=True, exist_ok=True)
     free = shutil.disk_usage(WORK).free / 2**30
-    row("通过" if free > 25 else "不符", "磁盘", f"{tidy(WORK)} 可用 {free:.0f} GB，至少需要 25 GB")
+    row("通过" if free > 25 else "提示", "磁盘", f"{tidy(WORK)} 可用 {free:.0f} GB，第一次编译前至少需要 25 GB")
     row("通过", "CPU", f"默认使用 {cpus()} 个线程（80%，用 VDOT_SHARE 调整）")
     if str(WORK).startswith("/mnt/"):
         row("提示", "文件系统", "工作目录在 Windows 盘上，编译会很慢；请放到 WSL 的 home 目录")
     print("依赖源码")
     missing = [m for m in c["submodules"] if not any((ROOT / m).iterdir())] if all((ROOT / m).is_dir() for m in c["submodules"]) else c["submodules"]
     row("通过" if not missing else "缺少", "子模块", "齐全" if not missing else "flow/vdot setup")
+    lack = ["子模块"] if missing else []
     for name in ("NEMU", "nexus-am"):
         ok = (DEPS / name / ".git").exists()
         row("通过" if ok else "缺少", name, tidy(DEPS / name) if ok else "flow/vdot setup")
+        lack += [] if ok else [name]
+    if lack:
+        print("\n缺少依赖源码：" + "、".join(lack) + "，执行 flow/vdot setup 下载")
     if bad:
         print("\n缺少或版本不符：" + "、".join(bad))
         print("系统软件包：sudo bash flow/install-packages.sh ；其余工具：flow/vdot setup --tools")
+    if bad or lack:
         return 1
     print("\n环境检查通过")
     return 0
