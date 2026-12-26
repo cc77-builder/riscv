@@ -1,0 +1,162 @@
+{
+  "status": "PASS",
+  "token": 1,
+  "position": 0,
+  "metric": "RV64 architectural stack pointer change at each committed guest instruction within an unmodified segmented ELF",
+  "cases": {
+    "consumer_dot16_quantize_cache": {
+      "build": "forward-segments-02",
+      "elf": "4f3ab2a469653c2f9dd1bb4ea9155284f0bc625cd132c2b01f63c0bcb31817bf",
+      "static_consumer_frame_bytes": 544,
+      "activation_callsites": [],
+      "full_peak_bytes": 2352,
+      "full_low_sp_instruction": "0x80005d74",
+      "full_low_symbol": "route_matmul",
+      "per_layer_peak_bytes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "classifier_peak_bytes": 1472,
+      "classifier_absolute_peak_bytes": 2352,
+      "full_forward_entry_sp": "0x85281f50",
+      "activation_start_sp": "0x85281be0",
+      "grouped_calls": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ordinary_calls": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "consumer_vector_fused_nq": {
+      "build": "forward-segments-02",
+      "elf": "4f3ab2a469653c2f9dd1bb4ea9155284f0bc625cd132c2b01f63c0bcb31817bf",
+      "static_consumer_frame_bytes": 688,
+      "activation_callsites": [
+        "8000c2b0:\td54080e7          \tjalr\t-684(ra) # 80001000 <research_activate_quant32>"
+      ],
+      "full_peak_bytes": 2496,
+      "full_low_sp_instruction": "0x80005d74",
+      "full_low_symbol": "route_matmul",
+      "per_layer_peak_bytes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "classifier_peak_bytes": 1472,
+      "classifier_absolute_peak_bytes": 2496,
+      "full_forward_entry_sp": "0x85281f50",
+      "activation_start_sp": "0x85281b50",
+      "grouped_calls": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+      ],
+      "ordinary_calls": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    },
+    "consumer_packed_nq": {
+      "build": "fusion-combo-segments-01",
+      "elf": "734d38e3c108d6fd4b5fd447dc0eade21b724ea6cdb7fef7a04f2377af45abbe",
+      "static_consumer_frame_bytes": 544,
+      "activation_callsites": [],
+      "full_peak_bytes": 2352,
+      "full_low_sp_instruction": "0x8000cea0",
+      "full_low_symbol": "route_packed",
+      "per_layer_peak_bytes": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "classifier_peak_bytes": 1472,
+      "classifier_absolute_peak_bytes": 2352,
+      "full_forward_entry_sp": "0x85283f50",
+      "activation_start_sp": "0x85283be0",
+      "grouped_calls": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ordinary_calls": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ]
+    },
+    "consumer_packed_vector_fused_nq": {
+      "build": "fusion-combo-segments-01",
+      "elf": "734d38e3c108d6fd4b5fd447dc0eade21b724ea6cdb7fef7a04f2377af45abbe",
+      "static_consumer_frame_bytes": 544,
+      "activation_callsites": [
+        "8000f13c:\t83c080e7          \tjalr\t-1988(ra) # 80005974 <research_swiglu_vector>"
+      ],
+      "full_peak_bytes": 2352,
+      "full_low_sp_instruction": "0x8000cea0",
+      "full_low_symbol": "route_packed",
+      "per_layer_peak_bytes": [
+        240,
+        240,
+        240,
+        240,
+        240,
+        240
+      ],
+      "classifier_peak_bytes": 1472,
+      "classifier_absolute_peak_bytes": 2352,
+      "full_forward_entry_sp": "0x85283f50",
+      "activation_start_sp": "0x85283be0",
+      "grouped_calls": [
+        24,
+        24,
+        24,
+        24,
+        24,
+        24
+      ],
+      "ordinary_calls": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "archive": "forward-stack01.zip",
+  "sha256": "c4ce97873b802e07344caa6086a0a4ec962b4e4b2effc75a69ff275fa601548e"
+}

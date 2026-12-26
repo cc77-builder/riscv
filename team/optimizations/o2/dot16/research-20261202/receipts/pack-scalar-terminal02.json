@@ -1,0 +1,55 @@
+{
+  "archive": "pack-scalar-terminal02.zip",
+  "archive_sha256": "16a6337db974efb6452abb6e5027b9c8394ebbf40f6511489c7263c0edf253d4",
+  "members": 10,
+  "hardware": {
+    "f149": "f14918658fcd2f19c9fb6c1d493025d98f727ac985ea73129edc58270fa6977d",
+    "reference.so": "cc768488944941d59442727a96e0a19206e24872dcefed0052cf6cb3694a3fae",
+    "boot.bin": "a3360212cf7bb784119c1719c9258362f8567803601b2359aee2c104864fa994"
+  },
+  "cases": {
+    "pack_scalar": {
+      "run": "/home/lizufan/vdot-research-20261202/pack-target-01-pack_scalar",
+      "reference_run": "/home/lizufan/vdot-research-20261202/ref-pack-01-pack_scalar",
+      "common_elf": "d597821c5c17c020bf0e70df6ff0cf58dfc6ff9836f101ea03c1a40d71559e2c",
+      "common_image": "575762c7a5ddffafd651c434ad1491aedb86f6b6b0bfa293531f53581832f7b3",
+      "target_image": "a8029e39377d6f467a54c2ed3b9305adf13cdcb1404b26c82148bfa98a42d7d7",
+      "method": "pack_scalar",
+      "validation": {
+        "method": "pack_scalar",
+        "reference_guest": "b1e03b5bc5bb1c678880f06a5008645a6403dbc9f04e44d2935409889766dc46",
+        "reference_sha256": "cc768488944941d59442727a96e0a19206e24872dcefed0052cf6cb3694a3fae",
+        "exit_code": 0,
+        "rows": [
+          {
+            "k": 288,
+            "panels": 172,
+            "cycles": 9215811,
+            "instret": 13522908
+          },
+          {
+            "k": 768,
+            "panels": 6,
+            "cycles": 788508,
+            "instret": 1255987
+          }
+        ],
+        "bind": [
+          {
+            "cycles": 1439,
+            "instret": 1398
+          }
+        ],
+        "status": "PASS"
+      },
+      "terminal": "PACKING_PASS bytes=1949184",
+      "stdout_sha256": "8696f7167e6df2998aff27444ef45363a5d52f7c7c3fa3445d8dad64c02fca62",
+      "core_retired": 16491987,
+      "core_cycles": 13532549,
+      "scale_bytes": 1949184,
+      "comparison_words_u64": 243648,
+      "transform_cycles": 10004319,
+      "transform_retired": 14778895
+    }
+  }
+}

@@ -1,0 +1,296 @@
+{
+  "metric": "RV64 NEMU retired instructions",
+  "model": {
+    "anchor": 27869,
+    "rows": 32000,
+    "embedding_coordinates": 9216000,
+    "inner_bytes": 17557696,
+    "outer_bytes": 17686208,
+    "overhead": 128512,
+    "permutation_each": 64000,
+    "radii_bytes": 448,
+    "weight_sha256": "c156fdab422ec63dd1a819edbd51b67f53bba112ce089c89b0c011611abca599",
+    "container_sha256": "55c403e8951f32f3568e0005b6132655e724993228961294d6536cda09654f7d"
+  },
+  "weights_source": "https://huggingface.co/karpathy/tinyllamas/blob/58e1696980dcbdf80b2dfe876819104a174f5e78/stories15M.bin",
+  "comparisons": {
+    "1": {
+      "ordinary": 3019800,
+      "sorted": 1985212,
+      "pct": 34.260149678786675,
+      "ordinary_with_bind": 3021670,
+      "sorted_with_bind": 2277545,
+      "pct_with_bind": 24.626282817117684
+    },
+    "5": {
+      "ordinary": 15116945,
+      "sorted": 9959632,
+      "pct": 34.11610613123221,
+      "ordinary_with_bind": 15118815,
+      "sorted_with_bind": 10251965,
+      "pct_with_bind": 32.19068425666959
+    }
+  },
+  "trials": {
+    "ordinary_dense": {
+      "trap": "good_trap",
+      "code": 0,
+      "image_sha256": "3451726861e98cf7372fbeb605762ec6424a37c087db1008e32f1e3f920734b2",
+      "bind": 1870,
+      "forward": [
+        3019800,
+        3008284,
+        3024385,
+        3024421,
+        3040055
+      ],
+      "flags": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "winner": [
+        9038,
+        29891,
+        2501,
+        9038,
+        29891
+      ],
+      "score_bits": [
+        1095010036,
+        1091074446,
+        1103766907,
+        1095071573,
+        1091237060
+      ],
+      "scored_rows": [
+        32000,
+        32000,
+        32000,
+        32000,
+        32000
+      ],
+      "compared_stream": 835852
+    },
+    "sorted_dense": {
+      "trap": "good_trap",
+      "code": 0,
+      "image_sha256": "609be7da2aedb7997b6ad6405fe45bdbfa3a58aedd00bbb974885d1a9705242c",
+      "bind": 292333,
+      "forward": [
+        3115819,
+        3104295,
+        3120404,
+        3120438,
+        3136074
+      ],
+      "flags": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "winner": [
+        9038,
+        29891,
+        2501,
+        9038,
+        29891
+      ],
+      "score_bits": [
+        1095010036,
+        1091074446,
+        1103766907,
+        1095071573,
+        1091237060
+      ],
+      "scored_rows": [
+        32000,
+        32000,
+        32000,
+        32000,
+        32000
+      ],
+      "compared_stream": 835852
+    },
+    "sorted_bound": {
+      "trap": "good_trap",
+      "code": 0,
+      "image_sha256": "28c6ffd719edcddd7c88742cae49392d3f81100e01fa14f9ea002b731ee30c81",
+      "bind": 292333,
+      "forward": [
+        1985212,
+        2004972,
+        1942866,
+        1989831,
+        2036751
+      ],
+      "flags": [
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "winner": [
+        9038,
+        29891,
+        2501,
+        9038,
+        29891
+      ],
+      "score_bits": [
+        1095010036,
+        1091074446,
+        1103766907,
+        1095071573,
+        1091237060
+      ],
+      "scored_rows": [
+        10944,
+        11520,
+        10080,
+        10944,
+        11520
+      ],
+      "compared_stream": 835852
+    },
+    "corrupt_winner": {
+      "trap": "bad_trap",
+      "code": 5,
+      "image_sha256": "725fbe3ad21ec5e7f149e87d72f9078cbb77b657d7edb70a3fae1f4c904c08c6",
+      "bind": 292333,
+      "forward": [
+        1985212,
+        0,
+        0,
+        0,
+        0
+      ],
+      "flags": [
+        1,
+        0,
+        0,
+        0,
+        0
+      ],
+      "winner": [
+        9038,
+        0,
+        0,
+        0,
+        0
+      ],
+      "score_bits": [
+        1095010036,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scored_rows": [
+        10944,
+        0,
+        0,
+        0,
+        0
+      ],
+      "compared_stream": 0
+    },
+    "corrupt_inverse": {
+      "trap": "bad_trap",
+      "code": 2,
+      "image_sha256": "fe401be5f1581fedaa1d0ff550f72d93d318f0b3c29946952179c7a0842395ca",
+      "bind": 141329,
+      "forward": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "flags": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "winner": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "score_bits": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "scored_rows": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "compared_stream": 0
+    },
+    "first_dense": {
+      "trap": "good_trap",
+      "code": 0,
+      "image_sha256": "04352475137ac82e2e691f172e54ee2a92d93c36f1344de9d15c6b0718ce4d0f",
+      "bind": 1870,
+      "forward": [
+        3019800
+      ],
+      "flags": [
+        1
+      ],
+      "winner": [
+        9038
+      ],
+      "score_bits": [
+        1095010036
+      ],
+      "scored_rows": [
+        32000
+      ],
+      "compared_stream": 156092,
+      "native_uart_image_sha256": "13211421d5284dedda083989590896f82aeee36d40e8439018a7abda0ecb3383"
+    },
+    "first_bound": {
+      "trap": "good_trap",
+      "code": 0,
+      "image_sha256": "f6789c5b3b4df3174e71e8143ba0e982e3c58ae0c1ae51f1c71290e0034557ea",
+      "bind": 292333,
+      "forward": [
+        1985212
+      ],
+      "flags": [
+        1
+      ],
+      "winner": [
+        9038
+      ],
+      "score_bits": [
+        1095010036
+      ],
+      "scored_rows": [
+        10944
+      ],
+      "compared_stream": 156092,
+      "native_uart_image_sha256": "b6ea553aa15c53d93752bed52e51fe3fedd82a4c6f0593f3b3a0e41fabc961e8"
+    }
+  },
+  "elf": "6cde2b780e829b1c83e9d94aa36d912f0462f34d75f8d2ba6eda5caac0ba7f96",
+  "reference_gold_sha256": "041c8acfc7785b6bcabe8040dfb53a306b22d3ae27f95ef035179d61526c2069",
+  "archive": "trained-anchor-forward01.zip",
+  "archive_sha256": "1080c3044cf0af4b0b24a45964fe61b5c8a1f08dd3e1fa9c592a719944d3ea49"
+}

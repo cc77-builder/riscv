@@ -8,12 +8,33 @@ import campaign
 import check
 
 
+def validate_inventory(images, variant):
+    expected = {(suite, dataset, shard): shards
+                for suite, dataset, shards in [('smoke', 0, 1), ('functional', 0, 3)]
+                + [('performance', dataset, 4) for dataset in range(3)]
+                for shard in range(shards)}
+    check.require(len(images) == len(expected), 'incomplete image inventory')
+    seen, paths = set(), set()
+    for item in images:
+        key = (item['suite'], item['dataset'], item['shard'])
+        check.require(key in expected and key not in seen, 'duplicate/unknown image')
+        seen.add(key)
+        name = f'{key[0]}-d{key[1]}-s{key[2]:02d}'
+        check.require(item['name'] == name and item['replays'] == 1, 'image name/replay binding mismatch')
+        path = Path(item['path']).resolve()
+        check.require(path not in paths, 'duplicate image path')
+        paths.add(path)
+        manifest = json.loads((path/'data/manifest.json').read_text())
+        check.require(manifest['variant'] == variant, 'image variant binding mismatch')
+        check.require((manifest['suite'], manifest['dataset'], manifest['shard']) == key
+                      and manifest['shards'] == expected[key], 'image manifest binding mismatch')
+        check.require(manifest.get('shared_stream') is True, 'shared input contract missing')
+
+
 def main(a):
     a.output.mkdir(parents=True,exist_ok=False)
     images=json.loads((a.images/'images.json').read_text())['images']
-    for item in images:
-        manifest=json.loads((Path(item['path'])/'data/manifest.json').read_text())
-        check.require(manifest['variant']==a.variant,'image variant binding mismatch')
+    validate_inventory(images, a.variant)
     state={'variant':a.variant,'status':'RUNNING','stages':[], 'started':campaign.now()}
     campaign.save(a.output/'state.json',state)
     all_samples=[]

@@ -1,0 +1,113 @@
+{
+  "status": "PASS",
+  "boundary": "VDotElastic source modules from full-core builds, two-state functional logic",
+  "ports": 81,
+  "input_ports": 60,
+  "output_ports": 21,
+  "output_bits": 727,
+  "sources": {
+    "f149": {
+      "inputs": {
+        "VDotProducts.sv": {
+          "bytes": 3861,
+          "sha256": "b9c7706dcc22195d091e8e2bd823ecf9f2cc2c66a7a1bcb920eeaeaabf3ffaab"
+        },
+        "VDotReduce.sv": {
+          "bytes": 3749,
+          "sha256": "f920f21bd313c451b410602333b70a67c72207da5b3f647dc2eea04339deadca"
+        },
+        "VDotElastic.sv": {
+          "bytes": 38120,
+          "sha256": "6d46d19826f474156360c645198b3aae86f4c2d37031b7689305bfbe080e7ee9"
+        }
+      },
+      "archive_sha256": "148f190d2a9ae5760a893247055f1b7e9b055637196ac056bf71b9512becfd45",
+      "netlist_log": "be764876d2ce02fe037f1024d1862c83ae1249f644e135c4daea4a891af48668",
+      "async_reset_flops": {
+        "pValid": "zero",
+        "rValid": "zero"
+      }
+    },
+    "prefix": {
+      "inputs": {
+        "VDotCarrySaveRows.sv": {
+          "bytes": 108563,
+          "sha256": "68227036423ff34235b275546dc7d2341fb5e890857e1b9098f4bc070f9545f6"
+        },
+        "VDotPrefixFinish20.sv": {
+          "bytes": 1486,
+          "sha256": "3ce276e8ea48a36ebbb77e6251d1607c39cc6e7a7b988a38e5cb9a563f4afe5a"
+        },
+        "VDotElastic.sv": {
+          "bytes": 34479,
+          "sha256": "372e4eff4e67715bbf959ea0d2dbabfcb28330c8f7556e3797cabbc17131fe5a"
+        }
+      },
+      "archive_sha256": "2349b27a4f5ef7ad8cba3dd451e6fb49adcb7c1a5733b43f7b1810a9043829f8",
+      "netlist_log": "c7e76b72ba91b76c23995ffa902b55781985dbe0c02633d5c286b6426f013790",
+      "async_reset_flops": {
+        "pValid": "zero",
+        "rValid": "zero"
+      }
+    }
+  },
+  "core_emulators": {
+    "f149": "f14918658fcd2f19c9fb6c1d493025d98f727ac985ea73129edc58270fa6977d",
+    "prefix": "6387d998c3f715a9ced1f44c4410f0f29f76780a96ec15c1830c8828ded6f887"
+  },
+  "reset": "Arbitrary clock edges, asynchronous reset assertions and deassertions, including reset pulses without any rising clock",
+  "sources_for_prefix_arithmetic": {
+    "source_git": "102402089ca063fd2e4b59d374505236e78dca08:team/optimizations/o2/dot16/rtl-integration/cost/signed8/prefix/raw.zip",
+    "archive_sha256": "a711b159fdc6e92805f8c4760ee7d72fd1382691c8c797809382b8572391b0ab",
+    "csa_compressors": [
+      477,
+      17
+    ],
+    "original_prefix_proof_log": "8bdf0e29bf5354a0f2e9cf263c6183b237b066315df98d2e554b52a36e732916",
+    "leaf_bindings": {
+      "VDotCarrySaveRows": {
+        "source": "68227036423ff34235b275546dc7d2341fb5e890857e1b9098f4bc070f9545f6",
+        "converted": "908dd6d93dd02d0195624107eaf1aeb35a24a97524155be38573d8e0867fadf4",
+        "log": "2f3d11e0c2cc6768f13cc041a298d559000a7e8980ff97fa4f843f18aea8e6c0"
+      },
+      "VDotPrefixFinish20": {
+        "source": "3ce276e8ea48a36ebbb77e6251d1607c39cc6e7a7b988a38e5cb9a563f4afe5a",
+        "converted": "dd6f0a84a267814449d202a0f1940a00239fdd6ab7bf44ad0b804ed73cbddcbf",
+        "log": "16259493dfb3c0211dbf0d5311d85e0295e3183e6a98c5adb7ba6ff898152ece"
+      }
+    },
+    "row_top_bits": [
+      1,
+      0
+    ],
+    "signed19_pair_range": [
+      -262144,
+      262142
+    ],
+    "signed_dot8_range": [
+      -130048,
+      131072
+    ],
+    "signed_dot16_range": [
+      -260096,
+      262144
+    ]
+  },
+  "metadata_fields_per_stage": 49,
+  "induction_log_sha256": "d8df250542d05e32ce1270ab536eb1bb8952b5814686a027ebcbef69229a53e6",
+  "synchronous_reset_fault_log_sha256": "f71a4a743b44c184a83c255bb8cd507b9bdd67e250f381cda011a58688fab09e",
+  "counterexample_sha256": "a20fef0ce5042bc972dcef3ac8827b5683f6565e8b885ad870a1c0c6ee1caae1",
+  "raw": "/home/lizufan/vdot-research-20261202/fullcore-dot-proof-02",
+  "archive": "/home/lizufan/vdot-research-20261202/fullcore-dot-proof-evidence-02.zip",
+  "archive_sha256": "1154b9020150642eb507fa96831aeab7cdbe4ca696a2522efc5d77b1e2fc0ca2",
+  "archive_bytes": 498755,
+  "verified_members": 44,
+  "original_source_bundle": "f149-core-dot-rtl.zip",
+  "verification_scope": "True integrated VDotElastic RTL functional interface, arbitrary binary inputs after reset. Not a proof of the whole processor; debug print/initialization blocks excluded by SYNTHESIS.",
+  "negative": {
+    "pulse_clock_edges": 0,
+    "first_step_after_deassertion": 5,
+    "original_out_valid": 0,
+    "sync_reset_fault_out_valid": 1
+  }
+}

@@ -1,12 +1,24 @@
 # Team scripts and sources must retain LF when copied between Windows and WSL.
+/.gitattributes text eol=lf
 team/** text eol=lf
 team/**/*.log -text -whitespace
+# Configuration sources retain their recorded LF bytes.
+src/main/scala/xiangshan/backend/fu/FuConfig.scala text eol=lf
+src/main/scala/xiangshan/backend/fu/FuType.scala text eol=lf
+# Decode/integration sources share canonical Linux/Windows bytes.
+src/main/scala/xiangshan/Parameters.scala text eol=lf
+src/main/scala/xiangshan/backend/decode/DecodeUnit.scala text eol=lf
+src/main/scala/xiangshan/backend/decode/isa/bitfield/RiscvInst.scala text eol=lf
+src/main/scala/xiangshan/backend/fu/wrapper/CSR.scala text eol=lf
 
-# Preserve the original contest requirement screenshots byte for byte.
-team/evidence/contest-requirements-20261023/*.png -text -whitespace
+# Source-bound VFEX4/T15 checks must use identical checkout bytes on Windows/WSL.
+/build.sc text eol=lf
+src/main/scala/xiangshan/backend/fu/wrapper/VDot.scala text eol=lf
+src/main/scala/xiangshan/backend/fu/vector/VDotDatapath.scala text eol=lf
 
-# Sealed O1 evidence keeps exact bytes, including gzip and patch context.
+# Preserve imported frozen evidence bytes.
 team/optimizations/o1/evidence/20261018-fullcore-validation/** -text -whitespace
+team/optimizations/o1/evidence/20261018-parent-validation/** -text -whitespace
 
 # Sealed O2 run logs, gzip and source snapshots retain exact evidence bytes.
 team/optimizations/o2/evidence/20261019-elastic-parent/** -text -whitespace
@@ -17,6 +29,13 @@ team/optimizations/o2/evidence/20261019-fullcore-validation/** -text -whitespace
 # G4 log, ELF and gzip evidence must retain the exact original bytes.
 team/optimizations/o2/evidence/20261019-performance-ab/** -text -whitespace
 team/workloads/o3-gemv/evidence/20261020-application/** -text -whitespace
+# O5 input capsules and full-core evidence are byte-exact on every checkout.
+team/evidence/o5-inputs-20261021/** -text -whitespace
+team/evidence/o5-current-fullcore-20261021/** -text -whitespace
+team/evidence/h1-integration-20261022/** -text -whitespace
+team/evidence/merge-reg-20261023/** -text -whitespace
+team/evidence/partial-kill-probe-20261024/** -text -whitespace
+
 
 # O2 R0/R1 and H1 evidence must retain exact bytes for manifest verification.
 team/optimizations/o2/repro/evidence/** -text -whitespace
@@ -28,8 +47,35 @@ team/optimizations/o2/result-width/h1/performance/evidence/** -text -whitespace
 team/optimizations/o2/result-width/h1/performance/windows-portable.json -text -whitespace
 team/optimizations/o2/result-width/h1/timing-comparison.csv -text -whitespace
 
-# Merged S2 archive retains exact linked artifacts, sources and raw evidence.
+# Additional imported evidence byte preservation.
+team/evidence/contest-requirements-20261023/*.png -text -whitespace
 team/optimizations/o2/r2-safe-tail/evidence/merged-screen-v1/** -text -whitespace
+
+# Imported immutable upstream evidence and pinned source formatting.
+team/optimizations/o2/r2-select/evidence/** -text -whitespace
+team/optimizations/o2/r2-vector-accum/candidate.py -whitespace
+team/optimizations/o2/r2-vector-accum/experiment.py -whitespace
+team/optimizations/o2/r2-vector-accum/gate.py -whitespace
+
+team/evidence/integration-six-directed-20261024/** -text -whitespace
+team/evidence/partial-shared-producer-20261024/** -text -whitespace
+team/evidence/partial-dependency-delay-20261024/** -text -whitespace
+team/evidence/partial-dependency-admission-20261024/** -text -whitespace
+team/evidence/g3-supplement-20261024/** -text -whitespace
+team/evidence/t17-r5-integration-20261024/** -text -whitespace
+team/evidence/gnu11-firstdot-20261024/** -text -whitespace
+team/evidence/firstdot-runtime-20261024/** -text -whitespace
+team/optimizations/o2/r2-config-reuse/caller/runq-q288/evidence/interrupted-20261026/raw.zip -text -whitespace
+# Original Issue API transcript is a byte-bound archive, including its CRLF.
+team/docs/archive/issue-2-full-comments-20261024.json -text -whitespace
+team/optimizations/o4/reduce/candidate.patch -whitespace
+
+# Frozen upstream source bytes remain bound to their published manifests.
+team/optimizations/o2/r2-config-reuse/caller/hoisted/candidate.py -whitespace
+team/optimizations/o2/r2-config-reuse/caller/runq-q288/forward-host/active/active.c -whitespace
+team/optimizations/o2/r2-config-reuse/caller/runq-q288/forward-host/active/target/archive.py -whitespace
+team/optimizations/o2/r2-config-reuse/test_c_api.py -whitespace
+team/evidence/progress-sync-20261027/** -text -whitespace
 
 # Preserve raw branch-integration test output and receipts.
 team/evidence/branch-integration-20261024/** -text -whitespace
@@ -44,12 +90,57 @@ team/optimizations/o2/integration/firstdot-v2-0f/**/evidence/** -text -whitespac
 # Original performance/STA CSV files are also sealed hash-bound evidence.
 team/optimizations/o2/r3-div-gate/**/results/** -text -whitespace
 
-# Release shell entrypoints must work in native Linux clones.
-*.sh text eol=lf
+# Imported frozen source/patch formatting is part of its recorded identity.
+team/docs/version-data-ledger.md -whitespace
+team/optimizations/o2/integration/firstdot-v2-0f/continuation/audit/test_resume_audit.py -whitespace
+team/optimizations/o2/integration/firstdot-v2-0f/continuation/clean02-review-tools/fullcore-audit-v2/archive-v1-v2.diff -whitespace
+team/optimizations/o2/integration/firstdot-v2-0f/continuation/config-reuse-v3/files/reviews/config-reuse/adapter-v2/CONTRACT.md.diff -whitespace
+team/optimizations/o2/integration/firstdot-v2-0f/continuation/config-reuse-v3/files/reviews/config-reuse/adapter-v2/probe.py.diff -whitespace
+team/optimizations/o2/integration/firstdot-v2-0f/continuation/config-reuse-v3/files/reviews/config-reuse/adapter-v2/raw_audit.py.diff -whitespace
+team/optimizations/o2/integration/firstdot-v2-0f/continuation/config-reuse-v3/files/reviews/config-reuse/adapter-v2/test_probe.py.diff -whitespace
+team/optimizations/o2/integration/firstdot-v2-0f/continuation/config-reuse-v3/files/reviews/config-reuse/adapter-v3/CONTRACT.md.diff -whitespace
+team/optimizations/o2/integration/firstdot-v2-0f/continuation/config-reuse-v3/files/reviews/config-reuse/adapter-v3/probe.py.diff -whitespace
+team/optimizations/o2/integration/firstdot-v2-0f/continuation/config-reuse-v3/files/reviews/config-reuse/adapter-v3/raw_audit.py.diff -whitespace
+team/optimizations/o2/integration/firstdot-v2-0f/package/C8_DESIGN.md -whitespace
+team/optimizations/o2/integration/firstdot-v2-0f/package/c8/relink/RESULT.md -whitespace
+team/optimizations/o2/r3-div-gate/c2/c2-production.patch -whitespace
+team/optimizations/o2/r3-div-gate/c3-hf/c3-hf-production.patch -whitespace
+team/optimizations/o2/r3-div-gate/timing-review/README.md -whitespace
+team/optimizations/o2/r3-readonly/gating/james-exeunit.patch -whitespace
+team/evidence/progress-sync-20261028/** -text -whitespace
+team/evidence/parent-current-20261028/** -text -whitespace
+team/evidence/asap7-environment-20261028/*.zip -text -whitespace
+team/evidence/asap7-parent-20261028/*.zip -text -whitespace
 
-# Sealed evidence and recorded checksums retain original bytes.
-submission/reports/evidence/** -text -whitespace
-submission/reports/output/build-receipt.json -text -whitespace
-submission/verification/** -text -whitespace
-提交/测试数据与运行结果证明材料/data/** -text -whitespace
-提交/测试数据与运行结果证明材料/evidence/** -text -whitespace
+# New dot16/RVV raw archives and their original manifests are byte-bound evidence.
+team/optimizations/o2/dot16/nemu/evidence/** -text -whitespace
+team/optimizations/o2/dot16/whole2/*.zip -text -whitespace
+team/optimizations/o2/r2-config-reuse/caller/runq-q288/fused/paired16-rvv/*.zip -text -whitespace
+team/optimizations/o2/r2-config-reuse/caller/runq-q288/fused/rowlane32/evidence/** -text -whitespace
+# Blank context records in the frozen patch are part of its original bytes.
+team/optimizations/o2/dot16/rtl-integration/candidate.patch -whitespace
+
+# Preserve the native Build10 review records and raw compilation receipts.
+team/submission/latex-v1/qa/concept-figures-20261106/** -text -whitespace
+
+# 压缩包、镜像和图片一律按二进制处理，避免换行转换损坏内容。
+*.zip -text -whitespace
+*.zst -text -whitespace
+*.gz -text -whitespace
+*.xz -text -whitespace
+*.tar -text -whitespace
+*.bin -text -whitespace
+*.elf -text -whitespace
+*.png -text -whitespace
+*.jpg -text -whitespace
+*.pdf -text -whitespace
+team/optimizations/o2/r2-safe-tail/evidence/merged-screen-v1-index-hardened-check.json -text -whitespace
+
+# 以下文件入库时即为 CRLF，按原字节保存，避免克隆后显示为已修改。
+team/evidence/james-integration-20261015/branch-inclusion.json -text -whitespace
+team/evidence/james-sync-20261017/branch-inventory.json -text -whitespace
+team/evidence/t13-performance-20261015/support/analysis-v1/pairs.csv -text -whitespace
+team/evidence/t13-performance-20261015/support/analysis-v1/samples.csv -text -whitespace
+team/evidence/t13-performance-20261015/support/analysis-v1/summary.csv -text -whitespace
+team/evidence/unified-vdot-20261017/archive/结果/samples.csv -text -whitespace
+team/evidence/vdot-hardware-ab-20261014/local-checks.json -text -whitespace

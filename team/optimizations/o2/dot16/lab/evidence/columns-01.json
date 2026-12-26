@@ -1,0 +1,530 @@
+{
+  "status": "CHECKED_COLUMNS",
+  "scope": "standalone, no ISA changes",
+  "costs": [
+    {
+      "vlen": 128,
+      "columns": 1863.33,
+      "direct": 4097.464,
+      "saved": 0.545247987535705,
+      "late": 2544.024,
+      "saved_late": 0.37912230589457285,
+      "buffered": {
+        "columns": {
+          "area": 1878.2259999999999,
+          "count": 8,
+          "slack": 1.285639,
+          "saved": 0.5432729624838293
+        },
+        "direct": {
+          "area": 4112.36,
+          "count": 8,
+          "slack": 1.688371,
+          "saved": 0.0
+        },
+        "late": {
+          "area": 2558.92,
+          "count": 8,
+          "slack": 1.583021,
+          "saved": 0.3777490297542043
+        }
+      },
+      "slack_columns": -1.13928,
+      "slack_direct": 0.241187,
+      "slack_late": 0.330126
+    },
+    {
+      "vlen": 256,
+      "columns": 3518.382,
+      "direct": 8525.3,
+      "saved": 0.5873010920436816,
+      "late": 4112.094,
+      "saved_late": 0.5176599063962558,
+      "buffered": {
+        "columns": {
+          "area": 3533.2780000000002,
+          "count": 8,
+          "slack": 0.829309,
+          "saved": 0.5862767084034137
+        },
+        "direct": {
+          "area": 8540.196,
+          "count": 8,
+          "slack": 1.549124,
+          "saved": 0.0
+        },
+        "late": {
+          "area": 4126.99,
+          "count": 8,
+          "slack": 0.936167,
+          "saved": 0.5167569924624681
+        }
+      },
+      "slack_columns": -1.365791,
+      "slack_direct": 0.188379,
+      "slack_late": -1.202324
+    },
+    {
+      "vlen": 512,
+      "columns": 6901.37,
+      "direct": 17353.308,
+      "saved": 0.6023023391275024,
+      "late": 6942.6,
+      "saved_late": 0.5999264232502529,
+      "buffered": {
+        "columns": {
+          "area": 6916.266,
+          "count": 8,
+          "slack": 0.29535,
+          "saved": 0.6017857689833677
+        },
+        "direct": {
+          "area": 17368.204,
+          "count": 8,
+          "slack": 1.286162,
+          "saved": 0.0
+        },
+        "late": {
+          "area": 6957.496,
+          "count": 8,
+          "slack": 0.498115,
+          "saved": 0.5994118908322358
+        }
+      },
+      "slack_columns": -0.973061,
+      "slack_direct": -1.025127,
+      "slack_late": -1.495005
+    }
+  ],
+  "proofs": [
+    {
+      "top": "VDotColumns",
+      "source": "aceefc2504c78113e58db9a9bbf89b764ef6936abe584cf8254f09e07f3ca084",
+      "checks": [
+        {
+          "vlen": 128,
+          "mode": 0,
+          "sew": 8,
+          "lanes": 8,
+          "free_bits": 256,
+          "signed_width": 20,
+          "result_bits": 32,
+          "adders": 11,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 128,
+          "mode": 1,
+          "sew": 8,
+          "lanes": 16,
+          "free_bits": 256,
+          "signed_width": 20,
+          "result_bits": 32,
+          "adders": 15,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 128,
+          "mode": 2,
+          "sew": 16,
+          "lanes": 8,
+          "free_bits": 256,
+          "signed_width": 35,
+          "result_bits": 64,
+          "adders": 15,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 128,
+          "mode": 3,
+          "sew": 32,
+          "lanes": 4,
+          "free_bits": 256,
+          "signed_width": 66,
+          "result_bits": 128,
+          "adders": 13,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 256,
+          "mode": 0,
+          "sew": 8,
+          "lanes": 8,
+          "free_bits": 512,
+          "signed_width": 21,
+          "result_bits": 32,
+          "adders": 15,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 256,
+          "mode": 1,
+          "sew": 8,
+          "lanes": 32,
+          "free_bits": 512,
+          "signed_width": 21,
+          "result_bits": 32,
+          "adders": 31,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 256,
+          "mode": 2,
+          "sew": 16,
+          "lanes": 16,
+          "free_bits": 512,
+          "signed_width": 36,
+          "result_bits": 64,
+          "adders": 31,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 256,
+          "mode": 3,
+          "sew": 32,
+          "lanes": 8,
+          "free_bits": 512,
+          "signed_width": 67,
+          "result_bits": 128,
+          "adders": 29,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 512,
+          "mode": 0,
+          "sew": 8,
+          "lanes": 8,
+          "free_bits": 1024,
+          "signed_width": 22,
+          "result_bits": 32,
+          "adders": 19,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 512,
+          "mode": 1,
+          "sew": 8,
+          "lanes": 64,
+          "free_bits": 1024,
+          "signed_width": 22,
+          "result_bits": 32,
+          "adders": 63,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 512,
+          "mode": 2,
+          "sew": 16,
+          "lanes": 32,
+          "free_bits": 1024,
+          "signed_width": 37,
+          "result_bits": 64,
+          "adders": 63,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 512,
+          "mode": 3,
+          "sew": 32,
+          "lanes": 16,
+          "free_bits": 1024,
+          "signed_width": 68,
+          "result_bits": 128,
+          "adders": 61,
+          "nonzero_terms": 0
+        }
+      ]
+    },
+    {
+      "top": "VDotTrees",
+      "source": "b5142e1f38b7ed1e3d191b81423bcf2d672d87ababa46f03cc629288961231f1",
+      "checks": [
+        {
+          "vlen": 128,
+          "mode": 0,
+          "sew": 8,
+          "lanes": 8,
+          "free_bits": 256,
+          "signed_width": 20,
+          "result_bits": 32,
+          "adders": 8,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 128,
+          "mode": 1,
+          "sew": 8,
+          "lanes": 16,
+          "free_bits": 256,
+          "signed_width": 20,
+          "result_bits": 32,
+          "adders": 15,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 128,
+          "mode": 2,
+          "sew": 16,
+          "lanes": 8,
+          "free_bits": 256,
+          "signed_width": 35,
+          "result_bits": 64,
+          "adders": 7,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 128,
+          "mode": 3,
+          "sew": 32,
+          "lanes": 4,
+          "free_bits": 256,
+          "signed_width": 66,
+          "result_bits": 128,
+          "adders": 3,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 256,
+          "mode": 0,
+          "sew": 8,
+          "lanes": 8,
+          "free_bits": 512,
+          "signed_width": 21,
+          "result_bits": 32,
+          "adders": 9,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 256,
+          "mode": 1,
+          "sew": 8,
+          "lanes": 32,
+          "free_bits": 512,
+          "signed_width": 21,
+          "result_bits": 32,
+          "adders": 31,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 256,
+          "mode": 2,
+          "sew": 16,
+          "lanes": 16,
+          "free_bits": 512,
+          "signed_width": 36,
+          "result_bits": 64,
+          "adders": 15,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 256,
+          "mode": 3,
+          "sew": 32,
+          "lanes": 8,
+          "free_bits": 512,
+          "signed_width": 67,
+          "result_bits": 128,
+          "adders": 7,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 512,
+          "mode": 0,
+          "sew": 8,
+          "lanes": 8,
+          "free_bits": 1024,
+          "signed_width": 22,
+          "result_bits": 32,
+          "adders": 10,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 512,
+          "mode": 1,
+          "sew": 8,
+          "lanes": 64,
+          "free_bits": 1024,
+          "signed_width": 22,
+          "result_bits": 32,
+          "adders": 63,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 512,
+          "mode": 2,
+          "sew": 16,
+          "lanes": 32,
+          "free_bits": 1024,
+          "signed_width": 37,
+          "result_bits": 64,
+          "adders": 31,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 512,
+          "mode": 3,
+          "sew": 32,
+          "lanes": 16,
+          "free_bits": 1024,
+          "signed_width": 68,
+          "result_bits": 128,
+          "adders": 15,
+          "nonzero_terms": 0
+        }
+      ]
+    },
+    {
+      "top": "VDotStatic",
+      "source": "70ccdd522ef1c4377388f48960df05740d86b6a93fe0bf527d0e5db9236c4367",
+      "checks": [
+        {
+          "vlen": 128,
+          "mode": 0,
+          "sew": 8,
+          "lanes": 8,
+          "free_bits": 256,
+          "signed_width": 20,
+          "result_bits": 32,
+          "adders": 7,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 128,
+          "mode": 1,
+          "sew": 8,
+          "lanes": 16,
+          "free_bits": 256,
+          "signed_width": 20,
+          "result_bits": 32,
+          "adders": 31,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 128,
+          "mode": 2,
+          "sew": 16,
+          "lanes": 8,
+          "free_bits": 256,
+          "signed_width": 35,
+          "result_bits": 64,
+          "adders": 31,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 128,
+          "mode": 3,
+          "sew": 32,
+          "lanes": 4,
+          "free_bits": 256,
+          "signed_width": 66,
+          "result_bits": 128,
+          "adders": 29,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 256,
+          "mode": 0,
+          "sew": 8,
+          "lanes": 8,
+          "free_bits": 512,
+          "signed_width": 21,
+          "result_bits": 32,
+          "adders": 7,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 256,
+          "mode": 1,
+          "sew": 8,
+          "lanes": 32,
+          "free_bits": 512,
+          "signed_width": 21,
+          "result_bits": 32,
+          "adders": 63,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 256,
+          "mode": 2,
+          "sew": 16,
+          "lanes": 16,
+          "free_bits": 512,
+          "signed_width": 36,
+          "result_bits": 64,
+          "adders": 63,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 256,
+          "mode": 3,
+          "sew": 32,
+          "lanes": 8,
+          "free_bits": 512,
+          "signed_width": 67,
+          "result_bits": 128,
+          "adders": 61,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 512,
+          "mode": 0,
+          "sew": 8,
+          "lanes": 8,
+          "free_bits": 1024,
+          "signed_width": 22,
+          "result_bits": 32,
+          "adders": 7,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 512,
+          "mode": 1,
+          "sew": 8,
+          "lanes": 64,
+          "free_bits": 1024,
+          "signed_width": 22,
+          "result_bits": 32,
+          "adders": 127,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 512,
+          "mode": 2,
+          "sew": 16,
+          "lanes": 32,
+          "free_bits": 1024,
+          "signed_width": 37,
+          "result_bits": 64,
+          "adders": 127,
+          "nonzero_terms": 0
+        },
+        {
+          "vlen": 512,
+          "mode": 3,
+          "sew": 32,
+          "lanes": 16,
+          "free_bits": 1024,
+          "signed_width": 68,
+          "result_bits": 128,
+          "adders": 125,
+          "nonzero_terms": 0
+        }
+      ]
+    }
+  ],
+  "simulation": {
+    "e8_low": 7100,
+    "e8_full": 7171,
+    "e16": 7166,
+    "e32": 7174,
+    "products": 1257440,
+    "back": 24998,
+    "switches": 18868,
+    "resets": 12,
+    "bubbles": 4137,
+    "cancelled": 9
+  },
+  "vcd_transactions": 61,
+  "clocked_source": "545acc8ba78e72a33e5d4b64863cccc33ab6e17963b624889699ed3dc61e98f9",
+  "sha256": "324b8c04143011bfaa30d485d1b25ef769668b82dd1d8e71c2f6af10c8934889"
+}

@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>香山向量点积 · 周期对照</title>
+<style>
+:root{color-scheme:light dark;--ink:light-dark(#172929,#e4eeee);--muted:light-dark(#4a6262,#afc5c4);
+--accent:light-dark(#006b62,#65d6c4);--line:light-dark(#d6e2df,#384745);--paper:light-dark(#fcfdfb,#131d1d)}
+body{margin:0 auto;max-width:920px;padding:clamp(14px,4vw,48px);color:var(--ink);background:var(--paper);
+font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2{line-height:1.35;margin:.25em 0}h1{font-size:clamp(24px,4vw,36px)}h2{font-size:1.2em}
+p,footer{color:var(--muted);font-size:.91em;margin:.4em 0}a,strong,header small{color:var(--accent)}
+a{text-underline-offset:4px}section,footer{margin-top:1.6em;padding-top:1em;border-top:1px solid var(--line)}
+.line{display:grid;grid-template-columns:1.35fr 1.15fr 1fr 6em;align-items:center;gap:1em;padding:.42em 0}
+.line span:nth-child(2),strong{text-align:right;white-space:nowrap}.track{background:var(--line)}
+i{display:block;height:9px;background:var(--accent)}label{display:inline-block;padding:.6em 0}input{accent-color:var(--accent)}
+#sum:not(:checked)~.both,#sum:checked~.single{display:none}
+@media(max-width:830px){.line{grid-template-columns:1fr auto;gap:.2em .8em}
+.line span:first-child{grid-column:1/-1}.line span:nth-child(2){text-align:left}.track{grid-column:1/-1;grid-row:3}}
+@media print{:root{color-scheme:light}body{font-size:11pt;padding:0}section,.line{break-inside:avoid}
+#sum,label,footer{display:none}#sum~.both,#sum~.single{display:block!important}section{margin-top:.8em}}
+</style>
+<header><small>昆明湖 V2　/　2026 年 12 月 13 日</small><h1>香山向量点积周期对照</h1>
+<p>每行从参考周期到本轮周期。右侧为降幅，横条满宽代表 100%。各行按自身参考值计算。</p></header>
+<section><h2>真实模型首词</h2>
+<p>TinyStories 15M，词号 1，位置 0。前五行输出全部 32,000 个分数，最后一行仅比较精确贪心。</p>
+<input type="checkbox" id="sum"> <label for="sum">计入初始化或绑定成本</label>
+<div class="single"><p>仅前向周期</p>
+<div class="line"><span>原题 dot8 · 对 11 月 TA</span><span>21,210,560 → 13,610,671</span><span class="track"><i style="width:35.831%"></i></span><strong>少 35.83%</strong></div>
+<div class="line"><span>原题 dot8 · 对 11 月 RVV</span><span>22,260,280 → 13,610,671</span><span class="track"><i style="width:38.857%"></i></span><strong>少 38.86%</strong></div>
+<div class="line"><span>扩展 dot16 · 对 11 月 TA</span><span>21,215,517 → 8,729,871</span><span class="track"><i style="width:58.851%"></i></span><strong>少 58.85%</strong></div>
+<div class="line"><span>扩展 dot16 · 对初代 NQ</span><span>13,483,701 → 8,729,871</span><span class="track"><i style="width:35.256%"></i></span><strong>少 35.26%</strong></div>
+<div class="line"><span>扩展 dot16 · 对 12 月 4 日库</span><span>9,194,441 → 8,729,871</span><span class="track"><i style="width:5.053%"></i></span><strong>少 5.05%</strong></div>
+<div class="line"><span>仅取最大值 · 对 12 月 4 日贪心</span><span>6,985,995 → 6,105,004</span><span class="track"><i style="width:12.611%"></i></span><strong>少 12.61%</strong></div>
+</div><div class="both"><p>两窗合计。原题版计入初始化，分块库含两个会话设置。扩展版计入绑定，会话设置在窗外。</p>
+<div class="line"><span>原题 dot8 · 对 11 月 TA</span><span>21,211,939 → 13,912,759</span><span class="track"><i style="width:34.411%"></i></span><strong>少 34.41%</strong></div>
+<div class="line"><span>原题 dot8 · 对 11 月 RVV</span><span>22,261,659 → 13,912,759</span><span class="track"><i style="width:37.503%"></i></span><strong>少 37.50%</strong></div>
+<div class="line"><span>扩展 dot16 · 对 11 月 TA</span><span>21,216,968 → 9,032,159</span><span class="track"><i style="width:57.430%"></i></span><strong>少 57.43%</strong></div>
+<div class="line"><span>扩展 dot16 · 对初代 NQ</span><span>13,485,138 → 9,032,159</span><span class="track"><i style="width:33.021%"></i></span><strong>少 33.02%</strong></div>
+<div class="line"><span>扩展 dot16 · 对 12 月 4 日库</span><span>9,497,096 → 9,032,159</span><span class="track"><i style="width:4.896%"></i></span><strong>少 4.90%</strong></div>
+<div class="line"><span>仅取最大值 · 对 12 月 4 日贪心</span><span>7,288,650 → 6,407,292</span><span class="track"><i style="width:12.092%"></i></span><strong>少 12.09%</strong></div>
+</div><p>每行共用同一程序和同一核。原题版为 bos-05，扩展版为 bos-04。初代 NQ 对照使用 f149，其余为 prefix。</p></section>
+<section><h2>11 月 8 日稳定版与 prefix 核</h2><p>规定程序保持原镜像。参考值采用 0f 历史均值。</p>
+<div class="line"><span>单次</span><span>71 → 71</span><span class="track"><i style="width:0.000%"></i></span><strong>0%</strong></div>
+<div class="line"><span>256 次依赖</span><span>1,857 → 1,857</span><span class="track"><i style="width:0.000%"></i></span><strong>0%</strong></div>
+<div class="line"><span>128 次独立</span><span>221 → 221</span><span class="track"><i style="width:0.000%"></i></span><strong>0%</strong></div>
+<div class="line"><span>64 对流式</span><span>1,127.5 → 1,127.5</span><span class="track"><i style="width:0.000%"></i></span><strong>0%</strong></div>
+</section><section><h2>保留 dot8，重新组织访存和计算</h2>
+<p>另建程序，在 prefix 核内比较。流式取 12 窗口均值，C8 取 192 次调用均值。</p>
+<div class="line"><span>流式八对展开 · 对原 dot8</span><span>1,126 → 483</span><span class="track"><i style="width:57.105%"></i></span><strong>少 57.10%</strong></div>
+<div class="line"><span>流式八对展开 · 对等访存 RVV</span><span>610.08 → 483.08</span><span class="track"><i style="width:20.817%"></i></span><strong>少 20.82%</strong></div>
+<div class="line"><span>C8 偏移加载 · 对原 dot8</span><span>199.62 → 175.74</span><span class="track"><i style="width:11.963%"></i></span><strong>少 11.96%</strong></div>
+</section><footer><a href="本轮优化报告.md">优化报告</a>　<a href="总表.md">同输入总表</a>　<a href="evidence/comparisons.json">机读明细</a>
+<p>本地固定样本。共享乘法器候选尚无整核周期，未计入此页。</p></footer></html>

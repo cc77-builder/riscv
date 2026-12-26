@@ -1,0 +1,151 @@
+{
+ "core": "contest",
+ "suite": "performance",
+ "case": "performance-d2-s01",
+ "identity": {
+  "emu": "3ee8120cd3058bb113b05e25ddae291224408ea94abb0bbf383f49456e5cd767",
+  "reference": "2c995f3d0c1fb56deed5c43628e8ee974d6eda3fe2f98db6174e120730e9a415",
+  "image": "93f0b982ca1e05dfc6cc1fbf62dfb2e0ebe4a580af61db202dc968cc1b576013",
+  "flash": "a3360212cf7bb784119c1719c9258362f8567803601b2359aee2c104864fa994"
+ },
+ "exit_code": 0,
+ "seconds": 563.4,
+ "finished": "2026-12-23 22:00:44",
+ "command": "$REPO/work/cores/contest/emu -i $REPO/work/guests/micro/performance-d2-s01/vdot-perf.bin --flash=$REPO/flow/guests/boot.bin --ram-size=128MB --diff=$REPO/work/reference/dot8/reference.so --max-cycles=2000000 --seed=1 --log-end=0 --no-snapshot",
+ "total_cycles": 120824,
+ "records": [
+  {
+   "scenario": "chain",
+   "method": "vdot",
+   "phase": "first",
+   "repeat": 0,
+   "dataset": 2,
+   "n": 256,
+   "dots": 256,
+   "cycles": 1889,
+   "instructions": 1032
+  },
+  {
+   "scenario": "chain",
+   "method": "rvv",
+   "phase": "first",
+   "repeat": 0,
+   "dataset": 2,
+   "n": 256,
+   "dots": 256,
+   "cycles": 5448,
+   "instructions": 2056
+  },
+  {
+   "scenario": "chain",
+   "method": "rvv",
+   "phase": "warmup",
+   "repeat": 1,
+   "dataset": 2,
+   "n": 256,
+   "dots": 256,
+   "cycles": 5440,
+   "instructions": 2056
+  },
+  {
+   "scenario": "chain",
+   "method": "vdot",
+   "phase": "warmup",
+   "repeat": 1,
+   "dataset": 2,
+   "n": 256,
+   "dots": 256,
+   "cycles": 1858,
+   "instructions": 1032
+  },
+  {
+   "scenario": "chain",
+   "method": "vdot",
+   "phase": "measured",
+   "repeat": 2,
+   "dataset": 2,
+   "n": 256,
+   "dots": 256,
+   "cycles": 1857,
+   "instructions": 1032
+  },
+  {
+   "scenario": "chain",
+   "method": "rvv",
+   "phase": "measured",
+   "repeat": 2,
+   "dataset": 2,
+   "n": 256,
+   "dots": 256,
+   "cycles": 5440,
+   "instructions": 2056
+  },
+  {
+   "scenario": "chain",
+   "method": "rvv",
+   "phase": "measured",
+   "repeat": 3,
+   "dataset": 2,
+   "n": 256,
+   "dots": 256,
+   "cycles": 5441,
+   "instructions": 2056
+  },
+  {
+   "scenario": "chain",
+   "method": "vdot",
+   "phase": "measured",
+   "repeat": 3,
+   "dataset": 2,
+   "n": 256,
+   "dots": 256,
+   "cycles": 1857,
+   "instructions": 1032
+  },
+  {
+   "scenario": "chain",
+   "method": "vdot",
+   "phase": "measured",
+   "repeat": 4,
+   "dataset": 2,
+   "n": 256,
+   "dots": 256,
+   "cycles": 1857,
+   "instructions": 1032
+  },
+  {
+   "scenario": "chain",
+   "method": "rvv",
+   "phase": "measured",
+   "repeat": 4,
+   "dataset": 2,
+   "n": 256,
+   "dots": 256,
+   "cycles": 5441,
+   "instructions": 2056
+  },
+  {
+   "scenario": "chain",
+   "method": "rvv",
+   "phase": "measured",
+   "repeat": 5,
+   "dataset": 2,
+   "n": 256,
+   "dots": 256,
+   "cycles": 5440,
+   "instructions": 2056
+  },
+  {
+   "scenario": "chain",
+   "method": "vdot",
+   "phase": "measured",
+   "repeat": 5,
+   "dataset": 2,
+   "n": 256,
+   "dots": 256,
+   "cycles": 1857,
+   "instructions": 1032
+  }
+ ],
+ "status": "PASS"
+}

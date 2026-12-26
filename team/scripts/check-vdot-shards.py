@@ -60,7 +60,15 @@ def git_bytes(repo,revision,path):
     require(re.fullmatch(r'[0-9a-f]{40}',revision), 'source revision must be complete SHA')
     p=Path(path)
     require(not p.is_absolute() and '..' not in p.parts and ':' not in path, 'invalid repository source path')
-    return subprocess.check_output(['git','-C',str(repo),'show',revision+':'+path],stderr=subprocess.PIPE)
+    read=lambda sha: subprocess.check_output(['git','-C',str(repo),'show',sha+':'+path],stderr=subprocess.PIPE)
+    try:
+        return read(revision)
+    except subprocess.CalledProcessError:       # 历史重写后按对照表查找现提交，内容仍由后续哈希校验
+        table=Path(repo)/'team/docs/历史提交号对照.tsv'
+        rows=[line.split('\t') for line in table.read_text(encoding='utf-8').splitlines()[1:]] if table.is_file() else []
+        current={row[1]:row[2] for row in rows}.get(revision)
+        if current is None: raise
+        return read(current)
 
 
 def verified_repo_sources(repo,revision,records):

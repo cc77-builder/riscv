@@ -4,6 +4,7 @@ ABI setup is adapted from the preserved zufan check_t12_lean_reference.py.
 This run uses our accepted reference hash, our 10,022 original vectors, and
 fresh generated kernels. No upstream PASS record is counted as our execution.
 """
+from check import require
 import argparse
 import ctypes as C
 import hashlib
@@ -13,13 +14,14 @@ import struct
 import subprocess
 import generate as g
 
-HASH='efbed0774addc27eac38af1a19ab5d9c9dd5f179b5015f25ae7b80b966185bd4'
+REFERENCE_SHA256 = {'ours': 'efbed0774addc27eac38af1a19ab5d9c9dd5f179b5015f25ae7b80b966185bd4', 'jade': 'af5cd64938e0a1056843898a90e2ecaaf09fa457171cefd916aa0efbcf4d457f', 'shishui': '6117e9f5ec76685efabc4e6d3223a1b685f871e965ba86911608b42badcc2268', 'redoop': '4762f99366fee5bab12559f902c722d1b01eb22a2780df5ce09fa2e00d5d0387'}
 LAYOUT=dict(size=1400,mode=512,mstatus=520,pc=656,mcause=584,mepc=536,mtvec=568,vr=800,vstart=1312,vl=1344,vtype=1352,vlenb=1360,vxrm=1328,vxsat=1320,vcsr=1336)
 TRIPLES=((10,8,9),(8,8,9),(9,8,9),(10,8,8),(8,8,8),(0,0,9),(31,8,31))
 
 
 def main(a):
     out=a.output.resolve();out.mkdir(parents=True,exist_ok=False)
+    require(hashlib.sha256(a.reference.read_bytes()).hexdigest() == REFERENCE_SHA256[a.variant], 'reference variant/hash mismatch')
     g.VARIANT=a.variant
     seqs={}
     for d,x,y in TRIPLES:
@@ -33,8 +35,8 @@ def main(a):
     (out/'kernels.S').write_text('\n'.join(asm)+'\n')
     for tool,args in [('as',['-march=rv64gcv','-mabi=lp64d','-o',str(out/'kernels.o'),str(out/'kernels.S')]),('objcopy',['-j','.text','-O','binary',str(out/'kernels.o'),str(out/'kernels.bin')]),('objdump',['-d',str(out/'kernels.o')])]:
         with (out/(tool+'.log')).open('wb') as f:subprocess.run(['riscv64-linux-gnu-'+tool]+args,stdout=f,stderr=subprocess.STDOUT,check=True)
-    code=(out/'kernels.bin').read_bytes();assert len(code)==offset
-    lib=C.CDLL(str(a.reference.resolve()));assert C.c_uint.in_dll(lib,'DIFFTEST_REG_SIZE').value==1400
+    code=(out/'kernels.bin').read_bytes();require(len(code)==offset, 'reference validation failed: len(code)==offset')
+    lib=C.CDLL(str(a.reference.resolve()));require(C.c_uint.in_dll(lib,'DIFFTEST_REG_SIZE').value==1400, "reference validation failed: C.c_uint.in_dll(lib,'DIFFTEST_REG_SIZE').value==1400")
     for name,types in [('difftest_set_ramsize',[C.c_size_t]),('difftest_init_v2',[C.c_uint]),('difftest_regcpy',[C.c_void_p,C.c_bool]),('difftest_memcpy',[C.c_uint64,C.c_void_p,C.c_size_t,C.c_bool]),('difftest_exec',[C.c_uint64])]:
         f=getattr(lib,name);f.argtypes=types;f.restype=None
     lib.difftest_set_ramsize(16*1024*1024);lib.difftest_init_v2(1400)
@@ -56,19 +58,19 @@ def main(a):
         # This accepted DiffTest reference intentionally exposes one-step exec.
         for _ in range(n):lib.difftest_exec(1)
         r=read()
-        assert get(r,'pc')==0x80000000+offset+4*n and get(r,'mcause')==0,(name,'trap')
+        require(get(r,'pc')==0x80000000+offset+4*n and get(r,'mcause')==0, (name,'trap'))
         for i in range(32):
-            if i not in scratch:assert r[800+16*i:816+16*i]==want[i],(name,i,'full128')
-        for k in ('vl','vtype','vstart','vxrm','vxsat','vcsr','vlenb'):assert get(r,k)==get(b,k),(name,k)
-        assert ((get(r,'mstatus')>>9)&3)==3
+            if i not in scratch:require(r[800+16*i:816+16*i]==want[i], (name,i,'full128'))
+        for k in ('vl','vtype','vstart','vxrm','vxsat','vcsr','vlenb'):require(get(r,k)==get(b,k), (name,k))
+        require(((get(r,'mstatus')>>9)&3)==3, "reference validation failed: ((get(r,'mstatus')>>9)&3)==3")
         for i in range(32):
-            if not (name.startswith('generic') and i in (28,29)):assert r[i*8:i*8+8]==b[i*8:i*8+8],(name,i,'GPR')
+            if not (name.startswith('generic') and i in (28,29)):require(r[i*8:i*8+8]==b[i*8:i*8+8], (name,i,'GPR'))
     data=g.ROOT/'team/models/vdot/data'
     vectors=[json.loads(line) for f in ('directed.jsonl','random.jsonl') for line in (data/f).read_text().splitlines()]
-    assert len(vectors)==10022
+    require(len(vectors)==10022, 'reference validation failed: len(vectors)==10022')
     for i,row in enumerate(vectors):
         x=int(row['vs1'],16).to_bytes(16,'little');y=int(row['vs2'],16).to_bytes(16,'little')
-        assert oracle(x,y)==int(row['expected_vd'],16).to_bytes(16,'little')
+        require(oracle(x,y)==int(row['expected_vd'],16).to_bytes(16,'little'), "reference validation failed: oracle(x,y)==int(row['expected_vd'],16).to_bytes(16,'little')")
         base=g.initial(x,y)
         configurations=[(t,p,q,s) for t in TRIPLES for p in (0,) for q in (3,) for s in (1,)] if i<22 else [(TRIPLES[i%7],0,3,1)]
         for (d,xreg,yreg),policy,rounding,sat in configurations:

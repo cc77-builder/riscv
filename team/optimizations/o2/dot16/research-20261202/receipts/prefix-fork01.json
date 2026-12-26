@@ -1,0 +1,404 @@
+{
+  "upstream": {
+    "status": "PASS",
+    "revision": "102402089ca063fd2e4b59d374505236e78dca08",
+    "prefix": [
+      1,
+      7
+    ],
+    "full_bytes_compared": 3691424,
+    "branch_sha256": {
+      "19": "1c2b3ff1c04fda9deb3a2a02aee820c4bbfe46a8f187186c6f7945ff8d8d0674",
+      "31999": "84e46b9fb4f18cd4cd24951c141c07cef4b6c1a342d8b3b187d96cb0127e6ed0"
+    },
+    "cache_bytes": 27672,
+    "misses": [
+      "different token",
+      "different model binding",
+      "short buffer"
+    ],
+    "source_sha256": {
+      "team/optimizations/o2/r2-config-reuse/caller/runq-q288/forward-host/observe.c": "92bd2986e8bca35dc2ed30d0338eac2a0c96ef6a54d766835c793ad6fb9e8236",
+      "team/optimizations/o2/r2-config-reuse/caller/runq-q288/forward-host/upstream/runq.c": "ba9cc681afca79f994f815dfeffc4a61c5b3ca8c5d4d4dcb75c8d375856ba548",
+      "team/optimizations/o2/r2-config-reuse/caller/runq-q288/forward-host/stages/full/state_layout.h": "d981577e7b55148b908f25e45b7166e98169e07897a25bcdfeb5810351c1c329",
+      "team/optimizations/o2/r2-config-reuse/caller/runq-q288/acc8/q288.c": "f0c557cb837ac05ff713b0eaadb7949b3ba623ae54fe1c02aedcd4220f5bf8d1",
+      "team/optimizations/o2/r2-config-reuse/caller/runq-q288/q288.h": "f8e4df00dba860487c168f6990edbf2dc8814291b825d30762c7ecad61821cc2",
+      "team/optimizations/o2/r2-config-reuse/caller/split/split.h": "94ccdc8e6212c0c0d7ef0e8795c8edcdc9a02e173802bea18965bbce5e01e222",
+      "team/optimizations/o2/r2-config-reuse/caller/caller.h": "8f8ebbdfc64f506549b8fcb91700fc80dd91b1fd0a5be64aaed504ebcfa0c38e"
+    }
+  },
+  "micro": {
+    "prefix": [
+      1,
+      7
+    ],
+    "entry_bytes": 27672,
+    "state_sha256": "d7b029d0da85b9d55e4095615d04c4cb86cb181b55cbd0dfb82cc59f330eef5c",
+    "payload_sha256": "79573485a75e05fad6fe557689688a2ef742d4eaeae2f127ca688704af5a806b",
+    "trials": {
+      "capture": {
+        "cycles": 19315,
+        "fcsr": 0,
+        "trap": "GOOD",
+        "image_bytes": 3595800,
+        "sha256": "e8ae869696ba0946ffef04527912cbeec5057e506b5da01301f39d52fee1cdac"
+      },
+      "restore": {
+        "cycles": 18548,
+        "fcsr": 0,
+        "trap": "GOOD",
+        "image_bytes": 3595800,
+        "sha256": "8e80d2425629ed171232002a135b71c47e97e8b33598394d879d34dfec352868"
+      }
+    },
+    "negative": {
+      "cycles": 18548,
+      "fcsr": 0,
+      "trap": "BAD",
+      "image_bytes": 3595800,
+      "sha256": "9c18189f0054fe9575e761fdfdcbc0d2afe4c05bf3d22fdf15117e63d08de14e"
+    }
+  },
+  "build": {
+    "elf": "2e4f6959726c8b994fc08a06f8fa09fe12900adab3d4c50a7ea84c7a0389a045",
+    "common_bin": "2c639687843a3f7bd1357579cf3722d87a44ed3d536ad5daf1a4fc345d2daa60",
+    "nq": "e3e2e70001f6368be62b843ab9305a6c9d943c27d5c34177e1eee5a0de6127c4",
+    "profile": false,
+    "study": true,
+    "quad": false,
+    "capture": false,
+    "segments": false,
+    "pack_only": false,
+    "schedule_probe": false,
+    "stream_probe": false,
+    "layer_fixture": false,
+    "trap": "0x8000013c",
+    "method_offset": 32380784,
+    "compact_model": {
+      "format": "XSD16C01",
+      "fields": {
+        "rms": 64,
+        "q288": 15040,
+        "q768": 14281408,
+        "s288": 15608512,
+        "s768": 17391808
+      },
+      "input_files": {
+        "weights.bin": 17101440,
+        "embedding.bin": 36864000,
+        "packed.bin": 14266368,
+        "tail-scales.bin": 134784,
+        "w2-packed.bin": 1327104
+      },
+      "input_bytes": 69693696,
+      "model_bytes": 17557696,
+      "bytes_saved": 52136000,
+      "tensors_verified": 43,
+      "embedding_words_verified": 9216000,
+      "sha256": "3d3bc392594959525aa4f34565846ce6fa2c30a24fa5be858853039e1006d25c"
+    },
+    "prompt_prefill": true,
+    "fast_attention": {
+      "scores_min_context": 12,
+      "values_min_context": 1
+    },
+    "prefix_fork": {
+      "prefix": [
+        1,
+        7
+      ],
+      "branch_sha256": {
+        "19": "1c2b3ff1c04fda9deb3a2a02aee820c4bbfe46a8f187186c6f7945ff8d8d0674",
+        "31999": "84e46b9fb4f18cd4cd24951c141c07cef4b6c1a342d8b3b187d96cb0127e6ed0"
+      },
+      "entry_bytes": 27672,
+      "payload_sha256": "79573485a75e05fad6fe557689688a2ef742d4eaeae2f127ca688704af5a806b",
+      "fork_receipt_sha256": "b654bb1b600cd3bd2d071cd74a8dee0bd413ab1ceebb7d278551ba53b9b815df"
+    }
+  },
+  "reference": {
+    "base19": {
+      "status": "PASS",
+      "checks": {
+        "guard": true,
+        "method": true,
+        "prefix_request": true,
+        "pack_extent": true,
+        "warm_flags": true,
+        "weight_repack_extent": true,
+        "exit_zero": true,
+        "trap": true,
+        "state": true,
+        "report": true,
+        "flags": true
+      },
+      "scale_buffers": {},
+      "image": "448ca6e6210dc5049cf08945d5b4578006332a35c0ca1dd36b7700b6160c2987",
+      "reference_retired": 9300005,
+      "state_sha256": "1c2b3ff1c04fda9deb3a2a02aee820c4bbfe46a8f187186c6f7945ff8d8d0674",
+      "method": 1263927552,
+      "negative": false,
+      "pack_bytes": 0,
+      "tokens": 1,
+      "reference_sha256": "cc768488944941d59442727a96e0a19206e24872dcefed0052cf6cb3694a3fae",
+      "forward_instret": 5606072,
+      "scale_pack_instret": 0,
+      "weight_repack_instret": 0,
+      "weight_repack_bytes": 0,
+      "prefix_request": {
+        "prefix": [
+          1,
+          7
+        ],
+        "suffix": 19,
+        "mode": 0,
+        "cache_bytes": 0,
+        "prefix_positions_computed": 2
+      }
+    },
+    "base31999": {
+      "status": "PASS",
+      "checks": {
+        "guard": true,
+        "method": true,
+        "prefix_request": true,
+        "pack_extent": true,
+        "warm_flags": true,
+        "weight_repack_extent": true,
+        "exit_zero": true,
+        "trap": true,
+        "state": true,
+        "report": true,
+        "flags": true
+      },
+      "scale_buffers": {},
+      "image": "9a49942a129aa3a1b2a7d902196ab7b04a60588555aaf71803421b062b6a0173",
+      "reference_retired": 9300005,
+      "state_sha256": "84e46b9fb4f18cd4cd24951c141c07cef4b6c1a342d8b3b187d96cb0127e6ed0",
+      "method": 1263927555,
+      "negative": false,
+      "pack_bytes": 0,
+      "tokens": 1,
+      "reference_sha256": "cc768488944941d59442727a96e0a19206e24872dcefed0052cf6cb3694a3fae",
+      "forward_instret": 5606075,
+      "scale_pack_instret": 0,
+      "weight_repack_instret": 0,
+      "weight_repack_bytes": 0,
+      "prefix_request": {
+        "prefix": [
+          1,
+          7
+        ],
+        "suffix": 31999,
+        "mode": 0,
+        "cache_bytes": 0,
+        "prefix_positions_computed": 2
+      }
+    },
+    "hit19": {
+      "status": "PASS",
+      "checks": {
+        "guard": true,
+        "method": true,
+        "prefix_request": true,
+        "pack_extent": true,
+        "warm_flags": true,
+        "weight_repack_extent": true,
+        "exit_zero": true,
+        "trap": true,
+        "state": true,
+        "report": true,
+        "flags": true
+      },
+      "scale_buffers": {},
+      "image": "f21834faf47d0e31189aece94cbcb775f7105a30037aa11240538fb999a11669",
+      "reference_retired": 6569274,
+      "state_sha256": "1c2b3ff1c04fda9deb3a2a02aee820c4bbfe46a8f187186c6f7945ff8d8d0674",
+      "method": 1263927554,
+      "negative": false,
+      "pack_bytes": 0,
+      "tokens": 1,
+      "reference_sha256": "cc768488944941d59442727a96e0a19206e24872dcefed0052cf6cb3694a3fae",
+      "forward_instret": 2875338,
+      "scale_pack_instret": 0,
+      "weight_repack_instret": 0,
+      "weight_repack_bytes": 0,
+      "prefix_request": {
+        "prefix": [
+          1,
+          7
+        ],
+        "suffix": 19,
+        "mode": 2,
+        "cache_bytes": 27672,
+        "prefix_positions_computed": 0
+      }
+    },
+    "hit31999": {
+      "status": "PASS",
+      "checks": {
+        "guard": true,
+        "method": true,
+        "prefix_request": true,
+        "pack_extent": true,
+        "warm_flags": true,
+        "weight_repack_extent": true,
+        "exit_zero": true,
+        "trap": true,
+        "state": true,
+        "report": true,
+        "flags": true
+      },
+      "scale_buffers": {},
+      "image": "1432c37e46725d64c8a4943e18693bd4677819e4a4963093d9aff01d19f7c7b3",
+      "reference_retired": 6569275,
+      "state_sha256": "84e46b9fb4f18cd4cd24951c141c07cef4b6c1a342d8b3b187d96cb0127e6ed0",
+      "method": 1263927557,
+      "negative": false,
+      "pack_bytes": 0,
+      "tokens": 1,
+      "reference_sha256": "cc768488944941d59442727a96e0a19206e24872dcefed0052cf6cb3694a3fae",
+      "forward_instret": 2875342,
+      "scale_pack_instret": 0,
+      "weight_repack_instret": 0,
+      "weight_repack_bytes": 0,
+      "prefix_request": {
+        "prefix": [
+          1,
+          7
+        ],
+        "suffix": 31999,
+        "mode": 2,
+        "cache_bytes": 27672,
+        "prefix_positions_computed": 0
+      }
+    },
+    "miss19": {
+      "status": "PASS",
+      "checks": {
+        "guard": true,
+        "method": true,
+        "prefix_request": true,
+        "pack_extent": true,
+        "warm_flags": true,
+        "weight_repack_extent": true,
+        "exit_zero": true,
+        "trap": true,
+        "state": true,
+        "report": true,
+        "flags": true
+      },
+      "scale_buffers": {},
+      "image": "5e6039cb44e873b3ce86708df84b228d1efecafc0ded8fa0eb63f1d4d91a3251",
+      "reference_retired": 9531368,
+      "state_sha256": "1c2b3ff1c04fda9deb3a2a02aee820c4bbfe46a8f187186c6f7945ff8d8d0674",
+      "method": 1263927553,
+      "negative": false,
+      "pack_bytes": 0,
+      "tokens": 1,
+      "reference_sha256": "cc768488944941d59442727a96e0a19206e24872dcefed0052cf6cb3694a3fae",
+      "forward_instret": 5616055,
+      "scale_pack_instret": 0,
+      "weight_repack_instret": 0,
+      "weight_repack_bytes": 0,
+      "prefix_request": {
+        "prefix": [
+          1,
+          7
+        ],
+        "suffix": 19,
+        "mode": 1,
+        "cache_bytes": 27672,
+        "prefix_positions_computed": 2
+      }
+    },
+    "miss31999": {
+      "status": "PASS",
+      "checks": {
+        "guard": true,
+        "method": true,
+        "prefix_request": true,
+        "pack_extent": true,
+        "warm_flags": true,
+        "weight_repack_extent": true,
+        "exit_zero": true,
+        "trap": true,
+        "state": true,
+        "report": true,
+        "flags": true
+      },
+      "scale_buffers": {},
+      "image": "cbba3befcb4b45584d2ef0f79735aeab9eaf7e239c3022d2ab65f36c244e54dc",
+      "reference_retired": 9531361,
+      "state_sha256": "84e46b9fb4f18cd4cd24951c141c07cef4b6c1a342d8b3b187d96cb0127e6ed0",
+      "method": 1263927556,
+      "negative": false,
+      "pack_bytes": 0,
+      "tokens": 1,
+      "reference_sha256": "cc768488944941d59442727a96e0a19206e24872dcefed0052cf6cb3694a3fae",
+      "forward_instret": 5616051,
+      "scale_pack_instret": 0,
+      "weight_repack_instret": 0,
+      "weight_repack_bytes": 0,
+      "prefix_request": {
+        "prefix": [
+          1,
+          7
+        ],
+        "suffix": 31999,
+        "mode": 1,
+        "cache_bytes": 27672,
+        "prefix_positions_computed": 2
+      }
+    },
+    "negative": {
+      "status": "PASS",
+      "checks": {
+        "guard": true,
+        "method": true,
+        "prefix_request": true,
+        "pack_extent": true,
+        "warm_flags": true,
+        "weight_repack_extent": true,
+        "expected_rejection": true,
+        "single_changed_byte": true
+      },
+      "scale_buffers": {},
+      "image": "3a0843b52968999f6c906a94b4420500b351765cc351bf4c6dedace2e1b5a71c",
+      "reference_retired": 3030371,
+      "state_sha256": "b72616bb172ff877c30fb2ac9fc475cd9b9e27fe2198441bf98ef19ed58a1e0a",
+      "method": 1263927557,
+      "negative": true,
+      "pack_bytes": 0,
+      "tokens": 1,
+      "reference_sha256": "cc768488944941d59442727a96e0a19206e24872dcefed0052cf6cb3694a3fae",
+      "forward_instret": 2875342,
+      "scale_pack_instret": 0,
+      "weight_repack_instret": 0,
+      "weight_repack_bytes": 0,
+      "prefix_request": {
+        "prefix": [
+          1,
+          7
+        ],
+        "suffix": 31999,
+        "mode": 2,
+        "cache_bytes": 27672,
+        "prefix_positions_computed": 0
+      }
+    }
+  },
+  "native_launch": {
+    "prefix-fork-target-01-base31999": {
+      "pid": 17700,
+      "cpu": 14,
+      "image_sha256": "294c5ff3858d62c0cf642417fd5ccef8c7c3477e44c119f03b6968398f56fb00"
+    },
+    "prefix-fork-target-01-hit31999": {
+      "pid": 17701,
+      "cpu": 16,
+      "image_sha256": "a29ba9d780f9dd3b9a65b075dc597753834f82e4002f4c957cd24d96b8fd5912"
+    }
+  },
+  "archive_sha256": "b82fd4a92f131c1445244cb12e9a082b48be81ba9707f71aecf072ccbcd6b77b"
+}

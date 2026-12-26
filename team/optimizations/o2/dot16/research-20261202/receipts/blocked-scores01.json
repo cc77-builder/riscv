@@ -1,0 +1,93 @@
+{
+  "single_head": {
+    "12": {
+      "context": 12,
+      "scope": "scores",
+      "layer": 5,
+      "head": 5,
+      "dim": 48,
+      "cache_stride": 288,
+      "trials": {
+        "strided": {
+          "cycles": 3309,
+          "fcsr": 1,
+          "trap": "GOOD",
+          "image_bytes": 33624,
+          "sha256": "b8328d674e40641aaf4d80a757e93c2a5a1317e2ebf1964c3215872c2e20f98a"
+        },
+        "tiled": {
+          "cycles": 2527,
+          "fcsr": 1,
+          "trap": "GOOD",
+          "image_bytes": 33624,
+          "sha256": "f87b18d1ac190fa7a9cf54c62055e05957f28903ede2770bdeeefbf0b1075ada"
+        }
+      },
+      "negative": {
+        "cycles": 2527,
+        "fcsr": 1,
+        "trap": "BAD",
+        "image_bytes": 33624,
+        "sha256": "bdf0476b522dcf6461ec8d58da16dc7582f4c4c1fd519f43709dd637bf07735c"
+      },
+      "state_sha256": "546e8d257ad9510eee36a1a4153557d3f5379db765c37539cda7bf12166e6737",
+      "gold_sha256": "c10d21dc0f143beaae031a08af3c1fdaaf0b7540404572e14f543ec8bb91616d",
+      "original_append": true,
+      "mirror_append": true,
+      "mirror_bytes_per_full_state": 1769472
+    },
+    "256": {
+      "context": 256,
+      "scope": "scores",
+      "layer": 5,
+      "head": 5,
+      "dim": 48,
+      "cache_stride": 288,
+      "trials": {
+        "strided": {
+          "cycles": 43696,
+          "fcsr": 1,
+          "trap": "GOOD",
+          "image_bytes": 592152,
+          "sha256": "d2e2cce4e6a9682756e327c57f8522799b9d18819aee3e045d63988cfe6654a3"
+        },
+        "tiled": {
+          "cycles": 29485,
+          "fcsr": 1,
+          "trap": "GOOD",
+          "image_bytes": 592152,
+          "sha256": "53c58e6fea6cbebcad97817044b66af227bc3ef9bd08b9cabc71179ebba64955"
+        }
+      },
+      "negative": {
+        "cycles": 29485,
+        "fcsr": 1,
+        "trap": "BAD",
+        "image_bytes": 592152,
+        "sha256": "be45ed22ad5fa4a08027533683d70ad61ad8b0669b696cda06c6c152c04cef65"
+      },
+      "state_sha256": "7f6e9960c51d0ce6ca5e4744c9c954cfda3160dc5d1f673cf7e20a269c5fc2e7",
+      "gold_sha256": "6c0c7bf402629a2a99295436b8ec0ff09a5a9fad0ceaeda1bcf6658fbd781545",
+      "original_append": true,
+      "mirror_append": true,
+      "mirror_bytes_per_full_state": 1769472
+    }
+  },
+  "full_extra_bytes": 1769472,
+  "paired_reader_control": {
+    "forward_cycles": {
+      "baseline": 13137227,
+      "candidate": 11300576,
+      "saved": 1836651,
+      "percent_saved": 13.980507454122549
+    },
+    "including_preparation": {
+      "baseline": 13137227,
+      "candidate": 14116461,
+      "saved": -979234,
+      "percent_saved": -7.453886577433731
+    }
+  },
+  "scope": "Cold one-head append and QK including writing both original and blocked keys; no full-forward extrapolation used for promotion",
+  "archive_sha256": "be80260ebc2a076d482ec61ee7b2e415eb078a1fdfcb9bc577847e74e1ff097d"
+}

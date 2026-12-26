@@ -1,0 +1,112 @@
+Startpoint: reset (input port clocked by core_clk)
+Endpoint: c198245 (recovery check against rising-edge clock core_clk)
+Path Group: **async_default**
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock core_clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   0.100000    0.100000 v input external delay
+   0.000000    0.100000 v reset (in)
+   0.055386    0.155386 v c10134/Z (BUF_X1)
+   0.049454    0.204839 v c10135/Z (BUF_X1)
+   0.057945    0.262784 v c10136/Z (BUF_X1)
+   0.018318    0.281102 ^ c80/ZN (INV_X1)
+   0.000010    0.281113 ^ c198245/SN (DFFS_X1)
+               0.281113   data arrival time
+
+   4.000000    4.000000   clock core_clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+  -0.050000    3.950000   clock uncertainty
+               3.950000 ^ c198245/CK (DFFS_X1)
+   0.057772    4.007772   library recovery time
+               4.007772   data required time
+-----------------------------------------------------------------
+               4.007772   data required time
+              -0.281113   data arrival time
+-----------------------------------------------------------------
+               3.726660   slack (MET)
+
+
+Startpoint: io_in_bits_vpu_vsew[1] (input port clocked by core_clk)
+Endpoint: c186709 (rising edge-triggered flip-flop clocked by core_clk)
+Path Group: core_clk
+Path Type: max
+
+      Delay        Time   Description
+-----------------------------------------------------------------
+   0.000000    0.000000   clock core_clk (rise edge)
+   0.000000    0.000000   clock network delay (ideal)
+   0.100000    0.100000 v input external delay
+   0.000000    0.100000 v io_in_bits_vpu_vsew[1] (in)
+   0.069789    0.169789 v c10194/Z (BUF_X1)
+   0.038726    0.208515 ^ c10195/ZN (INV_X1)
+   0.070689    0.279204 ^ c10196/Z (BUF_X1)
+   0.032488    0.311691 v c55565/ZN (NAND3_X1)
+   0.048483    0.360174 ^ c55566/ZN (NAND4_X1)
+   0.056577    0.416751 v c55646/ZN (AOI22_X1)
+   0.137180    0.553931 ^ c55655/ZN (OAI21_X1)
+   0.080432    0.634363 ^ c55656/Z (BUF_X1)
+   0.030188    0.664550 v c62185/ZN (AOI22_X1)
+   0.058356    0.722906 v c62192/Z (XOR2_X1)
+   0.083109    0.806015 v c62201/ZN (OR3_X1)
+   0.024253    0.830268 ^ c62202/ZN (NAND2_X1)
+   0.018952    0.849221 v c62237/ZN (AOI21_X1)
+   0.052968    0.902189 ^ c62238/ZN (OAI21_X1)
+   0.028880    0.931068 v c62239/ZN (AOI21_X1)
+   0.111868    1.042936 ^ c62240/ZN (OAI33_X1)
+   0.044805    1.087741 v c62241/ZN (OAI211_X1)
+   0.051464    1.139205 v c62242/ZN (AND3_X1)
+   0.122709    1.261914 ^ c62243/ZN (OAI33_X1)
+   0.046042    1.307956 v c62244/ZN (OAI211_X1)
+   0.053760    1.361716 v c62245/ZN (AND3_X1)
+   0.110049    1.471766 ^ c62246/ZN (OAI33_X1)
+   0.044818    1.516584 v c62247/ZN (OAI211_X1)
+   0.052586    1.569170 v c62248/ZN (AND3_X1)
+   0.110039    1.679208 ^ c62249/ZN (OAI33_X1)
+   0.044818    1.724026 v c62250/ZN (OAI211_X1)
+   0.052586    1.776612 v c62251/ZN (AND3_X1)
+   0.122865    1.899477 ^ c62252/ZN (OAI33_X1)
+   0.046042    1.945519 v c62253/ZN (OAI211_X1)
+   0.053760    1.999279 v c62254/ZN (AND3_X1)
+   0.110050    2.109328 ^ c62255/ZN (OAI33_X1)
+   0.045203    2.154532 v c62256/ZN (OAI211_X1)
+   0.046602    2.201133 v c62257/ZN (AND3_X1)
+   0.108834    2.309967 ^ c62258/ZN (OAI33_X1)
+   0.044818    2.354785 v c62259/ZN (OAI211_X1)
+   0.053628    2.408413 v c62260/ZN (AND3_X1)
+   0.110405    2.518818 ^ c62261/ZN (OAI33_X1)
+   0.044828    2.563645 v c62262/ZN (OAI211_X1)
+   0.053637    2.617282 v c62263/ZN (AND3_X1)
+   0.126154    2.743436 ^ c62264/ZN (OAI33_X1)
+   0.046327    2.789763 v c62265/ZN (OAI211_X1)
+   0.054033    2.843796 v c62266/ZN (AND3_X1)
+   0.131209    2.975005 ^ c62267/ZN (OAI33_X1)
+   0.046825    3.021831 v c62268/ZN (OAI211_X1)
+   0.055262    3.077093 v c62269/ZN (AND3_X1)
+   0.046609    3.123702 ^ c62272/ZN (OAI21_X1)
+   0.028847    3.152550 v c62273/ZN (AOI21_X1)
+   0.111891    3.264440 ^ c62274/ZN (OAI33_X1)
+   0.038741    3.303181 v c62275/ZN (OAI21_X1)
+   0.060764    3.363945 ^ c62276/ZN (AOI21_X1)
+   0.034650    3.398595 v c62483/ZN (OAI21_X1)
+   0.033582    3.432177 ^ c62485/ZN (NOR2_X1)
+   0.018965    3.451142 v c62486/ZN (OAI21_X1)
+   0.026331    3.477473 ^ c62518/ZN (AOI21_X1)
+   0.000009    3.477483 ^ c186709/D (DFF_X1)
+               3.477483   data arrival time
+
+   4.000000    4.000000   clock core_clk (rise edge)
+   0.000000    4.000000   clock network delay (ideal)
+  -0.050000    3.950000   clock uncertainty
+               3.950000 ^ c186709/CK (DFF_X1)
+  -0.029230    3.920770   library setup time
+               3.920770   data required time
+-----------------------------------------------------------------
+               3.920770   data required time
+              -3.477483   data arrival time
+-----------------------------------------------------------------
+               0.443287   slack (MET)
+
+

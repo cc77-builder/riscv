@@ -1,0 +1,47 @@
+% 只在合订本中出现：目录之后、第一阶段之前的一页总览。
+\begin{center}{\LARGE\bfseries 总览\par}\end{center}\vspace{4pt}
+\phantomsection\addcontentsline{toc}{part}{总览}
+\setcounter{table}{0}\renewcommand{\stagefigureprefix}{0}
+
+本作品在香山昆明湖 V2 处理器中增加自定义向量点积指令 \texttt{vdot.vv}：一条指令完成 8 对有符号 8 位整数的相乘与求和。\textbf{核心做法是复用处理器原有的向量乘法阵列}，只在末端增加一个归约网络（把多个乘积加成一个数的电路），并重新设计了限制时序的三处加法器。在此基础上，团队还实现了一次处理 16 对的扩展指令。下文把两条指令简称为 dot8 和 dot16。
+
+文中比较两个版本：\textbf{选拔赛版}是 2026 年 11 月提交的版本（与 11 月 8 日提交的预赛版相同），点积使用独立的计算单元；\textbf{决赛版}是本次提交的版本，点积共用乘法阵列。
+
+表~\ref{tab:ov-results} 是主要结果。面积和时序来自综合，其余都由整核仿真测得，并与参考模型比对。
+
+\begin{table}[!htbp]\centering\small
+\caption{主要结果}\label{tab:ov-results}
+\begin{tabular}{L{0.20\linewidth}L{0.70\linewidth}}
+\toprule
+方面 & 结果\\
+\midrule
+功能 & 正数、负数、边界值测试全部正确；整核 22 个测试程序全部通过\\
+指令性能 & 2 个周期得到结果，每周期可接收一条；四项微基准中，速度最高为标准向量指令的 3.07 倍\\
+矩阵运算 & 真实模型权重的矩阵上，dot16 的速度是最快的标准向量写法的 1.44 至 1.46 倍\\
+语言模型 & 首词前向计算的速度，优化后的 dot8 软件是选拔赛版软件的 1.55 倍，dot16 是 2.36 倍\\
+面积 & 与选拔赛版相比，新加入点积的执行单元 VFEX0 增加 0.91\%，它与原来放置点积单元的 VFEX4 合计减少 1.80\%\\
+时序 & 在 4\,ns 时钟约束下，VFEX0 的时序裕量由 $-1.080$\,ns 变为 $+0.126$\,ns，由不满足变为满足\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+全文按赛题的三个阶段组织，每个阶段开头都有该阶段的要求与结果对照表。表~\ref{tab:ov-map} 列出九项评审指标对应的章节。
+
+\begin{table}[!htbp]\centering\small
+\caption{评审指标与章节的对应关系}\label{tab:ov-map}
+\begin{tabular}{L{0.20\linewidth}L{0.52\linewidth}L{0.17\linewidth}}
+\toprule
+评审指标 & 对应内容 & 章节\\
+\midrule
+阶段一交付物 & 部署验证、操作日志、向量加法执行过程 & \ref{sec:1-deploy}--\ref{sec:1-vadd}、\ref{sec:1-logs}\\
+阶段二交付物 & 设计说明、RTL 实现、三类基础测试 & \ref{sec:2-isa}--\ref{sec:2-verify}\\
+阶段三交付物 & NEMU 扩展、协同仿真、RVV 基线、延迟加速分析 & \ref{sec:3-cosim}--\ref{sec:3-micro}\\
+技术路径合理性 & 复用香山乘法阵列，三个硬件方案的取舍 & \ref{sec:2-choice}、\ref{sec:3-choice}\\
+功能验证有效性 & 正数、负数、边界值，非法配置，形式验证 & \ref{sec:2-verify}、\ref{sec:3-func}\\
+微架构优化分析 & 点积与 RVV 基线的延迟、吞吐率对比 & \ref{sec:3-micro}\\
+软硬件协同理解 & NEMU 与 RTL 的同步比较、错误检出、波形核对 & \ref{sec:3-cosim}、\ref{sec:3-wave}\\
+设计优化独特性 & 共用乘法阵列、归约网络、重新设计的加法器 & \ref{sec:2-datapath}、\ref{sec:2-adders}\\
+扩展应用潜力 & dot16、更高的 SEW 与 VLEN，矩阵和语言模型 & \ref{sec:2-extend}、\ref{sec:3-c8}、\ref{sec:3-forward}\\
+\bottomrule
+\end{tabular}
+\end{table}

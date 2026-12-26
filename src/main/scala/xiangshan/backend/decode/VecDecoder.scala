@@ -13,7 +13,7 @@ import xiangshan._
 import yunsuan.{VfpuType, VipuType, VimacType, VpermType, VialuFixType, VfaluType, VfmaType, VfdivType, VfcvtType, VidivType}
 import xiangshan.backend.decode.Zvbb._
 import xiangshan.backend.decode.VDotInstructions._
-import xiangshan.backend.fu.wrapper.VDotOpType
+import xiangshan.backend.fu.wrapper.VDotMac
 
 abstract class VecDecode extends XSDecodeBase {
   def generate() : List[BitPat]
@@ -187,10 +187,15 @@ case class VST(src2: BitPat, fuOp: BitPat, strided: Boolean = false, indexed: Bo
 }
 
 object VecDecoder extends DecodeConstants {
-  val customVdot: Array[(BitPat, XSDecodeBase)] = Array(
-    VDOT_VV -> OPIVV(FuType.vdot, VDotOpType.s8x8, T, F, F,
-      uopSplitType = UopSplitType.VEC_VDOT, src3 = SrcType.no),
-  )
+  val customVdot: Array[(BitPat, XSDecodeBase)] = {
+    val base = Array[(BitPat, XSDecodeBase)](
+      VDOT_VV -> OPIVV(FuType.vimac, VDotMac.eight, T, F, F,
+        uopSplitType = UopSplitType.VEC_VDOT, src3 = SrcType.no))
+    if (VDotMac.extended) base ++ Array[(BitPat, XSDecodeBase)](
+      VDOT16_VV -> OPIVV(FuType.vimac, VDotMac.sixteen, T, F, F,
+        uopSplitType = UopSplitType.VEC_VDOT, src3 = SrcType.no))
+    else base
+  }
 
   val opivv: Array[(BitPat, XSDecodeBase)] = Array(
     VADD_VV         -> OPIVV(FuType.vialuF, VialuFixType.vadd_vv, T, F, F),

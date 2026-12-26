@@ -3,11 +3,7 @@ package xiangshan.backend.fu.wrapper
 /** Experimental, elaboration-only O1 switches. No global cached environment value. */
 object VDotHandoff {
   def traceEnabled: Boolean = {
-    val selected = sys.env.get("VDOT_O1_TRACE") match {
-      case None | Some("0") => false
-      case Some("1") => true
-      case _ => throw new IllegalArgumentException("VDOT_O1_TRACE must be 0 or 1")
-    }
+    val selected = VDotO1Trace.eventEnabled
     if (selected) {
       require(sys.env.get("VDOT_T14_FUSED_INPUT").contains("1"),
         "VDOT_O1_TRACE=1 requires VDOT_T14_FUSED_INPUT=1 (schema v1 latency=2)")

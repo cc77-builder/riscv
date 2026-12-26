@@ -1,0 +1,216 @@
+{
+  "status": "PASS",
+  "hardware": {
+    "f149": "f14918658fcd2f19c9fb6c1d493025d98f727ac985ea73129edc58270fa6977d",
+    "reference.so": "cc768488944941d59442727a96e0a19206e24872dcefed0052cf6cb3694a3fae",
+    "boot.bin": "a3360212cf7bb784119c1719c9258362f8567803601b2359aee2c104864fa994"
+  },
+  "seed": 1,
+  "ram_mib": 128,
+  "anchor_hex": "cd2e1879d1561a87",
+  "anchor_tick_bounds": [
+    0,
+    2276
+  ],
+  "words": [
+    "c00025f3",
+    "00000513",
+    "0005006b",
+    "0000006f"
+  ],
+  "trials": {
+    "seed1": {
+      "seed": 1,
+      "template_sha256": null,
+      "image_sha256": "d06f2ab7c2c3b3b5edc49680c3a97cd9f176fbf4327c733317907f8ff8ef75ee",
+      "rdcycle_hex": "cd2e1879d1561a87",
+      "guest_cycles": 2276,
+      "stdout_sha256": "8686cdbb5722c38d696f8d0d60c17882663f3b89ff2cb80950ad4306895f149a",
+      "statistics_sha256": "7ebe51a6476f2e6594c78682d9efb449c1ea2495d5290a29f32c87b08f1ce7c1"
+    },
+    "full_tail": {
+      "seed": 1,
+      "template_sha256": "82f5a1f71282bd071c4599b016a68104dc31909e2e87b4de8c6672d020124b16",
+      "image_sha256": "80d819eabc2221336f03ddbdf8711f14f28e0f69f6db6f71b43a6ce8807bf5cf",
+      "rdcycle_hex": "cd2e1879d1561a87",
+      "guest_cycles": 2276,
+      "stdout_sha256": "040899245a22c13b74f9aaa5630eb691309a1fae86202779426f97259b52be9b",
+      "statistics_sha256": "7ebe51a6476f2e6594c78682d9efb449c1ea2495d5290a29f32c87b08f1ce7c1"
+    },
+    "seed2_control": {
+      "seed": 2,
+      "template_sha256": null,
+      "image_sha256": "d06f2ab7c2c3b3b5edc49680c3a97cd9f176fbf4327c733317907f8ff8ef75ee",
+      "rdcycle_hex": "f6e455ff7209e995",
+      "guest_cycles": 2276,
+      "stdout_sha256": "c08556a3513bace0c5c2779fe122169fcf1f999037e4402a2f4199fe55ed9006",
+      "statistics_sha256": "75f462411d2d6473160bc1b389ac869e027f8e94f48914ca0d592fc145d9bc4c"
+    }
+  },
+  "rtl": {
+    "base": "102402089ca063fd2e4b59d374505236e78dca08",
+    "original_inventory": {
+      "archive": "team/optimizations/o2/dot16/rtl-integration/fullcore/evidence-v1/raw.zip",
+      "entry": "records/native-02/source-snapshot/pre-native-freeze.json",
+      "sha256": "5f67b21a879e23e734683293ce5bfdd418559e5488e37b90bf17569d2196ff6d"
+    },
+    "files": {
+      "SimTop.sv": "1ce530458803b2cd60e1ff9c8b0cfa705316ec1e47af48c03f1424518f891415",
+      "XSTop.sv": "9916372e87c9e4e268681fbedbc000a18666717e4aa10d67ff3598ae89275e04",
+      "XSTile.sv": "e7164dcf0479a74cde4f3b159e36920e36199b6020af1a56684c7f151b681fb6",
+      "XSCore.sv": "e4fd8972216075e95ced67eb177323e29dcb3d852d73c280f035e173ee6f1279",
+      "Backend.sv": "120c4997c1e007fccbf810a6cd0a457efbbc509561b6384f433829e111a6e4cd",
+      "ExuBlock.sv": "351a0f6f30cfbaf5e00f13dbe8e2d0990653c0496a09d8c41538cf54a9d70e09",
+      "ExeUnit_7.sv": "a7914278a615dda613ba36c7bed2defc020173943c0ae12be1be53f37f2f7a2d",
+      "ClockGate.sv": "3a59c31230b388514521e3cb8c7e8140ada1b56ebbb0bb0dadf7962d6624dbc1",
+      "CSR.sv": "c380d3af07957fe548c156e2162a51df3a708e52716d4fbcd8ca5952fd998990",
+      "NewCSR.sv": "db0f8b4ba2cf9a2a74310fee61b0197a8b920d30d8aff98d5004f657c9fe9570",
+      "McycleModule.sv": "c8a38ef52dc6794eafa6a63eed1c95944fcaf72b750701284715d1c947b8f927",
+      "McountinhibitModule.sv": "f331f0a44f128bc4197ba62d56fd7046247ce27fc0095b027b8b954bff4f9d05",
+      "cycleModule.sv": "0a0b066d8f5a6bbf063436daf40fa293c03b8e34ef8624cda1041b321ce3592d"
+    },
+    "clock_pins": [
+      [
+        "SimTop",
+        "XSTop",
+        "l_soc",
+        "io_clock",
+        "clock"
+      ],
+      [
+        "XSTop",
+        "XSTile",
+        "core_with_l2",
+        "clock",
+        "io_clock"
+      ],
+      [
+        "XSTile",
+        "XSCore",
+        "core",
+        "clock",
+        "clock"
+      ],
+      [
+        "XSCore",
+        "Backend",
+        "backend",
+        "clock",
+        "clock"
+      ],
+      [
+        "Backend",
+        "ExuBlock",
+        "inner_intExuBlock",
+        "clock",
+        "clock"
+      ],
+      [
+        "ExuBlock",
+        "ExeUnit_7",
+        "exus_7",
+        "clock",
+        "clock"
+      ],
+      [
+        "ExeUnit_7",
+        "CSR",
+        "csr",
+        "clock",
+        "_ClockGate_Q"
+      ],
+      [
+        "CSR",
+        "NewCSR",
+        "csrMod",
+        "clock",
+        "clock"
+      ],
+      [
+        "NewCSR",
+        "McycleModule",
+        "mcycle",
+        "clock",
+        "clock"
+      ]
+    ],
+    "csr_clock_gate_enable": "1'h1",
+    "properties": {
+      "McycleModule": [
+        "reg_ALL <= w_wdata;",
+        "else if (mcountinhibit_CY)",
+        "reg_ALL <= 64'(reg_ALL + 64'h1);",
+        "reg_ALL = {_RANDOM"
+      ],
+      "McountinhibitModule": [
+        "if (reset) begin",
+        "reg_CY <= 1'h0;"
+      ],
+      "cycleModule": [
+        "assign rdata = debugModeStopCount ? reg_cycle : mHPM_cycle;"
+      ],
+      "ClockGate": [
+        "if(!CK) EN = TE | E;",
+        "assign Q = CK & EN;"
+      ]
+    }
+  },
+  "three_token_elf": {
+    "sha256": "6daeba2d55a9fe2efa1df9b951b9b8043d6d1213d801051d08f11db57c4a3078",
+    "rdcycle_sites": 6
+  },
+  "frozen_regression": {
+    "source": "team/optimizations/o2/dot16/first-forward/w2-np/target-20261108/summary.zip",
+    "sha256": "011a48db16cb5a4656298bca724961e4a4f7b997ec1e9d5bee3002ad41ab23c1",
+    "results": {
+      "dot16_quantize": {
+        "forward_cycles": 13485355,
+        "terminal_guest_cycles": 20068095,
+        "first_forward_start_rdcycle_hex": "cd2e1879d1563143",
+        "first_logits_rdcycle_hex": "cd2e1879d223f66e",
+        "first_logits_since_calibration_read": 13491175,
+        "guest_start_to_first_logits_bounds": [
+          13491175,
+          13493451
+        ]
+      },
+      "dot16": {
+        "forward_cycles": 14276120,
+        "terminal_guest_cycles": 20860018,
+        "first_forward_start_rdcycle_hex": "cd2e1879d1563143",
+        "first_logits_rdcycle_hex": "cd2e1879d230075b",
+        "first_logits_since_calibration_read": 14281940,
+        "guest_start_to_first_logits_bounds": [
+          14281940,
+          14284216
+        ]
+      },
+      "paired16_quantize": {
+        "forward_cycles": 16129141,
+        "terminal_guest_cycles": 22713500,
+        "first_forward_start_rdcycle_hex": "cd2e1879d1563143",
+        "first_logits_rdcycle_hex": "cd2e1879d24c4db8",
+        "first_logits_since_calibration_read": 16134961,
+        "guest_start_to_first_logits_bounds": [
+          16134961,
+          16137237
+        ]
+      },
+      "paired16": {
+        "forward_cycles": 16920555,
+        "terminal_guest_cycles": 23504848,
+        "first_forward_start_rdcycle_hex": "cd2e1879d1563143",
+        "first_logits_rdcycle_hex": "cd2e1879d258612e",
+        "first_logits_since_calibration_read": 16926375,
+        "guest_start_to_first_logits_bounds": [
+          16926375,
+          16928651
+        ]
+      }
+    }
+  },
+  "archive": "/home/lizufan/vdot-research-20261202/f149-clock-origin-evidence-01.zip",
+  "archive_sha256": "82116c803e9687b2bd2e059fa89b89249efc00749047f280b10d8da2ff736d72",
+  "verified_members": 14,
+  "archive_bytes": 384213
+}

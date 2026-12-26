@@ -1,0 +1,293 @@
+\renewcommand{\stagefigureprefix}{1}\setcounter{figure}{0}
+\reporttitle{第一阶段：环境部署与向量加法执行过程}
+
+\section{任务与结果}\label{sec:1-intro}
+本阶段搭建香山整核与参考模型 NEMU 的协同仿真环境，保留部署和运行日志，并用波形说明一条向量加法指令在处理器中怎样执行。表~\ref{tab:s1-summary} 对照赛题要求列出结果。
+
+\begin{table}[!htbp]\centering\small
+\caption{第一阶段要求与完成情况}\label{tab:s1-summary}
+\begin{tabular}{L{0.19\linewidth}L{0.58\linewidth}L{0.13\linewidth}}
+\toprule
+赛题要求 & 结果 & 位置\\
+\midrule
+环境部署验证 & 仿真器按规定格式输出 \texttt{hello xiangshan}、队伍标识和 IP 地址；三组向量加法全部正确，与参考模型比对一致 & 第~\ref{sec:1-result} 节\\
+操作日志 & 记录安装、构建和运行的命令与结果，包括一次启动代码不一致导致的比对失败及其修复 & 第~\ref{sec:1-deploy}、\ref{sec:1-boot}、\ref{sec:1-logs} 节\\
+向量加法执行过程 & 说明 \texttt{vadd.vv} 从译码到提交的六个步骤，并用波形核对输入、输出和提交三个时刻；从进入执行单元到得出结果用 1 个周期 & 第~\ref{sec:1-vadd} 节\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+同一个测试程序在三个日期运行：10 月 9 日首次部署；10 月 25 日改用正式标识，并用带时钟的波形复核；12 月 24 日在决赛版整核上重新运行。各次的计算结果一致。此后团队把环境安装、构建和测试整理成统一的命令 \texttt{flow/vdot}，决赛版的复现步骤见 \fpath{flow/README.md}。自定义点积指令的设计见第二阶段。
+
+\section{协同仿真环境}\label{sec:1-env}
+\subsection{环境组成}
+环境由三部分组成，如图~\ref{fig:S1-01} 所示。
+\begin{itemize}\setlength{\itemsep}{0pt}
+\item \textbf{整核仿真器（EMU）}：香山的 Chisel 源码先转换为 Verilog，再由 Verilator 编译成可执行程序，它就是被测处理器（DUT）。
+\item \textbf{参考模型 NEMU}：用软件按指令语义逐条执行，不模拟流水线。
+\item \textbf{测试程序}：直接在处理器上运行，不依赖操作系统。
+\end{itemize}
+运行时，NEMU 按香山提交指令的顺序执行同样的指令；读取外设和性能计数器等操作，由 DiffTest 把香山的结果直接同步给 NEMU。香山在一个周期内可能提交多条指令，DiffTest 在每组指令提交后比较两边的寄存器和控制状态，发现差异就停止并报告。因此两边必须从完全相同的启动代码和程序开始，否则一开始就会出现差异，第~\ref{sec:1-boot} 节就是这样一个例子。
+
+\reportfigure{S1-01}{第一阶段的构建流程与协同仿真框架}{9.6cm}{WSL2中三条编译链分别产生EMU、测试程序和NEMU参考库，差分运行时加载同一程序和启动代码。}{2026-10-09部署记录。}
+
+\subsection{实验条件}
+10 月 9 日的部署在一台 Ryzen 7 7840H 电脑上完成，内存约 27.7\,GiB；后两次运行在另一台 Core Ultra 7 255HX 电脑上完成。两台都使用 Windows 下的 WSL2（Ubuntu 22.04.5）。源码、程序和仿真参数相同时，仿真得到的周期数与使用哪台电脑无关。
+
+被测处理器为香山昆明湖 V2 的 MinimalConfig，即缩小了缓存和各类队列的精简配置，个人电脑也能编译和仿真整核。处理器为单核，向量寄存器长度 VLEN 为 128 位。仿真器使用单线程（\texttt{EMU\_THREADS=1}），波形格式为 FST，仿真内存为 128\,MB（只有首次失败的那次运行用了默认值）。源码、工具和产物的版本集中列在第~\ref{sec:1-index} 节。
+
+\section{部署与构建过程}\label{sec:1-deploy}
+\subsection{WSL2 环境配置}
+编译整核需要较多内存。先在 Windows 用户目录的 \texttt{.wslconfig} 中设置内存和交换空间，再在 PowerShell 执行 \texttt{wsl -{}-shutdown} 使其生效：
+\begin{Verbatim}
+[wsl2]
+memory=20GB
+swap=16GB
+\end{Verbatim}
+源码和构建目录都放在 WSL 的 Linux 文件系统中，因为从 WSL 访问 Windows 目录会明显变慢。
+
+\subsection{工具链安装}
+依赖源码固定到指定的提交，JDK、Verilator 等主要工具固定到指定的版本，其余系统软件包记录实际安装的版本。安装命令如下：
+\begin{Verbatim}
+# 1. 取回香山自身的子模块，再按固定版本取回 xs-env、NEMU、nexus-am、DRAMsim3
+git submodule update --init --recursive
+bash team/scripts/prepare-dependencies.sh
+
+# 2. 安装基础工具、LLVM 和 Mill
+source team/scripts/activate.sh
+sudo bash "$TEAM_XS_ENV_ROOT/setup-tools.sh" --target base
+sudo bash "$TEAM_XS_ENV_ROOT/setup-tools.sh" --target llvm
+sudo bash "$TEAM_XS_ENV_ROOT/setup-tools.sh" --target mill
+sudo apt-get install -y cmake ninja-build gtkwave
+
+# 3. 安装 JDK（GraalVM 21.0.12），下载后核对官方 SHA-256
+export JAVA_HOME="$HOME/.local/share/graalvm-jdk-21.0.12"
+bash team/scripts/install-graalvm.sh
+
+# 4. 从固定提交编译 Verilator，使用 Clang
+sudo apt-get install -y help2man perl autoconf flex bison libgoogle-perftools-dev \
+  libjemalloc-dev numactl perl-doc zlib1g-dev liblz4-dev libfl2 libfl-dev
+git clone https://github.com/verilator/verilator.git "$HOME/riscv-tools/verilator"
+cd "$HOME/riscv-tools/verilator"
+git checkout ea338be98e1e838d3518809ce8899f85a009963c
+autoconf
+./configure CC=/usr/local/llvm/bin/clang CXX=/usr/local/llvm/bin/clang++ \
+  LINK=/usr/local/llvm/bin/clang++
+make -j2 && sudo make install
+\end{Verbatim}
+其中 \texttt{setup-tools.sh} 来自香山官方的 \href{https://github.com/OpenXiangShan/xs-env/blob/b0b506481e839a5df8a580e76f5aa246dc60fe7c/setup-tools.sh}{xs-env}。它原本安装“最新版”JDK，实际版本会随时间变化，所以改为固定安装 21.0.12（\href{https://docs.oracle.com/en/graalvm/jdk/21/docs/getting-started/installation-linux/}{安装说明}、\href{https://download.oracle.com/graalvm/21/archive/graalvm-jdk-21.0.12_linux-x64_bin.tar.gz}{安装包}、\href{https://download.oracle.com/graalvm/21/archive/graalvm-jdk-21.0.12_linux-x64_bin.tar.gz.sha256}{校验值}）。
+
+\subsection{构建与运行}\label{sec:1-build}
+工具装好后，在仓库根目录依次检查环境、构建参考模型、整核仿真器和测试程序，最后运行。以下是首次部署后整理成脚本的 10 月版命令，适用于当时的源码和子模块；首次运行遇到的问题见第~\ref{sec:1-boot} 节，修复后的运行日志见第~\ref{sec:1-logs} 节。决赛版改用统一入口 \texttt{flow/vdot}，步骤见第三阶段的复现方法。
+\begin{Verbatim}
+source team/scripts/activate.sh
+bash team/scripts/check-environment.sh
+bash team/scripts/stage1.sh nemu
+bash team/scripts/stage1.sh emu
+TEAM_ID=your-team bash team/scripts/stage1.sh workload
+bash team/scripts/stage1.sh run
+\end{Verbatim}
+图~\ref{fig:S1-02} 是对应的流程。\texttt{stage1.sh} 保存每一步的日志和退出码，不覆盖已有记录；某一步失败时，查看日志并修正后换一个记录目录重试，做法见 \fpath{team/docs/stage1.md}。
+
+\reportfigure{S1-02}{环境部署与验证流程}{6.6cm}{依次完成环境准备、NEMU与EMU及程序构建、DiffTest运行和归档。}{2026-10-09部署记录与启动代码修复过程的流程重绘。}
+
+表~\ref{tab:s1-operations} 摘录 10 月 9 日构建后半段的操作记录。后两步的日志见第~\ref{sec:1-logs} 节；整核构建的完整日志没有放入仓库，只保留了验收结果。
+
+\begin{table}[!htbp]\centering\small
+\caption{2026 年 10 月 9 日的主要操作记录（UTC+8）}\label{tab:s1-operations}
+\begin{tabular}{L{0.13\linewidth}L{0.77\linewidth}}
+\toprule
+时间 & 操作与结果\\
+\midrule
+20:42:15 & C++ 编译中断，改为 4 个并行任务继续，已编译的文件保留\\
+20:53:32 & 整核仿真器构建完成，退出码为 0\\
+20:55:26 & 测试程序和启动代码构建完成，输出 \texttt{WORKLOAD\_BUILD\_PASS}\\
+21:00:28 & 协同仿真正常结束，退出码为 0\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{启动代码不一致的定位与修复}\label{sec:1-boot}
+首次运行时，DiffTest 在第 2 条指令处报告差异：PC 为 \texttt{0x10000004}，寄存器 t0 的值不同，此时还没有进入测试程序。对照反汇编发现，香山和 NEMU 各自使用内置的启动代码，一个有 3 条指令，另一个有 6 条，执行到第 2 条时自然不同。
+
+修复办法是让两端使用同一份启动代码：由 \texttt{boot-flash.S} 生成 12 字节的 \texttt{boot-flash.bin}，运行时同时指定给香山和 NEMU。图~\ref{fig:S1-07} 对照了修复前后的情况。(a) 是共用的启动代码，三条指令依次把 t0 设为 1、左移成 \texttt{0x80000000}、跳转到该地址，也就是测试程序的入口；(b) 是修复前的第一处差异；(c) 是修复后的结果，三组加法共 24 个元素全部通过比较，程序正常结束。
+
+\reportfigure{S1-07}{修复前后的启动代码与比较结果}{9.9cm}{首次差异位于PC 0x10000004、instrCnt=2。共用启动代码由三条机器指令组成，图中0--3、4--7和8--11为文件字节偏移。}{2026-10-09原始失败和恢复日志、boot-flash-disassembly.txt、hello-vadd-summary.log。}
+
+\section{运行结果}\label{sec:1-result}
+\subsection{部署验证输出}
+赛题要求输出 \texttt{hello xiangshan, I am xxx, IP address}。10 月 25 日的实际输出如下，IP 地址取自构建程序的主机：
+\begin{Verbatim}
+hello xiangshan, I am LiZufan001, IP address=172.27.184.54
+identity_status=configured; IP address is build-host IPv4
+\end{Verbatim}
+表~\ref{tab:s1-runs} 列出三个日期的运行结果。每次都打开 DiffTest，并以 \texttt{HIT GOOD TRAP} 和退出码 0 正常结束。指令数和周期数取自日志中的 \texttt{instrCnt} 和 \texttt{cycleCnt}，包含启动、串口输出和结果检查，不代表加法本身的快慢；各日期的程序和输出文字不同，数值略有差别。
+
+\begin{table}[!htbp]\centering\small
+\caption{hello 与向量加法程序的运行结果}\label{tab:s1-runs}
+\begin{tabular}{llllrr}
+\toprule
+日期 & 整核 & 输出的标识 & 向量加法 & 指令数 & 周期数\\
+\midrule
+10 月 9 日 & 香山原版 & riscv-vdot-team（临时） & 24/24 正确 & 16,557 & 42,962\\
+10 月 25 日 & 加入点积单元的开发版 & LiZufan001 & 24/24 正确 & 16,621 & 43,249\\
+12 月 24 日 & 决赛版 & 啊对对对对 & 24/24 正确 & 16,751 & 43,764\\
+\bottomrule
+\end{tabular}
+\tablenote{10 月 25 日在不带波形和带波形的两个仿真器上各运行一次，结果相同。该版的点积单元与向量加法不在同一个执行单元内，向量加法经过的路径没有改动。}
+\end{table}
+
+图~\ref{fig:S1-03} 是 10 月 9 日首次成功运行时的终端输出，可以看到标识行、三组加法的 PASS、DiffTest 启用标记和 GOOD TRAP。
+
+\reportfigure{S1-03}{首次成功运行的终端输出（10 月 9 日）}{8.5cm}{日志展示三组vadd结果、DiffTest运行和GOOD TRAP，输出中的标识与地址按原实验保留。}{用户截图WindowsTerminal\_m5hXeDJnV1.png及evidence/hello-vadd-summary.log。}
+
+\subsection{向量加法结果}\label{sec:1-values}
+程序用三组数据测试 8 位元素的向量加法，每组 8 个元素，分别检查正数、负数和边界值（溢出后回绕），每组结果都与标量计算逐字节比较。结果见表~\ref{tab:s1-vadd-values}。
+
+\begin{table}[!htbp]\centering\small
+\caption{三组向量加法的结果}\label{tab:s1-vadd-values}
+\begin{tabular}{lll}
+\toprule
+用例 & 程序输出（元素 0 至 7） & 波形中的低 64 位\\
+\midrule
+正数相加 & 9\ \ 9\ \ 9\ \ 9\ \ 9\ \ 9\ \ 9\ \ 9 & \texttt{0x0909090909090909}\\
+负数相加 & 254\ \ 252\ \ 250\ \ 248\ \ 246\ \ 244\ \ 242\ \ 240 & \texttt{0xf0f2f4f6f8fafcfe}\\
+边界（溢出回绕） & 128\ \ 127\ \ 0\ \ 0\ \ 0\ \ 0\ \ 254\ \ 254 & \texttt{0xfefe000000007f80}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+两列是同一结果的两种写法。程序从元素 0 开始逐个输出，并把每个字节当作无符号数，所以 $-2$ 显示为 254（十六进制 FE）；波形把 8 个字节合成一个数，元素 0 在最右边。
+
+\section{向量加法指令的执行过程}\label{sec:1-vadd}
+\subsection{流水线执行步骤}
+测试程序的核心是五条指令：
+\begin{Verbatim}
+vsetivli t0, 8, e8, m1, ta, ma    # 设置向量长度：8 个 8 位元素
+vle8.v   v1, (a0)                 # 读入第一组数
+vle8.v   v2, (a1)                 # 读入第二组数
+vadd.vv  v3, v1, v2               # 逐元素相加，机器字 0x021101d7
+vse8.v   v3, (a2)                 # 存回内存
+\end{Verbatim}
+表~\ref{tab:s1-steps} 以 10 月 9 日的正数用例为例，说明 \texttt{vadd.vv} 在香山中经过的步骤，以及每一步在波形中看到的信号。
+
+\begin{table}[!htbp]\centering\small
+\caption{一条 \texttt{vadd.vv} 的执行步骤（正数用例）}\label{tab:s1-steps}
+\begin{tabular}{L{0.11\linewidth}L{0.44\linewidth}L{0.35\linewidth}}
+\toprule
+步骤 & 处理器中的操作 & 波形或日志中的对应信息\\
+\midrule
+译码 & 识别为向量整数加法；向量只占一个寄存器（LMUL=1），因此只产生一个微操作 & PC 为 \texttt{0x80000138}，机器字为 \texttt{0x021101d7}\\
+重命名 & 把 v1、v2 等源寄存器对应到物理寄存器，并给结果 v3 分配一个新的物理寄存器 & 目的物理寄存器号（10 月 25 日的记录见表~\ref{tab:s1-events}）\\
+派发与发射 & 进入发射队列，等待两条 \texttt{vle8.v} 取回数据，就绪后读出源操作数 & 第 19,625 周期，两个源操作数进入执行单元\\
+执行 & 向量整数单元 \texttt{VIAluFix} 把两个源的对应字节相加，字节之间不进位，用 1 个周期 & 第 19,626 周期，输出的低 64 位为 \texttt{0x0909090909090909}\\
+写回 & 结果写入向量寄存器堆，并通知重排序缓冲区（ROB）该指令已完成 & ---\\
+提交 & ROB 按程序顺序提交；DiffTest 让 NEMU 执行同一条指令并比较结果 & 第 19,631 周期，提交接口显示写使能 \texttt{vecwen=1}、目的寄存器 \texttt{wdest=3}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+香山有两个 \texttt{VIAluFix}，分别位于向量执行单元 VFEX0 和 VFEX2。本例的三条加法都由 VFEX2 执行，波形中的实例名为 \texttt{exus\_2}。
+
+\subsection{波形中的关键时刻}\label{sec:1-events}
+表~\ref{tab:s1-events} 汇总两次波形中三个关键时刻的周期。两次运行的程序版本不同，绝对周期也不同，但间隔完全一致：从输入到输出是 1 个周期，从输出到在提交接口上看到提交是 5 个周期。图~\ref{fig:S1-06} 把 10 月 9 日的数据画成时间线，图中的“拍”就是时钟周期。
+
+\begin{table}[!htbp]\centering\small
+\caption{三条 \texttt{vadd.vv} 的输入、输出与提交周期}\label{tab:s1-events}
+\begin{tabular}{lrrr@{\hspace{2em}}rrrcc}
+\toprule
+& \multicolumn{3}{c}{10 月 9 日} & \multicolumn{5}{c}{10 月 25 日}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-9}
+用例 & 输入 & 输出 & 提交 & 输入 & 输出 & 提交 & ROB 编号 & 物理寄存器\\
+\midrule
+正数 & 19,625 & 19,626 & 19,631 & 19,525 & 19,526 & 19,531 & 13 & 51\\
+负数 & 25,460 & 25,461 & 25,466 & 25,526 & 25,527 & 25,532 & 21 & 57\\
+边界 & 33,009 & 33,010 & 33,015 & 33,193 & 33,194 & 33,199 & 25 & 63\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+表中的“提交”是在 DiffTest 提交接口上看到的周期。这个接口在仿真模型中带有 3 个周期的延迟（\texttt{Rob.scala} 中的 \texttt{delay = 3}），所以指令实际在得出结果后的第 2 个周期提交，这段时间用于写回和 ROB 确认完成。
+
+判断三个时刻属于同一条指令，10 月 9 日依据操作数、计算结果以及提交时的 PC 和机器字；10 月 25 日还核对了 ROB 编号和物理寄存器号，三处一致。10 月 25 日的波形包含时钟，脚本在每个时钟上升沿之前取样，共检查 33,249 个上升沿，三条加法各对应一次输入、一次输出和一次提交，没有遗漏或重复。
+
+\reportfigure{S1-06}{三条 \texttt{vadd.vv} 的输入、输出与提交时间线}{6.2cm}{三类用例按指令身份关联执行端输入、结果输出和ROB提交。}{evidence/vadd-commit-events.csv与evidence/vector-fix-alu-events.csv；2026-10-09事件重绘。}
+
+\subsection{仿真波形}
+图~\ref{fig:S1-04} 是正数用例的 GTKWave 截图。(a) 的游标位于第 19,626 周期的输出，同时能看到三个时刻的位置；(b) 和 (c) 分别是第 19,625 周期的输入和第 19,631 周期的提交。图~\ref{fig:S1-05} 是另外两组的输出，低 64 位分别为 \texttt{F0F2F4F6F8FAFCFE} 和 \texttt{FEFE000000007F80}，与表~\ref{tab:s1-vadd-values} 一致。截图中的 ps 只是波形工具的显示单位，一个单位对应一个仿真周期。
+
+\reportfigure{S1-04}{正数用例的执行与提交波形}{16.0cm}{(a)输出事件及相关位置；(b)输入游标处信号值；(c)提交游标处信号值。}{用户上传的截图；2026-10-09波形，保留原始图并裁剪外部空白。}
+
+\reportfigure{S1-05}{负数与边界用例的输出波形}{10.0cm}{负数和溢出用例输出低64位分别为F0F2F4F6F8FAFCFE与FEFE000000007F80。}{用户上传msrdc\_yWBpPeYM8q.png与msrdc\_6cIzJ9aIVJ.png；同一2026-10-09波形。}
+
+\section{版本信息与记录索引}\label{sec:1-index}
+\subsection{源码与工具版本}
+表~\ref{tab:s1-source-lock} 和表~\ref{tab:s1-tools} 列出 10 月 9 日部署时的源码和工具版本。10 月 25 日整核的源码提交为 \hash{34bae6d4acceac939f958199dae53c14bc1f6183}。
+
+\begin{table}[!htbp]\centering\small
+\caption{源码版本}\label{tab:s1-source-lock}
+\begin{tabular}{ll}
+\toprule
+组件 & 提交号\\
+\midrule
+xs-env & \texttt{b0b506481e839a5df8a580e76f5aa246dc60fe7c}\\
+香山原版 & \texttt{16ae9ddcda54fc9a2fddffad73174cf793ac7814}\\
+NEMU & \texttt{a48a11f208ff81ad765591d83271d1b339fb3861}\\
+nexus-am & \texttt{086a238062fdfb3281b745a537b361983d0154b5}\\
+DRAMsim3 & \texttt{1d2a9bf6da8e050d975ef2669c42faa93943f489}\\
+DiffTest & \texttt{62e4540c03c03aa947bdb67f4b6bf66f1a29c5d0}\\
+yunsuan（香山的运算库） & \texttt{cadd3c2f43096e253d61296b33ac697be8354e29}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[!htbp]\centering\small
+\caption{工具版本}\label{tab:s1-tools}
+\begin{tabular}{ll@{\hspace{2.5em}}ll}
+\toprule
+工具 & 版本 & 工具 & 版本\\
+\midrule
+GraalVM JDK & 21.0.12 & RISC-V GCC & 11.4.0\\
+LLVM / Clang & 19.1.7 & GNU binutils & 2.38\\
+Mill & 0.12.3 & 宿主 GCC / G++ & 11.4.0\\
+Scala / Chisel & 2.13.15 / 6.6.0 & Make / CMake & 4.3 / 3.22.1\\
+firtool & 1.62.1 & Ninja / Python & 1.10.1 / 3.10.12\\
+Verilator & 5.052 & GTKWave & 3.3.104\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{原始记录索引}
+表~\ref{tab:s1-evidence-index} 列出原始记录在仓库中的位置。10 月 25 日的记录保存了仿真器、参考模型、测试程序和启动代码的 SHA-256，可以确认日志对应哪一份文件。10 月的波形体积较大，没有放入仓库；提交材料中的 \texttt{vadd.vcd} 截取自决赛版的波形，可直接用 GTKWave 打开，周期编号与表~\ref{tab:s1-events} 不同。
+
+\begin{table}[H]\centering\small
+\caption{第一阶段原始记录索引}\label{tab:s1-evidence-index}
+\begin{tabular}{L{0.46\linewidth}L{0.46\linewidth}}
+\toprule
+位置 & 内容\\
+\midrule
+\fpath{team/workloads/hello-vadd/} & 测试程序源码\\
+\fpath{team/evidence/stage1-20261009/} & 10 月 9 日的版本、验收结果和波形事件\\
+\fpath{team/evidence/stage1-current-20261025/} & 10 月 25 日两次运行的命令、退出码和波形事件\\
+\fpath{team/submission/latex-v1/evidence/} & 第~\ref{sec:1-logs} 节摘录的日志，含决赛版的运行日志\\
+\fpath{team/docs/environment.md} & 环境部署说明\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{操作日志摘录}\label{sec:1-logs}
+\subsection{测试程序构建（10 月 9 日）}
+\VerbatimInput[firstline=5,lastline=17]{evidence/workload-build.log}
+\VerbatimInput[firstline=22,lastline=26]{evidence/workload-build.log}
+
+\subsection{首次成功运行（10 月 9 日）}
+\VerbatimInput{evidence/hello-vadd-summary.log}
+
+\subsection{无波形仿真器运行（10 月 25 日）}
+\VerbatimInput{evidence/rendered/hello-vadd-production-20261025.txt}
+
+\subsection{带波形仿真器运行（10 月 25 日）}
+\VerbatimInput[firstline=11,lastline=21]{evidence/rendered/hello-vadd-trace-20261025.txt}
+
+\subsection{决赛版整核运行（12 月 24 日）}
+\VerbatimInput{evidence/final-20261224/hello.txt}

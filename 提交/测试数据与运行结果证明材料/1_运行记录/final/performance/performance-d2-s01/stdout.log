@@ -1,0 +1,31 @@
+emu compiled at Dec 23 2026, 19:45:47
+Using seed = 1
+Using simulated 32768B flash
+use $REPO/flow/guests/boot.bin as flash bin
+Using simulated 128MB RAM
+The image is $REPO/work/guests/micro/performance-d2-s01/vdot-perf.bin
+The reference model is $REPO/work/reference/dot16/reference.so
+The first instruction of core 0 has commited. Difftest enabled. 
+[src/monitor/image_loader.c:205,load_img] Loading flash image: $REPO/flow/guests/boot.bin
+
+[src/monitor/image_loader.c:250,load_img] Read 12 bytes from file $REPO/flow/guests/boot.bin to 0x0xf0000000
+T13_BEGIN suite=performance dataset=2 plan=12 contract=vdot-s8x8-r32-v0.1
+T13_CONTROLS detected=6 expected=6
+T13_P seq=0 c=1889 i=1032
+T13_SCRATCH_CONTROL allowed=1
+T13_P seq=1 c=5448 i=2056
+T13_P seq=2 c=5440 i=2056
+T13_P seq=3 c=1858 i=1032
+T13_P seq=4 c=1857 i=1032
+T13_P seq=5 c=5440 i=2056
+T13_P seq=6 c=5441 i=2056
+T13_P seq=7 c=1857 i=1032
+T13_P seq=8 c=1857 i=1032
+T13_P seq=9 c=5441 i=2056
+T13_P seq=10 c=5440 i=2056
+T13_P seq=11 c=1857 i=1032
+T13_SUMMARY executed=12 failures=0 scratch_control=1
+Core 0: HIT GOOD TRAP at pc = 0x80003f74
+Core-0 instrCnt = 54152, cycleCnt = 120820, IPC = 0.448204
+Seed=1 Guest cycle spent: 120824 (this will be different from cycleCnt if emu loads a snapshot)
+Host time spent: 462793ms

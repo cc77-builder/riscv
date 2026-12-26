@@ -1,0 +1,12 @@
+read_liberty -lib $HOME/riscv-tools/nangate45/NangateOpenCellLibrary_typical.lib
+read_verilog gate.v design.v
+hierarchy -check -top ExeUnit_17
+proc
+opt
+synth -top ExeUnit_17 -flatten -noabc
+dfflibmap -liberty $HOME/riscv-tools/nangate45/NangateOpenCellLibrary_typical.lib
+abc -exe /usr/bin/berkeley-abc -liberty $HOME/riscv-tools/nangate45/NangateOpenCellLibrary_typical.lib -D 4000 -constr abc.constr
+clean
+check -assert
+stat -liberty $HOME/riscv-tools/nangate45/NangateOpenCellLibrary_typical.lib
+write_json mapped.json

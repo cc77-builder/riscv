@@ -1,10 +1,10 @@
-# 香山昆明湖 V2 自定义向量点积指令 vdot
+# 香山昆明湖 V2 自定义向量点积指令 vdot（决赛版）
 
-2026 CIE RISC-V 应用赛道 · 面向边缘 AI 大语言模型推理的 RISC-V 自定义 vdot 指令设计
+2026 CIE 全国 RISC-V 高水平创新及应用大赛 · 香山赛道 · 面向边缘 AI 大语言模型推理的 RISC-V 自定义 vdot 指令设计
 
 参赛队伍：**啊对对对对**
 
-本仓库在香山昆明湖 V2（MinimalConfig，VLEN=128）中加入自定义指令 `vdot.vv`：对两个向量寄存器的低 8 个 signed int8 元素求点积，32 位结果写入目的寄存器低位，高 96 位清零。仓库同时包含 NEMU 参考模型扩展、DiffTest 协同验证、等价 RVV 基线，以及 firstdot V2 和 C8 两套软件库。
+本仓库在香山昆明湖 V2（MinimalConfig，VLEN=128）中加入自定义指令 `vdot.vv`：一条指令完成 8 对有符号 INT8 的点积，32 位结果写入目的寄存器低位，高 96 位清零。决赛版不再另建乘法器，而是**复用处理器原有的向量乘法阵列**，在末端加入归约网络（把多个乘积加成一个数的电路），并优化了三处影响时序的加法器；在此基础上还支持一条一次处理 16 对的扩展指令。下文把两条指令简称为 dot8 和 dot16。
 
 ## 评审导航
 
@@ -12,107 +12,229 @@
 
 | 材料 | 位置 |
 | --- | --- |
-| 三阶段技术文档 | [提交/技术文档/](提交/技术文档/)：[第一阶段](提交/技术文档/第一阶段_执行日志与过程文档.pdf)、[第二阶段](提交/技术文档/第二阶段_设计与基础测试文档.pdf)、[第三阶段](提交/技术文档/第三阶段_协同仿真与性能分析.pdf) |
-| 演示视频 | [提交/项目演示视频/](提交/项目演示视频/)：阶段一环境部署与向量加法、阶段二解题思路、阶段三波形仿真与性能分析（Git LFS，克隆后 `git lfs pull`） |
-| 证明材料 | [提交/测试数据与运行结果证明材料/](提交/测试数据与运行结果证明材料/请先阅读.md)：16 页[证明 PDF](提交/测试数据与运行结果证明材料/测试数据与运行结果证明材料.pdf)、完整测试向量、原始日志、全核波形与数据索引；全部原始运行日志（含失败记录）归档在 [submission/logs/](submission/logs/README.md)；本分支上执行的检查见 [submission/VALIDATION.md](submission/VALIDATION.md) |
-| 复现操作步骤 | [提交/复现操作步骤.pdf](提交/复现操作步骤.pdf)（[Markdown 版](提交/复现操作步骤.md)） |
+| 三阶段技术文档 | [第一阶段](提交/技术文档/第一阶段_执行日志与过程文档.pdf)、[第二阶段](提交/技术文档/第二阶段_设计与基础测试文档.pdf)、[第三阶段](提交/技术文档/第三阶段_协同仿真与性能分析.pdf)；[合订本](提交/技术文档/三阶段技术文档_合订本.pdf)多一页总览，列出九项评审指标对应的章节 |
+| 演示视频 | [提交/项目演示视频/](提交/项目演示视频)：第一阶段环境部署与向量加法、第二阶段解题思路、第三阶段波形仿真与性能分析 |
+| 证明材料 | [提交/测试数据与运行结果证明材料/](提交/测试数据与运行结果证明材料/请先阅读.md)：每条用例的运行记录、汇总数据、波形、综合记录 |
+| 复现步骤 | [复现操作步骤.pdf](提交/复现操作步骤.pdf)（[网页版](提交/复现操作步骤.md)） |
 
 ### 赛题要求与对应位置
 
-| 赛题要求 | 报告章节 | 代码与记录 |
+| 赛题要求 | 文档章节 | 代码与记录 |
 | --- | --- | --- |
-| 1.1 环境部署验证 | 第一阶段 1.1～1.2 | 依赖与环境脚本 [prepare-dependencies.sh](team/scripts/prepare-dependencies.sh)、[activate.sh](team/scripts/activate.sh)、[check-environment.sh](team/scripts/check-environment.sh)；版本锁 [versions.env](team/versions.env)；[环境说明](submission/docs/ENVIRONMENT.md) |
-| 1.2 操作日志 | 第一阶段 1.4、1.7 | [submission/logs/stage1/](submission/logs/stage1/)：工具版本、hello/vadd 运行摘要、验收记录 |
-| 1.3 向量加法执行过程 | 第一阶段 1.4～1.5 | 程序 [hello-vadd/](team/workloads/hello-vadd/)；提交事件 [vadd-commit-events.csv](submission/logs/stage1/vadd-commit-events.csv)；运行脚本 [stage1.sh](team/scripts/stage1.sh) |
-| 2.1 指令设计 | 第二阶段 2.1～2.2 | 指令规格 [team/spec/vdot.md](team/spec/vdot.md) |
-| 2.2 RTL 实现 | 第二阶段 2.3～2.4 | 见下方“vdot 源码” |
-| 2.3 正数、负数、边界测试 | 第二阶段 2.5 | 参考模型与数据 [team/models/vdot/](team/models/vdot/)；单元测试顶层 [team/rtl/vdot/](team/rtl/vdot/)；整核测试程序 [vdot-exceptions/](team/workloads/vdot-exceptions/)；入口 [vdot-tests.sh](team/scripts/vdot-tests.sh) |
-| 3 NEMU 扩展 | 第三阶段 3.2 | 补丁 [team/patches/nemu/](team/patches/nemu/)；构建脚本 [prepare-nemu-vdot.sh](team/scripts/prepare-nemu-vdot.sh) |
-| 3 协同仿真与波形 | 第三阶段 3.3～3.4 | DiffTest 运行 `vdot-tests.sh run-rtl`；波形截图 [S3-WAVE-01～03](submission/reports/figures/) |
-| 3 性能分析 | 第三阶段 3.5～3.8 | 微基准与 C8 逐窗口数据 [证明材料 data/](提交/测试数据与运行结果证明材料/data/)，可用其中 `tools/prepare_data.py` 从保存的逐窗口结果复算表 3-3、3-4；硬件重测见[性能重测说明](submission/PERFORMANCE_RETEST.md)；RVV 基线 [rvv-baseline/](team/workloads/rvv-baseline/)；软件库见下方 |
-| 3 面积与时序 | 第三阶段 3.9 | 综合与 STA 原始报告 [submission/reports/evidence/](submission/reports/evidence/) |
-
-### vdot 源码
-
-| 内容 | 文件 |
-| --- | --- |
-| 乘积与归约模块 | [VDotDatapath.scala](src/main/scala/xiangshan/backend/fu/vector/VDotDatapath.scala) |
-| 最终两槽弹性 FU | [VDotElastic.scala](src/main/scala/xiangshan/backend/fu/wrapper/VDotElastic.scala) |
-| 基础单槽 FU | [VDot.scala](src/main/scala/xiangshan/backend/fu/wrapper/VDot.scala) |
-| 配置开关 | [VDotO2.scala](src/main/scala/xiangshan/backend/fu/wrapper/VDotO2.scala)、[VDotHandoff.scala](src/main/scala/xiangshan/backend/fu/wrapper/VDotHandoff.scala) |
-| FU 注册与选择 | [FuConfig.scala](src/main/scala/xiangshan/backend/fu/FuConfig.scala)、[FuType.scala](src/main/scala/xiangshan/backend/fu/FuType.scala) |
-| 译码与异常 | [Instructions.scala](src/main/scala/xiangshan/backend/decode/Instructions.scala)、[DecodeUnit.scala](src/main/scala/xiangshan/backend/decode/DecodeUnit.scala)、[VecDecoder.scala](src/main/scala/xiangshan/backend/decode/VecDecoder.scala)、[VecExceptionGen.scala](src/main/scala/xiangshan/backend/decode/VecExceptionGen.scala) |
-| VFEX4 父级与 DIV 取消关钟 | [ExeUnit.scala](src/main/scala/xiangshan/backend/exu/ExeUnit.scala) |
-| 最终 FU / 父级测试 | 测试顶层 [team/optimizations/o2/fu/](team/optimizations/o2/fu/)、[team/optimizations/o2/parent/](team/optimizations/o2/parent/)；运行 [check-vdot-o2.sh](team/scripts/check-vdot-o2.sh) `fu` / `parent` |
-| firstdot V2 库 | [team/optimizations/o2/r2-select/public/firstdot/](team/optimizations/o2/r2-select/public/firstdot/) |
-| C8 GEMV 库 | [package/c8/public/](team/optimizations/o2/integration/firstdot-v2-0f/package/c8/public/)、汇编与数据接口 [config-reuse-c8-v2/public/](team/optimizations/o2/integration/firstdot-v2-0f/continuation/config-reuse-c8-v2/public/) |
-
-### 目录结构
-
-```text
-README.md                本页
-提交/                    比赛提交材料：技术文档、演示视频、证明材料、复现操作步骤
-src/                     香山源码，含 vdot 数据通路、FU、译码与执行单元接入
-team/
-  spec/                  vdot 指令规格
-  models/                Python 参考模型与确定性测试数据
-  rtl/                   数据通路、译码、FU 单元测试顶层
-  patches/nemu/          NEMU vdot 扩展补丁
-  workloads/             hello/vadd、vdot 整核测试、微基准、RVV 基线、GEMV
-  optimizations/         最终两槽 FU/父级测试、EMU 构建器、firstdot 与 C8 软件库
-  scripts/               环境、构建、测试与运行脚本
-  tests/                 宿主检查器
-submission/
-  reports/               报告 LaTeX 源码、图片、证据与 PDF（含合订本）
-  logs/                  原始运行日志归档、索引与读取工具
-  REPRODUCE.md           复现命令速查；reproduce.sh 为统一入口
-  VALIDATION.md          本分支上执行的检查
-  FINAL_VERSION.json     最终代码与配置身份
-  MANIFEST.json          交付文件哈希清单，verify.py 校验
-build.sc、Makefile        香山原构建入口；子模块固定在 .gitmodules
-```
-
-## 设计要点
-
-- **指令**：custom-0 编码，`MATCH=0x0200000b`、`MASK=0xfe00707f`；固定 SEW=8、LMUL=1、VL=8、vstart=0，非法配置走异常路径。
-- **两槽弹性 FU**：乘法与归约分两拍，两个结果槽交替使用，连续独立点积每拍发起一笔，最早 2 拍响应；支持背压和按 ROB 身份精确取消。
-- **结果保存**：利用高 96 位恒为零，结果寄存器只存 32 位，写回时补零为 128 位。
-- **与 DIV/SQRT 共用执行单元**：DIV 请求被取消后不再保持时钟，VFEX4 可以完全关钟，测量周期不变。
-- **协同验证**：NEMU 独立实现同一语义，与 RTL 在提交边界比较完整 128 位结果和 CSR。
-- **软件**：firstdot V2 用首段点积初始化累加；C8 为 8×32 GEMV 复用向量配置，提供普通 C 接口。
+| 1.1 环境部署验证 | 1.5 | 程序 [hello-vadd/](team/workloads/hello-vadd)；[决赛版输出](提交/测试数据与运行结果证明材料/6_第一阶段/决赛版输出.txt) |
+| 1.2 操作日志 | 1.3、1.4、1.8 | [第一阶段记录](提交/测试数据与运行结果证明材料/6_第一阶段) |
+| 1.3 向量加法执行过程 | 1.6 | [vadd 波形](提交/测试数据与运行结果证明材料/3_波形/vadd.vcd)、[事件记录](team/evidence/stage1-20261009) |
+| 2.1 设计文档 | 2.2～2.6 | 指令定义见 2.2；[早期规格与设计依据](team/spec/vdot.md) |
+| 2.2 RTL 实现 | 2.4～2.6 | 见下方“vdot 源码” |
+| 2.3 正数、负数、边界值测试 | 2.7 | [测试源码](flow/tests/basic/main.c)、[运行记录](提交/测试数据与运行结果证明材料/1_运行记录/final/basic) |
+| 3.1.1 NEMU 指令扩展 | 3.2 | [nemu-dot8.patch](flow/patches/nemu-dot8.patch)、[nemu-dot16.patch](flow/patches/nemu-dot16.patch) |
+| 3.1.2 协同仿真验证 | 3.2～3.4 | [全部运行记录](提交/测试数据与运行结果证明材料/1_运行记录)、[错误检出](提交/测试数据与运行结果证明材料/5_错误检出)、[点积波形](提交/测试数据与运行结果证明材料/3_波形) |
+| 3.2 基线功能实现 | 3.5 | [点积与标准 RVV 两种写法](team/workloads/unified-vdot/generate.py)、[测量程序](team/workloads/unified-vdot/main.c) |
+| 3.3 延迟加速分析 | 3.5 | [结果表](提交/测试数据与运行结果证明材料/2_汇总数据/RESULTS.md)、[逐窗口记录](提交/测试数据与运行结果证明材料/1_运行记录/final/performance) |
 
 ## 主要结果
 
-数据均来自技术文档，受测硬件为提交 `0f12df6753`（与本分支 `src/` 相同）。
+功能和性能由整核 RTL 仿真测得，仿真时与参考模型 NEMU 比对；面积和时序来自逻辑综合。
 
-| 指标 | 数值 | 测量范围 | 报告出处 |
-| --- | --- | --- | --- |
-| 基础测试 | 正数 204、负数 −8、边界 131072，完整 128 位结果均正确 | 赛题 2.3.1～2.3.3 定向用例 | 第二阶段 |
-| 算术 RTL | 10022 组输入全部通过 | 乘积与归约模块，定向＋随机 | 第二阶段 |
-| 独立批量加速比 | 3.0679×（221 vs 678 周期） | 32 轮四路点积，对比等价 RVV | 表 3-3 |
-| 依赖链加速比 | 2.9297×（1857 vs 5440.5 周期） | 256 次串行点积 | 表 3-3 |
-| 单次点积加速比 | 1.2007×（71 vs 85.25 周期） | 单条点积完整窗口 | 表 3-3 |
-| 加载-计算-存储流 | 1.0049×（1127.5 vs 1133 周期） | 64 次，含访存与循环 | 表 3-3 |
-| C8 GEMV 调用 | 273 周期，比较快的 RVV 实现快 1.095× | 8×32 INT8 GEMV 完整函数调用 | 表 3-4 |
-| 独立 FU 面积 | 17112.578 µm² | Nangate45，4 ns 综合 | 表 3-9 |
-| VFEX4 父级面积 | 284562.278 µm² | 含 VDot、DIV、FDIV/SQRT | 表 3-9 |
-| 时序 | FU 最差裕量 +2.601 ns，父级 +0.422 ns，全部路径满足 | 4 ns／5 fF 布局前 STA | 表 3-9 |
+| 方面 | 结果 |
+| --- | --- |
+| 功能 | 正数、负数、边界值全部正确；22 个功能测试程序全部通过 |
+| 指令 | 2 个周期得到结果，每个周期可以接收一条 |
+| 四项微基准，相对标准 RVV | 独立批量 3.07 倍，依赖链 2.93 倍，单次 1.20 倍，数据流 1.005 倍（基本持平） |
+| 真实模型权重矩阵，相对实测最快的 RVV | dot8 为 0.88 倍，dot16 为 1.44～1.46 倍 |
+| 语言模型首词计算（不含初始化），相对选拔赛版的 dot8 软件，都在决赛版处理器上测 | 优化后的 dot8 为 1.55 倍，dot16 为 2.36 倍，都包含软件优化的贡献 |
+| 两个相关执行单元，相对选拔赛版 | 面积减少 1.80%，触发器减少 4.19% |
+| 时序（4 ns 约束） | 点积所在的 VFEX0 由不满足变为满足 |
 
-每个场景、每种实现取三个数据集、各四个正式窗口；加速比为同场景 RVV 平均周期除以 VDot 平均周期。另外实现并验收了一拍运算方案 SP1（依赖链加速比 3.40×，FU 面积 +6.1%），综合权衡后保留两拍方案，对比见第三阶段 3.9.1 节。
+选拔赛版指 2026 年 11 月提交的版本，源码保留在本分支的历史中。面积和时序是 Nangate45 工艺库、布局布线之前的综合结果，只用来比较两个版本，不代表处理器的实际频率。
 
-## 快速开始
+## 快速核对与复现
+
+不需要编译，几秒钟就能核对文件是否完整，并从原始运行记录重新算出文档中的 91 项周期数据（需要 Linux 或 WSL，Python 3.10 以上）：
 
 ```bash
-git clone --recurse-submodules -b release/cie2026-v1 https://github.com/cc77-builder/riscv.git
+git clone --depth 1 -b release/cie2026-v1 https://github.com/cc77-builder/riscv.git
 cd riscv
-python3 -B submission/verify.py          # 交付文件、源码树与子模块校验
-bash submission/reproduce.sh check       # 参考模型、编码与静态接入
-bash submission/reproduce.sh logs-check  # 原始日志归档校验
-bash submission/reproduce.sh o2-fu       # 最终两槽 FU 的 RTL 测试与故障注入（需 mill、Verilator）
+python3 提交/核对.py
 ```
 
-在新构建的 EMU 上重测四类微基准：`bash submission/reproduce.sh perf`，见[性能重测说明](submission/PERFORMANCE_RETEST.md)。
+从源码编译整核和参考模型，并重新运行测试（测试程序使用仓库中固定的镜像），全部命令见[复现操作步骤](提交/复现操作步骤.md)：
 
-完整的环境准备、阶段一至阶段三运行步骤见[复现操作步骤](提交/复现操作步骤.pdf)。
+```bash
+sudo bash flow/install-packages.sh && flow/vdot setup --tools
+flow/vdot build                # 编译整核，约 25 分钟至 1 小时
+flow/vdot run smoke            # 快速验证，几分钟，5 条用例应全部通过
+flow/vdot run micro kernels    # 性能测试，约半小时
+flow/vdot report --check       # 与仓库记录比较，应有 41 项完全一致
+```
 
-上游香山源码、子模块和许可证沿用原工程，见 [LICENSE](LICENSE)、[.gitmodules](.gitmodules)。
+请用 `flow/vdot build` 构建，不要直接执行 `make emu`：对子模块 Yunsuan 的修改以补丁形式保存，由构建脚本自动应用。
+
+## vdot 源码
+
+| 内容 | 文件 |
+| --- | --- |
+| 归约网络与点积数据通路 | [VDotMac.scala](src/main/scala/xiangshan/backend/fu/wrapper/VDotMac.scala) |
+| 接入向量乘法单元、检查合法性 | [VIMacU.scala](src/main/scala/xiangshan/backend/fu/wrapper/VIMacU.scala) |
+| 乘法的最后一步加法 | [VDotSegmentAdder.scala](src/main/scala/xiangshan/backend/fu/wrapper/VDotSegmentAdder.scala) |
+| 整数加法、浮点乘加中的加法 | [yunsuan.patch](flow/patches/yunsuan.patch) |
+| 指令编码与译码 | [Instructions.scala](src/main/scala/xiangshan/backend/decode/Instructions.scala)、[VecDecoder.scala](src/main/scala/xiangshan/backend/decode/VecDecoder.scala)、[VecExceptionGen.scala](src/main/scala/xiangshan/backend/decode/VecExceptionGen.scala) |
+| NEMU 参考模型 | [nemu-dot8.patch](flow/patches/nemu-dot8.patch)、[nemu-dot16.patch](flow/patches/nemu-dot16.patch) |
+
+`VDot.scala`、`VDotElastic.scala` 等是选拔赛版的独立点积单元，决赛版默认不使用，保留用于对照。
+
+## 目录
+
+```text
+提交/          比赛材料：技术文档、演示视频、证明材料、复现步骤
+flow/          统一的构建、测试、测量入口 flow/vdot，以及测试程序和实测结果
+src/           香山源码，含 vdot 的译码、数据通路和执行单元接入
+team/spec/     指令规格与测量方法
+team/models/   Python 参考模型和测试数据
+team/rtl/      模块级测试顶层
+team/workloads/              hello/vadd、微基准、异常测试等裸机程序的源码
+team/optimizations/o2/dot16/ 共用乘法阵列、dot16 和矩阵软件的实验记录
+team/submission/latex-v1/    技术文档的 LaTeX 源码
+其余目录       香山上游工程，结构不变
+```
+
+测试所用的语言模型是公开的 TinyStories 15M，许可说明见 [THIRD_PARTY_NOTICES.md](team/optimizations/o2/dot16/research-20261202/release/THIRD_PARTY_NOTICES.md)。以下为香山上游说明。
+
+---
+
+# XiangShan
+
+XiangShan (香山) is an open-source high-performance RISC-V processor project.
+
+中文说明[在此](readme.zh-cn.md)。
+
+## Documentation
+
+XiangShan's documentation is available at [docs.xiangshan.cc](https://docs.xiangshan.cc).
+
+The microarchitecture documentation on [docs.xiangshan.cc](https://docs.xiangshan.cc) is currently outdated for the latest version (Kunminghu). An updated version is in progress.
+
+XiangShan User Guide has been published separately. You can find it at [XiangShan-User-Guide/releases](https://github.com/OpenXiangShan/XiangShan-User-Guide/releases).
+
+## Publications
+
+### MICRO 2022: Towards Developing High Performance RISC-V Processors Using Agile Methodology
+
+Our paper introduces XiangShan and the practice of agile development methodology on high performance RISC-V processors.
+It covers some representative tools we have developed and used to accelerate the chip development process, including design, functional verification, debugging, performance validation, etc.
+This paper is awarded all three available badges for artifact evaluation (Available, Functional, and Reproduced).
+
+![Artifacts Available](https://github.com/OpenXiangShan/XiangShan-doc/raw/main/publications/images/artifacts_available_dl.jpg)
+![Artifacts Evaluated — Functional](https://github.com/OpenXiangShan/XiangShan-doc/raw/main/publications/images/artifacts_evaluated_functional_dl.jpg)
+![Results Reproduced](https://github.com/OpenXiangShan/XiangShan-doc/raw/main/publications/images/results_reproduced_dl.jpg)
+
+[Paper PDF](https://github.com/OpenXiangShan/XiangShan-doc/blob/main/publications/micro2022-xiangshan.pdf) | [IEEE Xplore](https://ieeexplore.ieee.org/abstract/document/9923860) | [BibTeX](https://github.com/OpenXiangShan/XiangShan-doc/blob/main/publications/micro2022-xiangshan.bib) | [Presentation Slides](https://github.com/OpenXiangShan/XiangShan-doc/blob/main/publications/micro2022-xiangshan-slides.pdf) | [Presentation Video](https://www.bilibili.com/video/BV1FB4y1j7Jy)
+
+## Follow us
+
+Wechat/微信：香山开源处理器
+
+<div align=left><img width="340" height="117" src="images/wechat.png"/></div>
+
+Zhihu/知乎：[香山开源处理器](https://www.zhihu.com/people/openxiangshan)
+
+Weibo/微博：[香山开源处理器](https://weibo.com/u/7706264932)
+
+You can contact us through [our mailing list](mailto:xiangshan-all@ict.ac.cn). All mails from this list will be archived [here](https://www.mail-archive.com/xiangshan-all@ict.ac.cn/).
+
+## Architecture
+
+The first stable micro-architecture of XiangShan is called Yanqihu (雁栖湖) and is [on the yanqihu branch](https://github.com/OpenXiangShan/XiangShan/tree/yanqihu), which has been developed since June 2020.
+
+The second stable micro-architecture of XiangShan is called Nanhu (南湖) and is [on the nanhu branch](https://github.com/OpenXiangShan/XiangShan/tree/nanhu).
+
+The current version of XiangShan, also known as Kunminghu (昆明湖), is still under development on the master branch.
+
+The micro-architecture overview of Kunminghu (昆明湖) is shown below.
+
+![xs-arch-kunminghu](images/xs-arch-kunminghu.svg)
+
+
+
+## Sub-directories Overview
+
+Some of the key directories are shown below.
+
+```
+.
+├── src
+│   └── main/scala         # design files
+│       ├── device         # virtual device for simulation
+│       ├── system         # SoC wrapper
+│       ├── top            # top module
+│       ├── utils          # utilization code
+│       └── xiangshan      # main design code
+│           └── transforms # some useful firrtl transforms
+├── scripts                # scripts for agile development
+├── fudian                 # floating unit submodule of XiangShan
+├── huancun                # L2/L3 cache submodule of XiangShan
+├── difftest               # difftest co-simulation framework
+└── ready-to-run           # pre-built simulation images
+```
+
+## IDE Support
+
+### bsp
+```
+make bsp
+```
+
+### IDEA
+```
+make idea
+```
+
+
+## Generate Verilog
+
+* Run `make verilog` to generate verilog code. The output file is `build/XSTop.v`.
+* Refer to `Makefile` for more information.
+
+
+
+## Run Programs by Simulation
+
+### Prepare environment
+
+* Set environment variable `NEMU_HOME` to the **absolute path** of the [NEMU project](https://github.com/OpenXiangShan/NEMU).
+* Set environment variable `NOOP_HOME` to the **absolute path** of the XiangShan project.
+* Set environment variable `AM_HOME` to the **absolute path** of the [AM project](https://github.com/OpenXiangShan/nexus-am).
+* Install `mill`. Refer to [the Manual section in this guide](https://mill-build.org/mill/0.11.11/Scala_Installation_IDE_Support.html#_bootstrap_scripts).
+* Clone this project and run `make init` to initialize submodules.
+
+### Run with simulator
+
+* Install [Verilator](https://verilator.org/guide/latest/), the open-source Verilog simulator.
+* Run `make emu` to build the C++ simulator `./build/emu` with Verilator.
+* Refer to `./build/emu --help` for run-time arguments of the simulator.
+* Refer to `Makefile` and `verilator.mk` for more information.
+
+Example:
+
+```bash
+make emu CONFIG=MinimalConfig EMU_THREADS=2 -j10
+./build/emu -b 0 -e 0 -i ./ready-to-run/coremark-2-iteration.bin --diff ./ready-to-run/riscv64-nemu-interpreter-so
+```
+
+## Troubleshooting Guide
+
+[Troubleshooting Guide](https://github.com/OpenXiangShan/XiangShan/wiki/Troubleshooting-Guide)
+
+## Acknowledgement
+
+The implementation of XiangShan is inspired by several key papers. We list these papers in XiangShan document, see: [Acknowledgements](https://docs.xiangshan.cc/zh-cn/latest/acknowledgments/). We very much encourage and expect that more academic innovations can be realised based on XiangShan in the future.
+
+## LICENSE
+
+Copyright © 2020-2025 Institute of Computing Technology, Chinese Academy of Sciences.
+
+Copyright © 2021-2025 Beijing Institute of Open Source Chip
+
+Copyright © 2020-2022 by Peng Cheng Laboratory.
+
+XiangShan is licensed under [Mulan PSL v2](LICENSE).

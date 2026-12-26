@@ -1,0 +1,382 @@
+{
+  "build": {
+    "elf": "426a81b563b396d2487a42e608cb0a86fbb3bce1bdf5f61badd06109113c14da",
+    "common_bin": "9274b6efae618ccdc6032a1747e5bb60f62ce43f72c63b50f23b7aae32925b39",
+    "nq": "57d215f19b25a114620b3a24ac8ff981e02241b1aac73f6c4518175ae1dec24d",
+    "profile": false,
+    "study": true,
+    "quad": false,
+    "capture": false,
+    "segments": false,
+    "pack_only": false,
+    "schedule_probe": false,
+    "stream_probe": false,
+    "layer_fixture": false,
+    "trap": "0x8000013c",
+    "method_offset": 28678496,
+    "compact_model": {
+      "format": "XSD16C01",
+      "fields": {
+        "rms": 64,
+        "q288": 15040,
+        "q768": 14281408,
+        "s288": 15608512,
+        "s768": 17391808
+      },
+      "input_files": {
+        "weights.bin": 17101440,
+        "embedding.bin": 36864000,
+        "packed.bin": 14266368,
+        "tail-scales.bin": 134784,
+        "w2-packed.bin": 1327104
+      },
+      "input_bytes": 69693696,
+      "model_bytes": 17557696,
+      "bytes_saved": 52136000,
+      "tensors_verified": 43,
+      "embedding_words_verified": 9216000,
+      "sha256": "3d3bc392594959525aa4f34565846ce6fa2c30a24fa5be858853039e1006d25c"
+    },
+    "prompt_prefill": true,
+    "fast_attention": {
+      "scores_min_context": 12,
+      "values_min_context": 1
+    },
+    "greedy": {
+      "methods": [
+        1196574257,
+        1196573233
+      ],
+      "oracle": [
+        {
+          "id": 1,
+          "score_bits": 1120792741,
+          "upstream_sha256": "7cc7fb1135fa9107ad4aeaa2dabf2551c00c49a489452df7afe41e93ea92eee3",
+          "public_sha256": "219f4e5b4acea42436126c9255fbb3052d252505dacd2d1c0a4a1af3d2237965"
+        },
+        {
+          "id": 7,
+          "score_bits": 1121432833,
+          "upstream_sha256": "d7b029d0da85b9d55e4095615d04c4cb86cb181b55cbd0dfb82cc59f330eef5c",
+          "public_sha256": "5f787811a1f05f49979475e63b9270e797a55eb65a280badfd0cf55a4286f234"
+        },
+        {
+          "id": 19,
+          "score_bits": 1124606096,
+          "upstream_sha256": "1c2b3ff1c04fda9deb3a2a02aee820c4bbfe46a8f187186c6f7945ff8d8d0674",
+          "public_sha256": "6d2c668bb6741a0b8793cae83735ab8742c4f49c2e9c1cc226f9fca34269ae8a"
+        }
+      ],
+      "norm_bytes": 16004,
+      "norm_sha256": "008eebc55ebf6ff2a1960d79dfd757c7c4d1706f048f5e6598cdf20e9009d40f",
+      "scratch_bytes": 128000,
+      "public_logits": "untouched"
+    }
+  },
+  "reference": {
+    "bad": {
+      "validation": {
+        "status": "PASS",
+        "checks": {
+          "guard": true,
+          "method": true,
+          "pack_extent": true,
+          "warm_flags": true,
+          "weight_repack_extent": true,
+          "decisions": true,
+          "expected_rejection": true,
+          "public_state": true
+        },
+        "scale_buffers": {},
+        "image": "e3b1152fc99627d9f189e6c02c624338d1e03a1f0da797f4c31a1c2aa52514e9",
+        "reference_retired": 6919276,
+        "state_sha256": "6d2c668bb6741a0b8793cae83735ab8742c4f49c2e9c1cc226f9fca34269ae8a",
+        "method": 1196573233,
+        "negative": true,
+        "pack_bytes": 0,
+        "tokens": 3,
+        "reference_sha256": "cc768488944941d59442727a96e0a19206e24872dcefed0052cf6cb3694a3fae",
+        "forward_instret": 2283057,
+        "scale_pack_instret": 0,
+        "weight_repack_instret": 0,
+        "weight_repack_bytes": 0,
+        "greedy": {
+          "decisions": [
+            {
+              "id": 1,
+              "score_bits": 1120792741,
+              "skipped": 3507
+            },
+            {
+              "id": 7,
+              "score_bits": 1121432833,
+              "skipped": 2863
+            },
+            {
+              "id": 19,
+              "score_bits": 1124606097,
+              "skipped": 3978
+            }
+          ],
+          "upstream_full_state": "1c2b3ff1c04fda9deb3a2a02aee820c4bbfe46a8f187186c6f7945ff8d8d0674",
+          "public_logits": "untouched"
+        }
+      }
+    },
+    "bound1": {
+      "validation": {
+        "status": "PASS",
+        "checks": {
+          "guard": true,
+          "method": true,
+          "pack_extent": true,
+          "warm_flags": true,
+          "weight_repack_extent": true,
+          "decisions": true,
+          "exit_zero": true,
+          "trap": true,
+          "state": true,
+          "report": true,
+          "flags": true
+        },
+        "scale_buffers": {},
+        "image": "d6bc98745c92511375c44f9b2661c930a538c86eacd4becf7401915ba1ebf4f1",
+        "reference_retired": 7774722,
+        "state_sha256": "219f4e5b4acea42436126c9255fbb3052d252505dacd2d1c0a4a1af3d2237965",
+        "method": 1196573233,
+        "negative": false,
+        "pack_bytes": 0,
+        "tokens": 1,
+        "reference_sha256": "cc768488944941d59442727a96e0a19206e24872dcefed0052cf6cb3694a3fae",
+        "forward_instret": 2283057,
+        "scale_pack_instret": 0,
+        "weight_repack_instret": 0,
+        "weight_repack_bytes": 0,
+        "greedy": {
+          "decisions": [
+            {
+              "id": 1,
+              "score_bits": 1120792741,
+              "skipped": 3507
+            }
+          ],
+          "upstream_full_state": "7cc7fb1135fa9107ad4aeaa2dabf2551c00c49a489452df7afe41e93ea92eee3",
+          "public_logits": "untouched"
+        }
+      },
+      "per_position_instret": [
+        2283057
+      ],
+      "total_forward_instret": 2283057
+    },
+    "bound3": {
+      "validation": {
+        "status": "PASS",
+        "checks": {
+          "guard": true,
+          "method": true,
+          "pack_extent": true,
+          "warm_flags": true,
+          "weight_repack_extent": true,
+          "decisions": true,
+          "exit_zero": true,
+          "trap": true,
+          "state": true,
+          "report": true,
+          "flags": true
+        },
+        "scale_buffers": {},
+        "image": "4cdf2f7fef87fb9b3897ace31dea2125ae12c03fb86eaa35bc9418b88d4388cc",
+        "reference_retired": 12408411,
+        "state_sha256": "6d2c668bb6741a0b8793cae83735ab8742c4f49c2e9c1cc226f9fca34269ae8a",
+        "method": 1196573233,
+        "negative": false,
+        "pack_bytes": 0,
+        "tokens": 3,
+        "reference_sha256": "cc768488944941d59442727a96e0a19206e24872dcefed0052cf6cb3694a3fae",
+        "forward_instret": 2283057,
+        "scale_pack_instret": 0,
+        "weight_repack_instret": 0,
+        "weight_repack_bytes": 0,
+        "greedy": {
+          "decisions": [
+            {
+              "id": 1,
+              "score_bits": 1120792741,
+              "skipped": 3507
+            },
+            {
+              "id": 7,
+              "score_bits": 1121432833,
+              "skipped": 2863
+            },
+            {
+              "id": 19,
+              "score_bits": 1124606096,
+              "skipped": 3978
+            }
+          ],
+          "upstream_full_state": "1c2b3ff1c04fda9deb3a2a02aee820c4bbfe46a8f187186c6f7945ff8d8d0674",
+          "public_logits": "untouched"
+        }
+      },
+      "per_position_instret": [
+        2283057,
+        2446093,
+        2187448
+      ],
+      "total_forward_instret": 6916598
+    },
+    "dense1": {
+      "validation": {
+        "status": "PASS",
+        "checks": {
+          "guard": true,
+          "method": true,
+          "pack_extent": true,
+          "warm_flags": true,
+          "weight_repack_extent": true,
+          "decisions": true,
+          "exit_zero": true,
+          "trap": true,
+          "state": true,
+          "report": true,
+          "flags": true
+        },
+        "scale_buffers": {},
+        "image": "20c6827480e72ee849e3b49a68f198c1d28b2ece0ca89e49b9136d75f728b71e",
+        "reference_retired": 8497621,
+        "state_sha256": "219f4e5b4acea42436126c9255fbb3052d252505dacd2d1c0a4a1af3d2237965",
+        "method": 1196574257,
+        "negative": false,
+        "pack_bytes": 0,
+        "tokens": 1,
+        "reference_sha256": "cc768488944941d59442727a96e0a19206e24872dcefed0052cf6cb3694a3fae",
+        "forward_instret": 3005956,
+        "scale_pack_instret": 0,
+        "weight_repack_instret": 0,
+        "weight_repack_bytes": 0,
+        "greedy": {
+          "decisions": [
+            {
+              "id": 1,
+              "score_bits": 1120792741,
+              "skipped": 0
+            }
+          ],
+          "upstream_full_state": "7cc7fb1135fa9107ad4aeaa2dabf2551c00c49a489452df7afe41e93ea92eee3",
+          "public_logits": "untouched"
+        }
+      },
+      "per_position_instret": [
+        3005956
+      ],
+      "total_forward_instret": 3005956
+    },
+    "dense3": {
+      "validation": {
+        "status": "PASS",
+        "checks": {
+          "guard": true,
+          "method": true,
+          "pack_extent": true,
+          "warm_flags": true,
+          "weight_repack_extent": true,
+          "decisions": true,
+          "exit_zero": true,
+          "trap": true,
+          "state": true,
+          "report": true,
+          "flags": true
+        },
+        "scale_buffers": {},
+        "image": "15740cb9c73bd448891b4f2240e7c5ce6ed1b1758b6aa16025f3f66b70645971",
+        "reference_retired": 14534548,
+        "state_sha256": "6d2c668bb6741a0b8793cae83735ab8742c4f49c2e9c1cc226f9fca34269ae8a",
+        "method": 1196574257,
+        "negative": false,
+        "pack_bytes": 0,
+        "tokens": 3,
+        "reference_sha256": "cc768488944941d59442727a96e0a19206e24872dcefed0052cf6cb3694a3fae",
+        "forward_instret": 3005956,
+        "scale_pack_instret": 0,
+        "weight_repack_instret": 0,
+        "weight_repack_bytes": 0,
+        "greedy": {
+          "decisions": [
+            {
+              "id": 1,
+              "score_bits": 1120792741,
+              "skipped": 0
+            },
+            {
+              "id": 7,
+              "score_bits": 1121432833,
+              "skipped": 0
+            },
+            {
+              "id": 19,
+              "score_bits": 1124606096,
+              "skipped": 0
+            }
+          ],
+          "upstream_full_state": "1c2b3ff1c04fda9deb3a2a02aee820c4bbfe46a8f187186c6f7945ff8d8d0674",
+          "public_logits": "untouched"
+        }
+      },
+      "per_position_instret": [
+        3005956,
+        3010568,
+        3026211
+      ],
+      "total_forward_instret": 9042735
+    },
+    "ordinary": {
+      "validation": {
+        "status": "PASS",
+        "checks": {
+          "guard": true,
+          "method": true,
+          "pack_extent": true,
+          "warm_flags": true,
+          "weight_repack_extent": true,
+          "exit_zero": true,
+          "trap": true,
+          "state": true,
+          "report": true,
+          "flags": true
+        },
+        "scale_buffers": {},
+        "image": "12b52845a89c608db908c3c230a7c1de2b05d46db5eb791e202ac7e0b329cdd7",
+        "reference_retired": 6542322,
+        "state_sha256": "7cc7fb1135fa9107ad4aeaa2dabf2551c00c49a489452df7afe41e93ea92eee3",
+        "method": 1129140273,
+        "negative": false,
+        "pack_bytes": 0,
+        "tokens": 1,
+        "reference_sha256": "cc768488944941d59442727a96e0a19206e24872dcefed0052cf6cb3694a3fae",
+        "forward_instret": 2848416,
+        "scale_pack_instret": 0,
+        "weight_repack_instret": 0,
+        "weight_repack_bytes": 0
+      },
+      "per_position_instret": [
+        2848416
+      ],
+      "total_forward_instret": 2848416
+    }
+  },
+  "native_launch": {
+    "greedy-target-02-bound1": {
+      "pid": 18331,
+      "cpu": 17,
+      "image_sha256": "1f4f77275b56724f3bf8b29c887e82612e021a24dbb20622b29841c3927ab9cf"
+    },
+    "greedy-target-02-dense1": {
+      "pid": 18332,
+      "cpu": 15,
+      "image_sha256": "9f4b70b0baedb43f0051a7380d392dd1d01f1310c1c9f30ded3bb50b883f0006"
+    }
+  },
+  "archive_sha256": "b40ec9fc8065d8eff74130d08b8085612704e1af3382af6b346709fbb92c4710"
+}

@@ -1,0 +1,25 @@
+emu compiled at Dec 23 2026, 19:45:47
+Using seed = 1
+Using simulated 32768B flash
+use $REPO/flow/guests/boot.bin as flash bin
+Using simulated 128MB RAM
+The image is $REPO/work/guests/basic/dot16/image.bin
+The reference model is $REPO/work/reference/dot16/reference.so
+The first instruction of core 0 has commited. Difftest enabled. 
+[src/monitor/image_loader.c:205,load_img] Loading flash image: $REPO/flow/guests/boot.bin
+
+[src/monitor/image_loader.c:250,load_img] Read 12 bytes from file $REPO/flow/guests/boot.bin to 0x0xf0000000
+BASIC 1 正数 [1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16] · [1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16]，应为 1496
+BASIC   dot16 0x000000000000000000000000000005d8 = 1496 正确
+BASIC   RVV   0x000000000000000000000000000005d8 = 1496 正确
+BASIC 2 边界最大值 [-128 重复 16 次] · [-128 重复 16 次]，应为 262144
+BASIC   dot16 0x00000000000000000000000000040000 = 262144 正确
+BASIC   RVV   0x00000000000000000000000000040000 = 262144 正确
+BASIC 3 边界最小值 [-128 重复 16 次] · [127 重复 16 次]，应为 -260096
+BASIC   dot16 0x000000000000000000000000fffc0800 = -260096 正确
+BASIC   RVV   0x000000000000000000000000fffc0800 = -260096 正确
+BASIC 共 3 组，错误 0
+Core 0: HIT GOOD TRAP at pc = 0x80000458
+Core-0 instrCnt = 40258, cycleCnt = 92188, IPC = 0.436695
+Seed=1 Guest cycle spent: 92192 (this will be different from cycleCnt if emu loads a snapshot)
+Host time spent: 76771ms

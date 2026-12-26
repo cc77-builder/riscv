@@ -1,0 +1,144 @@
+{
+  "measurement": "f149 cold: first access through verified output kernel return; external storage I/O excluded",
+  "probes": {
+    "layout-k288-8r-02": {
+      "k": 288,
+      "rows": 8,
+      "scale_field_bytes": 288,
+      "golden_sha256": "15986cb61ceb72e919da263e1932fc370c9e7ab1611b8c6767dc3c8ad7a151f5",
+      "trials": {
+        "row_major": {
+          "cycles": 1850,
+          "fcsr": 1,
+          "trap": "GOOD",
+          "image_bytes": 4240,
+          "sha256": "7e93fcfe206f5663974247cf3e21908ce5009abaeeef3e7b4543347377bb4d34"
+        },
+        "runtime_pack": {
+          "cycles": 2037,
+          "fcsr": 1,
+          "trap": "GOOD",
+          "image_bytes": 4240,
+          "sha256": "a13e90b53f59df7224f28688f9daf51d0c88f95861ff581bbd0781d860d59a46"
+        },
+        "direct": {
+          "cycles": 1675,
+          "fcsr": 1,
+          "trap": "GOOD",
+          "image_bytes": 4240,
+          "sha256": "5c2ef418bdb3b499947cd0ee5a1c2647c387bca68620d89d512c2ad3f94c329a"
+        }
+      },
+      "negative": {
+        "cycles": 1675,
+        "fcsr": 1,
+        "trap": "BAD",
+        "image_bytes": 4240,
+        "sha256": "ae56a79ad0a4f57c9a080ddcfde3c454c9e727947f87238cafb74f5abd451a7c"
+      },
+      "direct_vs_row_pct": 9.459459459459463,
+      "direct_vs_runtime_pct": 17.7712322042219
+    },
+    "layout-k768-8r-02": {
+      "k": 768,
+      "rows": 8,
+      "scale_field_bytes": 768,
+      "golden_sha256": "c6ee0e697eebaf89546f588b92768764b0aa6a2fa42343f27fa7a6841b27ff28",
+      "trials": {
+        "row_major": {
+          "cycles": 4231,
+          "fcsr": 1,
+          "trap": "GOOD",
+          "image_bytes": 9040,
+          "sha256": "1a48467b2b2adaec249e4c3fa8b493f400ed2f670356a1b6afad86c87c2e8a55"
+        },
+        "runtime_pack": {
+          "cycles": 4431,
+          "fcsr": 1,
+          "trap": "GOOD",
+          "image_bytes": 9040,
+          "sha256": "eee0a1b84eadfde37be2e3c4077617d5dedf1db855ece46f1afc758d9a9bbf8a"
+        },
+        "direct": {
+          "cycles": 3699,
+          "fcsr": 1,
+          "trap": "GOOD",
+          "image_bytes": 9040,
+          "sha256": "ad07a6f993f5ef911f73b02c399adc8d6da4eda4bb3ba2d46289e018bbddcc46"
+        }
+      },
+      "negative": {
+        "cycles": 3699,
+        "fcsr": 1,
+        "trap": "BAD",
+        "image_bytes": 9040,
+        "sha256": "845908e123561750bb7070b04491e88e83c51a4410d2b3279e0b0f57806df1b2"
+      },
+      "direct_vs_row_pct": 12.573859607657766,
+      "direct_vs_runtime_pct": 16.519972918077187
+    },
+    "layout-k288-96r-01": {
+      "k": 288,
+      "rows": 96,
+      "scale_field_bytes": 3456,
+      "golden_sha256": "98cc2522785bd53a80cae6196b0607267dab93b68d9a9286e18e749a3de7bae0",
+      "trials": {
+        "row_major": {
+          "cycles": 16933,
+          "fcsr": 1,
+          "trap": "GOOD",
+          "image_bytes": 33040,
+          "sha256": "9ba49fb27aa6016f5ba28199e40d29550c99ea65c218e5cc45b9f72a0e2683f4"
+        },
+        "runtime_pack": {
+          "cycles": 17094,
+          "fcsr": 1,
+          "trap": "GOOD",
+          "image_bytes": 33040,
+          "sha256": "e0ed50600dd012cc2dc03f824231432d3ef195d265366bd2be09eaa644945181"
+        },
+        "direct": {
+          "cycles": 14186,
+          "fcsr": 1,
+          "trap": "GOOD",
+          "image_bytes": 33040,
+          "sha256": "a2f7cd249d153e7894294c2fa4dcddc2c6fb99d467c43981c9d81620b605ec03"
+        }
+      },
+      "negative": {
+        "cycles": 14186,
+        "fcsr": 1,
+        "trap": "BAD",
+        "image_bytes": 33040,
+        "sha256": "056a5677cc3f7fc5fc50c3e61f4b2882917178ff1ea3ea1d77d3d021c38ebcc4"
+      },
+      "direct_vs_row_pct": 16.222760290556902,
+      "direct_vs_runtime_pct": 17.01181701181701
+    }
+  },
+  "conversion": {
+    "roundtrip": true,
+    "panels": 172,
+    "w2": 6,
+    "padded_tails": 13,
+    "model_bytes": 17101440,
+    "tail_bytes": 134784,
+    "extra_serialized_bytes": 0,
+    "decoded_scale_bytes": 1949184,
+    "model_sha256": "591bf4a2d311a2f72e7e557a2a63627dd118378277bc2fa4b266e73fca80afa9",
+    "tails_sha256": "3322cb4abffee552d930dfa59f929238f05c43b9283056716a2a6709f2e4e981"
+  },
+  "paused": [
+    "cold-class-combo-target-01-class",
+    "cold-class-combo-target-01-classgroup",
+    "fusion-combo-target-01-grouped",
+    "fusion-combo-target-01-packed",
+    "segments-target-01-packedclass",
+    "segments-target-01-class",
+    "w2-scale-target-01-nq",
+    "w2-scale-target-01-pq",
+    "w2-scale-target-01-w2_packed_nq",
+    "w2-scale-target-01-w2_packed_pq"
+  ],
+  "archive_sha256": "973872ff1a6edf023ed34f7e248aaca13545db3c10383f2b8ae328fe0eab0d60"
+}

@@ -1,0 +1,160 @@
+{
+  "build": {
+    "elf": "e45fab1257ba6d1196068f332ef48b789834db16cbec313b1c312d40f3d54dc9",
+    "common_bin": "0f9b1f78f2d3f8fe0415e640378aadf5934b1848ba3f95bd28159af0c3ae3e38",
+    "nq": "2b8766c841675cce868b83908d54ef1377b2244594c7e797a1f42e2482e2b000",
+    "profile": false,
+    "study": true,
+    "quad": true,
+    "capture": false,
+    "segments": false,
+    "trap": "0x8000013c",
+    "method_offset": 664040
+  },
+  "cases": {
+    "packed": {
+      "validation": {
+        "method": "packed",
+        "reference_guest": "9dfcbe0e77b42326e850056a9046ea76927ce6d4b349b43194caab8b345b1df4",
+        "reference_sha256": "cc768488944941d59442727a96e0a19206e24872dcefed0052cf6cb3694a3fae",
+        "exit_code": 0,
+        "rows": [
+          {
+            "k": 288,
+            "token": 0,
+            "cycles": 41382,
+            "instret": 13009,
+            "flags": 0
+          },
+          {
+            "k": 288,
+            "token": 1,
+            "cycles": 25763,
+            "instret": 13009,
+            "flags": 0
+          },
+          {
+            "k": 768,
+            "token": 0,
+            "cycles": 141587,
+            "instret": 34068,
+            "flags": 0
+          },
+          {
+            "k": 768,
+            "token": 1,
+            "cycles": 109773,
+            "instret": 34068,
+            "flags": 0
+          }
+        ],
+        "repack": [
+          {
+            "k": 288,
+            "cycles": 69504,
+            "instret": 17187
+          },
+          {
+            "k": 768,
+            "cycles": 250161,
+            "instret": 45807
+          }
+        ],
+        "status": "PASS"
+      },
+      "stdout_sha256": "87c8175f07de8873c2b5e79b104ee67e3be30f7a9c7f44d47a7f38f51925a01c",
+      "raw": "/home/lizufan/vdot-research-20261202/schedule-target-01-packed",
+      "guest_cycles": 1993887,
+      "host_ms": 3924752
+    },
+    "schedule": {
+      "validation": {
+        "method": "schedule",
+        "reference_guest": "95cd86ec4919e590357510d738746047d7c14a80e72f89041a908cad2b0571ce",
+        "reference_sha256": "cc768488944941d59442727a96e0a19206e24872dcefed0052cf6cb3694a3fae",
+        "exit_code": 0,
+        "rows": [
+          {
+            "k": 288,
+            "token": 0,
+            "cycles": 54014,
+            "instret": 13067,
+            "flags": 0
+          },
+          {
+            "k": 288,
+            "token": 1,
+            "cycles": 35813,
+            "instret": 13067,
+            "flags": 0
+          },
+          {
+            "k": 768,
+            "token": 0,
+            "cycles": 183498,
+            "instret": 34262,
+            "flags": 0
+          },
+          {
+            "k": 768,
+            "token": 1,
+            "cycles": 141347,
+            "instret": 34262,
+            "flags": 0
+          }
+        ],
+        "repack": [
+          {
+            "k": 288,
+            "cycles": 96739,
+            "instret": 17187
+          },
+          {
+            "k": 768,
+            "cycles": 294388,
+            "instret": 45807
+          }
+        ],
+        "status": "PASS"
+      },
+      "stdout_sha256": "f1b0c989a56cf194b6601a1cf358b1b353731713dd7e0f6f673ac51c74574ef5",
+      "raw": "/home/lizufan/vdot-research-20261202/schedule-target-01-schedule",
+      "guest_cycles": 2103891,
+      "host_ms": 4160143
+    }
+  },
+  "comparison": [
+    {
+      "k": 288,
+      "token": 0,
+      "extra_cycles": 12632,
+      "extra_percent": 30.525349185636273,
+      "separate_expand_cycles": 3117,
+      "extra_with_separate_expand_subtracted": 9515
+    },
+    {
+      "k": 288,
+      "token": 1,
+      "extra_cycles": 10050,
+      "extra_percent": 39.009432131351154,
+      "separate_expand_cycles": 2520,
+      "extra_with_separate_expand_subtracted": 7530
+    },
+    {
+      "k": 768,
+      "token": 0,
+      "extra_cycles": 41911,
+      "extra_percent": 29.600881436855087,
+      "separate_expand_cycles": 7103,
+      "extra_with_separate_expand_subtracted": 34808
+    },
+    {
+      "k": 768,
+      "token": 1,
+      "extra_cycles": 31574,
+      "extra_percent": 28.762992721343128,
+      "separate_expand_cycles": 6339,
+      "extra_with_separate_expand_subtracted": 25235
+    }
+  ]
+}

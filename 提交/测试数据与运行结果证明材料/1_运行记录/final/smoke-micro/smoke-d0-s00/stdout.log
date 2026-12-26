@@ -1,0 +1,30 @@
+emu compiled at Dec 23 2026, 19:45:47
+Using seed = 1
+Using simulated 32768B flash
+use $REPO/flow/guests/boot.bin as flash bin
+Using simulated 128MB RAM
+The image is $REPO/work/guests/micro/smoke-d0-s00/vdot-perf.bin
+The reference model is $REPO/work/reference/dot16/reference.so
+The first instruction of core 0 has commited. Difftest enabled. 
+[src/monitor/image_loader.c:205,load_img] Loading flash image: $REPO/flow/guests/boot.bin
+
+[src/monitor/image_loader.c:250,load_img] Read 12 bytes from file $REPO/flow/guests/boot.bin to 0x0xf0000000
+T13_BEGIN suite=smoke dataset=0 plan=11 contract=vdot-s8x8-r32-v0.1
+T13_CONTROLS detected=6 expected=6
+T13_P seq=0 c=59 i=7
+T13_P seq=1 c=74 i=15
+T13_P seq=2 c=342 i=42
+T13_P seq=3 c=72 i=12
+T13_SCRATCH_CONTROL allowed=1
+T13_P seq=4 c=85 i=16
+T13_P seq=5 c=131 i=24
+T13_P seq=6 c=156 i=40
+T13_P seq=7 c=144 i=36
+T13_P seq=8 c=189 i=76
+T13_P seq=9 c=255 i=48
+T13_P seq=10 c=209 i=64
+T13_SUMMARY executed=11 failures=0 scratch_control=1
+Core 0: HIT GOOD TRAP at pc = 0x8000c58c
+Core-0 instrCnt = 32817, cycleCnt = 74380, IPC = 0.441207
+Seed=1 Guest cycle spent: 74384 (this will be different from cycleCnt if emu loads a snapshot)
+Host time spent: 276259ms

@@ -1,5 +1,6 @@
 """Strict offline T13 evidence checking. Integer counters never pass through float."""
 import argparse
+import importlib.util
 import hashlib
 import gzip
 import io
@@ -239,6 +240,7 @@ def trace_windows(events, manifest, kernels):
         body = path[next(i for i,(_,w) in enumerate(path) if w == COUNTERS[1])+2:next(i for i,(_,w) in enumerate(path) if w == COUNTERS[2])-1]
         vdot_count = sum(w&manifest['custom_mask'] == manifest['custom_match'] for _,w in body)
         require(vdot_count == (row['dots'] if row['method']=='vdot' else 0), 'wrong custom instruction count')
+        _provenance.verify_rvv_work(body, row)
         output.append(dict(seq=index,id=row['id'],scenario=row['scenario'],method=row['method'],n=row['n'],dots=row['dots'],phase=entry['phase'],repeat=entry['repeat'],dataset=manifest['dataset'],cycles=cycles,instructions=instructions,counter_values=[s['data'] for s in local_samples],sample_ticks=[s['cycle'] for s in local_samples]))
     return output
 
@@ -273,11 +275,11 @@ def verify_generation(build, manifest):
     receipt=json.loads((build/'build.json').read_text())
     recorded=receipt.get('software',receipt.get('software_files',{}))
     for name in ('generate.py','main.c','Makefile','fixed-layout.ld'):
-        key=next((k for k in recorded if k.rsplit('/',1)[-1]==name),None)
-        require(key is not None and sha(build/'source'/name)==recorded[key],'build source hash mismatch '+name)
+        keys=[k for k in recorded if k.rsplit('/',1)[-1]==name]
+        require(len(keys) == 1 and sha(build/'source'/name)==recorded[keys[0]],'build source hash missing/ambiguous/mismatch '+name)
     module=types.ModuleType('t13_archived_generator')
     module.__file__=str(Path(__file__).with_name('generate.py'))
-    exec(compile(source.read_text(),str(source),'exec'),module.__dict__)
+    exec(compile(_provenance.trusted_generator_source(source, 'unified-vdot'),str(source),'exec'),module.__dict__)
     with tempfile.TemporaryDirectory(prefix='t13-regenerate-') as temp:
         extra={'shared_stream':manifest.get('shared_stream',False), 'variant':manifest['variant']}
         fresh=module.generate(Path(temp)/'data',manifest['suite'],manifest['dataset'],manifest.get('shard',0),manifest.get('shards',1),**extra)
@@ -294,12 +296,29 @@ def verify_generation(build, manifest):
         require(lf_files==manifest['files'],'generated manifest drift files')
 
 
+# Share the established ISA-independent provenance gates with T13. Encoding,
+# ELF layout and generator validation remain specific to this benchmark.
+_provenance_spec = importlib.util.spec_from_file_location(
+    'vdot_shared_provenance', Path(__file__).resolve().parents[1]/'vdot-perf/check.py')
+_provenance = importlib.util.module_from_spec(_provenance_spec)
+_provenance_spec.loader.exec_module(_provenance)
+runtime_roles = _provenance.runtime_roles
+verify_build_record = _provenance.verify_build_record
+AM_REVISION = _provenance.AM_REVISION
+
+
 def verify(build, run, external=None):
     build,run = Path(build),Path(run)
     receipt = json.loads((run/'result.json').read_text())
     require(receipt['exit_code'] == 0, 'EMU nonzero/incomplete')
+    require(not receipt.get('verification_error'), 'runtime inputs changed')
+    require(receipt.get('single_core') is True and receipt.get('emu_threads') == 1, 'wrong core/thread configuration')
+    require(set(receipt.get('raw_sha256', {})) == {'stdout.log', 'stderr.log'}, 'incomplete raw transcript binding')
+    roles = runtime_roles(receipt.get('command'))
+    require(set(receipt.get('files', {})) == set(roles.values()), 'incomplete runtime input binding')
+    verify_build_record(build)
     for file,digest in receipt['files'].items():
-        if file.endswith('/vdot-perf.bin'):
+        if file == roles['image']:
             require(sha(build/'vdot-perf.bin')==digest,'loaded image mismatch')
         elif external is not None:
             require(external.get(file)==digest,'external artifact pin mismatch '+file)
@@ -309,12 +328,10 @@ def verify(build, run, external=None):
         require(sha(run/file)==digest,'raw transcript hash mismatch')
     manifest = json.loads((build/'data/manifest.json').read_text())
     require(manifest['boundary'] == 'pinned-XiangShan-fence-serialized-v2','uncalibrated boundary')
+    require(set(manifest['files']) == {'kernels.S', 'cases.h'}, 'incomplete generated file binding')
     for file,digest in manifest['files'].items():
+        require(Path(file).name == file, 'unsafe generated filename')
         require(sha(build/'data'/file) == digest, 'generated hash mismatch')
-    build_record=json.loads((build/'build.json').read_text())
-    for file,digest in build_record.get('artifacts',{}).items():
-        path=build/'data'/file if file=='manifest.json' else build/file
-        require(sha(path)==digest,'build artifact mismatch '+file)
     verify_generation(build,manifest)
     check_compiled_cases(build/'vdot-perf.elf',manifest)
     stderr=read_text(run/'stderr.log')
