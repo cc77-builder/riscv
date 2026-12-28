@@ -1,0 +1,34 @@
+BUILD_START=2026-12-24T17:07:59+08:00
+硬件变体 final：决赛版：点积复用 VFEX0 乘法阵列，支持 dot8 与 dot16
+参考模型 dot16
+  配置  (日志 /home/riscv/riscv-final/work/logs/nemu-dot16.log)
+  同步配置  (日志 /home/riscv/riscv-final/work/logs/nemu-dot16.log)
+  编译  (日志 /home/riscv/riscv-final/work/logs/nemu-dot16.log)
+  编译整核，约需 20–60 分钟（JVM 8 GB，5 个并行任务）  (日志 /home/riscv/riscv-final/work/logs/emu-final.log)
+
+失败：命令返回 2，日志末尾：
+[754] [error]        ^
+[754] [error] /home/riscv/riscv-final/work/build/final/src/main/scala/xiangshan/backend/fu/wrapper/JumpUnit.scala:18:20: not found: value SignExt
+[754] [error]   private val pc = SignExt(io.in.bits.data.pc.get, cfg.destDataBits)
+[754] [error]                    ^
+[754] [error] /home/riscv/riscv-final/work/build/final/src/main/scala/xiangshan/backend/issue/ImmExtractor.scala:5:8: not found: object fudian
+[754] [error] import fudian.utils.SignExt
+[754] [error]        ^
+[754] [error] /home/riscv/riscv-final/work/build/final/src/main/scala/xiangshan/backend/issue/ImmExtractor.scala:26:38: not found: value SignExt
+[754] [error]     SelImm.IMM_I        .litValue -> SignExt(ImmUnion.I       .toImm32(io.in.imm), IntData().dataWidth),
+[754] [error]                                      ^
+[754] [error] /home/riscv/riscv-final/work/build/final/src/main/scala/xiangshan/backend/issue/ImmExtractor.scala:27:38: not found: value SignExt
+[754] [error]     SelImm.IMM_S        .litValue -> SignExt(ImmUnion.S       .toImm32(io.in.imm), IntData().dataWidth),
+[754] [error]                                      ^
+[754] [error] /home/riscv/riscv-final/work/build/final/src/main/scala/xiangshan/backend/issue/ImmExtractor.scala:28:38: not found: value SignExt
+[754] [error]     SelImm.IMM_SB       .litValue -> SignExt(ImmUnion.B       .toImm32(io.in.imm), IntData().dataWidth),
+[754] [error]                                      ^
+[754] [error] /home/riscv/riscv-final/work/build/final/src/main/scala/xiangshan/backend/issue/ImmExtractor.scala:29:38: not found: value SignExt
+[754] [error]     SelImm.IMM_U        .litValue -> SignExt(ImmUnion.U       .toImm32(io.in.imm), IntData().dataWidth),
+[754] [error]                                      ^
+[754] [error] 19 errors found
+[768/768] =============== xiangshan.test.runMain t...fftest --full-stacktrace =============== 152s
+==================================================================================================
+1 tasks failed
+xiangshan.compile Compilation failed
+make: *** [Makefile:224: build/rtl/SimTop.sv] Error 1

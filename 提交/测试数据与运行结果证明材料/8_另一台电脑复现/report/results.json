@@ -1,0 +1,185 @@
+{
+ "host": "Linux-6.6.87.2-microsoft-standard-WSL2-x86_64-with-glibc2.35",
+ "cores": [
+  {
+   "core": "final",
+   "passed": 60,
+   "failed": [],
+   "identity": {
+    "core": "final",
+    "identity": {
+     "source": {
+      "tree": "782afa705ce4a0f1a22ef0fdd4922e688a6b63e5",
+      "src": "e3d95774117e85fde5997e9a0116346ec914bff6",
+      "yunsuan": "5525e08cd1de7bdf04ab2cd3faafe509f1bfa122"
+     },
+     "flags": {
+      "VDOT_O1_HANDOFF": "0",
+      "VDOT_O1_TRACE": "0",
+      "VDOT_T12_TRACE": "0",
+      "VDOT_DOT16": "1",
+      "VDOT_O2_ELASTIC": "0",
+      "VDOT_O2_TRACE": "0",
+      "VDOT_T13_TRACE": "1",
+      "VDOT_T14_FUSED_INPUT": "0"
+     },
+     "make": {
+      "CONFIG": "MinimalConfig",
+      "NUM_CORES": "1",
+      "EMU_THREADS": "1",
+      "OPT_FAST": "-O3",
+      "OPT_SLOW": "-O0"
+     }
+    },
+    "sha256": "2a5f9040b29ba446eaac6c8964fc744eaad2e3ac2d3bd5bdba55831d3e544c2c",
+    "commit": "4069ad2cd4c7c285c9cd44ce798918a4c987045a",
+    "dirty": false,
+    "seconds": 949,
+    "finished": "2026-12-24 17:29:29"
+   },
+   "micro": {
+    "batch/rvv": {
+     "mean": 678,
+     "min": 678,
+     "max": 678
+    },
+    "batch/vdot": {
+     "mean": 221,
+     "min": 221,
+     "max": 221
+    },
+    "chain/rvv": {
+     "mean": 5440.5,
+     "min": 5440,
+     "max": 5441
+    },
+    "chain/vdot": {
+     "mean": 1857,
+     "min": 1857,
+     "max": 1857
+    },
+    "single/rvv": {
+     "mean": 85.25,
+     "min": 85,
+     "max": 86
+    },
+    "single/vdot": {
+     "mean": 71,
+     "min": 71,
+     "max": 71
+    },
+    "stream/rvv": {
+     "mean": 1133,
+     "min": 1133,
+     "max": 1133
+    },
+    "stream/vdot": {
+     "mean": 1127.5,
+     "min": 1119,
+     "max": 1131
+    }
+   },
+   "kernels": {
+    "c8/dot16": 116.35416666666667,
+    "c8/dot8": 199.59895833333334,
+    "c8/offset": 168.09375,
+    "c8/rvv": 227.52083333333334,
+    "gemv/fr288": 89770,
+    "gemv/fr768": 260273,
+    "gemv/packed288": 43376,
+    "gemv/packed768": 129508,
+    "gemv/pq288": 63494,
+    "gemv/pq768": 187982,
+    "gemv/rvv288": 64260,
+    "gemv/rvv768": 186552,
+    "gemv/stock8288": 71756,
+    "gemv/stock8768": 213015,
+    "gemv/ta288": 77991,
+    "gemv/ta768": 233609,
+    "stream/dot8": 1126,
+    "stream/flat": 483.0833333333333,
+    "stream/rvv": 1139.25,
+    "stream/rvvequal": 610.0833333333334,
+    "stream/rvvflat": 664.4166666666666
+   },
+   "ports": {
+    "空调用": 75,
+    "全部 dot8": 583,
+    "全部 VMUL": 583,
+    "全部 VADD": 582,
+    "dot8 与 VMUL 1:3": 583,
+    "dot8 与 VMUL 3:1": 583,
+    "dot8 与 VMUL 交替": 583,
+    "dot8 与 VMUL 分段": 583,
+    "dot8 与 VADD 交替": 584,
+    "dot8 与 VADD 分段": 582.125,
+    "VMUL 与 VADD 交替": 584.125,
+    "VMUL 与 VADD 分段": 582
+   },
+   "app": {},
+   "tests": {
+    "basic/dot16": "PASS",
+    "basic/dot8": "PASS",
+    "c8/dot16": "PASS",
+    "c8/dot8": "PASS",
+    "c8/offset": "PASS",
+    "c8/rvv": "PASS",
+    "exceptions/s00": "PASS",
+    "exceptions/s01": "PASS",
+    "exceptions/s02": "PASS",
+    "exceptions/s03": "PASS",
+    "exceptions/s04": "PASS",
+    "exceptions/s05": "PASS",
+    "exceptions/s06": "PASS",
+    "exceptions/s07": "PASS",
+    "exceptions/s08": "PASS",
+    "exceptions/s09": "PASS",
+    "exceptions/s10": "PASS",
+    "exceptions/s11": "PASS",
+    "functional/functional-d0-s00": "PASS",
+    "functional/functional-d0-s01": "PASS",
+    "functional/functional-d0-s02": "PASS",
+    "gemv/fr288": "PASS",
+    "gemv/fr768": "PASS",
+    "gemv/packed288": "PASS",
+    "gemv/packed768": "PASS",
+    "gemv/pq288": "PASS",
+    "gemv/pq768": "PASS",
+    "gemv/rvv288": "PASS",
+    "gemv/rvv768": "PASS",
+    "gemv/stock8288": "PASS",
+    "gemv/stock8768": "PASS",
+    "gemv/ta288": "PASS",
+    "gemv/ta768": "PASS",
+    "hello/hello": "PASS",
+    "mixed/mix16": "PASS",
+    "mixed/mix8": "PASS",
+    "performance/performance-d0-s00": "PASS",
+    "performance/performance-d0-s01": "PASS",
+    "performance/performance-d0-s02": "PASS",
+    "performance/performance-d0-s03": "PASS",
+    "performance/performance-d1-s00": "PASS",
+    "performance/performance-d1-s01": "PASS",
+    "performance/performance-d1-s02": "PASS",
+    "performance/performance-d1-s03": "PASS",
+    "performance/performance-d2-s00": "PASS",
+    "performance/performance-d2-s01": "PASS",
+    "performance/performance-d2-s02": "PASS",
+    "performance/performance-d2-s03": "PASS",
+    "ports/issue": "PASS",
+    "smoke-kernel/offset": "PASS",
+    "smoke-micro/smoke-d0-s00": "PASS",
+    "smoke-mixed/mix8": "PASS",
+    "stream/dot8": "PASS",
+    "stream/flat": "PASS",
+    "stream/rvv": "PASS",
+    "stream/rvvequal": "PASS",
+    "stream/rvvflat": "PASS",
+    "vecmix/seed1": "PASS",
+    "vecmix/seed2": "PASS",
+    "vecmix/seed3": "PASS"
+   }
+  }
+ ],
+ "cost": {}
+}

@@ -1,0 +1,23 @@
+构建工具 -> /home/riscv/riscv-final/work/tools
+  下载 https://download.oracle.com/graalvm/21/archive/graalvm-jdk-21.0.12_linux-x64_bin.tar.gz
+  下载 https://github.com/llvm/circt/releases/download/firtool-1.62.1/firrtl-bin-linux-x64.tar.gz
+  下载 https://github.com/com-lihaoyi/mill/releases/download/0.12.3/0.12.3
+  verilator @ ea338be98e1e
+  autoconf  (日志 /home/riscv/riscv-final/work/logs/verilator.log)
+  ./configure --prefix=/home/riscv/riscv-final/work/tools/verilator  (日志 /home/riscv/riscv-final/work/logs/verilator.log)
+  编译 Verilator，约需数分钟  (日志 /home/riscv/riscv-final/work/logs/verilator.log)
+  make install  (日志 /home/riscv/riscv-final/work/logs/verilator.log)
+  工具就绪
+子模块（按仓库记录的固定提交）
+  .: 10 个
+  rocket-chip: 2 个
+  openLLC: 1 个
+参考模型与裸机运行环境
+  NEMU @ a48a11f208ff
+  nemu-softfloat @ a0c6494cdc11
+  nemu-nanopb @ 26e4b21317f8
+  nemu-libcheckpoint @ 1d8905cc2803
+  nemu-gcpt @ 5169da768d18
+  nexus-am @ 086a238062fd
+
+依赖准备完成，下一步：flow/vdot doctor，然后 flow/vdot build

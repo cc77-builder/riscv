@@ -31,7 +31,7 @@ swap=16GB        # 占用 C 盘空间
 
 ```bash
 # 1. 取代码
-git clone --depth 1 -b release/cie2026-v1 https://github.com/cc77-builder/riscv.git
+git clone --depth 1 -b cie2026-final https://github.com/cc77-builder/riscv.git
 cd riscv
 
 # 2. 装工具，拉取固定版本的依赖

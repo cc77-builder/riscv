@@ -1,0 +1,200 @@
+diff --git b/src/main/scala/yunsuan/vector/VDotWideSum.scala b/src/main/scala/yunsuan/vector/VDotWideSum.scala
+new file mode 100644
+index 0000000000000000000000000000000000000000..0fe120ec82f65226a0f193c87a285ba8a324cca5
+--- /dev/null
++++ b/src/main/scala/yunsuan/vector/VDotWideSum.scala
+@@ -0,0 +1,42 @@
++package yunsuan.vector
++
++import chisel3._
++import chisel3.util._
++
++/** The single 107-bit *integer* addition after 3:2 compression in VectorFloatFMA.
++  * The sum wraps at bit 107. Carries cross every boundary. Only the original
++  * format selectors decide which slices of this same sum are observed.
++  */
++class VDotWideSum extends RawModule {
++  val a = IO(Input(UInt(107.W)))
++  val b = IO(Input(UInt(107.W)))
++  val z = IO(Output(UInt(107.W)))
++
++  // Bits 22,48,80,106 steer the high halves in the various format paths.
++  // Start new groups there so those selects need no serial local carry.
++  private val points = Seq(0,8,15,22,30,39,48,56,64,72,80,88,97,106,107)
++  private val ranges = points.zip(points.tail)
++  private val base = ranges.map { case (lo,end) =>
++    a(end-1,lo) +& b(end-1,lo)
++  }
++  private val local = ranges.zip(base).map { case ((lo,end),s) =>
++    (s(end-lo), (a(end-1,lo) | b(end-1,lo)).andR)
++  }
++  private val prefix = Seq(1,2,4,8).foldLeft(local) { (prev,step) =>
++    prev.indices.map { i =>
++      if (i < step) prev(i)
++      else {
++        val (g,p) = prev(i)
++        val (g0,p0) = prev(i-step)
++        (g || (p && g0),p && p0)
++      }
++    }
++  }
++  private val values = ranges.indices.map { i =>
++    val w = ranges(i)._2 - ranges(i)._1
++    val low = base(i)(w-1,0)
++    if (i == 0) low
++    else Mux(prefix(i-1)._1, low +% 1.U, low)
++  }
++  z := Cat(values.reverse)
++}
+diff --git b/src/main/scala/yunsuan/vector/VectorALU/VDotByteAdder.scala b/src/main/scala/yunsuan/vector/VectorALU/VDotByteAdder.scala
+new file mode 100644
+index 0000000000000000000000000000000000000000..8299fab9187825567271257b38479ee996b8b88a
+--- /dev/null
++++ b/src/main/scala/yunsuan/vector/VectorALU/VDotByteAdder.scala
+@@ -0,0 +1,67 @@
++package yunsuan.vector.alu
++
++import chisel3._
++import chisel3.util._
++
++/** Precompute independent group generate/propagate summaries, including seed injection.
++  * Codes 0..23 select group width, propagate equation, and the sum reconstruction.
++  * There is no run-time option or additional hardware control input.
++  */
++class VDotByteAdder(mode: Int) extends RawModule {
++  val a = IO(Input(UInt(64.W)))
++  val b = IO(Input(UInt(64.W)))
++  val seed = IO(Input(UInt(8.W)))
++  val link = IO(Input(UInt(7.W)))
++  val bytes = IO(Output(UInt(64.W)))
++  val carries = IO(Output(UInt(8.W)))
++  require(mode >= 0 && mode < 24)
++  private val width = Seq(8,4,2,1)(mode / 6)
++  private val count = 64 / width
++  private val inclusive = mode % 6 >= 3
++  private val result = mode % 3
++  private def low(x: UInt, i: Int): UInt = x(i*width+width-1,i*width)
++  private val group = 8/width
++  private val through = (0 until count).map { i =>
++    if (i == 0) false.B else if (i % group != 0) true.B else link(i/group-1)
++  }
++  private val start = (0 until count).map(i =>
++    if (i % group == 0) seed(i/group) else false.B)
++  private val zeroIn = (0 until count).map(i => low(a,i) +& low(b,i))
++
++  // For a group, f(c) = g | (p & c). If the boundary is closed,
++  // f is constant and includes that group's own carry-in.
++  private val local = (0 until count).map { i =>
++    val x = low(a,i)
++    val y = low(b,i)
++    val p = (if (inclusive) x | y else x ^ y).andR
++    val g = zeroIn(i)(width) || (p && !through(i) && start(i))
++    (g, p && through(i))
++  }
++
++  // Compose 1,2,4,... neighbouring groups. Each round only depends on
++  // the preceding round. No generated carry is needed to build a group.
++  private val prefix = Iterator.iterate(1)(_ * 2).takeWhile(_ < count).foldLeft(local) {
++    (prev,step) => prev.indices.map { i =>
++      if (i < step) prev(i)
++      else {
++        val (hiG,hiP) = prev(i)
++        val (loG,loP) = prev(i-step)
++        (hiG || (hiP && loG), hiP && loP)
++      }
++    }
++  }
++  private val sums = (0 until count).map { i =>
++    val c = if (i == 0) start(0) else Mux(through(i),prefix(i-1)._1,start(i))
++    val x = low(a,i)
++    val y = low(b,i)
++    val z = zeroIn(i)(width-1,0)
++    if (width == 1) z ^ c
++    else if (result == 0) (Cat(x,c) +% Cat(y,c))(width,1)
++    else if (result == 1) Mux(c, z +% 1.U, z)
++    else Cat((0 until width).reverse.map { j =>
++      if (j == 0) z(0) ^ c else z(j) ^ (c && z(j-1,0).andR)
++    })
++  }
++  bytes := Cat(sums.reverse)
++  carries := Cat((1 to 8).reverse.map(i => prefix(i*group-1)._1))
++}
+diff --git a/src/main/scala/yunsuan/vector/VectorALU/VIntAdder64b.scala b/src/main/scala/yunsuan/vector/VectorALU/VIntAdder64b.scala
+index 8350e4d2b49a9ae70233df686fb92ed5e6c57069..8fe56371d9425351c79390c6dc9e4278cd1d48ea 100644
+--- a/src/main/scala/yunsuan/vector/VectorALU/VIntAdder64b.scala
++++ b/src/main/scala/yunsuan/vector/VectorALU/VIntAdder64b.scala
+@@ -60,15 +60,6 @@ class VIntAdder64b extends Module {
+   // Subtract: bit negate
+   val vs1_adjust = Mux(io.widen, vs1Widen, vs1) ^ Fill(64, sub)
+ 
+-  /**
+-    * Chain all eight 8bit-adders
+-    */
+-  class Adder_8b(in1: UInt, in2: UInt, cin: UInt) {
+-    private val bits = Cat(0.U(1.W), in1, cin) +
+-                       Cat(0.U(1.W), in2, cin)
+-    val (cout, out) = (bits(9), bits(8, 1))
+-  }
+-  val cin  = Wire(Vec(8, Bool()))
+   val cout = Wire(Vec(8, Bool()))
+   val vd   = Wire(Vec(8, UInt(8.W)))
+   val carryIn = Wire(Vec(8, Bool()))
+@@ -78,27 +69,22 @@ class VIntAdder64b extends Module {
+     eewVs1.is32 -> Cat(0.U(3.W), vmask(1), 0.U(3.W), vmask(0))
+   ))
+ 
++  private val selectWidth = Wire(new SewOH)
++  selectWidth.oneHot := Mux(opcode.isAddSub, eewVd.oneHot, eewVs1.oneHot)
++  private val boundaries = (1 until 8).map { i =>
++    if (i == 4) selectWidth.is64
++    else if (i % 2 == 0) selectWidth.is64 || selectWidth.is32
++    else !selectWidth.is8
++  }
++  private val add = Module(new VDotByteAdder(4))
++  add.a := vs1_adjust
++  add.b := vs2_adjust
++  add.link := Cat(boundaries.reverse)
++  add.seed := carryIn.asUInt
+   for (i <- 0 until 8) {
+-    val adder_8b = new Adder_8b(vs1_adjust(8*i+7, 8*i), vs2_adjust(8*i+7, 8*i), cin(i))
+-    // Generate carry-in from sub and vmask(11.4 Add-with-Carry/Sub-with_Borrow)
+     carryIn(i) := Mux(addWithCarry, Mux(vm, sub, vmask_adjust(i) ^ sub), sub)
+-    // Generate final carry-in: cin
+-    val eewCin = Wire(new SewOH)
+-    eewCin.oneHot := Mux(opcode.isAddSub, eewVd.oneHot, eewVs1.oneHot)
+-    if (i == 0) {
+-      cin(i) := carryIn(i)
+-    } else if (i == 4) {
+-      cin(i) := Mux(eewCin.is64, cout(i-1), carryIn(i))
+-    } else if (i % 2 == 0) {
+-      cin(i) := Mux(eewCin.is64 || eewCin.is32, cout(i-1), carryIn(i))
+-    } else {
+-      cin(i) := Mux(eewCin.is8, carryIn(i), cout(i-1))
+-    }
+-    // cin(i) := Mux1H(Mux(opcode.isAddSub, eewVd.oneHot, eewVs1.oneHot), Seq(1, 2, 4, 8).map(n => 
+-    //   if ((i % n) == 0) carryIn(i) else cout(i-1))
+-    // )
+-    cout(i) := adder_8b.cout
+-    vd(i) := adder_8b.out
++    cout(i) := add.carries(i)
++    vd(i) := add.bytes(i*8+7, i*8)
+   }
+ 
+   /**
+diff --git a/src/main/scala/yunsuan/vector/VectorFloatFMA.scala b/src/main/scala/yunsuan/vector/VectorFloatFMA.scala
+index 1d0a5dfb036f5e4c6e826aacc1be3b4e173fd9a9..e22b18eb2228532aa8504e1331f8a11b80332847 100644
+--- a/src/main/scala/yunsuan/vector/VectorFloatFMA.scala
++++ b/src/main/scala/yunsuan/vector/VectorFloatFMA.scala
+@@ -491,7 +491,11 @@ class VectorFloatFMA() extends Module{
+   U_CSA3to2.io.in_b := CSA3to2_in_b
+   U_CSA3to2.io.in_c := CSA3to2_in_c
+ 
+-  val adder_lowbit_f64 = U_CSA3to2.io.out_sum + U_CSA3to2.io.out_car
++  require(U_CSA3to2.io.out_sum.getWidth == 107 && U_CSA3to2.io.out_car.getWidth == 107)
++  private val wideSum = Module(new VDotWideSum)
++  wideSum.a := U_CSA3to2.io.out_sum
++  wideSum.b := U_CSA3to2.io.out_car
++  val adder_lowbit_f64 = wideSum.z
+   val adder_lowbit_f32_0 = adder_lowbit_f64(48,0)
+   val adder_lowbit_f32_1 = adder_lowbit_f64(106,58)
+   val adder_lowbit_f16_0 = adder_lowbit_f32_0(22,0)

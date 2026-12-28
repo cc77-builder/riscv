@@ -1,0 +1,437 @@
+\input{preamble.tex}
+\begin{document}
+\begin{titlepage}\thispagestyle{empty}\pdfbookmark[1]{封面}{cover}
+\centering
+\vspace*{8mm}
+{\normalsize\color{subtext} 2026 CIE 全国 RISC-V 高水平创新及应用大赛 · 香山赛道 · 总决赛\par}
+\vspace{26mm}
+{\Large 香山昆明湖 V2 自定义向量点积指令\par}\vspace{8mm}
+{\fontsize{27}{36}\selectfont\bfseries 测试数据与运行结果证明材料\par}\vspace{7mm}
+{\large 三阶段技术报告的配套数据与原始记录\par}
+\vspace{25mm}
+\begin{tabularx}{\linewidth}{@{}*{4}{>{\centering\arraybackslash}X}@{}}
+\toprule\noalign{\vspace{4mm}}
+\parbox[t]{\linewidth}{\centering{\fontsize{25}{30}\selectfont\bfseries\color{reportblue} 22 / 22\par}\vspace{3mm}{\normalsize\bfseries 功能测试程序通过\par}\vspace{1.2mm}{\footnotesize\linespread{1.15}\selectfont\color{subtext} 执行全程与参考模型比对\par}}
+& \parbox[t]{\linewidth}{\centering{\fontsize{25}{30}\selectfont\bfseries\color{reportblue} 3.07×\par}\vspace{3mm}{\normalsize\bfseries 连续独立点积的速度\par}\vspace{1.2mm}{\footnotesize\linespread{1.15}\selectfont\color{subtext} 赛题规定的 dot8\\相对标准向量指令\par}}
+& \parbox[t]{\linewidth}{\centering{\fontsize{25}{30}\selectfont\bfseries\color{reportblue} 2.36×\par}\vspace{3mm}{\normalsize\bfseries 语言模型首词的速度\par}\vspace{1.2mm}{\footnotesize\linespread{1.15}\selectfont\color{subtext} dot16 与软件优化\\相对选拔赛版软件\par}}
+& \parbox[t]{\linewidth}{\centering{\fontsize{25}{30}\selectfont\bfseries\color{reportblue} −1.80\%\par}\vspace{3mm}{\normalsize\bfseries 两个执行单元的面积\par}\vspace{1.2mm}{\footnotesize\linespread{1.15}\selectfont\color{subtext} 支持两条点积指令\\相对选拔赛版\par}}\\\noalign{\vspace{4mm}}
+\bottomrule
+\end{tabularx}
+\vfill
+{\large 参赛队伍：啊对对对对\par}\vspace{5mm}
+{\normalsize 2026 年 12 月（决赛版）\par}\vspace{8mm}
+{\footnotesize\color{subtext} 比赛仓库 \href{https://github.com/cc77-builder/riscv/tree/release/cie2026-v1}{\texttt{cc77-builder/riscv}}，分支 \texttt{release/cie2026-v1}\par 正式标签 \href{https://github.com/cc77-builder/riscv/tree/\releasetag}{\texttt{\releasetag}}\par}
+\end{titlepage}
+\setcounter{page}{1}
+
+\section{成果与主要结论}
+作品在“香山”昆明湖 V2 处理器的向量执行单元中新增了点积指令 \texttt{vdot.vv}，一条指令完成 8 对有符号 8 位整数的相乘与求和，本文称为 \textbf{dot8}。决赛版让点积与普通向量乘法共用乘法阵列，并增加了一次处理 16 对的扩展指令 \textbf{dot16}。表~\ref{t:main} 列出主要结论，以及支持它们的数据在本文中的位置。
+
+\begin{table}[H]\centering\small
+\caption{主要结论与实测数据}\label{t:main}
+\renewcommand{\arraystretch}{1.36}
+\begin{tabularx}{\linewidth}{L{40mm}Yl}
+\toprule
+结论 & 实测数据 & 位置\\\midrule
+计算结果正确 & 22 个功能测试程序全部通过，包含 1,304 个合法用例和 37 个非法用例；故意改错参考模型，仿真立即报错 & 第 \ref{s:basic}、\ref{s:func} 节\\
+dot8 快于功能相同的标准向量指令 & 依赖链 \key{2.93 倍}，独立批量 \key{3.07 倍}，单次 1.20 倍；数据流为 1.005 倍，基本持平 & 第 \ref{s:micro} 节\\
+dot16 在真实模型的矩阵上快于最快的标准写法 & \key{1.44 至 1.46 倍}；同样的矩阵上，dot8 为 0.88 倍 & 第 \ref{s:matrix} 节\\
+语言模型首词计算加快 & 相对选拔赛版软件，dot8 为 \key{1.55 倍}，dot16 为 \key{2.36 倍}，均包含软件优化的作用 & 第 \ref{s:llm} 节\\
+面积减小，时序改善 & 两个执行单元的面积合计\key{减小 1.80\%}；VFEX0 在 4 ns 约束下的裕量由 −1.080 ns 变为 +0.126 ns & 第 \ref{s:cost} 节\\
+结果可以复现 & 在全新系统和另一台电脑上分别重新编译和测试，各有 60 条用例通过，41 项周期与正式测量\key{逐项相同} & 第 \ref{s:method} 节\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{两个硬件版本。}本文的“选拔赛版”和“决赛版”指两个版本的处理器硬件，表~\ref{t:ver} 说明它们的区别。选拔赛版只作对照；没有特别注明时，数据都来自决赛版。
+
+\begin{table}[H]\centering\small
+\caption{两个硬件版本}\label{t:ver}
+\begin{tabular}{llll}
+\toprule
+版本 & 点积的实现位置 & 支持的点积指令 & 记录中的目录名\\\midrule
+选拔赛版 & VFEX4 中的独立点积单元 & dot8 & \texttt{contest}\\
+决赛版 & VFEX0 中，与普通乘法共用乘法阵列 & dot8、dot16 & \texttt{final}\\
+\bottomrule
+\end{tabular}
+\tablenote{VFEX0、VFEX2、VFEX4 是香山的三个向量执行单元，两版硬件的差别都在其中。}
+\end{table}
+
+\textbf{三个常用说法。}“标准 RVV”指 RISC-V 标准向量指令，用它们的组合完成同样的计算，作为性能对照。“加速比”是对照所用周期与本设计所用周期之比，大于 1 表示更快。“整核”指完整的香山处理器核，全部周期数据都由整核 RTL 仿真得到。
+
+\clearpage
+\section{赛题要求与证据对照}
+表~\ref{t:req} 按赛题的提交要求排列。“技术报告”一列为三阶段技术报告的节号；原始记录的路径从本材料的根目录算起，目录说明见第~\ref{s:dir}~节。
+
+\begin{table}[H]\centering\small
+\caption{赛题要求、结果与原始记录}\label{t:req}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabularx}{\linewidth}{L{34mm}YllL{47mm}}
+\toprule
+赛题要求 & 结果 & 本文 & 技术报告 & 原始记录\\\midrule
+1.1 环境部署验证 & 输出规定的标识行 & \ref{s:hello} & 1.5.1 & \pth{6_第一阶段/决赛版输出.txt}\\
+1.2 操作日志 & 版本、构建与运行日志 & \ref{s:hello} & 1.3、1.8 & \pth{6_第一阶段/}\\
+1.3 向量加法执行过程 & 输入后 1 个周期得到结果 & \ref{s:vadd} & 1.6 & \pth{3_波形/vadd.vcd}\\\midrule
+2.1 设计文档 & 见第二阶段技术报告 & — & 2.2–2.6 & —\\
+2.2 RTL 实现 & 乘法阵列切片、归约网络和接入逻辑 & — & 2.4–2.6、2.9 & 比赛仓库 \href{https://github.com/cc77-builder/riscv/tree/\releasetag/src/main/scala/xiangshan/backend/fu/wrapper}{\pth{backend/fu/wrapper/}}\\
+2.3.1 正数点积 & 204，正确 & \ref{s:basic} & 2.7.1 & \pth{1_运行记录/final/basic/}\\
+2.3.2 负数点积 & −8，正确 & \ref{s:basic} & 2.7.1 & 同上\\
+2.3.3 边界值 & 最大 131,072、最小 −130,048、零，全部正确 & \ref{s:basic} & 2.7.1 & 同上；零见 \pth{exceptions/s00/}\\\midrule
+3.1.1 NEMU 指令扩展 & 参考模型支持点积指令 & \ref{s:func} & 3.2.2 & \pth{附_仓库参考文件/flow/patches/}\\
+3.1.2 协同仿真验证 & 22 个程序全部通过；改错参考模型后立即报错 & \ref{s:func} & 3.2–3.4 & \pth{1_运行记录/final/}、\pth{5_错误检出/}\\
+3.2 基线功能实现 & 5 条标准 RVV 指令完成同一次点积，结果一致 & \ref{s:basic}、\ref{s:micro} & 3.5.1 & \pth{1_运行记录/final/basic/}\\
+3.3 延迟加速分析 & 四个场景为标准 RVV 的 1.005 至 3.07 倍 & \ref{s:micro} & 3.5.2 & \pth{1_运行记录/final/performance/}\\\midrule
+扩展：矩阵与应用 & 三种矩阵、语言模型首词 & \ref{s:matrix}、\ref{s:llm} & 3.6、3.7 & \pth{c8/}、\pth{gemv/}、\pth{llm-dot8/}、\pth{llm-dot16/}\\
+扩展：面积与时序 & 三个执行单元的综合结果 & \ref{s:cost} & 3.8 & \pth{4_面积与时序/}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{测试方法与可复现性}\label{s:method}
+\subsection{数据的产生过程}
+每个测试程序都由香山整核和参考模型 NEMU 同时执行，见图~\ref{f:flow}。整核用硬件电路计算点积，NEMU 用 C 语言循环逐项累加，两边的实现互相独立。DiffTest 在整核每次提交指令后比较两边的寄存器和异常状态，出现差别就终止仿真。
+
+\begin{figure}[!htbp]\centering\includegraphics[width=\linewidth]{插图/flow.pdf}\caption{测试数据的产生过程}\label{f:flow}\end{figure}
+
+一条用例判为通过，需要同时满足三个条件：程序正常结束，DiffTest 没有发现差别，程序自身的结果检查正确。性能测试同样打开 DiffTest，因此周期数据都来自计算正确的运行。
+
+\subsection{三次独立编译的结果对比}
+团队还在另外两个环境中用相同的硬件源码重新编译仿真器并测试，结果见表~\ref{t:env}。
+
+\begin{table}[H]\centering\small
+\caption{三个环境的测试结果（决赛版）}\label{t:env}
+\begin{tabularx}{\linewidth}{lYYY}
+\toprule
+ & 正式测量 & 全新系统 & 另一台电脑\\\midrule
+环境 & 开发电脑 & 新装的 Ubuntu 22.04 & 另一名队员的电脑\\
+仿真器文件的 SHA-256 & \texttt{415996eb…} & \texttt{2d246b9c…} & \texttt{2a5f9040…}\\
+通过的用例 & 65 / 65 & 60 / 60 & 60 / 60\\
+周期数据 & 53 项，作为基准 & \key{41 项全部相同} & \key{41 项全部相同}\\
+原始记录 & \pth{1_运行记录/} & \pth{7_全新环境复现/} & \pth{8_另一台电脑复现/}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+三个仿真器的 SHA-256 不同，说明它们是分别编译得到的；周期逐项相同，说明结果不依赖某一次编译或某一台电脑。41 项周期覆盖四项微基准、端口混合测试、数据流和三种矩阵。决赛版其余 12 项来自语言模型首词，每次仿真需要数小时，只在正式测量中运行；选拔赛版的 34 条用例和 38 项周期也是如此，全部通过。“全新系统”与正式测量在同一台电脑上。
+
+\evid{三个环境的 91、41、41 项周期对比见 \pth{9_逐项数据表/周期逐项核对.csv}；每条用例的状态、周期和文件摘要见 \pth{9_逐项数据表/整核运行索引.csv}。}
+
+\section{第一阶段：环境部署与向量加法}
+\subsection{部署验证输出}\label{s:hello}
+赛题要求程序输出 \texttt{hello xiangshan, I am xxx, IP address}。决赛版整核的实际输出如下，三组向量加法共 24 个元素全部正确，DiffTest 没有报错，程序正常结束。
+
+\begin{samepage}
+\begin{Verbatim}[samepage=true]
+hello xiangshan, I am 啊对对对对, IP address=172.27.184.54
+identity_status=configured; IP address is build-host IPv4
+RVV VLEN=128 bits; SEW=8 LMUL=1 AVL=8
+vadd case=0 output: 9 9 9 9 9 9 9 9 PASS
+vadd case=1 output: 254 252 250 248 246 244 242 240 PASS
+vadd case=2 output: 128 127 0 0 0 0 254 254 PASS
+HELLO_VADD_PASS cases=3 lanes=24
+Core 0: HIT GOOD TRAP at pc = 0x800002a4
+\end{Verbatim}
+\end{samepage}
+
+三组输入分别检查正数相加、负数相加和超出 8 位后的回绕，见表~\ref{t:vadd}。程序把每个字节当作无符号数输出，所以 −2 显示为 254。
+
+\begin{table}[H]\centering\small
+\caption{三组向量加法的输入与结果}\label{t:vadd}
+\begin{tabular}{lllll}
+\toprule
+用例 & 第一个源操作数 & 第二个源操作数 & 结果（按有符号数） & 波形中的低 64 位\\\midrule
+正数 & 1, 2, 3, …, 8 & 8, 7, 6, …, 1 & 8 个 9 & \texttt{0909090909090909}\\
+负数 & −1, −2, −3, …, −8 & −1, −2, −3, …, −8 & −2, −4, −6, …, −16 & \texttt{f0f2f4f6f8fafcfe}\\
+边界 & 127, −128, −1, 0, & 1, −1, 1, 0, & −128, 127, 0, 0, & \texttt{fefe000000007f80}\\
+ & 1, −128, 127, −1 & −1, −128, 127, −1 & 0, 0, −2, −2 & \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{向量加法的波形}\label{s:vadd}
+图~\ref{f:vadd} 由决赛版整核的波形文件直接绘制。第 20,028 周期两个源操作数进入执行单元，下一个周期得到 8 个 9，第 20,034 周期在 DiffTest 接口上看到这条指令提交。
+
+\begin{figure}[H]\centering\includegraphics[width=\linewidth]{插图/vadd.pdf}\caption{\texttt{vadd.vv} 从输入到提交的整核波形（正数用例）}\label{f:vadd}\end{figure}
+
+10 月的两次运行使用更早的处理器版本，绝对周期不同，但三个时刻的间隔与决赛版相同，见表~\ref{t:vaddcyc}。DiffTest 接口在仿真模型中带有 3 个周期的延迟，因此实际提交比表中早 3 个周期。
+
+\begin{table}[H]\centering\small
+\caption{\texttt{vadd.vv} 正数用例在三个版本中的周期}\label{t:vaddcyc}
+\begin{tabular}{lrrrrr}
+\toprule
+运行 & 输入 & 结果 & 提交 & 输入到结果 & 结果到提交\\\midrule
+10 月 9 日，香山原版 & 19,625 & 19,626 & 19,631 & 1 & 5\\
+10 月 25 日，开发版 & 19,525 & 19,526 & 19,531 & 1 & 5\\
+决赛版 & 20,028 & 20,029 & 20,034 & 1 & 5\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\evid{输出见 \pth{6_第一阶段/决赛版输出.txt}；波形见 \pth{3_波形/vadd.vcd}，可用 GTKWave 打开，10 个时间单位为 1 个周期；10 月的完整日志和波形见 \pth{附_第一阶段历史记录/}。}
+
+\section{第二阶段：正数、负数与边界值}\label{s:basic}
+表~\ref{t:basic} 是赛题要求的三类基础测试。每组输入用三种方法计算：点积指令、标准 RVV 指令组合、C 语言循环。三个结果的 128 位必须完全相同才算通过。
+
+\begin{table}[H]\centering\small
+\caption{基础测试的输入与结果}\label{t:basic}
+\begin{tabular}{lllrlc}
+\toprule
+指令 & 类别 & 输入 & 结果 & 目的寄存器低 32 位 & 判定\\\midrule
+\multirow{6}{*}{dot8} & 正数 & 1 至 8 与自身 & 204 & \texttt{0x000000cc} & 正确\\
+ & 负数 & 8 个 −1 与 8 个 1 & −8 & \texttt{0xfffffff8} & 正确\\
+ & 边界：最大 & 8 个 −128 与 8 个 −128 & 131,072 & \texttt{0x00020000} & 正确\\
+ & 边界：最小 & 8 个 −128 与 8 个 127 & −130,048 & \texttt{0xfffe0400} & 正确\\
+ & 边界：零 & 8 个 0 与 8 个 127 & 0 & \texttt{0x00000000} & 正确\\
+ & 正负抵消 & 1, −2, 3, …, −8 与 8, 7, 6, …, 1 & 0 & \texttt{0x00000000} & 正确\\\midrule
+\multirow{3}{*}{dot16} & 正数 & 1 至 16 与自身 & 1,496 & \texttt{0x000005d8} & 正确\\
+ & 边界：最大 & 16 个 −128 与 16 个 −128 & 262,144 & \texttt{0x00040000} & 正确\\
+ & 边界：最小 & 16 个 −128 与 16 个 127 & −260,096 & \texttt{0xfffc0800} & 正确\\
+\bottomrule
+\end{tabular}
+\tablenote{目的寄存器的高 96 位都为零。“零”和“正负抵消”来自第 \ref{s:func} 节的用例 D00 和 D08，其余来自基础测试。}
+\end{table}
+
+测试还针对两种容易漏过的错误作了安排。源寄存器中不参与 dot8 运算的高 8 个字节填入 \texttt{0xA5}，如果硬件误读这些字节，结果就会改变；目的寄存器预先填满 \texttt{0xFF}，如果高位没有清零，比较时就会发现。程序的原始输出如下，每组的第二行是点积指令的结果，第三行是标准 RVV 的结果。
+
+\begin{Verbatim}[samepage=true]
+BASIC 2 负数 [-1 重复 8 次] · [1 重复 8 次]，应为 -8
+BASIC   vdot  0x000000000000000000000000fffffff8 = -8 正确
+BASIC   RVV   0x000000000000000000000000fffffff8 = -8 正确
+BASIC 4 边界最小值 [-128 重复 8 次] · [127 重复 8 次]，应为 -130048
+BASIC   vdot  0x000000000000000000000000fffe0400 = -130048 正确
+BASIC   RVV   0x000000000000000000000000fffe0400 = -130048 正确
+BASIC 共 4 组，错误 0
+\end{Verbatim}
+
+\evid{完整输出见 \pth{1_运行记录/final/basic/dot8/stdout.log} 和 \pth{basic/dot16/stdout.log}；测试源码见 \pth{附_仓库参考文件/flow/tests/basic/main.c}。}
+
+\section{功能覆盖与协同仿真}\label{s:func}
+\subsection{整核功能测试}
+基础测试只有少量固定输入，表~\ref{t:func} 中的其他测试用来回答更多问题：随机输入是否正确，不合法的用法是否被拒绝，与其他指令混合执行是否互相影响。22 个程序全部通过。
+
+\begin{table}[!htbp]\centering\small
+\caption{决赛版整核的功能测试}\label{t:func}
+\begin{tabularx}{\linewidth}{lYrl}
+\toprule
+测试 & 要回答的问题与内容 & 通过 & 记录目录\\\midrule
+三类基础测试 & 正数、负数和边界值是否正确 & 2 / 2 & \texttt{basic}\\
+合法与非法用例 & 1,304 个合法用例，含 1,000 组随机数据和不同寄存器组合；37 个非法用例，应报告异常且不改写目的寄存器 & 12 / 12 & \texttt{exceptions}\\
+微基准功能检查 & 性能测试中的计算本身是否正确 & 3 / 3 & \texttt{functional}\\
+混合指令 & 点积与乘法、乘加、除法交错执行时是否互相影响 & 2 / 2 & \texttt{mixed}\\
+随机指令 & 重新设计的加法器是否影响普通向量指令；共 4,500 组，其中 340 组含点积 & 3 / 3 & \texttt{vecmix}\\\midrule
+合计 & & \key{22 / 22} & \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+整核仿真较慢，无法遍历所有输入，因此算术部分另作模块级验证：乘法阵列的 8 个通道各自遍历全部 65,536 种输入，共 524,288 次，全部正确；浮点乘加单元修改前后逐周期比较 196,621 个周期，全部一致；VFEX0 整体执行 189,640 次操作，其中 7,681 次按要求冲刷，其余 181,959 次输出正确。
+
+\needspace{8\baselineskip}
+\subsection{比对机制的有效性}
+测试全部通过，还需要证明比对确实能发现错误。实验把参考模型点积结果的第 100 位故意改错，这一位在正确结果中应为零。处理器和测试程序都不变，DiffTest 在第一条点积处报告差别并终止仿真；换回正常的参考模型后，同一程序全部通过。
+
+\noindent{\small (a) 参考模型的第 100 位改错后}\nopagebreak
+\begin{Verbatim}[samepage=true]
+BASIC 1 正数 [1 2 3 4 5 6 7 8] · [1 2 3 4 5 6 7 8]，应为 204
+v10_high different at pc = 0x008000043a, right= 0x0000001000000000, wrong = 0x0000000000000000
+Core 0: ABORT at pc = 0x80000342
+\end{Verbatim}
+\noindent{\small (b) 使用正常的参考模型}\nopagebreak
+\begin{Verbatim}[samepage=true]
+BASIC 共 4 组，错误 0
+Core 0: HIT GOOD TRAP at pc = 0x80000472
+\end{Verbatim}
+
+日志中的 \texttt{right} 是参考模型的值，\texttt{wrong} 是处理器的值。本实验改错的是参考模型，所以 \texttt{right} 一侧反而是错误的数。
+
+\subsection{点积指令的波形}
+图~\ref{f:dot} 由两份整核波形文件绘制，输入都是从 1 开始的连续整数与自身。两条指令都在输入后的第 2 个周期得到结果，低 8 个乘积之和都是 204。
+
+两图的区别在高 8 个乘积。dot8 的源寄存器高半部分是填入的 \texttt{0xA5}（即 −91），乘法阵列算出的 8 个乘积之和为 66,248，但结果仍是 204，说明 dot8 没有误加这些乘积。dot16 把高 8 个乘积之和 1,292 计入结果，得到 1,496。
+
+\begin{figure}[!htbp]\centering
+{\small (a) dot8，1 至 8 与自身，结果 204}\par\smallskip
+\includegraphics[width=\linewidth]{插图/dot8.pdf}\par\medskip
+{\small (b) dot16，1 至 16 与自身，结果 1,496}\par\smallskip
+\includegraphics[width=\linewidth]{插图/dot16.pdf}
+\caption{两条点积指令从输入到提交的整核波形}\label{f:dot}\end{figure}
+
+\evid{改错前后的日志见 \pth{5_错误检出/}；波形见 \pth{3_波形/basic-dot8.vcd} 和 \pth{basic-dot16.vcd}，1 个时间单位为 1 个周期；用例编号见 \pth{9_逐项数据表/异常测试分片.csv}；模块级验证见 \pth{附_仓库参考文件/team/optimizations/o2/dot16/lab/}。}
+
+\section{延迟与加速比：四项微基准}\label{s:micro}
+微基准只测点积本身，对照程序用标准 RVV 完成同样的计算。标准 RVV 完成一次点积需要 5 条指令：相乘、切换到 16 位、清零、求和、切换回 8 位；dot8 只需要 1 条。四个场景分别考察不同的能力，结果见图~\ref{f:micro} 和表~\ref{t:micro}。
+
+\begin{figure}[!htbp]\centering\includegraphics[width=\linewidth]{插图/micro.pdf}\caption{四项微基准的平均周期（以标准 RVV 为 100\%）}\label{f:micro}\end{figure}
+
+\begin{itemize}
+\item \textbf{依赖链}：每次点积都要用上一次的结果，反映延迟。相邻两次点积的提交平均相隔 7 个周期，标准 RVV 为 21 个周期，相差 3 倍；计入计时和同步的开销后，整体为 2.93 倍。
+\item \textbf{独立批量}：各次点积互不依赖，反映连续执行的能力。点积每个周期可以接收一条，指令条数也更少，收益最大。
+\item \textbf{单次点积}：71 个周期中，大部分是计时和同步的固定开销，所以加速比只有 1.20。
+\item \textbf{数据流}：每计算一对向量都要加载和存储，这些开销掩盖了点积的收益。第~\ref{s:matrix}~节改写软件后，收益才显现出来。
+\end{itemize}
+
+\begin{table}[!htbp]\centering\small
+\caption{四项微基准的测量结果（决赛版，每格为 12 次测量）}\label{t:micro}
+\begin{tabular}{llrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{dot8 周期} & \multicolumn{2}{c}{标准 RVV 周期} & \\\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+场景 & 点积次数 & 平均 & 范围 & 平均 & 范围 & 加速比\\\midrule
+单次点积 & 1 & 71 & 均为 71 & 85.25 & 85–86 & 1.201×\\
+依赖链 & 256 & 1,857 & 均为 1,857 & 5,440.50 & 5,440–5,441 & 2.930×\\
+独立批量 & 128 & 221 & 均为 221 & 678 & 均为 678 & 3.068×\\
+数据流 & 64 & 1,127.50 & 1,119–1,131 & 1,133 & 均为 1,133 & 1.005×\\
+\bottomrule
+\end{tabular}
+\tablenote{每个场景使用 3 组数据，每组先预热两次，再正式测量 4 次。选拔赛版的 dot8 周期与上表相同。}
+\end{table}
+
+\evid{每次测量的周期和指令数见 \pth{9_逐项数据表/微基准全部窗口.csv}，依赖链的提交间隔见 \pth{1_运行记录/依赖链提交间隔.csv}。}
+
+\section{矩阵运算}\label{s:matrix}
+实际程序中的点积大多出现在矩阵乘向量中。本节测试一种小矩阵和两种真实模型权重矩阵。标准 RVV 有多种写法，周期差别可达 40\% 以上，图~\ref{f:matrix} 以其中\textbf{最快}的一种为基准。
+
+\begin{figure}[!htbp]\centering\includegraphics[width=\linewidth]{插图/matrix.pdf}\caption{三种矩阵乘向量相对最快标准 RVV 的速度}\label{f:matrix}\end{figure}
+
+\begin{itemize}
+\item \textbf{小矩阵上，两条指令都更快}：dot8 为标准 RVV 的 1.35 倍，dot16 为 1.96 倍。
+\item \textbf{真实权重矩阵上，dot8 慢于最快的标准 RVV，为它的 0.88 倍}。标准 RVV 的乘法指令一条处理 16 对数据，dot8 只处理 8 对，矩阵变大后，这一差别成为主要因素。
+\item \textbf{dot16 每条同样处理 16 对，达到 1.44 至 1.46 倍}。这也是决赛版增加 dot16 的原因。
+\end{itemize}
+
+\begin{table}[!htbp]\centering\small
+\caption{矩阵乘向量的周期（决赛版）}\label{t:matrix}
+\begin{tabular}{llrrrrrr}
+\toprule
+ & & \multicolumn{2}{c}{8 行 × 32 列} & \multicolumn{2}{c}{288 行 × 288 列} & \multicolumn{2}{c}{288 行 × 768 列}\\\cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
+指令 & 写法 & 周期 & 速度 & 周期 & 速度 & 周期 & 速度\\\midrule
+\multirow{3}{*}{标准 RVV} & 逐段归约 & — & — & 89,770 & 0.707 & 260,273 & 0.717\\
+ & 两段合并归约 & — & — & 63,494 & 1.000 & 187,982 & 0.992\\
+ & 与 dot16 相同的数据布局 & 227.52 & 1.000 & 64,260 & 0.988 & 186,552 & 1.000\\\midrule
+\multirow{2}{*}{dot8} & 选拔赛版软件 & 199.60 & 1.140 & 77,991 & 0.814 & 233,609 & 0.799\\
+ & 优化后的软件 & 168.09 & 1.354 & 71,756 & 0.885 & 213,015 & 0.876\\\midrule
+dot16 & 优化后的软件 & \key{116.35} & \key{1.955} & \key{43,376} & \key{1.464} & \key{129,508} & \key{1.440}\\
+\bottomrule
+\end{tabular}
+\tablenote{“速度”以该矩阵上最快的标准 RVV 为 1。8 行 × 32 列为 192 次函数调用的平均值，这一测试只有一种标准 RVV 写法；权重矩阵取自 TinyStories 15M 语言模型，量化为 INT8。}
+\end{table}
+
+\textbf{两项补充测试。}数据流场景改为一次处理 8 对向量后，dot8 平均用 483.08 个周期，加载和存储次数相同的标准 RVV 用 610.08 个周期，dot8 为它的 1.26 倍。决赛版的点积与普通乘法共用执行端口，512 条向量指令按 11 种方式混合时，只有“点积与加法交替”比选拔赛版多用 0.3\%（584 与 582.25 个周期），其余组合两版相同。
+
+\evid{见 \pth{1_运行记录/final/} 下的 \pth{c8/}、\pth{gemv/}、\pth{stream/}、\pth{ports/}；每次测量见 \pth{9_逐项数据表/计算核与应用记录.csv}。}
+
+\section{语言模型首词计算}\label{s:llm}
+这一测试在整核上运行完整的语言模型 TinyStories 15M：输入起始符，计算词表中全部 32,000 个词的得分，得分最高的就是输出的第一个词。它检验点积在真实应用中的作用，注意力、归一化等不使用点积的部分也计入周期。五种写法的结果见图~\ref{f:llm}，它们都在决赛版上运行，输出的得分全部与参考值一致。
+
+\begin{figure}[!htbp]\centering\includegraphics[width=\linewidth]{插图/llm.pdf}\caption{语言模型首词的前向计算周期（决赛版）}\label{f:llm}\end{figure}
+
+只用赛题规定的 dot8，软件优化使首词计算达到选拔赛版软件的 1.55 倍；换用 dot16 后达到 2.36 倍。理解这两个倍数需要注意三点：
+
+\begin{itemize}
+\item \textbf{倍数同时包含软件和指令的作用。}优化后的软件采用更紧凑的数据布局，并让内容相同的权重行共用计算结果，这两项没有用在标准 RVV 版本中。因此，相对最快标准 RVV 的 1.18 倍（dot8）和 1.80 倍（dot16）也不能全部归于指令。
+\item \textbf{只看指令的作用，dot16 约为 1.20 倍。}12 月的一次实验保持其余软件不变，只替换矩阵计算方式，周期由 16,133,503 降到 13,483,701。该实验使用独立 dot16 单元的测试核，决赛版没有重测。
+\item \textbf{图中不含初始化。}优化后的软件启动时要检查并绑定模型，约需 30 万个周期，每次加载只做一次。计入后，两个倍数为 1.52 和 2.29。
+\end{itemize}
+
+如果应用只需要得分最高的词，可以跳过不可能胜出的部分。这种写法用 6,287,369 个周期得到同一个词，但没有算出全部得分，因此不与图~\ref{f:llm} 中的写法比较。
+
+\evid{见 \pth{1_运行记录/final/llm-dot8/} 和 \pth{llm-dot16/}。目录名与写法的对应：\texttt{fr} 为逐段归约，\texttt{ta} 为选拔赛版 dot8，\texttt{pq} 为两段合并归约，\texttt{stock8} 为优化后的 dot8，\texttt{next\_logits} 为 dot16，\texttt{next\_greedy} 为只求首词。}
+
+\section{面积与时序}\label{s:cost}
+综合使用公开的 Nangate45 工艺库，时钟周期约束为 4 ns，两个版本的脚本、工具和约束完全相同。范围是受改动影响的三个执行单元。
+
+\begin{figure}[!htbp]\centering\includegraphics[width=\linewidth]{插图/cost.pdf}\caption{两版执行单元的时序裕量与面积变化}\label{f:cost}\end{figure}
+
+\begin{table}[!htbp]\centering\small
+\caption{三个执行单元的综合结果（布局布线前）}\label{t:cost}
+\begin{tabular}{lrrrrrr}
+\toprule
+ & \multicolumn{2}{c}{面积（μm²）} & \multicolumn{2}{c}{触发器} & \multicolumn{2}{c}{时序裕量（ns）}\\\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+执行单元 & 选拔赛版 & 决赛版 & 选拔赛版 & 决赛版 & 选拔赛版 & 决赛版\\\midrule
+VFEX0（决赛版的点积在此） & 327,275.494 & 330,246.182 & 14,836 & 14,845 & −1.080 & +0.126\\
+VFEX4（选拔赛版的点积在此） & 287,073.318 & 273,043.414 & 17,173 & 15,823 & +0.501 & +0.443\\
+以上两个合计 & \key{614,348.812} & \key{603,289.596} & \key{32,009} & \key{30,668} & & \\\midrule
+VFEX2（只改了加法器） & 166,787.320 & 167,228.880 & 7,463 & 7,463 & −0.691 & +0.767\\
+三个合计 & 781,136.132 & 770,518.476 & 39,472 & 38,131 & & \\
+\bottomrule
+\end{tabular}
+\tablenote{裕量为最慢路径距离 4 ns 约束的余量，为正表示满足约束。}
+\end{table}
+
+\begin{itemize}
+\item \textbf{面积}：VFEX4 去掉独立点积单元后减小 4.89\%，VFEX0 加入求和网络和新的加法器后只增加 0.91\%，两者合计减小 1.80\%，触发器减少 1,341 个。
+\item \textbf{时序}：VFEX0 和 VFEX2 由不满足约束变为满足。改善来自重新设计的三处加法器，与共用乘法阵列无关：VFEX2 中没有点积，同样得到改善。
+\item \textbf{代价}：dot16 与其他指令共用乘法器。与 12 月试验的独立 dot16 单元相比，两种真实权重矩阵和语言模型首词的周期分别多 5.2\%、4.1\% 和 2.7\%。
+\end{itemize}
+
+\evid{综合脚本、约束、时序报告和结果见 \pth{4_面积与时序/}；VFEX2 的结果见 \pth{附_仓库参考文件/team/submission/latex-v1/evidence/final-20261224/vfex2/}；汇总见 \pth{9_逐项数据表/面积与时序.csv}。}
+
+\section{结论的适用范围}
+表~\ref{t:scope} 说明各项数据的测量条件，以及不能由它们直接推出的结论。
+
+\begin{table}[!htbp]\centering\small
+\caption{主要数据的适用范围}\label{t:scope}
+\renewcommand{\arraystretch}{1.32}
+\begin{tabularx}{\linewidth}{L{25mm}YY}
+\toprule
+数据 & 测量条件 & 不能直接推出\\\midrule
+周期数 & 香山 MinimalConfig 单核，向量长 128 位，RTL 仿真 & 实物芯片上的运行时间\\
+dot8 的 3.07 倍 & 互不依赖的连续点积，对照为标准 RVV 的等价指令序列 & 在大矩阵上同样更快；真实权重矩阵上 dot8 为最快标准 RVV 的 0.88 倍\\
+首词的 1.55 倍和 2.36 倍 & 相对选拔赛版的 dot8 软件，只计前向计算；仿真耗时长，每种写法运行一次 & 全部由新指令带来；其中包含软件优化\\
+两版硬件的比较 & 四项微基准的周期两版相同 & 决赛版的单条 dot8 更快；提升来自软件、dot16，以及更小的面积和更好的时序\\
+面积与时序 & 45 nm 教学工艺库，4 ns 约束，布局布线前，只含三个执行单元 & 整核的面积、功耗和最高频率\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\section{复核方法}
+复核可以由浅入深分为三步，前两步不需要安装仿真环境。
+\subsection{直接查看一个数据}
+以图~\ref{f:micro} 中的 221 个周期为例。打开 \pth{9_逐项数据表/微基准全部窗口.csv}，筛选环境为“正式测量”、硬件为“决赛版”、场景为“独立批量”、实现为“dot8”、阶段为“正式”，得到 12 行，周期都是 221。同一行的“程序”列给出测试程序名，在 \pth{1_运行记录/final/performance/} 下的同名目录中可以看到运行命令、程序输出和仿真器的 SHA-256。
+
+\subsection{离线核对全部数据}
+在材料根目录运行下面的命令，需要 Python 3.10 以上，几秒内完成，不联网，不启动仿真。
+\begin{Verbatim}[samepage=true]
+python 核验/核对.py
+\end{Verbatim}
+
+程序检查所有文件的 SHA-256，从原始记录重新计算 91 项周期，与结果表和两次复现的数据逐项比较，并根据三份波形中的操作数重新计算结果。每项通过后输出一行结论，最后显示“全部通过”。
+
+\subsection{从源码重新测试}
+在 x86-64 的 Ubuntu 22.04（实体机、虚拟机或 WSL2）中执行：
+\begin{Verbatim}[samepage=true]
+git clone --branch cie2026-final --depth 1 https://github.com/cc77-builder/riscv.git
+cd riscv
+sudo bash flow/install-packages.sh     # 安装系统软件包
+flow/vdot setup --tools                # 下载固定版本的工具和依赖
+flow/vdot build                        # 编译整核仿真器和参考模型
+flow/vdot run smoke                    # 快速检查，5 条用例
+flow/vdot run func micro kernels       # 功能测试、微基准和矩阵，56 条用例
+flow/vdot report --check               # 与仓库中的周期逐项比较
+\end{Verbatim}
+
+仿真是确定的，同样的源码和测试程序应得到完全相同的周期。编译约需 25 分钟至 1 小时，内存不足时更久；56 条用例约需 2 至 4 小时。语言模型首词用 \texttt{flow/vdot run app} 单独运行，其余命令见比赛仓库的《复现操作步骤》。
+
+\subsection{目录说明}\label{s:dir}
+\begin{table}[H]\centering\small
+\caption{材料的目录}\label{t:dir}
+\begin{tabularx}{\linewidth}{lY}
+\toprule
+目录 & 内容\\\midrule
+\pth{1_运行记录/} & 正式测量的 99 条用例，含运行命令、程序输出和每次测量的周期；\texttt{final} 为决赛版 65 条，\texttt{contest} 为选拔赛版 34 条\\
+\pth{2_汇总数据/} & 由运行记录生成的完整结果表\\
+\pth{3_波形/} & \texttt{vadd.vv}、dot8、dot16 的整核波形\\
+\pth{4_面积与时序/} & VFEX0 和 VFEX4 的综合脚本、约束、报告与结果\\
+\pth{5_错误检出/} & 参考模型改错前后的日志\\
+\pth{6_第一阶段/} & 工具版本、验收结果、测试程序构建日志和运行日志\\
+\pth{7_全新环境复现/} & 在全新 Ubuntu 22.04 中重新编译和测试的记录\\
+\pth{8_另一台电脑复现/} & 在另一台电脑上重新编译和测试的记录\\
+\pth{9_逐项数据表/} & 供查阅的 CSV 表，可用表格软件打开\\
+\pth{核验/} & 核对脚本、文件清单与审核说明\\
+\pth{附_仓库参考文件/} & 比赛仓库中的测试源码、程序镜像、补丁、原始归档和模块级验证记录\\
+\pth{附_第一阶段历史记录/} & 10 月两次运行的完整日志和波形\\
+\pth{附_排版与绘图源码/} & 本文的 LaTeX 源码、插图和绘图脚本\\
+\bottomrule
+\end{tabularx}
+\tablenote{前七个目录的记录与比赛仓库 \pth{提交/测试数据与运行结果证明材料/} 中的同名目录相同。}
+\end{table}
+\end{document}

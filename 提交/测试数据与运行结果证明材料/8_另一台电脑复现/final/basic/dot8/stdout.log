@@ -1,0 +1,29 @@
+emu compiled at Dec 24 2026, 17:24:50
+Using seed = 1
+Using simulated 32768B flash
+use /home/riscv/riscv-final/flow/guests/boot.bin as flash bin
+Using simulated 128MB RAM
+The image is /home/riscv/riscv-final/work/guests/basic/dot8/image.bin
+The reference model is /home/riscv/riscv-final/work/reference/dot16/reference.so
+The first instruction of core 0 has commited. Difftest enabled. 
+[1;34m[src/monitor/image_loader.c:205,load_img] Loading flash image: /home/riscv/riscv-final/flow/guests/boot.bin
+[0m
+[1;34m[src/monitor/image_loader.c:250,load_img] Read 12 bytes from file /home/riscv/riscv-final/flow/guests/boot.bin to 0x0xf0000000[0m
+BASIC 1 正数 [1 2 3 4 5 6 7 8] · [1 2 3 4 5 6 7 8]，应为 204
+BASIC   vdot  0x000000000000000000000000000000cc = 204 正确
+BASIC   RVV   0x000000000000000000000000000000cc = 204 正确
+BASIC 2 负数 [-1 重复 8 次] · [1 重复 8 次]，应为 -8
+BASIC   vdot  0x000000000000000000000000fffffff8 = -8 正确
+BASIC   RVV   0x000000000000000000000000fffffff8 = -8 正确
+BASIC 3 边界最大值 [-128 重复 8 次] · [-128 重复 8 次]，应为 131072
+BASIC   vdot  0x00000000000000000000000000020000 = 131072 正确
+BASIC   RVV   0x00000000000000000000000000020000 = 131072 正确
+BASIC 4 边界最小值 [-128 重复 8 次] · [127 重复 8 次]，应为 -130048
+BASIC   vdot  0x000000000000000000000000fffe0400 = -130048 正确
+BASIC   RVV   0x000000000000000000000000fffe0400 = -130048 正确
+BASIC 共 4 组，错误 0
+Core 0: [32mHIT GOOD TRAP at pc = 0x80000472
+[0m[35mCore-0 instrCnt = 42974, cycleCnt = 105080, IPC = 0.408965
+[0m[34mSeed=1 Guest cycle spent: 105084 (this will be different from cycleCnt if emu loads a snapshot)
+[0m[34mHost time spent: 225022ms
+[0m

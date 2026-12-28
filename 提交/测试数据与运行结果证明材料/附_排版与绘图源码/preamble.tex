@@ -1,0 +1,57 @@
+\documentclass[UTF8,a4paper,11pt,fontset=none]{ctexart}
+\usepackage[left=24mm,right=24mm,top=24mm,bottom=22mm,headheight=16pt]{geometry}
+\usepackage{fontspec}
+% 字体与三阶段技术报告相同，均随 TeX Live 提供。
+\setmainfont{texgyretermes-regular.otf}[BoldFont=texgyretermes-bold.otf,ItalicFont=texgyretermes-italic.otf,BoldItalicFont=texgyretermes-bolditalic.otf]
+\setsansfont{texgyreheros-regular.otf}[BoldFont=texgyreheros-bold.otf]
+\setmonofont{lmmono10-regular.otf}[BoldFont=lmmonolt10-bold.otf,ItalicFont=lmmono10-italic.otf,Scale=MatchLowercase,Ligatures=CommonOff]
+\setCJKmainfont{FandolSong-Regular.otf}[BoldFont=FandolSong-Bold.otf,ItalicFont=FandolKai-Regular.otf]
+\setCJKsansfont{FandolHei-Regular.otf}[BoldFont=FandolHei-Bold.otf]
+\setCJKmonofont{FandolSong-Regular.otf}
+\usepackage{amsmath,amssymb,booktabs,array,tabularx,multirow,seqsplit}
+\usepackage[table]{xcolor}
+\usepackage{graphicx,caption,float,needspace,enumitem}
+\usepackage{fvextra}
+\fvset{fontsize=\footnotesize,baselinestretch=1,breaklines,breakanywhere,breaksymbolleft={},breaksymbolright={},breakanywheresymbolpre={},formatcom=\xeCJKsetup{CJKecglue={}},frame=single,framesep=5pt,rulecolor=\color{rulegray},framerule=0.4pt}
+\definecolor{reportblue}{HTML}{173B57}
+\definecolor{rulegray}{HTML}{BFCCD7}
+\definecolor{keyrow}{HTML}{EFF8F6}
+\definecolor{subtext}{HTML}{526775}
+\usepackage{url}
+\usepackage{hyperref}
+\hypersetup{colorlinks=true,urlcolor=reportblue,linkcolor=reportblue,unicode=true,hypertexnames=false,bookmarksnumbered=true,pdftitle={香山昆明湖V2自定义向量点积指令：测试数据与运行结果证明材料},pdfsubject={总决赛提交材料},pdfauthor={啊对对对对}}
+\urlstyle{same}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small 香山昆明湖 V2 · 自定义向量点积指令}
+\fancyhead[R]{\small 测试数据与运行结果证明材料}
+\fancyfoot[C]{\thepage}
+\ctexset{section={format=\Large\bfseries\color{reportblue},beforeskip=16pt plus 4pt minus 2pt,afterskip=7pt},subsection={format=\large\bfseries\color{black},beforeskip=10pt plus 3pt minus 2pt,afterskip=4pt}}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{3pt}
+\linespread{1.22}
+\renewcommand{\arraystretch}{1.22}
+\emergencystretch=3em
+\setlist{leftmargin=2.2em,itemsep=1pt,topsep=2pt,parsep=0pt}
+\captionsetup[figure]{font=small,labelsep=quad,justification=centering,singlelinecheck=false,position=bottom,skip=6pt}
+\captionsetup[table]{font=small,labelsep=quad,justification=centering,singlelinecheck=false,position=top,skip=5pt}
+\setlength{\intextsep}{9pt plus 3pt minus 2pt}\setlength{\textfloatsep}{16pt plus 3pt minus 3pt}
+\renewcommand{\topfraction}{0.92}\renewcommand{\bottomfraction}{0.75}\renewcommand{\textfraction}{0.08}\renewcommand{\floatpagefraction}{0.75}
+\newcolumntype{Y}{>{\raggedright\arraybackslash}X}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{R}{>{\raggedleft\arraybackslash}X}
+% 文件路径：只在 / 之后换行，中英文之间不加空。
+\ExplSyntaxOn
+\seq_new:N \l__pth_seq
+\newcommand{\pth}[1]{\group_begin:\xeCJKsetup{CJKecglue={}}\ttfamily
+  \exp_args:NNne \seq_set_split:Nnn \l__pth_seq {/} {\tl_to_str:n {#1}}
+  \seq_pop_right:NN \l__pth_seq \l_tmpa_tl
+  \tl_if_empty:NTF \l_tmpa_tl {\seq_pop_right:NN \l__pth_seq \l_tmpb_tl \tl_set:Nx \l_tmpb_tl {\l_tmpb_tl/}} {\tl_set_eq:NN \l_tmpb_tl \l_tmpa_tl}
+  \seq_map_inline:Nn \l__pth_seq {\mbox{##1/}\allowbreak}
+  \mbox{\l_tmpb_tl}\group_end:}
+\ExplSyntaxOff
+\newcommand{\tablenote}[1]{\par\smallskip\begin{minipage}{0.97\linewidth}\footnotesize\color{subtext} 注：#1\end{minipage}}
+% 每节末尾给出本节数据的原始记录，路径从本材料的根目录算起。
+\newcommand{\evid}[1]{\par\nopagebreak\smallskip\noindent\begingroup\footnotesize\color{rulegray}\rule{\linewidth}{0.4pt}\par\nobreak\vspace{-1pt}\noindent\raggedright\color{subtext}\textbf{原始记录}\quad #1\par\endgroup\smallskip}
+\newcommand{\key}[1]{\textbf{#1}}
+\newcommand{\releasetag}{cie2026-final}% 决赛发布标签
